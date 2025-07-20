@@ -1,26 +1,73 @@
 /**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://reactnativeunistyles.vercel.app), etc.
+ * Nexguard App Color Palette
+ * Based on the official Nexguard logo colors
+ * Primary: Nexguard Green (#00FF88)
+ * Secondary: Dark Navy (#1A2332)
  */
 
-const tintColorLight = '#0a7ea4';
-const tintColorDark = '#fff';
+// Nexguard Brand Colors
+export const NexguardColors = {
+  // Primary Colors
+  primary: '#00FF88',        // Nexguard Green
+  primaryDark: '#00CC6A',    // Darker green for pressed states
+  primaryLight: '#33FF9F',   // Lighter green for highlights
+  
+  // Secondary Colors
+  secondary: '#1A2332',      // Dark Navy from logo
+  secondaryLight: '#2A3442', // Lighter navy
+  secondaryDark: '#0F1419',  // Darker navy
+  
+  // Neutral Colors
+  white: '#FFFFFF',
+  black: '#000000',
+  gray100: '#F8F9FA',
+  gray200: '#E9ECEF',
+  gray300: '#DEE2E6',
+  gray400: '#CED4DA',
+  gray500: '#ADB5BD',
+  gray600: '#6C757D',
+  gray700: '#495057',
+  gray800: '#343A40',
+  gray900: '#212529',
+  
+  // Status Colors
+  success: '#28A745',
+  warning: '#FFC107',
+  warningLight: '#FFF3CD',
+  error: '#DC3545',
+  errorLight: '#F8D7DA',
+  info: '#17A2B8',
+  
+  // Transparency
+  overlay: 'rgba(26, 35, 50, 0.8)',
+  backdrop: 'rgba(0, 0, 0, 0.5)',
+};
+
+// Legacy Colors for compatibility
+const tintColorLight = NexguardColors.primary;
+const tintColorDark = NexguardColors.white;
 
 export const Colors = {
   light: {
-    text: '#11181C',
-    background: '#fff',
+    text: NexguardColors.secondary,
+    background: NexguardColors.white,
     tint: tintColorLight,
-    icon: '#687076',
-    tabIconDefault: '#687076',
+    icon: NexguardColors.gray600,
+    tabIconDefault: NexguardColors.gray600,
     tabIconSelected: tintColorLight,
+    card: NexguardColors.white,
+    border: NexguardColors.gray200,
+    notification: NexguardColors.primary,
   },
   dark: {
-    text: '#ECEDEE',
-    background: '#151718',
+    text: NexguardColors.white,
+    background: NexguardColors.secondary,
     tint: tintColorDark,
-    icon: '#9BA1A6',
-    tabIconDefault: '#9BA1A6',
+    icon: NexguardColors.gray400,
+    tabIconDefault: NexguardColors.gray400,
     tabIconSelected: tintColorDark,
+    card: NexguardColors.secondaryLight,
+    border: NexguardColors.gray700,
+    notification: NexguardColors.primary,
   },
 };

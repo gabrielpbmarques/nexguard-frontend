@@ -1,0 +1,195 @@
+import { Ionicons } from '@expo/vector-icons';
+import React, { useState, forwardRef } from 'react';
+import {
+  StyleSheet,
+  Text,
+  TextInput,
+  TextStyle,
+  TouchableOpacity,
+  View,
+  ViewStyle,
+} from 'react-native';
+import { NexguardColors } from '../../constants/Colors';
+
+interface InputProps {
+  label?: string;
+  placeholder?: string;
+  value: string;
+  onChangeText: (text: string) => void;
+  secureTextEntry?: boolean;
+  keyboardType?: 'default' | 'email-address' | 'numeric' | 'phone-pad';
+  autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters';
+  error?: string;
+  disabled?: boolean;
+  multiline?: boolean;
+  numberOfLines?: number;
+  leftIcon?: keyof typeof Ionicons.glyphMap;
+  rightIcon?: keyof typeof Ionicons.glyphMap;
+  onRightIconPress?: () => void;
+  style?: ViewStyle;
+  inputStyle?: TextStyle;
+  required?: boolean;
+  maxLength?: number;
+  // Navigation props
+  returnKeyType?: 'done' | 'next' | 'search' | 'send' | 'go' | 'default';
+  onSubmitEditing?: () => void;
+  blurOnSubmit?: boolean;
+}
+
+export const Input = forwardRef<TextInput, InputProps>((
+  {
+    label,
+    placeholder,
+    value,
+    onChangeText,
+    secureTextEntry = false,
+    keyboardType = 'default',
+    autoCapitalize = 'sentences',
+    error,
+    disabled = false,
+    multiline = false,
+    numberOfLines = 1,
+    leftIcon,
+    rightIcon,
+    onRightIconPress,
+    style,
+    inputStyle,
+    required = false,
+    maxLength,
+    returnKeyType = 'default',
+    onSubmitEditing,
+    blurOnSubmit = true,
+  },
+  ref
+) => {
+  const [isFocused, setIsFocused] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+
+  const handleTogglePassword = () => {
+    setShowPassword(!showPassword);
+  };
+
+  const getContainerStyle = (): ViewStyle => ({
+    marginBottom: 16,
+  });
+
+  const getLabelStyle = (): TextStyle => ({
+    fontSize: 14,
+    fontWeight: '600',
+    color: NexguardColors.secondary,
+  });
+
+  const getInputContainerStyle = (): ViewStyle => ({
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 2,
+    borderRadius: 8,
+    backgroundColor: NexguardColors.white,
+    borderColor: error 
+      ? NexguardColors.error 
+      : isFocused 
+        ? NexguardColors.primary 
+        : NexguardColors.gray300,
+    paddingHorizontal: 12,
+    minHeight: multiline ? 80 : 48,
+  });
+
+  const getInputStyle = (): TextStyle => ({
+    flex: 1,
+    fontSize: 16,
+    color: NexguardColors.secondary,
+    paddingVertical: multiline ? 12 : 0,
+    textAlignVertical: multiline ? 'top' : 'center',
+  });
+
+  const getErrorStyle = (): TextStyle => ({
+    fontSize: 12,
+    color: NexguardColors.error,
+    marginTop: 4,
+  });
+
+  const getIconColor = () => {
+    if (error) return NexguardColors.error;
+    if (isFocused) return NexguardColors.primary;
+    return NexguardColors.gray500;
+  };
+
+  return (
+    <View style={[getContainerStyle(), style]}>
+      {label && (
+        <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
+          <Text style={getLabelStyle()}>{label}</Text>
+          {/* {required && (
+            <Text style={{ color: NexguardColors.error, fontSize: 14, fontWeight: '600', marginLeft: 2 }}>*</Text>
+          )} */}
+        </View>
+      )}
+      
+      <View style={getInputContainerStyle()}>
+        {leftIcon && (
+          <Ionicons
+            name={leftIcon}
+            size={20}
+            color={getIconColor()}
+            style={{ marginRight: 8 }}
+          />
+        )}
+        
+        <TextInput
+          ref={ref}
+          style={[getInputStyle(), inputStyle]}
+          placeholder={placeholder}
+          placeholderTextColor={NexguardColors.gray500}
+          value={value}
+          onChangeText={onChangeText}
+          secureTextEntry={secureTextEntry && !showPassword}
+          keyboardType={keyboardType}
+          autoCapitalize={autoCapitalize}
+          editable={!disabled}
+          multiline={multiline}
+          numberOfLines={numberOfLines}
+          maxLength={maxLength}
+          returnKeyType={returnKeyType}
+          onSubmitEditing={onSubmitEditing}
+          blurOnSubmit={blurOnSubmit}
+          onFocus={() => setIsFocused(true)}
+          onBlur={() => setIsFocused(false)}
+        />
+        
+        {secureTextEntry && (
+          <TouchableOpacity
+            onPress={handleTogglePassword}
+            style={{ marginLeft: 8 }}
+          >
+            <Ionicons
+              name={showPassword ? 'eye-off' : 'eye'}
+              size={20}
+              color={getIconColor()}
+            />
+          </TouchableOpacity>
+        )}
+        
+        {rightIcon && !secureTextEntry && (
+          <TouchableOpacity
+            onPress={onRightIconPress}
+            style={{ marginLeft: 8 }}
+          >
+            <Ionicons
+              name={rightIcon}
+              size={20}
+              color={getIconColor()}
+            />
+          </TouchableOpacity>
+        )}
+      </View>
+      
+      {error && (
+        <Text style={getErrorStyle()}>{error}</Text>
+      )}
+    </View>
+  );
+});
+
+const styles = StyleSheet.create({
+  // Additional styles if needed
+});

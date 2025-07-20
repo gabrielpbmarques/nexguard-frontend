@@ -1,0 +1,221 @@
+/**
+ * API Types and Interfaces for Nexguard App
+ * Based on the Rota Segura Brasil API DTOs
+ */
+
+// User Types (based on user.model.ts)
+export type UserRole = 'citizen' | 'security_force' | 'admin' | 'establishment' | 'security_force_central';
+export type UserStatus = 'pending' | 'active' | 'inactive';
+
+// For compatibility with SignUpDto
+export enum UserType {
+  CITIZEN = 'citizen',
+  SECURITY_FORCE = 'security_force',
+  ESTABLISHMENT = 'establishment',
+  ADMIN = 'admin'
+}
+
+// Authentication DTOs
+export interface LoginDto {
+  email: string;
+  password: string;
+}
+
+// Based on sign-up.dto.ts
+export interface SignUpDto {
+  name: string;
+  email: string;
+  phone: string;
+  password: string;
+  confirmPassword: string;
+  document: string;
+  documentType: string;
+  birthDate: string; // ISO Date string
+  zipCode: string;
+  address: string;
+  city: string;
+  state: string;
+  number: string;
+  country: string;
+  userType: UserType;
+}
+
+// Based on verify-email.dto.ts
+export interface VerifyEmailDto {
+  token: string;
+}
+
+// User Response Types (based on user.model.ts)
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+  document: string;
+  document_type: string;
+  organization_id: string;
+  birth_date: Date;
+  password_hash: string;
+  role: UserRole;
+  phone: string;
+  status: boolean;
+  created_at: Date;
+  updated_at: Date;
+}
+
+export interface AuthResponse {
+  status: number;
+  message: string;
+  data: {
+    token: string;
+    user: User;
+  };
+}
+
+export interface RegisterResponse {
+  status: number;
+  message: string;
+  data: {
+    message: string;
+  };
+}
+
+// Alert Types (based on alert.model.ts and create-alert.dto.ts)
+export type AlertStatus = 'aberto' | 'em_atendimento' | 'encerrado';
+
+export type AlertType = 
+  | 'domestic-violence'
+  | 'disturbance'
+  | 'illegal-event'
+  | 'school-security'
+  | 'crime-in-progress'
+  | 'past-crime';
+
+export interface AlertDetails {
+  type: AlertType;
+  life_in_danger?: boolean;
+  people_in_danger?: boolean;
+  criminal_is_present?: boolean;
+  more_details?: string;
+}
+
+// Based on create-alert.dto.ts
+export interface CreateAlertDto {
+  latitude: number;
+  longitude: number;
+  status?: AlertStatus;
+  alertDetails: AlertDetails;
+  message?: string;
+}
+
+// Based on alert.model.ts
+export interface Alert {
+  id?: string;
+  user_id: string;
+  latitude: number;
+  longitude: number;
+  address?: string;
+  city?: string;
+  state?: string;
+  zip_code?: string;
+  number?: string;
+  country?: string;
+  alert_details?: AlertDetails;
+  status: AlertStatus;
+  created_at?: Date;
+  resolved_at?: Date;
+}
+
+// Based on list-alerts.dto.ts
+export interface ListAlertsDto {
+  street?: string;
+  zip_code?: string;
+  city?: string;
+  number?: number;
+  state?: string;
+  country?: string;
+  latitude?: number;
+  longitude?: number;
+}
+
+// Location Types (based on location.model.ts)
+export type LocationType = 'igreja' | 'hotel' | 'restaurante' | 'posto_policial';
+
+export interface Location {
+  id: string;
+  name: string;
+  type: LocationType;
+  latitude: number;
+  longitude: number;
+  city: string;
+  state: string;
+  address: string;
+  country: string;
+  zip_code: string;
+  number: string;
+  created_by: string;
+  created_at: Date;
+  geom?: any; // PostGIS geometry type
+}
+
+// Based on update-user-location.dto.ts
+export interface UpdateUserLocationDto {
+  latitude: number;
+  longitude: number;
+  accuracy: number;
+  altitude: number;
+  altitudeAccuracy: number;
+  heading: number;
+  speed: number;
+}
+
+// Based on register-push-notification.dto.ts
+export interface RegisterPushNotificationDto {
+  device_token: string;
+  device_id?: string; // UUID
+}
+
+// Based on create-user-device.dto.ts
+export interface DeviceInfoDto {
+  model: string;
+  platform: string;
+  os_version: string;
+  app_version: string;
+  build_number: string;
+  timestamp: string;
+  timezone: string;
+  timezone_offset: string;
+  locale: string;
+  is_physical_device: boolean;
+}
+
+export interface CreateUserDeviceDto {
+  device_fingerprint: string;
+  device_info: DeviceInfoDto;
+  is_virtual_environment: boolean;
+  is_updating_device: boolean;
+}
+
+// Based on register-establishment.dto.ts
+export interface RegisterEstablishmentDto {
+  name: string;
+  type: LocationType;
+  city: string;
+  state: string;
+  address: string;
+  latitude?: number;
+  longitude?: number;
+  street: string;
+  number: string;
+  complement?: string;
+  zip_code: string;
+  contact_phone: string;
+  contact_email: string;
+}
+
+// API Response Generic Type
+export interface ApiResponse<T = any> {
+  status: number;
+  message: string;
+  data?: T;
+  error?: string;
+}
