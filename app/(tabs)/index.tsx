@@ -73,24 +73,6 @@ export default function HomeScreen() {
     return () => clearInterval(timer);
   }, []);
 
-  const handleEmergencyCall = () => {
-    Alert.alert(
-      'Chamada de Emergência',
-      'Deseja ligar para o 190 (Polícia Militar)?',
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        {
-          text: 'Ligar',
-          style: 'destructive',
-          onPress: () => {
-            // In a real app, you would use Linking.openURL('tel:190')
-            Alert.alert('Simulação', 'Ligando para 190...');
-          },
-        },
-      ]
-    );
-  };
-
   const handleCreateAlert = () => {
     router.push('/create-alert');
   };
@@ -100,18 +82,7 @@ export default function HomeScreen() {
   };
 
   const handleProfile = () => {
-    Alert.alert(
-      'Perfil do Usuário',
-      `Nome: ${user?.name}\nEmail: ${user?.email}\nTipo: ${user?.role}`,
-      [
-        { text: 'Fechar', style: 'cancel' },
-        {
-          text: 'Logout',
-          style: 'destructive',
-          onPress: logout,
-        },
-      ]
-    );
+    router.push('/profile');
   };
 
   const formatTime = (date: Date) => {
@@ -149,14 +120,7 @@ export default function HomeScreen() {
       onPress: handleViewAlerts,
       isActive: false,
     },
-    {
-      title: "Emergência",
-      description: "Ligar para 190 (Polícia Militar)",
-      icon: "call",
-      color: NexguardColors.primary,
-      onPress: handleEmergencyCall,
-      isActive: false,
-    },
+
     {
       title: "Perfil",
       description: "Gerenciar dados pessoais e configurações",
@@ -173,23 +137,42 @@ export default function HomeScreen() {
       
       {/* Header */}
       <View style={styles.header}>
+        {/* Header superior com logo e perfil */}
         <View style={styles.headerTop}>
           <View style={styles.logoContainer}>
-            <View style={styles.shield}>
+            <View style={styles.modernShield}>
               <Text style={styles.logoText}>N</Text>
             </View>
-            <Text style={styles.brandText}>NEXGUARD</Text>
+            <View>
+              <Text style={styles.brandText}>NEXGUARD</Text>
+              <Text style={styles.brandSubtext}>Segurança Inteligente</Text>
+            </View>
           </View>
           
-          <TouchableOpacity style={styles.profileButton} onPress={handleProfile}>
-            <Ionicons name="person-circle" size={32} color={NexguardColors.white} />
+          <TouchableOpacity style={styles.modernProfileButton} onPress={handleProfile}>
+            <View style={styles.profileAvatar}>
+              <Text style={styles.profileInitial}>
+                {user?.name?.charAt(0).toUpperCase() || 'U'}
+              </Text>
+            </View>
           </TouchableOpacity>
         </View>
         
+        {/* Conteúdo principal do header */}
         <View style={styles.welcomeContainer}>
-          <Text style={styles.welcomeText}>Olá, {user?.name?.split(' ')[0] || 'Usuário'}</Text>
-          <Text style={styles.dateText}>{formatDate(currentTime)}</Text>
-          <Text style={styles.timeText}>{formatTime(currentTime)}</Text>
+          <Text style={styles.welcomeText}>
+            Olá, <Text style={styles.userName}>{user?.name?.split(' ')[0] || 'Usuário'}</Text>
+          </Text>
+          <View style={styles.dateTimeContainer}>
+            <View style={styles.dateContainer}>
+              <Ionicons name="calendar-outline" size={16} color={NexguardColors.gray300} />
+              <Text style={styles.dateText}>{formatDate(currentTime)}</Text>
+            </View>
+            <View style={styles.timeContainer}>
+              <View style={styles.liveIndicator} />
+              <Text style={styles.timeText}>{formatTime(currentTime)}</Text>
+            </View>
+          </View>
         </View>
       </View>
 
@@ -198,21 +181,10 @@ export default function HomeScreen() {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* Emergency Button */}
-        <View style={styles.emergencySection}>
-          <Button
-            title="🚨 EMERGÊNCIA 190"
-            onPress={handleEmergencyCall}
-            style={styles.emergencyButton}
-            textStyle={styles.emergencyButtonText}
-          />
-          <Text style={styles.emergencyDescription}>
-            Use apenas em situações de emergência real
-          </Text>
-        </View>
+
 
         {/* Quick Actions */}
-        <View style={styles.section}>
+        <View style={[styles.section, styles.firstSection]}>
           <Text style={styles.sectionTitle}>Ações Rápidas</Text>
           
           {features.filter((feature) => feature.isActive).map((feature, index) => (
@@ -253,6 +225,7 @@ export default function HomeScreen() {
           </View>
         </View>
       </ScrollView>
+
     </View>
   );
 }
@@ -298,6 +271,80 @@ const styles = StyleSheet.create({
     color: NexguardColors.white,
     letterSpacing: 1,
   },
+  // Novos estilos modernos
+  modernShield: {
+    width: 44,
+    height: 44,
+    backgroundColor: NexguardColors.primary,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 12,
+    shadowColor: NexguardColors.black,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  brandSubtext: {
+    fontSize: 11,
+    color: NexguardColors.gray300,
+    marginTop: 2,
+    letterSpacing: 0.5,
+  },
+  modernProfileButton: {
+    shadowColor: NexguardColors.black,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  profileAvatar: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: NexguardColors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 2,
+    borderColor: NexguardColors.white,
+  },
+  profileInitial: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: NexguardColors.white,
+  },
+  userName: {
+    color: NexguardColors.primary,
+    fontWeight: '700',
+  },
+  dateTimeContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 8,
+    gap: 16,
+  },
+  dateContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  timeContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  liveIndicator: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: NexguardColors.primary,
+    shadowColor: NexguardColors.primary,
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.6,
+    shadowRadius: 4,
+    elevation: 2,
+  },
   profileButton: {
     width: 40,
     height: 40,
@@ -329,7 +376,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scrollContent: {
-    paddingBottom: 100, // Espaço extra para evitar sobreposição com footer das tabs
+    paddingBottom: 120, // Espaço extra para evitar sobreposição com footer das tabs
   },
   emergencySection: {
     padding: 24,
@@ -352,7 +399,11 @@ const styles = StyleSheet.create({
   },
   section: {
     paddingHorizontal: 24,
+    paddingTop: 32,
     marginBottom: 24,
+  },
+  firstSection: {
+    paddingTop: 48, // Mais espaço da primeira seção para o header
   },
   sectionTitle: {
     fontSize: 20,
