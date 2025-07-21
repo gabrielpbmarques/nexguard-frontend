@@ -86,7 +86,7 @@ Ao iniciar o app, verifique no console:
 - Verifique se o backend está rodando em `localhost:3000`
 - Confirme se o `.env` está configurado corretamente
 - Para iOS Simulator, use `http://localhost:3000`
-- Para dispositivo físico, use o IP da máquina (ex: `http://192.168.1.100:3000`)
+- Para dispositivo físico, use o IP da máquina (ex: `https://fish-amazed-fly.ngrok-free.app/api`)
 
 ### Erro de CORS
 Se houver erro de CORS, configure o backend para aceitar requisições do frontend:
