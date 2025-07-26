@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "nexguard-frontend",
-    "slug": "nexguard-frontend",
+    "slug": "nexguard",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/app_icon.png",
@@ -48,6 +48,13 @@
     ],
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "79bf0ff8-821f-49b6-be1b-e5507ff6537f"
+      }
+    },
+    "owner": "gabriel.butkus"
   }
 }
