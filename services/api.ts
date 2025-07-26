@@ -134,6 +134,8 @@ class ApiService {
   // Authentication Methods
   async login(credentials: LoginDto): Promise<AuthResponse> {
     const response = await this.post<any>('/auth/login', credentials);
+
+    console.log(response);
     
     // A API retorna os dados diretamente na resposta
     // Estrutura real: { token, user, expiresAt }

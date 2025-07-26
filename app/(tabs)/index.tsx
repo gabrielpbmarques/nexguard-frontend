@@ -3,14 +3,12 @@ import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useState } from 'react';
 import {
-    Alert,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View
 } from 'react-native';
-import { Button } from '../../components/ui/Button';
 import { NexguardColors } from '../../constants/Colors';
 import { useAuth } from '../../contexts/AuthContext';
 
@@ -137,33 +135,20 @@ export default function HomeScreen() {
       
       {/* Header */}
       <View style={styles.header}>
-        {/* Header superior com logo e perfil */}
-        <View style={styles.headerTop}>
-          <View style={styles.logoContainer}>
-            <View style={styles.modernShield}>
-              <Text style={styles.logoText}>N</Text>
-            </View>
-            <View>
-              <Text style={styles.brandText}>NEXGUARD</Text>
-              <Text style={styles.brandSubtext}>Segurança Inteligente</Text>
-            </View>
-          </View>
-          
-          <TouchableOpacity style={styles.modernProfileButton} onPress={handleProfile}>
+        {/* Header reorganizado com avatar à esquerda e informações do usuário */}
+        <View style={styles.headerContent}>
+          <TouchableOpacity style={styles.profileButton} onPress={handleProfile}>
             <View style={styles.profileAvatar}>
               <Text style={styles.profileInitial}>
                 {user?.name?.charAt(0).toUpperCase() || 'U'}
               </Text>
             </View>
           </TouchableOpacity>
-        </View>
-        
-        {/* Conteúdo principal do header */}
-        <View style={styles.welcomeContainer}>
-          <Text style={styles.welcomeText}>
-            Olá, <Text style={styles.userName}>{user?.name?.split(' ')[0] || 'Usuário'}</Text>
-          </Text>
-          <View style={styles.dateTimeContainer}>
+          
+          <View style={styles.userInfoContainer}>
+            <Text style={styles.welcomeText}>
+              Olá, <Text style={styles.userName}>{user?.name?.split(' ')[0] || 'Usuário'}</Text>
+            </Text>
             <View style={styles.dateContainer}>
               <Ionicons name="calendar-outline" size={16} color={NexguardColors.gray300} />
               <Text style={styles.dateText}>{formatDate(currentTime)}</Text>
@@ -241,64 +226,15 @@ const styles = StyleSheet.create({
     paddingTop: 60,
     paddingBottom: 20,
   },
-  headerTop: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 20,
-  },
-  logoContainer: {
+  headerContent: {
     flexDirection: 'row',
     alignItems: 'center',
   },
-  shield: {
-    width: 40,
-    height: 45,
-    backgroundColor: NexguardColors.primary,
-    borderRadius: 4,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 12,
+  userInfoContainer: {
+    flex: 1,
+    marginLeft: 16,
   },
-  logoText: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: NexguardColors.secondary,
-  },
-  brandText: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: NexguardColors.white,
-    letterSpacing: 1,
-  },
-  // Novos estilos modernos
-  modernShield: {
-    width: 44,
-    height: 44,
-    backgroundColor: NexguardColors.primary,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 12,
-    shadowColor: NexguardColors.black,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  brandSubtext: {
-    fontSize: 11,
-    color: NexguardColors.gray300,
-    marginTop: 2,
-    letterSpacing: 0.5,
-  },
-  modernProfileButton: {
-    shadowColor: NexguardColors.black,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-  },
+
   profileAvatar: {
     width: 40,
     height: 40,
@@ -318,21 +254,17 @@ const styles = StyleSheet.create({
     color: NexguardColors.primary,
     fontWeight: '700',
   },
-  dateTimeContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: 8,
-    gap: 16,
-  },
   dateContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
+    marginTop: 4,
   },
   timeContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
+    marginTop: 4,
   },
   liveIndicator: {
     width: 8,
@@ -353,9 +285,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  welcomeContainer: {
-    alignItems: 'flex-start',
-  },
+
   welcomeText: {
     fontSize: 24,
     fontWeight: 'bold',

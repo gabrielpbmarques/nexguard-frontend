@@ -8,6 +8,7 @@ import {
   Platform,
   Alert,
   TouchableOpacity,
+  Image,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -100,13 +101,12 @@ export default function LoginScreen() {
         {/* Header with Logo */}
         <View style={styles.header}>
           <View style={styles.logoContainer}>
-            <View style={styles.shield}>
-              <View style={styles.shieldInner}>
-                <Text style={styles.logoText}>N</Text>
-              </View>
-            </View>
+            <Image 
+              source={require('@/assets/images/logo_no_background.png')} 
+              style={styles.mainLogo}
+              resizeMode="contain"
+            />
           </View>
-          <Text style={styles.brandText}>NEXGUARD</Text>
           <Text style={styles.tagline}>PROTEÇÃO DE PRÓXIMO NÍVEL</Text>
           <Text style={styles.subtitle}>
             Faça login para acessar o sistema de segurança
@@ -211,42 +211,11 @@ const styles = StyleSheet.create({
   },
   logoContainer: {
     marginBottom: 16,
-  },
-  shield: {
-    width: 80,
-    height: 90,
-    backgroundColor: NexguardColors.primary,
-    borderRadius: 8,
     alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: NexguardColors.primary,
-    shadowOffset: {
-      width: 0,
-      height: 4,
-    },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 8,
   },
-  shieldInner: {
-    width: 60,
-    height: 70,
-    backgroundColor: NexguardColors.secondary,
-    borderRadius: 4,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  logoText: {
-    fontSize: 32,
-    fontWeight: 'bold',
-    color: NexguardColors.primary,
-  },
-  brandText: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: NexguardColors.white,
-    letterSpacing: 2,
-    marginBottom: 4,
+  mainLogo: {
+    width: 200,
+    height: 80,
   },
   tagline: {
     fontSize: 12,
