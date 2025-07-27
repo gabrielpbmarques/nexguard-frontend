@@ -9,6 +9,7 @@ import {
   TouchableOpacity,
   View
 } from 'react-native';
+import { ScreenContainer } from '../../components/ui/ScreenContainer';
 import { NexguardColors } from '../../constants/Colors';
 import { useAuth } from '../../contexts/AuthContext';
 
@@ -130,7 +131,7 @@ export default function HomeScreen() {
   ];
 
   return (
-    <View style={styles.container}>
+    <ScreenContainer showHeader={false}>
       <StatusBar style="light" backgroundColor={NexguardColors.secondary} />
       
       {/* Header */}
@@ -210,16 +211,11 @@ export default function HomeScreen() {
           </View>
         </View>
       </ScrollView>
-
-    </View>
+    </ScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: NexguardColors.gray100,
-  },
   header: {
     backgroundColor: NexguardColors.secondary,
     paddingHorizontal: 24,
@@ -329,11 +325,9 @@ const styles = StyleSheet.create({
   },
   section: {
     paddingHorizontal: 24,
-    paddingTop: 32,
-    marginBottom: 24,
   },
   firstSection: {
-    paddingTop: 48, // Mais espaço da primeira seção para o header
+    paddingTop: 24,
   },
   sectionTitle: {
     fontSize: 20,

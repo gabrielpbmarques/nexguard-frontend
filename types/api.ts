@@ -212,6 +212,110 @@ export interface RegisterEstablishmentDto {
   contact_email: string;
 }
 
+// Tutor System Types
+export type TutorStatus = 'pending' | 'accepted' | 'rejected';
+
+export interface TutorRelation {
+  id: string;
+  user_id: string;
+  tutor_id: string;
+  status: TutorStatus;
+  invited_by: string;
+  message?: string;
+  created_at: Date;
+  updated_at: Date;
+  user?: User;
+  tutor?: User;
+}
+
+export interface AddTutorDto {
+  tutorEmail: string;
+  message?: string;
+}
+
+export interface RespondTutorInviteDto {
+  senderId: string;
+  action: 'accept' | 'reject';
+}
+
+export interface RemoveTutorDto {
+  tutorId: string;
+}
+
+export interface TutorSummary {
+  id: string;
+  tutor: {
+    id: string;
+    name: string;
+    email: string;
+  };
+  status: string;
+  addedAt: string;
+}
+
+export interface PendingInvite {
+  id: string;
+  tutor: {
+    id: string;
+    name: string;
+    email: string;
+  };
+  message: string;
+  sentAt: string;
+}
+
+export interface ReceivedInvite {
+  id: string;
+  user: {
+    id: string;
+    name: string;
+    email: string;
+  };
+  message: string;
+  receivedAt: string;
+}
+
+export interface TutorsResponse {
+  tutors: TutorSummary[];
+  pendingInvites: PendingInvite[];
+  receivedInvites: ReceivedInvite[];
+  summary: {
+    totalTutors: number;
+    pendingInvitesSent: number;
+    pendingInvitesReceived: number;
+  };
+}
+
+// Tutorados System Types
+export interface TutoradoLocation {
+  latitude: number;
+  longitude: number;
+  accuracy?: number;
+  updatedAt: string;
+}
+
+export interface TutoradoSummary {
+  id: string;
+  user: {
+    id: string;
+    name: string;
+    email: string;
+    phone?: string;
+  };
+  status: string;
+  addedAt: string;
+  lastLocation: TutoradoLocation | null;
+}
+
+export interface TutoradosResponse {
+  tutorados: TutoradoSummary[];
+  summary: {
+    totalTutorados: number;
+    tutoradosWithLocation: number;
+    tutoradosOffline: number;
+  };
+}
+
 // API Response Generic Type
 export interface ApiResponse<T = any> {
   status: number;

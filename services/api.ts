@@ -4,6 +4,7 @@
  */
 
 import {
+  AddTutorDto,
   Alert,
   ApiResponse,
   AuthResponse,
@@ -14,7 +15,11 @@ import {
   RegisterEstablishmentDto,
   RegisterPushNotificationDto,
   RegisterResponse,
+  RemoveTutorDto,
+  RespondTutorInviteDto,
   SignUpDto,
+  TutorsResponse,
+  TutoradosResponse,
   UpdateUserLocationDto
 } from '../types/api';
 
@@ -127,8 +132,11 @@ class ApiService {
   }
 
   // DELETE request
-  private async delete<T>(endpoint: string): Promise<ApiResponse<T>> {
-    return this.request<T>(endpoint, { method: 'DELETE' });
+  private async delete<T>(endpoint: string, data?: any): Promise<ApiResponse<T>> {
+    return this.request<T>(endpoint, {
+      method: 'DELETE',
+      body: data ? JSON.stringify(data) : undefined,
+    });
   }
 
   // Authentication Methods
@@ -210,7 +218,7 @@ class ApiService {
 
   // User Methods
   async updateUserLocation(locationData: UpdateUserLocationDto): Promise<ApiResponse> {
-    return this.put('/user/location', locationData);
+    return this.post('/user/update-location', locationData);
   }
 
   async registerPushNotification(notificationData: RegisterPushNotificationDto): Promise<ApiResponse> {
@@ -219,6 +227,56 @@ class ApiService {
 
   async createUserDevice(deviceData: CreateUserDeviceDto): Promise<ApiResponse> {
     return this.post('/user/device', deviceData);
+  }
+
+  // Tutor Methods
+  async addTutor(tutorData: AddTutorDto): Promise<ApiResponse> {
+    return this.post('/user/add-tutor', tutorData);
+  }
+
+  async getTutors(): Promise<TutorsResponse> {
+    const response = await this.get<TutorsResponse>('/user/tutors');
+    console.log('🔍 Debug getTutors response:', response);
+    
+    // Se a resposta já é o objeto direto (sem wrapper .data)
+    if (response && typeof response === 'object' && 'tutors' in response) {
+      return response as unknown as TutorsResponse;
+    }
+    
+    // Se tem wrapper .data
+    if (response.data) {
+      return response.data as TutorsResponse;
+    }
+    
+    // Fallback
+    throw new Error('Resposta inválida da API de tutores');
+  }
+
+  async respondToTutorInvite(inviteData: RespondTutorInviteDto): Promise<ApiResponse> {
+    return this.post('/user/respond-tutor-invite', inviteData);
+  }
+
+  async removeTutor(tutorData: RemoveTutorDto): Promise<ApiResponse> {
+    return this.delete('/user/tutor', tutorData);
+  }
+
+  // Tutorados Methods
+  async getTutorados(): Promise<TutoradosResponse> {
+    const response = await this.get<TutoradosResponse>('/user/tutorados');
+    console.log('🔍 Debug getTutorados response:', response);
+    
+    // Se a resposta já é o objeto direto (sem wrapper .data)
+    if (response && typeof response === 'object' && 'tutorados' in response) {
+      return response as unknown as TutoradosResponse;
+    }
+    
+    // Se tem wrapper .data
+    if (response.data) {
+      return response.data as TutoradosResponse;
+    }
+    
+    // Fallback
+    throw new Error('Resposta inválida da API de tutorados');
   }
 
   // Establishment Methods

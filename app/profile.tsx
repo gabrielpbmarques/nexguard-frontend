@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React from 'react';
@@ -10,12 +11,11 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ScreenContainer } from '../components/ui/ScreenContainer';
 
 import { NexguardColors } from '../constants/Colors';
 import { useAuth } from '../contexts/AuthContext';
-import { SafeHeader } from '../components/ui/SafeHeader';
 
 interface ProfileOptionProps {
   icon: keyof typeof Ionicons.glyphMap;
@@ -141,18 +141,16 @@ export default function ProfileScreen() {
   };
 
   return (
-    <View style={styles.container}>
+    <ScreenContainer 
+      title="Perfil" 
+      onBackPress={() => router.back()}
+      headerBackgroundColor={NexguardColors.secondary}
+    >
       <StatusBar style="light" />
-      
-      {/* Header */}
-      <SafeHeader 
-        title="Perfil" 
-        onBackPress={() => router.back()}
-      />
 
       <ScrollView 
         style={styles.content} 
-        contentContainerStyle={[styles.scrollContent, { paddingTop: insets.top + 80 }]}
+        contentContainerStyle={[styles.scrollContent]}
         showsVerticalScrollIndicator={false}
       >
         {/* Profile Card */}
@@ -205,6 +203,27 @@ export default function ProfileScreen() {
             subtitle="Senha e autenticação"
             onPress={handleSecurity}
           />
+          
+          <ProfileOption
+            icon="people-outline"
+            title="Tutores"
+            subtitle="Gerenciar tutores e convites"
+            onPress={() => router.push('/tutors' as any)}
+          />
+          
+          <ProfileOption
+            icon="location-outline"
+            title="Tutorados"
+            subtitle="Acompanhar localização dos tutorados"
+            onPress={() => router.push('/tutorados' as any)}
+          />
+          
+          <ProfileOption
+            icon="settings-outline"
+            title="Configurações de Localização"
+            subtitle="Gerenciar compartilhamento de localização"
+            onPress={() => router.push('/location-settings' as any)}
+          />
         </View>
 
         {/* Support Section */}
@@ -237,16 +256,11 @@ export default function ProfileScreen() {
           />
         </View>
       </ScrollView>
-    </View>
+    </ScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: NexguardColors.gray100,
-  },
-
   content: {
     flex: 1,
   },

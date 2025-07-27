@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
-import { View, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
+import { SafeContainer } from '../components/ui/SafeContainer';
 import { NexguardLoading } from '../components/ui/LoadingSpinner';
 import { NexguardColors } from '../constants/Colors';
 import { useAuth } from '../contexts/AuthContext';
@@ -22,18 +23,15 @@ export default function LoadingScreen() {
   }, [isLoading, isAuthenticated, router]);
 
   return (
-    <View style={styles.container}>
+    <SafeContainer backgroundColor={NexguardColors.secondary}>
       <NexguardLoading
         text="Inicializando aplicativo..."
         fullScreen={true}
       />
-    </View>
+    </SafeContainer>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: NexguardColors.secondary,
-  },
+  // Estilos removidos - SafeContainer gerencia o layout
 });

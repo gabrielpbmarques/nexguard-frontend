@@ -1,18 +1,19 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  FlatList,
-  TouchableOpacity,
-  RefreshControl,
-  Alert as RNAlert,
-} from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { Ionicons } from '@expo/vector-icons';
-import { LoadingSpinner } from '../components/ui/LoadingSpinner';
+import React, { useCallback, useEffect, useState } from 'react';
+import {
+  FlatList,
+  RefreshControl,
+  Alert as RNAlert,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { Button } from '../components/ui/Button';
+import { LoadingSpinner } from '../components/ui/LoadingSpinner';
+import { ScreenContainer } from '../components/ui/ScreenContainer';
 import { NexguardColors } from '../constants/Colors';
 import { useAuth } from '../contexts/AuthContext';
 import { apiService } from '../services/api';
@@ -229,18 +230,20 @@ export default function AlertsScreen() {
 
   if (isLoading) {
     return (
-      <View style={styles.loadingContainer}>
-        <LoadingSpinner
-          size="large"
-          color={NexguardColors.primary}
-          text="Carregando alertas..."
-        />
-      </View>
+      <ScreenContainer showHeader={false}>
+        <View style={styles.loadingContainer}>
+          <LoadingSpinner
+            size="large"
+            color={NexguardColors.primary}
+            text="Carregando alertas..."
+          />
+        </View>
+      </ScreenContainer>
     );
   }
 
   return (
-    <View style={styles.container}>
+    <ScreenContainer showHeader={false}>
       <StatusBar style="light" backgroundColor={NexguardColors.secondary} />
       
       <View style={styles.header}>
@@ -291,15 +294,11 @@ export default function AlertsScreen() {
           <Ionicons name="add" size={24} color={NexguardColors.secondary} />
         </TouchableOpacity>
       </View>
-    </View>
+    </ScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: NexguardColors.gray100,
-  },
   loadingContainer: {
     flex: 1,
     backgroundColor: NexguardColors.secondary,

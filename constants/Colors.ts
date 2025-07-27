@@ -20,6 +20,8 @@ export const NexguardColors = {
   // Neutral Colors
   white: '#FFFFFF',
   black: '#000000',
+  background: '#F8F9FA',
+  text: '#212529',
   gray100: '#F8F9FA',
   gray200: '#E9ECEF',
   gray300: '#DEE2E6',

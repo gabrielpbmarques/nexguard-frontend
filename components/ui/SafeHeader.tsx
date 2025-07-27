@@ -17,6 +17,7 @@ interface SafeHeaderProps {
   rightComponent?: React.ReactNode;
   backgroundColor?: string;
   textColor?: string;
+  style?: any;
 }
 
 export const SafeHeader: React.FC<SafeHeaderProps> = ({
@@ -25,6 +26,7 @@ export const SafeHeader: React.FC<SafeHeaderProps> = ({
   rightComponent,
   backgroundColor = NexguardColors.secondary,
   textColor = NexguardColors.white,
+  style,
 }) => {
   const insets = useSafeAreaInsets();
   
@@ -44,8 +46,9 @@ export const SafeHeader: React.FC<SafeHeaderProps> = ({
       { 
         backgroundColor,
         paddingTop: insets.top + 12, 
-        height: totalHeaderHeight 
-      }
+        minHeight: totalHeaderHeight 
+      },
+      style
     ]}>
       {/* Left Side */}
       <View style={styles.headerSide}>
@@ -82,11 +85,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    zIndex: 1000,
+    // Removido position absolute para que ocupe espaço no layout
   },
   headerSide: {
     width: 60,
