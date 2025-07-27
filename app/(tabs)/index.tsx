@@ -9,6 +9,7 @@ import {
   TouchableOpacity,
   View
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenContainer } from '../../components/ui/ScreenContainer';
 import { NexguardColors } from '../../constants/Colors';
 import { useAuth } from '../../contexts/AuthContext';
@@ -62,6 +63,7 @@ const QuickAction: React.FC<QuickActionProps> = ({
 export default function HomeScreen() {
   const router = useRouter();
   const { user, logout } = useAuth();
+  const insets = useSafeAreaInsets();
   const [currentTime, setCurrentTime] = useState(new Date());
 
   useEffect(() => {
@@ -131,11 +133,11 @@ export default function HomeScreen() {
   ];
 
   return (
-    <ScreenContainer showHeader={false}>
+    <ScreenContainer showHeader={false} excludeTop={true}>
       <StatusBar style="light" backgroundColor={NexguardColors.secondary} />
       
       {/* Header */}
-      <View style={styles.header}>
+      <View style={[styles.header, { paddingTop: insets.top + 16 }]}>
         {/* Header reorganizado com avatar à esquerda e informações do usuário */}
         <View style={styles.headerContent}>
           <TouchableOpacity style={styles.profileButton} onPress={handleProfile}>
@@ -219,7 +221,6 @@ const styles = StyleSheet.create({
   header: {
     backgroundColor: NexguardColors.secondary,
     paddingHorizontal: 24,
-    paddingTop: 60,
     paddingBottom: 20,
   },
   headerContent: {

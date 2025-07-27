@@ -14,7 +14,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { ScreenContainer } from '../components/ui/ScreenContainer';
 import { Button } from '../components/ui/Button';
 import { NexguardColors } from '../constants/Colors';
-import { useLocationTracking } from '../hooks/useLocationTracking';
+import { useLocation } from '../contexts/LocationContext';
 
 export default function LocationSettingsScreen() {
   const router = useRouter();
@@ -28,7 +28,8 @@ export default function LocationSettingsScreen() {
     stopTracking,
     enableBackground,
     requestPermissions,
-  } = useLocationTracking();
+    getCurrentLocation,
+  } = useLocation();
 
   const [isLoading, setIsLoading] = useState(false);
 
@@ -67,24 +68,52 @@ export default function LocationSettingsScreen() {
   const handleEnableBackground = async () => {
     if (backgroundEnabled) {
       Alert.alert(
-        'Localização em Segundo Plano',
-        'A localização em segundo plano já está habilitada.',
+        '✅ Localização em Segundo Plano Ativa',
+        'A localização em segundo plano já está habilitada. Seus tutores podem acompanhar sua localização mesmo quando o app estiver fechado.',
         [{ text: 'OK' }]
       );
       return;
     }
 
     Alert.alert(
-      'Habilitar Localização em Segundo Plano',
-      'Isso permitirá que seus tutores acompanhem sua localização mesmo quando o app estiver fechado. Recomendado para maior segurança.',
+      '🔄 Habilitar Localização em Segundo Plano',
+      'Isso permitirá que seus tutores acompanhem sua localização mesmo quando o app estiver fechado. Recomendado para maior segurança.\n\nSe a permissão for negada, você será direcionado para as configurações do sistema.',
       [
         { text: 'Cancelar', style: 'cancel' },
         { 
-          text: 'Habilitar', 
+          text: 'Continuar', 
           onPress: async () => {
             setIsLoading(true);
             try {
-              await enableBackground();
+              const success = await enableBackground();
+              
+              if (!success) {
+                // Mostrar guia para configurações do sistema
+                setTimeout(() => {
+                  Alert.alert(
+                    '⚙️ Configuração Manual Necessária',
+                    'Para habilitar a localização em segundo plano, você precisa:\n\n1. Ir em Configurações do iPhone\n2. Localizar "Nexguard" na lista de apps\n3. Tocar em "Localização"\n4. Selecionar "Sempre"\n\nIsso garantirá que seus tutores possam te localizar em emergências.',
+                    [
+                      { text: 'Entendi', style: 'cancel' },
+                      {
+                        text: 'Abrir Configurações',
+                        onPress: () => {
+                          // Tentar abrir as configurações do app
+                          import('expo-linking').then(({ default: Linking }) => {
+                            Linking.openSettings().catch(() => {
+                              Alert.alert(
+                                'Erro',
+                                'Não foi possível abrir as configurações automaticamente. Por favor, abra manualmente: Configurações > Nexguard > Localização > Sempre',
+                                [{ text: 'OK' }]
+                              );
+                            });
+                          });
+                        }
+                      }
+                    ]
+                  );
+                }, 500);
+              }
             } finally {
               setIsLoading(false);
             }
@@ -197,7 +226,7 @@ export default function LocationSettingsScreen() {
 
         {/* Information Section */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Informações</Text>
+          <Text style={styles.sectionTitle}>🔒 Privacidade e Segurança</Text>
           
           <View style={styles.infoCard}>
             <View style={styles.infoItem}>
@@ -208,16 +237,44 @@ export default function LocationSettingsScreen() {
             </View>
             
             <View style={styles.infoItem}>
-              <Ionicons name="battery-charging-outline" size={20} color={NexguardColors.primary} />
+              <Ionicons name="lock-closed-outline" size={20} color={NexguardColors.primary} />
               <Text style={styles.infoText}>
-                O monitoramento é otimizado para economizar bateria
+                Dados criptografados e armazenados com segurança
               </Text>
             </View>
             
             <View style={styles.infoItem}>
-              <Ionicons name="time-outline" size={20} color={NexguardColors.primary} />
+              <Ionicons name="eye-off-outline" size={20} color={NexguardColors.primary} />
               <Text style={styles.infoText}>
-                Localização é atualizada a cada 30 segundos quando ativo
+                Você pode desativar o compartilhamento a qualquer momento
+              </Text>
+            </View>
+          </View>
+        </View>
+
+        {/* Technical Info Section */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>⚙️ Informações Técnicas</Text>
+          
+          <View style={styles.infoCard}>
+            <View style={styles.infoItem}>
+              <Ionicons name="battery-charging-outline" size={20} color={NexguardColors.info} />
+              <Text style={styles.infoText}>
+                Monitoramento otimizado para economizar bateria
+              </Text>
+            </View>
+            
+            <View style={styles.infoItem}>
+              <Ionicons name="time-outline" size={20} color={NexguardColors.info} />
+              <Text style={styles.infoText}>
+                Localização atualizada a cada 30 segundos quando ativo
+              </Text>
+            </View>
+            
+            <View style={styles.infoItem}>
+              <Ionicons name="location-outline" size={20} color={NexguardColors.info} />
+              <Text style={styles.infoText}>
+                Precisão de até 10 metros em condições ideais
               </Text>
             </View>
           </View>
@@ -235,13 +292,31 @@ export default function LocationSettingsScreen() {
           )}
           
           <Button
-            title="Testar Localização Atual"
+            title="📍 Testar Localização Atual"
             variant="outline"
             onPress={async () => {
               setIsLoading(true);
               try {
-                // Implementar teste de localização
-                Alert.alert('Teste', 'Funcionalidade em desenvolvimento');
+                const location = await getCurrentLocation();
+                if (location) {
+                  Alert.alert(
+                    '📍 Localização Atual',
+                    `Latitude: ${location.coords.latitude.toFixed(6)}\nLongitude: ${location.coords.longitude.toFixed(6)}\nPrecisão: ${Math.round(location.coords.accuracy)}m\n\nTimestamp: ${new Date(location.timestamp).toLocaleString('pt-BR')}`,
+                    [{ text: 'OK' }]
+                  );
+                } else {
+                  Alert.alert(
+                    '⚠️ Erro',
+                    'Não foi possível obter a localização atual. Verifique se as permissões estão habilitadas.',
+                    [{ text: 'OK' }]
+                  );
+                }
+              } catch (error) {
+                Alert.alert(
+                  '⚠️ Erro',
+                  'Falha ao obter localização: ' + (error instanceof Error ? error.message : 'Erro desconhecido'),
+                  [{ text: 'OK' }]
+                );
               } finally {
                 setIsLoading(false);
               }

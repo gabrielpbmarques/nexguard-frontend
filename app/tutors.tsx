@@ -1,13 +1,17 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
+  ActivityIndicator,
   Alert,
+  KeyboardAvoidingView,
+  Platform,
   RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -22,8 +26,6 @@ import {
   AddTutorDto,
   PendingInvite,
   ReceivedInvite,
-  RemoveTutorDto,
-  RespondTutorInviteDto,
   TutorsResponse,
   TutorSummary
 } from '../types/api';
@@ -37,6 +39,12 @@ export default function TutorsScreen() {
   const [newTutorEmail, setNewTutorEmail] = useState('');
   const [newTutorMessage, setNewTutorMessage] = useState('');
   const [isAddingTutor, setIsAddingTutor] = useState(false);
+  const [respondingInviteId, setRespondingInviteId] = useState<string | null>(null);
+  const [removingTutorId, setRemovingTutorId] = useState<string | null>(null);
+  
+  // Refs para navegação entre campos
+  const emailInputRef = useRef<TextInput>(null);
+  const messageInputRef = useRef<TextInput>(null);
 
   useEffect(() => {
     loadTutors();
@@ -60,9 +68,14 @@ export default function TutorsScreen() {
     loadTutors();
   };
 
+  const refreshListWithFeedback = async () => {
+    setIsRefreshing(true);
+    await loadTutors();
+  };
+
   const handleAddTutor = async () => {
     if (!newTutorEmail.trim()) {
-      Alert.alert('Erro', 'Por favor, insira o email do tutor');
+      Alert.alert('Atenção', 'Digite o email do tutor');
       return;
     }
 
@@ -75,13 +88,19 @@ export default function TutorsScreen() {
 
       const response = await apiService.addTutor(tutorData);
       
-      if (response.status === 200) {
+      if (response.status === 201) {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-        Alert.alert('Sucesso', response.message || 'Convite enviado com sucesso!');
+        
+        // Limpar formulário e fechar
         setNewTutorEmail('');
         setNewTutorMessage('');
         setShowAddForm(false);
-        loadTutors(); // Recarregar lista
+        
+        // Recarregar lista imediatamente com feedback visual
+        await refreshListWithFeedback();
+        
+        // Mostrar feedback de sucesso após atualizar
+        Alert.alert('✅ Sucesso', 'Convite enviado! A lista de tutores foi atualizada.');
       } else {
         Alert.alert('Erro', response.message || 'Erro ao enviar convite');
       }
@@ -93,35 +112,37 @@ export default function TutorsScreen() {
     }
   };
 
-  const handleRespondToInvite = async (senderId: string, action: 'accept' | 'reject') => {
+  const handleRespondToInvite = async (inviteId: string, action: 'accept' | 'reject') => {
     try {
-      const inviteData: RespondTutorInviteDto = {
-        senderId,
-        action,
-      };
-
-      const response = await apiService.respondToTutorInvite(inviteData);
+      setRespondingInviteId(inviteId);
+      
+      const response = await apiService.respondToTutorInvite({ senderId: inviteId, action });
       
       if (response.status === 200) {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-        Alert.alert(
-          'Sucesso', 
-          action === 'accept' ? 'Convite aceito!' : 'Convite rejeitado!'
-        );
-        loadTutors(); // Recarregar lista
+        
+        // Recarregar lista imediatamente com feedback visual
+        await refreshListWithFeedback();
+        
+        // Mostrar feedback de sucesso após atualizar
+        const actionText = action === 'accept' ? 'aceito' : 'rejeitado';
+        const emoji = action === 'accept' ? '✅' : '❌';
+        Alert.alert(`${emoji} Sucesso`, `Convite ${actionText}! A lista foi atualizada.`);
       } else {
         Alert.alert('Erro', response.message || 'Erro ao responder convite');
       }
-    } catch (error: any) {
-      console.error('Error responding to invite:', error);
-      Alert.alert('Erro', error.message || 'Erro ao responder convite');
+    } catch (error) {
+      console.error('Erro ao responder convite:', error);
+      Alert.alert('Erro', 'Erro ao responder convite');
+    } finally {
+      setRespondingInviteId(null);
     }
   };
 
   const handleRemoveTutor = async (tutorId: string, tutorName: string) => {
     Alert.alert(
-      'Remover Tutor',
-      `Tem certeza que deseja remover ${tutorName} como tutor?`,
+      'Confirmar Remoção',
+      `Deseja realmente remover ${tutorName} da sua lista de tutores?`,
       [
         { text: 'Cancelar', style: 'cancel' },
         {
@@ -129,25 +150,34 @@ export default function TutorsScreen() {
           style: 'destructive',
           onPress: async () => {
             try {
-              const tutorData: RemoveTutorDto = { tutorId };
-              const response = await apiService.removeTutor(tutorData);
+              setRemovingTutorId(tutorId);
+              
+              const response = await apiService.removeTutor({ tutorId });
               
               if (response.status === 200) {
                 Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-                Alert.alert('Sucesso', 'Tutor removido com sucesso!');
-                loadTutors(); // Recarregar lista
+                
+                // Recarregar lista imediatamente com feedback visual
+                await refreshListWithFeedback();
+                
+                // Mostrar feedback de sucesso após atualizar
+                Alert.alert('🗑️ Sucesso', `${tutorName} foi removido da sua lista de tutores.`);
               } else {
                 Alert.alert('Erro', response.message || 'Erro ao remover tutor');
               }
-            } catch (error: any) {
-              console.error('Error removing tutor:', error);
-              Alert.alert('Erro', error.message || 'Erro ao remover tutor');
+            } catch (error) {
+              console.error('Erro ao remover tutor:', error);
+              Alert.alert('Erro', 'Erro ao remover tutor');
+            } finally {
+              setRemovingTutorId(null);
             }
-          },
-        },
+          }
+        }
       ]
     );
   };
+
+
 
   const renderTutorCard = (tutor: TutorSummary) => (
     <View key={tutor.id} style={styles.card}>
@@ -165,10 +195,15 @@ export default function TutorsScreen() {
           </Text>
         </View>
         <TouchableOpacity
-          style={styles.removeButton}
+          style={[styles.removeButton, removingTutorId === tutor.tutor.id && styles.buttonDisabled]}
           onPress={() => handleRemoveTutor(tutor.tutor.id, tutor.tutor.name)}
+          disabled={removingTutorId === tutor.tutor.id}
         >
-          <Ionicons name="trash-outline" size={20} color={NexguardColors.error} />
+          {removingTutorId === tutor.tutor.id ? (
+            <ActivityIndicator size="small" color={NexguardColors.error} />
+          ) : (
+            <Ionicons name="trash-outline" size={20} color={NexguardColors.error} />
+          )}
         </TouchableOpacity>
       </View>
     </View>
@@ -178,17 +213,14 @@ export default function TutorsScreen() {
     <View key={invite.id} style={[styles.card, styles.pendingCard]}>
       <View style={styles.cardHeader}>
         <View style={[styles.avatarContainer, styles.pendingAvatar]}>
-          <Text style={styles.avatarText}>
-            {invite.tutor.name.charAt(0).toUpperCase()}
-          </Text>
+          <Ionicons name="time-outline" size={20} color={NexguardColors.warning} />
         </View>
         <View style={styles.tutorInfo}>
-          <Text style={styles.tutorName}>{invite.tutor.name}</Text>
-          <Text style={styles.tutorEmail}>{invite.tutor.email}</Text>
+          <Text style={styles.tutorName}>{invite.tutor.email}</Text>
           <Text style={styles.pendingText}>Convite pendente</Text>
-        </View>
-        <View style={styles.pendingIcon}>
-          <Ionicons name="time-outline" size={20} color={NexguardColors.warning} />
+          <Text style={styles.addedDate}>
+            Enviado em {new Date(invite.sentAt).toLocaleDateString('pt-BR')}
+          </Text>
         </View>
       </View>
     </View>
@@ -197,7 +229,7 @@ export default function TutorsScreen() {
   const renderReceivedInvite = (invite: ReceivedInvite) => (
     <View key={invite.id} style={[styles.card, styles.receivedCard]}>
       <View style={styles.cardHeader}>
-        <View style={[styles.avatarContainer, styles.receivedAvatar]}>
+        <View style={styles.avatarContainer}>
           <Text style={styles.avatarText}>
             {invite.user.name.charAt(0).toUpperCase()}
           </Text>
@@ -205,23 +237,42 @@ export default function TutorsScreen() {
         <View style={styles.tutorInfo}>
           <Text style={styles.tutorName}>{invite.user.name}</Text>
           <Text style={styles.tutorEmail}>{invite.user.email}</Text>
-          <Text style={styles.inviteMessage}>
-            Quer que você seja tutor{invite.message ? `: "${invite.message}"` : ''}
-          </Text>
+          <Text style={styles.receivedText}>Quer você como tutor</Text>
+          {invite.message && (
+            <Text style={styles.messageText}>"{invite.message}"</Text>
+          )}
         </View>
       </View>
       <View style={styles.inviteActions}>
         <TouchableOpacity
-          style={[styles.actionButton, styles.rejectButton]}
+          style={[
+            styles.actionButton, 
+            styles.rejectButton,
+            respondingInviteId === invite.user.id && styles.buttonDisabled
+          ]}
           onPress={() => handleRespondToInvite(invite.user.id, 'reject')}
+          disabled={respondingInviteId === invite.user.id}
         >
-          <Text style={styles.rejectButtonText}>Rejeitar</Text>
+          {respondingInviteId === invite.user.id ? (
+            <ActivityIndicator size="small" color={NexguardColors.gray700} />
+          ) : (
+            <Text style={styles.rejectButtonText}>Rejeitar</Text>
+          )}
         </TouchableOpacity>
         <TouchableOpacity
-          style={[styles.actionButton, styles.acceptButton]}
+          style={[
+            styles.actionButton, 
+            styles.acceptButton,
+            respondingInviteId === invite.user.id && styles.buttonDisabled
+          ]}
           onPress={() => handleRespondToInvite(invite.user.id, 'accept')}
+          disabled={respondingInviteId === invite.user.id}
         >
-          <Text style={styles.acceptButtonText}>Aceitar</Text>
+          {respondingInviteId === invite.user.id ? (
+            <ActivityIndicator size="small" color={NexguardColors.white} />
+          ) : (
+            <Text style={styles.acceptButtonText}>Aceitar</Text>
+          )}
         </TouchableOpacity>
       </View>
     </View>
@@ -237,144 +288,172 @@ export default function TutorsScreen() {
 
   return (
     <ScreenContainer title="Tutores" onBackPress={() => router.back()}>
-      
-      <ScrollView
-        style={styles.content}
-        refreshControl={
-          <RefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} />
-        }
+      <KeyboardAvoidingView 
+        style={styles.container}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0}
       >
-        {/* Summary */}
-        {tutorsData && (
-          <View style={styles.summaryCard}>
-            <Text style={styles.summaryTitle}>Resumo</Text>
-            <View style={styles.summaryRow}>
-              <Text style={styles.summaryText}>
-                {tutorsData.summary.totalTutors} tutores ativos
-              </Text>
-              <Text style={styles.summaryText}>
-                {tutorsData.summary.pendingInvitesSent} convites enviados
-              </Text>
-              <Text style={styles.summaryText}>
-                {tutorsData.summary.pendingInvitesReceived} convites recebidos
-              </Text>
-            </View>
-          </View>
-        )}
-
-        {/* Add Tutor Form */}
-        {showAddForm && (
-          <View style={styles.addForm}>
-            <Text style={styles.sectionTitle}>Adicionar Tutor</Text>
-            <Input
-              label="Email do Tutor"
-              value={newTutorEmail}
-              onChangeText={setNewTutorEmail}
-              placeholder="exemplo@email.com"
-              keyboardType="email-address"
-              autoCapitalize="none"
-            />
-            <Input
-              label="Mensagem (opcional)"
-              value={newTutorMessage}
-              onChangeText={setNewTutorMessage}
-              placeholder="Gostaria que você fosse meu tutor..."
-              multiline
-              numberOfLines={3}
-            />
-            <View style={styles.formActions}>
-              <Button
-                title="Cancelar"
-                onPress={() => setShowAddForm(false)}
-                variant="outline"
-                style={styles.cancelButton}
-              />
-              <Button
-                title="Enviar Convite"
-                onPress={handleAddTutor}
-                loading={isAddingTutor}
-                style={styles.sendButton}
-              />
-            </View>
-          </View>
-        )}
-
-        {/* Received Invites */}
-        {tutorsData?.receivedInvites && tutorsData.receivedInvites.length > 0 && (
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Convites Recebidos</Text>
-            {tutorsData.receivedInvites.map(renderReceivedInvite)}
-          </View>
-        )}
-
-        {/* Active Tutors */}
-        {tutorsData?.tutors && tutorsData.tutors.length > 0 && (
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Meus Tutores</Text>
-            {tutorsData.tutors.map(renderTutorCard)}
-          </View>
-        )}
-
-        {/* Pending Invites */}
-        {tutorsData?.pendingInvites && tutorsData.pendingInvites.length > 0 && (
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Convites Enviados</Text>
-            {tutorsData.pendingInvites.map(renderPendingInvite)}
-          </View>
-        )}
-
-        {/* Empty State */}
-        {tutorsData && 
-         tutorsData.tutors.length === 0 && 
-         tutorsData.pendingInvites.length === 0 && 
-         tutorsData.receivedInvites.length === 0 && 
-         !showAddForm && (
-          <View style={styles.emptyState}>
-            <View style={styles.emptyIconContainer}>
-              <Ionicons name="people-outline" size={64} color={NexguardColors.gray400} />
-            </View>
-            <Text style={styles.emptyTitle}>Nenhum tutor cadastrado</Text>
-            <Text style={styles.emptyDescription}>
-              Tutores recebem notificações quando você cria alertas de segurança. Isso ajuda a manter seus entes queridos informados sobre sua situação.
-            </Text>
-            <Button
-              title="Adicionar Primeiro Tutor"
-              onPress={() => setShowAddForm(true)}
-              style={styles.emptyStateButton}
-            />
-            <TouchableOpacity 
-              style={styles.emptyStateSecondaryButton}
-              onPress={() => {
-                Alert.alert(
-                  'Como funciona?',
-                  'Tutores são pessoas de confiança que recebem notificações automáticas quando você cria um alerta. Eles podem acompanhar sua localização e status de segurança em tempo real.',
-                  [{ text: 'Entendi', style: 'default' }]
-                );
-              }}
-            >
-              <Text style={styles.emptyStateSecondaryText}>Como funciona?</Text>
-            </TouchableOpacity>
-          </View>
-        )}
-      </ScrollView>
-
-      {/* Floating Action Button */}
-      {!showAddForm && (
-        <TouchableOpacity
-          style={styles.fab}
-          onPress={() => setShowAddForm(true)}
+        <ScrollView
+          style={styles.content}
+          contentContainerStyle={styles.contentContainer}
+          keyboardShouldPersistTaps="handled"
+          refreshControl={
+            <RefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} />
+          }
         >
-          <Ionicons name="add" size={24} color={NexguardColors.white} />
-        </TouchableOpacity>
-      )}
+          {/* Summary */}
+          {tutorsData && (
+            <View style={styles.summaryCard}>
+              <Text style={styles.summaryTitle}>Resumo</Text>
+              <View style={styles.summaryRow}>
+                <View style={styles.summaryItem}>
+                  <Text style={styles.summaryNumber}>{tutorsData.summary.totalTutors}</Text>
+                  <Text style={styles.summaryLabel}>Tutores Ativos</Text>
+                </View>
+                <View style={styles.summaryItem}>
+                  <Text style={[styles.summaryNumber, { color: NexguardColors.warning }]}>
+                    {tutorsData.summary.pendingInvitesSent}
+                  </Text>
+                  <Text style={styles.summaryLabel}>Convites Enviados</Text>
+                </View>
+                <View style={styles.summaryItem}>
+                  <Text style={[styles.summaryNumber, { color: NexguardColors.info }]}>
+                    {tutorsData.summary.pendingInvitesReceived}
+                  </Text>
+                  <Text style={styles.summaryLabel}>Convites Recebidos</Text>
+                </View>
+              </View>
+            </View>
+          )}
+
+          {/* Add Tutor Form */}
+          {showAddForm && (
+            <View style={styles.addForm}>
+              <Text style={styles.sectionTitle}>Adicionar Tutor</Text>
+              <Input
+                ref={emailInputRef}
+                label="Email do Tutor"
+                value={newTutorEmail}
+                onChangeText={setNewTutorEmail}
+                placeholder="exemplo@email.com"
+                keyboardType="email-address"
+                autoCapitalize="none"
+                returnKeyType="next"
+                onSubmitEditing={() => messageInputRef.current?.focus()}
+                blurOnSubmit={false}
+              />
+              <Input
+                ref={messageInputRef}
+                label="Mensagem (opcional)"
+                value={newTutorMessage}
+                onChangeText={setNewTutorMessage}
+                placeholder="Gostaria que você fosse meu tutor..."
+                multiline
+                numberOfLines={3}
+                returnKeyType="done"
+                onSubmitEditing={handleAddTutor}
+              />
+              <View style={styles.formActions}>
+                <Button
+                  title="Cancelar"
+                  onPress={() => setShowAddForm(false)}
+                  variant="outline"
+                  style={styles.cancelButton}
+                />
+                <Button
+                  title="Enviar Convite"
+                  onPress={handleAddTutor}
+                  loading={isAddingTutor}
+                  style={styles.sendButton}
+                />
+              </View>
+            </View>
+          )}
+
+          {/* Tutors List */}
+          {tutorsData?.tutors && tutorsData.tutors.length > 0 && (
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle}>Meus Tutores</Text>
+              {tutorsData.tutors.map(renderTutorCard)}
+            </View>
+          )}
+
+          {/* Pending Invites */}
+          {tutorsData?.pendingInvites && tutorsData.pendingInvites.length > 0 && (
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle}>Convites Enviados</Text>
+              {tutorsData.pendingInvites.map(renderPendingInvite)}
+            </View>
+          )}
+
+          {/* Received Invites */}
+          {tutorsData?.receivedInvites && tutorsData.receivedInvites.length > 0 && (
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle}>Convites Recebidos</Text>
+              {tutorsData.receivedInvites.map(renderReceivedInvite)}
+            </View>
+          )}
+
+          {/* Empty State */}
+          {tutorsData && 
+           tutorsData.tutors.length === 0 && 
+           tutorsData.pendingInvites.length === 0 && 
+           tutorsData.receivedInvites.length === 0 && (
+            <View style={styles.emptyState}>
+              <View style={styles.emptyIconContainer}>
+                <Ionicons name="people-outline" size={64} color={NexguardColors.gray400} />
+              </View>
+              <Text style={styles.emptyTitle}>Nenhum tutor ainda</Text>
+              <Text style={styles.emptyDescription}>
+                Tutores são pessoas de confiança que recebem notificações quando você cria alertas. 
+                Adicione familiares, amigos ou colegas como tutores para maior segurança.
+              </Text>
+              <TouchableOpacity 
+                style={styles.emptyStateButton}
+                onPress={() => setShowAddForm(true)}
+              >
+                <Text style={styles.emptyStateButtonText}>Adicionar Primeiro Tutor</Text>
+              </TouchableOpacity>
+              <TouchableOpacity 
+                style={styles.emptyStateSecondaryButton}
+                onPress={() => {
+                  Alert.alert(
+                    'Como funciona?',
+                    'Tutores são pessoas de confiança que recebem notificações automáticas quando você cria um alerta. Eles podem acompanhar sua localização e status de segurança em tempo real.',
+                    [{ text: 'Entendi', style: 'default' }]
+                  );
+                }}
+              >
+                <Text style={styles.emptyStateSecondaryText}>Como funciona?</Text>
+              </TouchableOpacity>
+            </View>
+          )}
+        </ScrollView>
+
+        {/* Floating Action Button */}
+        {!showAddForm && (
+          <TouchableOpacity
+            style={styles.fab}
+            onPress={() => setShowAddForm(true)}
+          >
+            <Ionicons name="add" size={24} color={NexguardColors.white} />
+          </TouchableOpacity>
+        )}
+      </KeyboardAvoidingView>
     </ScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
   content: {
     flex: 1,
     padding: 16,
+  },
+  contentContainer: {
+    paddingBottom: 100, // Espaço para o FAB
   },
   summaryCard: {
     backgroundColor: NexguardColors.white,
@@ -395,13 +474,21 @@ const styles = StyleSheet.create({
   },
   summaryRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    justifyContent: 'space-around',
   },
-  summaryText: {
-    fontSize: 14,
+  summaryItem: {
+    alignItems: 'center',
+  },
+  summaryNumber: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: NexguardColors.primary,
+  },
+  summaryLabel: {
+    fontSize: 12,
     color: NexguardColors.gray600,
+    marginTop: 4,
     textAlign: 'center',
-    flex: 1,
   },
   section: {
     marginBottom: 24,
@@ -411,6 +498,28 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: NexguardColors.text,
     marginBottom: 16,
+  },
+  addForm: {
+    backgroundColor: NexguardColors.white,
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 16,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  formActions: {
+    flexDirection: 'row',
+    gap: 12,
+    marginTop: 16,
+  },
+  cancelButton: {
+    flex: 1,
+  },
+  sendButton: {
+    flex: 1,
   },
   card: {
     backgroundColor: NexguardColors.white,
@@ -445,10 +554,7 @@ const styles = StyleSheet.create({
     marginRight: 12,
   },
   pendingAvatar: {
-    backgroundColor: NexguardColors.warning,
-  },
-  receivedAvatar: {
-    backgroundColor: NexguardColors.info,
+    backgroundColor: NexguardColors.warning + '20',
   },
   avatarText: {
     fontSize: 18,
@@ -474,36 +580,40 @@ const styles = StyleSheet.create({
     color: NexguardColors.gray500,
   },
   pendingText: {
-    fontSize: 12,
+    fontSize: 14,
     color: NexguardColors.warning,
     fontWeight: '600',
+    marginBottom: 4,
   },
-  inviteMessage: {
+  receivedText: {
+    fontSize: 14,
+    color: NexguardColors.primary,
+    fontWeight: '600',
+    marginBottom: 4,
+  },
+  messageText: {
     fontSize: 12,
     color: NexguardColors.gray600,
     fontStyle: 'italic',
+    marginTop: 4,
   },
   removeButton: {
     padding: 8,
   },
-  pendingIcon: {
-    padding: 8,
-  },
   inviteActions: {
     flexDirection: 'row',
-    justifyContent: 'flex-end',
-    marginTop: 12,
     gap: 8,
+    marginTop: 12,
   },
   actionButton: {
-    paddingHorizontal: 16,
+    flex: 1,
     paddingVertical: 8,
+    paddingHorizontal: 16,
     borderRadius: 8,
-    minWidth: 80,
     alignItems: 'center',
   },
   acceptButton: {
-    backgroundColor: NexguardColors.primary,
+    backgroundColor: NexguardColors.success,
   },
   rejectButton: {
     backgroundColor: NexguardColors.gray200,
@@ -518,33 +628,19 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     fontSize: 14,
   },
-  addForm: {
-    backgroundColor: NexguardColors.white,
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 16,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  formActions: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginTop: 16,
-    gap: 12,
-  },
-  cancelButton: {
-    flex: 1,
-  },
-  sendButton: {
-    flex: 1,
-  },
   emptyState: {
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 48,
+  },
+  emptyIconContainer: {
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    backgroundColor: NexguardColors.gray100,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 16,
   },
   emptyTitle: {
     fontSize: 18,
@@ -561,33 +657,34 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     marginBottom: 24,
   },
-  emptyIconContainer: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
-    backgroundColor: NexguardColors.gray100,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 16,
-  },
   emptyStateButton: {
-    marginTop: 16,
+    backgroundColor: NexguardColors.primary,
+    paddingVertical: 12,
+    paddingHorizontal: 24,
+    borderRadius: 8,
     marginBottom: 12,
-    paddingHorizontal: 32,
+  },
+  emptyStateButtonText: {
+    color: NexguardColors.white,
+    fontWeight: '600',
+    fontSize: 16,
   },
   emptyStateSecondaryButton: {
     paddingVertical: 8,
     paddingHorizontal: 16,
   },
   emptyStateSecondaryText: {
-    fontSize: 14,
     color: NexguardColors.primary,
+    fontSize: 14,
     textDecorationLine: 'underline',
+  },
+  buttonDisabled: {
+    opacity: 0.5,
   },
   fab: {
     position: 'absolute',
-    bottom: 24,
-    right: 24,
+    bottom: 20,
+    right: 20,
     width: 56,
     height: 56,
     borderRadius: 28,

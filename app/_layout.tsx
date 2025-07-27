@@ -7,6 +7,7 @@ import 'react-native-reanimated';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { NexguardColors } from '../constants/Colors';
 import { AuthProvider } from '../contexts/AuthContext';
+import { LocationProvider } from '../contexts/LocationContext';
 
 // Custom theme based on Nexguard colors
 const NexguardTheme = {
@@ -48,61 +49,76 @@ export default function RootLayout() {
 
   return (
     <AuthProvider>
-      <ThemeProvider value={colorScheme === 'dark' ? NexguardDarkTheme : NexguardTheme}>
-        <Stack>
-        <Stack.Screen 
-          name="index" 
-          options={{ 
-            headerShown: false,
-            gestureEnabled: false,
-          }} 
-        />
-        <Stack.Screen 
-          name="loading" 
-          options={{ 
-            headerShown: false,
-            gestureEnabled: false,
-          }} 
-        />
-        <Stack.Screen 
-          name="login" 
-          options={{ 
-            headerShown: false,
-            gestureEnabled: false,
-          }} 
-        />
-        <Stack.Screen 
-          name="register" 
-          options={{ 
-            headerShown: false,
-            presentation: 'modal',
-          }} 
-        />
-        <Stack.Screen 
-          name="(tabs)" 
-          options={{ 
-            headerShown: false,
-            gestureEnabled: false,
-          }} 
-        />
-        <Stack.Screen 
-          name="alerts" 
-          options={{ 
-            headerShown: false,
-            presentation: 'card',
-          }} 
-        />
-        <Stack.Screen 
-          name="create-alert" 
-          options={{ 
-            headerShown: false,
-            presentation: 'modal',
-          }} 
-        />
-          <Stack.Screen name="+not-found" />
-        </Stack>
-        <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
-      </ThemeProvider>
+      <LocationProvider>
+        <ThemeProvider value={colorScheme === 'dark' ? NexguardDarkTheme : NexguardTheme}>
+          <Stack>
+            <Stack.Screen 
+              name="index" 
+              options={{ 
+                headerShown: false,
+                gestureEnabled: false,
+              }} 
+            />
+            <Stack.Screen 
+              name="loading" 
+              options={{ 
+                headerShown: false,
+                gestureEnabled: false,
+              }} 
+            />
+            <Stack.Screen 
+              name="login" 
+              options={{ 
+                headerShown: false,
+                gestureEnabled: false,
+              }} 
+            />
+            <Stack.Screen 
+              name="register" 
+              options={{ 
+                headerShown: false,
+                presentation: 'modal',
+              }} 
+            />
+            <Stack.Screen 
+              name="(tabs)" 
+              options={{ 
+                headerShown: false,
+              }} 
+            />
+            <Stack.Screen 
+              name="profile" 
+              options={{ 
+                headerShown: false,
+                presentation: 'card',
+              }} 
+            />
+            <Stack.Screen 
+              name="location-settings" 
+              options={{ 
+                headerShown: false,
+                presentation: 'card',
+              }} 
+            />
+            <Stack.Screen 
+              name="alerts" 
+              options={{ 
+                headerShown: false,
+                presentation: 'card',
+              }} 
+            />
+            <Stack.Screen 
+              name="create-alert" 
+              options={{ 
+                headerShown: false,
+                presentation: 'modal',
+              }} 
+            />
+            <Stack.Screen name="+not-found" />
+          </Stack>
+          <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
+        </ThemeProvider>
+      </LocationProvider>
     </AuthProvider>
   );
 }

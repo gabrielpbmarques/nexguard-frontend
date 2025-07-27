@@ -13,6 +13,7 @@ interface ScreenContainerProps {
   contentStyle?: ViewStyle;
   backgroundColor?: string;
   headerBackgroundColor?: string;
+  excludeTop?: boolean;
 }
 
 export function ScreenContainer({
@@ -24,9 +25,10 @@ export function ScreenContainer({
   contentStyle,
   backgroundColor = NexguardColors.background,
   headerBackgroundColor,
+  excludeTop,
 }: ScreenContainerProps) {
   return (
-    <SafeContainer backgroundColor={backgroundColor} excludeTop={showHeader && !!title}>
+    <SafeContainer backgroundColor={backgroundColor} excludeTop={excludeTop ?? (showHeader && !!title)}>
       {showHeader && title && (
         <SafeHeader
           title={title}
