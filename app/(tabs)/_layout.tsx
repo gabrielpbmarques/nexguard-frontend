@@ -1,14 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
+import * as Haptics from 'expo-haptics';
 import { Tabs } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
 import { Alert, Animated, Linking, Platform, Text, TouchableOpacity, View } from 'react-native';
-import * as Haptics from 'expo-haptics';
 import Svg, { Circle } from 'react-native-svg';
 
 import { HapticTab } from '@/components/HapticTab';
 import TabBarBackground from '@/components/ui/TabBarBackground';
 import { NexguardColors } from '@/constants/Colors';
-import { useColorScheme } from '@/hooks/useColorScheme';
 
 // Sistema de charge do botão de emergência
 const useEmergencyCharge = () => {
@@ -135,15 +134,13 @@ const useEmergencyCharge = () => {
   
   return {
     chargeLevel,
-    isCharging,
-    chargeAnimation,
     handleCharge,
     chargeProgress: chargeLevel / MAX_CHARGE,
   };
 };
 
 const EmergencyButton = () => {
-  const { chargeLevel, isCharging, chargeAnimation, handleCharge, chargeProgress } = useEmergencyCharge();
+  const { chargeLevel, handleCharge, chargeProgress } = useEmergencyCharge();
   
   return (
     <View style={{ alignItems: 'center', justifyContent: 'center' }}>
@@ -216,8 +213,6 @@ const EmergencyButton = () => {
 };
 
 export default function TabLayout() {
-  const colorScheme = useColorScheme();
-
   return (
     <Tabs
       screenOptions={{
@@ -237,7 +232,7 @@ export default function TabLayout() {
           },
           default: {
             height: 90,
-            backgroundColor: NexguardColors.white,
+            backgroundColor: 'transparent',
             borderTopWidth: 1,
             borderTopColor: NexguardColors.gray200,
             elevation: 8,
