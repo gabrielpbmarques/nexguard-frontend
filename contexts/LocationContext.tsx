@@ -106,13 +106,33 @@ export function LocationProvider({ children }: LocationProviderProps) {
   };
 
   const handleAppBecameActive = async () => {
-    // Verificar se o tracking ainda está ativo
-    const isServiceTracking = locationService.isLocationMonitoring();
-    
-    if (state.isTracking && !isServiceTracking) {
-      // Reativar tracking se necessário
-      console.log('🔄 Reativando monitoramento após retorno do app');
-      await startTrackingInternal();
+    try {
+      // Verificar status completo do serviço
+      const serviceStatus = await locationService.getServiceStatus();
+      console.log('🔍 Status do serviço ao voltar para primeiro plano:', serviceStatus);
+      
+      // Se o tracking deveria estar ativo mas não está
+      if (state.isTracking && !serviceStatus.isMonitoring) {
+        console.log('🔄 Reativando monitoramento após retorno do app');
+        await startTrackingInternal();
+      }
+      
+      // Se o background deveria estar ativo mas não está
+      if (state.backgroundEnabled && !serviceStatus.backgroundActive) {
+        console.log('🔄 Reativando background location após retorno do app');
+        await locationService.restartBackgroundLocation();
+      }
+      
+      // Atualizar estado baseado no status real
+      setState(prev => ({
+        ...prev,
+        isTracking: serviceStatus.isMonitoring,
+        backgroundEnabled: serviceStatus.backgroundActive,
+        hasPermission: serviceStatus.hasPermissions,
+        lastUpdate: new Date(),
+      }));
+    } catch (error) {
+      console.error('❌ Erro ao verificar status após retorno do app:', error);
     }
   };
 

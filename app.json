@@ -36,7 +36,11 @@
       "package": "com.gabriel.butkus.nexguard",
       "permissions": [
         "ACCESS_COARSE_LOCATION",
-        "ACCESS_FINE_LOCATION"
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_BACKGROUND_LOCATION",
+        "FOREGROUND_SERVICE",
+        "FOREGROUND_SERVICE_LOCATION",
+        "WAKE_LOCK"
       ],
       "config": {
         "googleMaps": {
@@ -51,6 +55,20 @@
     },
     "plugins": [
       "expo-router",
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "Este app precisa acessar sua localização continuamente para monitoramento de segurança e alertas de emergência.",
+          "locationAlwaysPermission": "Este app precisa acessar sua localização em segundo plano para monitoramento contínuo de segurança.",
+          "locationWhenInUsePermission": "Este app precisa acessar sua localização para mostrar alertas próximos.",
+          "isIosBackgroundLocationEnabled": true,
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true
+        }
+      ],
+      [
+        "expo-task-manager"
+      ],
       [
         "expo-splash-screen",
         {

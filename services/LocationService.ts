@@ -5,11 +5,51 @@
 
 import * as Location from 'expo-location';
 import * as TaskManager from 'expo-task-manager';
+import { Platform } from 'react-native';
 import { apiService } from './api';
 import { UpdateUserLocationDto } from '../types/api';
 
 const LOCATION_TASK_NAME = 'background-location-task';
 const LOCATION_UPDATE_INTERVAL = 30000; // 30 segundos
+
+// Definir a tarefa de background antes de qualquer outra coisa
+TaskManager.defineTask(LOCATION_TASK_NAME, async ({ data, error }: { data?: any; error?: any }) => {
+  if (error) {
+    console.error('❌ Erro na tarefa de localização em segundo plano:', error);
+    return;
+  }
+  
+  if (data) {
+    const { locations } = data;
+    if (locations && locations.length > 0) {
+      const location = locations[0];
+      console.log('📍 Background location update:', location.coords.latitude, location.coords.longitude);
+      
+      // Verificar se o usuário está autenticado
+      if (!apiService.isAuthenticated()) {
+        console.log('🔒 Usuário não autenticado - pulando atualização de localização em background');
+        return;
+      }
+      
+      try {
+        const locationData: UpdateUserLocationDto = {
+          latitude: location.coords.latitude,
+          longitude: location.coords.longitude,
+          accuracy: location.coords.accuracy || 0,
+          altitude: location.coords.altitude || 0,
+          altitudeAccuracy: location.coords.altitudeAccuracy || 0,
+          heading: location.coords.heading || 0,
+          speed: location.coords.speed || 0,
+        };
+        
+        await apiService.updateUserLocation(locationData);
+        console.log('✅ Localização atualizada em background');
+      } catch (error) {
+        console.error('❌ Erro ao atualizar localização em background:', error);
+      }
+    }
+  }
+});
 
 interface LocationServiceConfig {
   enableBackgroundUpdates: boolean;
@@ -94,17 +134,36 @@ class LocationService {
    * Para o monitoramento de localização
    */
   async stopLocationMonitoring(): Promise<void> {
-    if (this.watchSubscription) {
-      this.watchSubscription.remove();
-      this.watchSubscription = null;
-    }
+    try {
+      // Parar monitoramento em primeiro plano
+      if (this.watchSubscription) {
+        this.watchSubscription.remove();
+        this.watchSubscription = null;
+        console.log('⏹️ Monitoramento em primeiro plano parado');
+      }
 
-    if (this.config.enableBackgroundUpdates) {
-      await Location.stopLocationUpdatesAsync(LOCATION_TASK_NAME);
-    }
+      // Parar monitoramento em segundo plano
+      if (this.config.enableBackgroundUpdates) {
+        const isTaskRunning = await Location.hasStartedLocationUpdatesAsync(LOCATION_TASK_NAME);
+        if (isTaskRunning) {
+          await Location.stopLocationUpdatesAsync(LOCATION_TASK_NAME);
+          console.log('⏹️ Monitoramento em segundo plano parado');
+        }
+        this.config.enableBackgroundUpdates = false;
+      }
 
-    this.isMonitoring = false;
-    console.log('⏹️ Monitoramento de localização parado');
+      this.isMonitoring = false;
+      console.log('✅ Monitoramento de localização completamente parado');
+    } catch (error) {
+      console.error('❌ Erro ao parar monitoramento:', error);
+      // Forçar parada mesmo com erro
+      this.isMonitoring = false;
+      this.config.enableBackgroundUpdates = false;
+      if (this.watchSubscription) {
+        this.watchSubscription.remove();
+        this.watchSubscription = null;
+      }
+    }
   }
 
   /**
@@ -112,39 +171,46 @@ class LocationService {
    */
   async enableBackgroundLocation(): Promise<boolean> {
     try {
+      // Verificar se já está habilitado
+      if (this.config.enableBackgroundUpdates) {
+        console.log('🔄 Monitoramento em segundo plano já está ativo');
+        return true;
+      }
+
       const { status } = await Location.requestBackgroundPermissionsAsync();
       if (status !== 'granted') {
-        console.warn('Permissão de localização em segundo plano negada');
+        console.warn('❌ Permissão de localização em segundo plano negada');
         return false;
       }
 
-      // Definir tarefa em segundo plano
-      TaskManager.defineTask(LOCATION_TASK_NAME, async ({ data, error }: { data?: any; error?: any }) => {
-        if (error) {
-          console.error('Erro na tarefa de localização em segundo plano:', error);
-          return;
-        }
-        if (data) {
-          const { locations } = data;
-          if (locations && locations.length > 0) {
-            await this.handleLocationUpdate(locations[0]);
-          }
-        }
-      });
+      // Verificar se a tarefa já está definida
+      const isTaskDefined = TaskManager.isTaskDefined(LOCATION_TASK_NAME);
+      if (!isTaskDefined) {
+        console.warn('❌ Tarefa de background não foi definida corretamente');
+        return false;
+      }
+
+      // Configurar opções baseadas na plataforma
+      const locationOptions: Location.LocationTaskOptions = {
+        accuracy: Platform.OS === 'ios' ? Location.Accuracy.Balanced : Location.Accuracy.High,
+        timeInterval: this.config.updateInterval,
+        distanceInterval: Platform.OS === 'ios' ? 50 : 10,
+        deferredUpdatesInterval: 60000, // 1 minuto
+        showsBackgroundLocationIndicator: Platform.OS === 'ios',
+        ...(Platform.OS === 'android' && {
+          foregroundService: {
+            notificationTitle: 'Nexguard - Monitoramento Ativo',
+            notificationBody: 'Compartilhando localização para sua segurança',
+            notificationColor: '#00FF88',
+          },
+        }),
+      };
 
       // Iniciar monitoramento em segundo plano
-      await Location.startLocationUpdatesAsync(LOCATION_TASK_NAME, {
-        accuracy: Location.Accuracy.Balanced,
-        timeInterval: this.config.updateInterval * 2, // Menos frequente em segundo plano
-        distanceInterval: 50, // Maior distância em segundo plano
-        foregroundService: {
-          notificationTitle: 'Nexguard - Monitoramento de Localização',
-          notificationBody: 'Compartilhando localização com seus tutores',
-        },
-      });
+      await Location.startLocationUpdatesAsync(LOCATION_TASK_NAME, locationOptions);
 
       this.config.enableBackgroundUpdates = true;
-      console.log('🔄 Monitoramento em segundo plano habilitado');
+      console.log('✅ Monitoramento em segundo plano habilitado com sucesso');
       return true;
     } catch (error) {
       console.error('❌ Erro ao habilitar segundo plano:', error);
@@ -231,6 +297,77 @@ class LocationService {
    */
   getConfig(): LocationServiceConfig {
     return { ...this.config };
+  }
+
+  /**
+   * Verifica se o background location está ativo
+   */
+  async isBackgroundLocationActive(): Promise<boolean> {
+    try {
+      const isTaskDefined = TaskManager.isTaskDefined(LOCATION_TASK_NAME);
+      const isTaskRunning = await Location.hasStartedLocationUpdatesAsync(LOCATION_TASK_NAME);
+      return isTaskDefined && isTaskRunning;
+    } catch (error) {
+      console.error('❌ Erro ao verificar status do background:', error);
+      return false;
+    }
+  }
+
+  /**
+   * Força reinicialização do background location
+   */
+  async restartBackgroundLocation(): Promise<boolean> {
+    try {
+      console.log('🔄 Reiniciando background location...');
+      
+      // Parar se estiver rodando
+      const isRunning = await this.isBackgroundLocationActive();
+      if (isRunning) {
+        await Location.stopLocationUpdatesAsync(LOCATION_TASK_NAME);
+        console.log('⏹️ Background location parado para reinicialização');
+      }
+      
+      // Aguardar um pouco antes de reiniciar
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      // Reiniciar
+      this.config.enableBackgroundUpdates = false;
+      return await this.enableBackgroundLocation();
+    } catch (error) {
+      console.error('❌ Erro ao reiniciar background location:', error);
+      return false;
+    }
+  }
+
+  /**
+   * Verifica status geral do serviço
+   */
+  async getServiceStatus(): Promise<{
+    isMonitoring: boolean;
+    hasPermissions: boolean;
+    backgroundActive: boolean;
+    foregroundActive: boolean;
+  }> {
+    try {
+      const foregroundPermission = await Location.getForegroundPermissionsAsync();
+      const backgroundPermission = await Location.getBackgroundPermissionsAsync();
+      const backgroundActive = await this.isBackgroundLocationActive();
+      
+      return {
+        isMonitoring: this.isMonitoring,
+        hasPermissions: foregroundPermission.granted && backgroundPermission.granted,
+        backgroundActive,
+        foregroundActive: this.watchSubscription !== null,
+      };
+    } catch (error) {
+      console.error('❌ Erro ao obter status do serviço:', error);
+      return {
+        isMonitoring: false,
+        hasPermissions: false,
+        backgroundActive: false,
+        foregroundActive: false,
+      };
+    }
   }
 }
 
