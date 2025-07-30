@@ -57,6 +57,11 @@ class ApiService {
     this.token = null;
   }
 
+  // Check if user is authenticated
+  isAuthenticated(): boolean {
+    return !!this.token;
+  }
+
   // Generic HTTP request method
   private async request<T>(
     endpoint: string, 

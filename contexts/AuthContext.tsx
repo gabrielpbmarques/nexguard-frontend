@@ -3,6 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
 import { User } from '../types/api';
 import { apiService } from '../services/api';
+import { locationService } from '../services/LocationService';
 
 interface AuthContextData {
   user: User | null;
@@ -127,6 +128,14 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const logout = async () => {
     try {
       setIsLoading(true);
+      
+      // Stop location monitoring when user logs out
+      try {
+        await locationService.stopLocationMonitoring();
+        console.log('🔒 Monitoramento de localização parado no logout');
+      } catch (locationError) {
+        console.warn('Erro ao parar monitoramento de localização:', locationError);
+      }
       
       // Clear API service token
       apiService.clearAuthToken();

@@ -8,9 +8,9 @@
 // Nexguard Brand Colors
 export const NexguardColors = {
   // Primary Colors
-  primary: '#00FF88',        // Nexguard Green
-  primaryDark: '#00CC6A',    // Darker green for pressed states
-  primaryLight: '#33FF9F',   // Lighter green for highlights
+  primary: '#4BD9AC',       // Novo Nexguard Green
+  primaryDark: '#3CB28A',   // Versão mais escura (pressed states)
+  primaryLight: '#6DE5BE',  // Versão mais clara (highlights)  
   
   // Secondary Colors
   secondary: '#1A2332',      // Dark Navy from logo

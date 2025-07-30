@@ -12,10 +12,10 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ScreenContainer } from '../components/ui/ScreenContainer';
+import { ScreenContainer } from '../../components/ui/ScreenContainer';
 
-import { NexguardColors } from '../constants/Colors';
-import { useAuth } from '../contexts/AuthContext';
+import { NexguardColors } from '../../constants/Colors';
+import { useAuth } from '../../contexts/AuthContext';
 
 interface ProfileOptionProps {
   icon: keyof typeof Ionicons.glyphMap;

@@ -6,6 +6,7 @@ import {
   Animated,
   Easing,
   ViewStyle,
+  Image,
 } from 'react-native';
 import { NexguardColors } from '../../constants/Colors';
 
@@ -143,16 +144,15 @@ export const NexguardLoading: React.FC<{
           },
         ]}
       >
-        {/* Nexguard Shield Icon */}
-        <View style={styles.shield}>
-          <View style={styles.shieldInner}>
-            <Text style={styles.logoText}>N</Text>
-          </View>
-        </View>
+        {/* Logo Nexguard sem fundo */}
+        <Image
+          source={require('../../assets/images/logo_no_background.png')}
+          style={styles.logo}
+          resizeMode="contain"
+        />
       </Animated.View>
       
-      <Text style={styles.brandText}>NEXGUARD</Text>
-      <Text style={styles.tagline}>PROTEÇÃO DE PRÓXIMO NÍVEL</Text>
+      <Text style={styles.tagline}>SEGURANÇA INTELIGENTE</Text>
       
       {text && (
         <Text style={styles.loadingText}>{text}</Text>
@@ -191,49 +191,19 @@ const styles = StyleSheet.create({
   logoContainer: {
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 20,
+    marginBottom: 32,
   },
-  shield: {
-    width: 80,
-    height: 90,
-    backgroundColor: NexguardColors.primary,
-    borderRadius: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: NexguardColors.primary,
-    shadowOffset: {
-      width: 0,
-      height: 4,
-    },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 8,
-  },
-  shieldInner: {
-    width: 60,
-    height: 70,
-    backgroundColor: NexguardColors.secondary,
-    borderRadius: 4,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  logoText: {
-    fontSize: 32,
-    fontWeight: 'bold',
-    color: NexguardColors.primary,
-  },
-  brandText: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: NexguardColors.white,
-    letterSpacing: 2,
-    marginBottom: 4,
+  logo: {
+    width: 240,
+    height: 80,
   },
   tagline: {
-    fontSize: 12,
+    fontSize: 14,
     color: NexguardColors.primary,
-    letterSpacing: 1,
-    marginBottom: 20,
+    letterSpacing: 1.5,
+    fontWeight: '600',
+    marginBottom: 32,
+    textAlign: 'center',
   },
   loadingText: {
     fontSize: 14,

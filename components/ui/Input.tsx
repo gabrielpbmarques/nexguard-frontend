@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import React, { useState, forwardRef } from 'react';
+import React, { forwardRef, useState } from 'react';
 import {
   StyleSheet,
   Text,
@@ -54,7 +54,6 @@ export const Input = forwardRef<TextInput, InputProps>((
     onRightIconPress,
     style,
     inputStyle,
-    required = false,
     maxLength,
     returnKeyType = 'default',
     onSubmitEditing,
@@ -91,7 +90,7 @@ export const Input = forwardRef<TextInput, InputProps>((
         ? NexguardColors.primary 
         : NexguardColors.gray300,
     paddingHorizontal: 12,
-    minHeight: multiline ? 80 : 48,
+    minHeight: multiline ? 80 : 60,
   });
 
   const getInputStyle = (): TextStyle => ({

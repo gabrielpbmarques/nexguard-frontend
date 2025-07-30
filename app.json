@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "nexguard-frontend",
+    "name": "Nexguard",
     "slug": "nexguard",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -23,14 +23,14 @@
         "NSLocationWhenInUseUsageDescription": "Este app precisa acessar sua localização para mostrar alertas próximos.",
         "NSLocationAlwaysAndWhenInUseUsageDescription": "Este app precisa acessar sua localização continuamente para monitoramento de segurança e alertas de emergência.",
         "UIBackgroundModes": ["location"],
-        "GMSApiKey": "AIzaSyCuFyN0xKSsXcuUlz5iN9METOiZaHAa4-Q"
+        "GMSApiKey": "$(EXPO_PUBLIC_GOOGLE_MAPS_API_KEY)"
       },
       "bundleIdentifier": "com.gabriel.butkus.nexguard-ios"
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/app_icon.png",
-        "backgroundColor": "#ffffff"
+        "backgroundColor": "#1A2332"
       },
       "edgeToEdgeEnabled": true,
       "package": "com.gabriel.butkus.nexguard",
@@ -40,7 +40,7 @@
       ],
       "config": {
         "googleMaps": {
-          "apiKey": "AIzaSyCuFyN0xKSsXcuUlz5iN9METOiZaHAa4-Q"
+          "apiKey": "$(EXPO_PUBLIC_GOOGLE_MAPS_API_KEY)"
         }
       }
     },
@@ -57,7 +57,7 @@
           "image": "./assets/images/app_icon.png",
           "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#ffffff"
+          "backgroundColor": "#1A2332"
         }
       ]
     ],

@@ -18,7 +18,6 @@ const useEmergencyCharge = () => {
     console.log('Haptics disponível:', typeof Haptics.impactAsync === 'function');
   }, []);
   const [chargeLevel, setChargeLevel] = useState(0);
-  const [isCharging, setIsCharging] = useState(false);
   const chargeAnimation = useRef(new Animated.Value(0)).current;
   const dischargeTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dischargeInterval = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -44,7 +43,6 @@ const useEmergencyCharge = () => {
             if (dischargeInterval.current) {
               clearInterval(dischargeInterval.current);
             }
-            setIsCharging(false);
             return 0;
           }
           return newLevel;
@@ -73,7 +71,6 @@ const useEmergencyCharge = () => {
     
     setChargeLevel(prev => {
       const newLevel = Math.min(prev + 1, MAX_CHARGE);
-      setIsCharging(newLevel > 0);
       
       if (newLevel === MAX_CHARGE) {
         console.log('🎆 Charge completo! Executando haptic de sucesso');
@@ -112,7 +109,6 @@ const useEmergencyCharge = () => {
             { cancelable: false }
           );
           setChargeLevel(0);
-          setIsCharging(false);
         }, 100);
         return MAX_CHARGE;
       } else {
@@ -227,8 +223,12 @@ export default function TabLayout() {
             height: 90,
             backgroundColor: 'transparent',
             borderTopWidth: 0,
+            borderTopColor: 'transparent',
             elevation: 0,
             shadowOpacity: 0,
+            shadowColor: 'transparent',
+            shadowOffset: { width: 0, height: 0 },
+            shadowRadius: 0,
           },
           default: {
             height: 90,
@@ -271,15 +271,14 @@ export default function TabLayout() {
         listeners={{
           tabPress: (e) => {
             e.preventDefault();
-            // O botão já tem seu próprio sistema de charge
           },
         }}
       />
       <Tabs.Screen
-        name="explore"
+        name="profile"
         options={{
-          title: 'Serviços',
-          tabBarIcon: ({ color }) => <Ionicons name="shield-checkmark" size={24} color={color} />,
+          title: 'Perfil',
+          tabBarIcon: ({ color }) => <Ionicons name="person" size={24} color={color} />,
         }}
       />
     </Tabs>

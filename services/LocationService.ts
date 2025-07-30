@@ -164,6 +164,12 @@ class LocationService {
         return;
       }
 
+      // Verificar se o usuário está autenticado antes de enviar localização
+      if (!apiService.isAuthenticated()) {
+        console.log('🔒 Usuário não autenticado - pulando atualização de localização');
+        return;
+      }
+
       const locationData: UpdateUserLocationDto = {
         latitude: location.coords.latitude,
         longitude: location.coords.longitude,

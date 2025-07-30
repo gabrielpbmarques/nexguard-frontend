@@ -2,8 +2,7 @@ import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { ErrorBoundary } from 'react-error-boundary';
-import { Text, View, StyleSheet } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import 'react-native-reanimated';
 
 import { useColorScheme } from '@/hooks/useColorScheme';
@@ -90,10 +89,9 @@ export default function RootLayout() {
   }
 
   return (
-    <ErrorBoundary FallbackComponent={ErrorFallback}>
-      <AuthProvider>
-        <LocationProvider>
-          <ThemeProvider value={colorScheme === 'dark' ? NexguardDarkTheme : NexguardTheme}>
+    <AuthProvider>
+      <LocationProvider>
+        <ThemeProvider value={colorScheme === 'dark' ? NexguardDarkTheme : NexguardTheme}>
           <Stack>
             <Stack.Screen 
               name="index" 
@@ -180,10 +178,9 @@ export default function RootLayout() {
             />
             <Stack.Screen name="+not-found" />
           </Stack>
-            <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
-          </ThemeProvider>
-        </LocationProvider>
-      </AuthProvider>
-    </ErrorBoundary>
+          <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
+        </ThemeProvider>
+      </LocationProvider>
+    </AuthProvider>
   );
 }
