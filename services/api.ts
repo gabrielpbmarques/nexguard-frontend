@@ -31,6 +31,9 @@ const API_BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL || (
     : 'https://your-production-api.com/api' // Production fallback
 );
 
+// Timeout configuration for network requests
+const REQUEST_TIMEOUT = 10000; // 10 seconds
+
 class ApiService {
   private baseURL: string;
   private token: string | null = null;

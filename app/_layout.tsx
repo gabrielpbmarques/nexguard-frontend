@@ -2,6 +2,8 @@ import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { ErrorBoundary } from 'react-error-boundary';
+import { Text, View, StyleSheet } from 'react-native';
 import 'react-native-reanimated';
 
 import { useColorScheme } from '@/hooks/useColorScheme';
@@ -36,6 +38,46 @@ const NexguardDarkTheme = {
   },
 };
 
+// Error Fallback Component
+function ErrorFallback({ error }: { error: Error }) {
+  return (
+    <View style={errorStyles.container}>
+      <Text style={errorStyles.title}>Oops! Algo deu errado</Text>
+      <Text style={errorStyles.message}>
+        O aplicativo encontrou um erro inesperado. Por favor, reinicie o app.
+      </Text>
+      <Text style={errorStyles.error}>{error.message}</Text>
+    </View>
+  );
+}
+
+const errorStyles = StyleSheet.create({
+  container: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+    backgroundColor: NexguardColors.background,
+  },
+  title: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: NexguardColors.error,
+    marginBottom: 16,
+  },
+  message: {
+    fontSize: 16,
+    color: NexguardColors.text,
+    textAlign: 'center',
+    marginBottom: 16,
+  },
+  error: {
+    fontSize: 12,
+    color: NexguardColors.gray600,
+    textAlign: 'center',
+  },
+});
+
 export default function RootLayout() {
   const colorScheme = useColorScheme();
   const [loaded] = useFonts({
@@ -48,9 +90,10 @@ export default function RootLayout() {
   }
 
   return (
-    <AuthProvider>
-      <LocationProvider>
-        <ThemeProvider value={colorScheme === 'dark' ? NexguardDarkTheme : NexguardTheme}>
+    <ErrorBoundary FallbackComponent={ErrorFallback}>
+      <AuthProvider>
+        <LocationProvider>
+          <ThemeProvider value={colorScheme === 'dark' ? NexguardDarkTheme : NexguardTheme}>
           <Stack>
             <Stack.Screen 
               name="index" 
@@ -137,9 +180,10 @@ export default function RootLayout() {
             />
             <Stack.Screen name="+not-found" />
           </Stack>
-          <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
-        </ThemeProvider>
-      </LocationProvider>
-    </AuthProvider>
+            <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
+          </ThemeProvider>
+        </LocationProvider>
+      </AuthProvider>
+    </ErrorBoundary>
   );
 }

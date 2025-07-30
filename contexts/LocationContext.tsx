@@ -75,8 +75,13 @@ export function LocationProvider({ children }: LocationProviderProps) {
         AsyncStorage.getItem(STORAGE_KEYS.BACKGROUND_ENABLED),
       ]);
 
-      // Inicializar serviço
-      const initialized = await locationService.initialize();
+      // Inicializar serviço com timeout
+      const initialized = await Promise.race([
+        locationService.initialize(),
+        new Promise<boolean>((_, reject) => 
+          setTimeout(() => reject(new Error('Location initialization timeout')), 5000)
+        )
+      ]);
       
       setState(prev => ({
         ...prev,
