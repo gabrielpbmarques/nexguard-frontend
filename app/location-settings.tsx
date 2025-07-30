@@ -1,18 +1,19 @@
-import React, { useState, useEffect } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  Switch,
-  Alert,
-  TouchableOpacity,
-} from 'react-native';
-import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import React, { useState } from 'react';
+import {
+    Alert,
+    ScrollView,
+    StyleSheet,
+    Switch,
+    Text,
+    TouchableOpacity,
+    View,
+} from 'react-native';
 
-import { ScreenContainer } from '../components/ui/ScreenContainer';
 import { Button } from '../components/ui/Button';
+import { ScreenContainer } from '../components/ui/ScreenContainer';
 import { NexguardColors } from '../constants/Colors';
 import { useLocation } from '../contexts/LocationContext';
 
@@ -153,7 +154,13 @@ export default function LocationSettingsScreen() {
   const statusInfo = getTrackingStatusInfo();
 
   return (
-    <ScreenContainer title="Configurações de Localização" onBackPress={() => router.back()}>
+    <ScreenContainer 
+      title="Configurações de Localização" 
+      onBackPress={() => router.back()}
+      headerBackgroundColor={NexguardColors.secondary}
+    >
+      <StatusBar style="light" />
+      
       <ScrollView style={styles.content}>
         {/* Status Card */}
         <View style={styles.statusCard}>

@@ -94,6 +94,20 @@ export default function RootLayout() {
               }} 
             />
             <Stack.Screen 
+              name="tutorados" 
+              options={{ 
+                headerShown: false,
+                presentation: 'card',
+              }} 
+            />
+            <Stack.Screen 
+              name="tutors" 
+              options={{ 
+                headerShown: false,
+                presentation: 'card',
+              }} 
+            />
+            <Stack.Screen 
               name="location-settings" 
               options={{ 
                 headerShown: false,
@@ -102,6 +116,13 @@ export default function RootLayout() {
             />
             <Stack.Screen 
               name="alerts" 
+              options={{ 
+                headerShown: false,
+                presentation: 'card',
+              }} 
+            />
+            <Stack.Screen 
+              name="nearby-alerts" 
               options={{ 
                 headerShown: false,
                 presentation: 'card',

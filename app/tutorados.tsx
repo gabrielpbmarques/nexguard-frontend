@@ -1,26 +1,27 @@
-import React, { useState, useEffect } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  Alert,
-  RefreshControl,
-  TouchableOpacity,
-} from 'react-native';
-import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
+import { useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import React, { useEffect, useState } from 'react';
+import {
+  Alert,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 
-import { ScreenContainer } from '../components/ui/ScreenContainer';
 import { LoadingSpinner } from '../components/ui/LoadingSpinner';
+import { ScreenContainer } from '../components/ui/ScreenContainer';
 import { NexguardColors } from '../constants/Colors';
+import { useLocationTracking } from '../hooks/useLocationTracking';
 import { apiService } from '../services/api';
-import { 
-  TutoradosResponse, 
+import {
+  TutoradosResponse,
   TutoradoSummary,
 } from '../types/api';
-import { useLocationTracking } from '../hooks/useLocationTracking';
 
 export default function TutoradosScreen() {
   const router = useRouter();
@@ -148,14 +149,17 @@ export default function TutoradosScreen() {
 
   if (isLoading) {
     return (
-      <ScreenContainer title="Tutorados" onBackPress={() => router.back()}>
+      <ScreenContainer title="Tutorados" onBackPress={() => router.back()} headerBackgroundColor={NexguardColors.secondary}>
+        <StatusBar style="light" />
         <LoadingSpinner />
       </ScreenContainer>
     );
   }
 
   return (
-    <ScreenContainer title="Tutorados" onBackPress={() => router.back()}>
+    <ScreenContainer title="Tutorados" onBackPress={() => router.back()} headerBackgroundColor={NexguardColors.secondary}>
+      <StatusBar style="light" />
+      
       <ScrollView
         style={styles.content}
         refreshControl={

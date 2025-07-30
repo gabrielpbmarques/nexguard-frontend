@@ -12,14 +12,15 @@ import {
   CreateUserDeviceDto,
   ListAlertsDto,
   LoginDto,
+  NearbyAlert,
   RegisterEstablishmentDto,
   RegisterPushNotificationDto,
   RegisterResponse,
   RemoveTutorDto,
   RespondTutorInviteDto,
   SignUpDto,
-  TutorsResponse,
   TutoradosResponse,
+  TutorsResponse,
   UpdateUserLocationDto
 } from '../types/api';
 
@@ -214,6 +215,10 @@ class ApiService {
     }
     
     return this.get<Alert[]>(endpoint);
+  }
+
+  async getNearbyAlerts(): Promise<ApiResponse<NearbyAlert[]>> {
+    return this.get<NearbyAlert[]>('/alert/nearby');
   }
 
   // User Methods

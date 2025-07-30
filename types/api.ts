@@ -88,7 +88,8 @@ export type AlertType =
   | 'illegal-event'
   | 'school-security'
   | 'crime-in-progress'
-  | 'past-crime';
+  | 'past-crime'
+  | 'unknown';
 
 export interface AlertDetails {
   type: AlertType;
@@ -135,6 +136,16 @@ export interface ListAlertsDto {
   country?: string;
   latitude?: number;
   longitude?: number;
+}
+
+// Nearby Alerts (anonymized for citizens)
+export interface NearbyAlert {
+  id: string;
+  type: AlertType;
+  latitude: number;
+  longitude: number;
+  status: AlertStatus;
+  created_at: string;
 }
 
 // Location Types (based on location.model.ts)

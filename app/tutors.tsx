@@ -1,19 +1,20 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  ActivityIndicator,
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
-  RefreshControl,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
+    ActivityIndicator,
+    Alert,
+    KeyboardAvoidingView,
+    Platform,
+    RefreshControl,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View,
 } from 'react-native';
 
 import { Button } from '../components/ui/Button';
@@ -23,11 +24,11 @@ import { ScreenContainer } from '../components/ui/ScreenContainer';
 import { NexguardColors } from '../constants/Colors';
 import { apiService } from '../services/api';
 import {
-  AddTutorDto,
-  PendingInvite,
-  ReceivedInvite,
-  TutorsResponse,
-  TutorSummary
+    AddTutorDto,
+    PendingInvite,
+    ReceivedInvite,
+    TutorsResponse,
+    TutorSummary
 } from '../types/api';
 
 export default function TutorsScreen() {
@@ -280,14 +281,25 @@ export default function TutorsScreen() {
 
   if (isLoading) {
     return (
-      <ScreenContainer title="Tutores" onBackPress={() => router.back()}>
+      <ScreenContainer 
+        title="Tutores" 
+        onBackPress={() => router.back()}
+        headerBackgroundColor={NexguardColors.secondary}
+      >
+        <StatusBar style="light" />
         <LoadingSpinner />
       </ScreenContainer>
     );
   }
 
   return (
-    <ScreenContainer title="Tutores" onBackPress={() => router.back()}>
+    <ScreenContainer 
+      title="Tutores" 
+      onBackPress={() => router.back()}
+      headerBackgroundColor={NexguardColors.secondary}
+    >
+      <StatusBar style="light" />
+      
       <KeyboardAvoidingView 
         style={styles.container}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}

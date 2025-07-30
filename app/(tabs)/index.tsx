@@ -82,6 +82,10 @@ export default function HomeScreen() {
     router.push('/alerts');
   };
 
+  const handleNearbyAlerts = () => {
+    router.push('/nearby-alerts');
+  };
+
   const handleProfile = () => {
     router.push('/profile');
   };
@@ -121,7 +125,14 @@ export default function HomeScreen() {
       onPress: handleViewAlerts,
       isActive: false,
     },
-
+    {
+      title: "Alertas Próximos",
+      description: "Visualizar alertas em um raio de 10km",
+      icon: "location",
+      color: NexguardColors.warning,
+      onPress: handleNearbyAlerts,
+      isActive: true,
+    },
     {
       title: "Perfil",
       description: "Gerenciar dados pessoais e configurações",
