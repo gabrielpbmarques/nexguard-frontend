@@ -70,12 +70,6 @@
         "expo-task-manager"
       ],
       [
-        "react-native-maps",
-        {
-          "googleMapsApiKey": "$(EXPO_PUBLIC_GOOGLE_MAPS_API_KEY)"
-        }
-      ],
-      [
         "expo-splash-screen",
         {
           "image": "./assets/images/app_icon.png",
