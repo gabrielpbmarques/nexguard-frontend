@@ -3,14 +3,13 @@ import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useState } from 'react';
 import {
-    Alert,
-    Dimensions,
-    RefreshControl,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View
+  Alert,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View
 } from 'react-native';
 import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 
@@ -277,7 +276,26 @@ export default function NearbyAlertsScreen() {
                 region={mapRegion}
                 showsUserLocation={true}
                 showsMyLocationButton={true}
+                showsCompass={true}
+                showsScale={true}
                 toolbarEnabled={false}
+                loadingEnabled={true}
+                loadingIndicatorColor={NexguardColors.primary}
+                loadingBackgroundColor={NexguardColors.white}
+                mapType="standard"
+                pitchEnabled={true}
+                rotateEnabled={true}
+                scrollEnabled={true}
+                zoomEnabled={true}
+                onMapReady={() => {
+                  console.log('✅ Google Maps carregado com sucesso');
+                }}
+                onLayout={() => {
+                  // Timeout para detectar se o mapa não carregou
+                  setTimeout(() => {
+                    console.log('🔍 Verificando se mapa carregou...');
+                  }, 5000);
+                }}
               >
                 {renderMapMarkers()}
               </MapView>
