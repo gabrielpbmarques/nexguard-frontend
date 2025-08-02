@@ -19,6 +19,7 @@ export enum UserType {
 export interface LoginDto {
   email: string;
   password: string;
+  deviceFingerprint?: string;
 }
 
 // Based on sign-up.dto.ts
@@ -58,6 +59,7 @@ export interface User {
   role: UserRole;
   phone: string;
   status: boolean;
+  has_to_create_device?: boolean;
   created_at: Date;
   updated_at: Date;
 }
@@ -68,6 +70,7 @@ export interface AuthResponse {
   data: {
     token: string;
     user: User;
+    has_to_create_device?: boolean;
   };
 }
 
@@ -182,7 +185,7 @@ export interface UpdateUserLocationDto {
 // Based on register-push-notification.dto.ts
 export interface RegisterPushNotificationDto {
   device_token: string;
-  device_id?: string; // UUID
+  device_id: string; // Device fingerprint
 }
 
 // Based on create-user-device.dto.ts
@@ -204,6 +207,28 @@ export interface CreateUserDeviceDto {
   device_info: DeviceInfoDto;
   is_virtual_environment: boolean;
   is_updating_device: boolean;
+}
+
+export interface RegisterDeviceDto {
+  deviceFingerprint: string;
+  deviceType: 'android' | 'ios' | 'web';
+  deviceName?: string;
+  deviceToken?: string;
+  isVirtualEnvironment: boolean;
+}
+
+export interface RegisterDeviceResponse {
+  status: number;
+  message: string;
+  data: {
+    device: {
+      id: string;
+      device_fingerprint: string;
+      device_type: string;
+      device_name: string;
+      is_active: boolean;
+    };
+  };
 }
 
 // Based on register-establishment.dto.ts

@@ -6,7 +6,9 @@ import {
   ViewStyle,
   TextStyle,
   ActivityIndicator,
+  View,
 } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { NexguardColors } from '../../constants/Colors';
 
 interface ButtonProps {
@@ -19,6 +21,8 @@ interface ButtonProps {
   style?: ViewStyle;
   textStyle?: TextStyle;
   fullWidth?: boolean;
+  icon?: keyof typeof Ionicons.glyphMap;
+  iconPosition?: 'left' | 'right';
 }
 
 export const Button: React.FC<ButtonProps> = ({
@@ -31,6 +35,8 @@ export const Button: React.FC<ButtonProps> = ({
   style,
   textStyle,
   fullWidth = false,
+  icon,
+  iconPosition = 'left',
 }) => {
   const getButtonStyle = (): ViewStyle => {
     const baseStyle: ViewStyle = {
@@ -131,6 +137,37 @@ export const Button: React.FC<ButtonProps> = ({
     };
   };
 
+  const getIconColor = () => {
+    switch (variant) {
+      case 'primary':
+        return NexguardColors.white;
+      case 'secondary':
+        return NexguardColors.white;
+      case 'outline':
+        return NexguardColors.primary;
+      case 'ghost':
+        return NexguardColors.primary;
+      default:
+        return NexguardColors.white;
+    }
+  };
+
+  const renderIcon = () => {
+    if (!icon || loading) return null;
+    
+    return (
+      <Ionicons
+        name={icon}
+        size={size === 'small' ? 16 : size === 'large' ? 24 : 20}
+        color={getIconColor()}
+        style={{
+          marginRight: iconPosition === 'left' ? 8 : 0,
+          marginLeft: iconPosition === 'right' ? 8 : 0,
+        }}
+      />
+    );
+  };
+
   return (
     <TouchableOpacity
       style={[getButtonStyle(), style]}
@@ -145,9 +182,14 @@ export const Button: React.FC<ButtonProps> = ({
           style={{ marginRight: 8 }}
         />
       )}
+      
+      {!loading && iconPosition === 'left' && renderIcon()}
+      
       <Text style={[getTextStyle(), textStyle]}>
         {loading ? 'Carregando...' : title}
       </Text>
+      
+      {!loading && iconPosition === 'right' && renderIcon()}
     </TouchableOpacity>
   );
 };

@@ -1,17 +1,22 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
-import { User } from '../types/api';
+import React, { createContext, ReactNode, useContext, useEffect, useState } from 'react';
 import { apiService } from '../services/api';
+import { deviceService } from '../services/DeviceService';
 import { locationService } from '../services/LocationService';
+import { notificationService } from '../services/NotificationService';
+import { User } from '../types/api';
 
 interface AuthContextData {
   user: User | null;
   token: string | null;
   isLoading: boolean;
   isAuthenticated: boolean;
+  hasToCreateDevice: boolean;
+  isRegisteringDevice: boolean;
   login: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
+  registerDevice: () => Promise<void>;
   updateUser: (userData: Partial<User>) => void;
 }
 
@@ -32,6 +37,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [hasToCreateDevice, setHasToCreateDevice] = useState(false);
+  const [isRegisteringDevice, setIsRegisteringDevice] = useState(false);
 
   const isAuthenticated = !!user && !!token;
 
@@ -100,28 +107,78 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     try {
       setIsLoading(true);
       
-      const response = await apiService.login({ email, password });
+      const deviceFingerprint = await deviceService.generateDeviceFingerprint();
+      console.log('🔐 Device fingerprint gerado:', deviceFingerprint);
       
-      if (response.data && response.data.token && response.data.user) {
-        const { token: authToken, user: userData } = response.data;
+      const response = await apiService.login({ 
+        email, 
+        password, 
+        deviceFingerprint 
+      });
+      
+      console.log('📱 Resposta do login:', response);
+      
+      if (response.data) {
+        const { token: authToken, user: userData, has_to_create_device } = response.data;
         
-        // Store authentication data
+        console.log('🔑 has_to_create_device:', has_to_create_device);
+        
         await storeAuth(authToken, userData);
         
-        // Update state
         setToken(authToken);
         setUser(userData);
+        setHasToCreateDevice(has_to_create_device || false);
         
-        // Set token in API service
         apiService.setAuthToken(authToken);
+        
+        if (has_to_create_device) {
+          console.log('📲 Iniciando registro de dispositivo...');
+          await registerDevice();
+        } else {
+          console.log('✅ Dispositivo já está registrado');
+        }
       } else {
         throw new Error('Dados de autenticação inválidos');
       }
     } catch (error: any) {
-      console.error('Login error:', error);
+      console.error('❌ Erro no login:', error);
       throw error;
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const registerDevice = async () => {
+    try {
+      setIsRegisteringDevice(true);
+      console.log('📲 Iniciando registro de dispositivo...');
+      
+      const deviceFingerprint = await deviceService.generateDeviceFingerprint();
+      const deviceType = deviceService.getDeviceType();
+      const deviceName = deviceService.getDeviceName();
+      const isVirtualEnvironment = deviceService.isVirtualEnvironment();
+      
+      console.log('📱 Dados do dispositivo:', {
+        deviceFingerprint,
+        deviceType,
+        deviceName,
+        isVirtualEnvironment,
+      });
+      
+      const response = await apiService.registerDevice({
+        deviceFingerprint,
+        deviceType,
+        deviceName,
+        isVirtualEnvironment,
+      });
+      
+      console.log('✅ Dispositivo registrado com sucesso:', response);
+      setHasToCreateDevice(false);
+    } catch (error: any) {
+      console.error('❌ Erro ao registrar dispositivo:', error);
+      throw error;
+    } finally {
+      setIsRegisteringDevice(false);
     }
   };
 
@@ -137,6 +194,14 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         console.warn('Erro ao parar monitoramento de localização:', locationError);
       }
       
+      // Unregister push notifications when user logs out
+      try {
+        await notificationService.unregisterFromPushNotifications();
+        console.log('🔔 Push notifications removidas no logout');
+      } catch (notificationError) {
+        console.warn('Erro ao remover push notifications:', notificationError);
+      }
+      
       // Clear API service token
       apiService.clearAuthToken();
       
@@ -146,6 +211,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       // Clear state
       setToken(null);
       setUser(null);
+      setHasToCreateDevice(false);
+      setIsRegisteringDevice(false);
       
       // Call logout endpoint if available
       try {
@@ -186,8 +253,11 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     token,
     isLoading,
     isAuthenticated,
+    hasToCreateDevice,
+    isRegisteringDevice,
     login,
     logout,
+    registerDevice,
     updateUser,
   };
 

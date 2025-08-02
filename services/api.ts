@@ -13,6 +13,8 @@ import {
   ListAlertsDto,
   LoginDto,
   NearbyAlert,
+  RegisterDeviceDto,
+  RegisterDeviceResponse,
   RegisterEstablishmentDto,
   RegisterPushNotificationDto,
   RegisterResponse,
@@ -97,7 +99,20 @@ class ApiService {
         headers,
       });
 
-      const data = await response.json();
+      let data;
+      const contentType = response.headers.get('content-type');
+      
+      if (contentType && contentType.includes('application/json')) {
+        try {
+          data = await response.json();
+        } catch (jsonError) {
+          const text = await response.text();
+          throw new Error(`Erro ao processar resposta JSON: ${text}`);
+        }
+      } else {
+        const text = await response.text();
+        data = { message: text };
+      }
 
       // Log da resposta em desenvolvimento
       if (__DEV__) {
@@ -115,6 +130,17 @@ class ApiService {
         console.error('URL:', url);
         console.error('Options:', options);
       }
+      
+      // Melhorar mensagem de erro para o usuário
+      if (error instanceof Error) {
+        if (error.message.includes('JSON Parse error') || error.message.includes('Unexpected token')) {
+          throw new Error('Erro de comunicação com o servidor. Tente novamente.');
+        }
+        if (error.message.includes('Network request failed') || error.message.includes('fetch')) {
+          throw new Error('Erro de conexão. Verifique sua internet.');
+        }
+      }
+      
       throw error;
     }
   }
@@ -168,7 +194,8 @@ class ApiService {
       message: 'Login realizado com sucesso',
       data: {
         token: loginData.token,
-        user: loginData.user
+        user: loginData.user,
+        has_to_create_device: loginData.has_to_create_device
       }
     } as AuthResponse;
   }
@@ -188,6 +215,38 @@ class ApiService {
         message: registerData.message || 'Cadastro realizado com sucesso'
       }
     } as RegisterResponse;
+  }
+
+  async registerDevice(deviceData: RegisterDeviceDto): Promise<RegisterDeviceResponse> {
+    // Obter userId do token atual
+    if (!this.token) {
+      throw new Error('Token de autenticação não encontrado');
+    }
+    
+    // Decodificar o token para obter o userId
+    const tokenPayload = JSON.parse(atob(this.token.split('.')[1]));
+    const userId = tokenPayload.sub;
+    
+    const payload = {
+      userId,
+      deviceFingerprint: deviceData.deviceFingerprint,
+      deviceType: deviceData.deviceType,
+      deviceName: deviceData.deviceName,
+      deviceToken: deviceData.deviceToken,
+      isVirtualEnvironment: deviceData.isVirtualEnvironment,
+    };
+
+    const response = await this.post<any>('/auth/register-device', payload);
+    
+    const deviceResponse = response.data || response;
+    
+    return {
+      status: 200,
+      message: 'Dispositivo registrado com sucesso',
+      data: {
+        device: deviceResponse.device
+      }
+    } as RegisterDeviceResponse;
   }
 
   async verifyEmail(token: string): Promise<ApiResponse> {
@@ -235,7 +294,11 @@ class ApiService {
   }
 
   async registerPushNotification(notificationData: RegisterPushNotificationDto): Promise<ApiResponse> {
-    return this.post('/user/push-notification', notificationData);
+    return this.post('/user/devices/push-token', notificationData);
+  }
+
+  async unregisterPushNotification(deviceId: string): Promise<ApiResponse> {
+    return this.delete(`/user/devices/${deviceId}/push-token`);
   }
 
   async createUserDevice(deviceData: CreateUserDeviceDto): Promise<ApiResponse> {

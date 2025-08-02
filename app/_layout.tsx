@@ -1,3 +1,4 @@
+import 'react-native-get-random-values';
 import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
@@ -9,6 +10,7 @@ import { useColorScheme } from '@/hooks/useColorScheme';
 import { NexguardColors } from '../constants/Colors';
 import { AuthProvider } from '../contexts/AuthContext';
 import { LocationProvider } from '../contexts/LocationContext';
+import { NotificationProvider } from '../contexts/NotificationContext';
 
 // Custom theme based on Nexguard colors
 const NexguardTheme = {
@@ -91,95 +93,104 @@ export default function RootLayout() {
   return (
     <AuthProvider>
       <LocationProvider>
-        <ThemeProvider value={colorScheme === 'dark' ? NexguardDarkTheme : NexguardTheme}>
-          <Stack>
-            <Stack.Screen 
-              name="index" 
-              options={{ 
-                headerShown: false,
-                gestureEnabled: false,
-              }} 
-            />
-            <Stack.Screen 
-              name="loading" 
-              options={{ 
-                headerShown: false,
-                gestureEnabled: false,
-              }} 
-            />
-            <Stack.Screen 
-              name="login" 
-              options={{ 
-                headerShown: false,
-                gestureEnabled: false,
-              }} 
-            />
-            <Stack.Screen 
-              name="register" 
-              options={{ 
-                headerShown: false,
-                presentation: 'modal',
-              }} 
-            />
-            <Stack.Screen 
-              name="(tabs)" 
-              options={{ 
-                headerShown: false,
-              }} 
-            />
-            <Stack.Screen 
-              name="profile" 
-              options={{ 
-                headerShown: false,
-                presentation: 'card',
-              }} 
-            />
-            <Stack.Screen 
-              name="tutorados" 
-              options={{ 
-                headerShown: false,
-                presentation: 'card',
-              }} 
-            />
-            <Stack.Screen 
-              name="tutors" 
-              options={{ 
-                headerShown: false,
-                presentation: 'card',
-              }} 
-            />
-            <Stack.Screen 
-              name="location-settings" 
-              options={{ 
-                headerShown: false,
-                presentation: 'card',
-              }} 
-            />
-            <Stack.Screen 
-              name="alerts" 
-              options={{ 
-                headerShown: false,
-                presentation: 'card',
-              }} 
-            />
-            <Stack.Screen 
-              name="nearby-alerts" 
-              options={{ 
-                headerShown: false,
-                presentation: 'card',
-              }} 
-            />
-            <Stack.Screen 
-              name="create-alert" 
-              options={{ 
-                headerShown: false,
-                presentation: 'modal',
-              }} 
-            />
-            <Stack.Screen name="+not-found" />
-          </Stack>
-          <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
-        </ThemeProvider>
+        <NotificationProvider>
+          <ThemeProvider value={colorScheme === 'dark' ? NexguardDarkTheme : NexguardTheme}>
+            <Stack>
+              <Stack.Screen 
+                name="index" 
+                options={{ 
+                  headerShown: false,
+                  gestureEnabled: false,
+                }} 
+              />
+              <Stack.Screen 
+                name="loading" 
+                options={{ 
+                  headerShown: false,
+                  gestureEnabled: false,
+                }} 
+              />
+              <Stack.Screen 
+                name="login" 
+                options={{ 
+                  headerShown: false,
+                  gestureEnabled: false,
+                }} 
+              />
+              <Stack.Screen 
+                name="register" 
+                options={{ 
+                  headerShown: false,
+                  presentation: 'modal',
+                }} 
+              />
+              <Stack.Screen 
+                name="(tabs)" 
+                options={{ 
+                  headerShown: false,
+                }} 
+              />
+              <Stack.Screen 
+                name="profile" 
+                options={{ 
+                  headerShown: false,
+                  presentation: 'card',
+                }} 
+              />
+              <Stack.Screen 
+                name="notification-settings" 
+                options={{ 
+                  headerShown: false,
+                  presentation: 'card',
+                }} 
+              />
+              <Stack.Screen 
+                name="tutorados" 
+                options={{ 
+                  headerShown: false,
+                  presentation: 'card',
+                }} 
+              />
+              <Stack.Screen 
+                name="tutors" 
+                options={{ 
+                  headerShown: false,
+                  presentation: 'card',
+                }} 
+              />
+              <Stack.Screen 
+                name="location-settings" 
+                options={{ 
+                  headerShown: false,
+                  presentation: 'card',
+                }} 
+              />
+              <Stack.Screen 
+                name="alerts" 
+                options={{ 
+                  headerShown: false,
+                  presentation: 'card',
+                }} 
+              />
+              <Stack.Screen 
+                name="create-alert" 
+                options={{ 
+                  headerShown: false,
+                  presentation: 'modal',
+                }} 
+              />
+              <Stack.Screen 
+                name="nearby-alerts" 
+                options={{ 
+                  headerShown: false,
+                  presentation: 'card',
+                }} 
+              />
+              <Stack.Screen name="+not-found" />
+            </Stack>
+            <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
+          </ThemeProvider>
+        </NotificationProvider>
       </LocationProvider>
     </AuthProvider>
   );

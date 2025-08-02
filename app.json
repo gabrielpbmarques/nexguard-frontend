@@ -70,6 +70,15 @@
         "expo-task-manager"
       ],
       [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/app_icon.png",
+          "color": "#00FF88",
+          "sounds": ["./assets/sounds/notification.wav"],
+          "mode": "production"
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "image": "./assets/images/app_icon.png",

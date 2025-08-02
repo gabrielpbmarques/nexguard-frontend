@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenContainer } from '../../components/ui/ScreenContainer';
+import { DeviceRegistrationStatus } from '../../components/DeviceRegistrationStatus';
 import { NexguardColors } from '../../constants/Colors';
 import { useAuth } from '../../contexts/AuthContext';
 
@@ -180,7 +181,8 @@ export default function HomeScreen() {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-
+        {/* Device Registration Status */}
+        <DeviceRegistrationStatus />
 
         {/* Quick Actions */}
         <View style={[styles.section, styles.firstSection]}>

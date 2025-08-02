@@ -97,7 +97,8 @@ export default function ProfileScreen() {
   };
 
   const handleNotifications = () => {
-    Alert.alert('Em Desenvolvimento', 'Configurações de notificação serão implementadas em breve.');
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    router.push('/notification-settings');
   };
 
   const handleSecurity = () => {

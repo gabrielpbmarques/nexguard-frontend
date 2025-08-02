@@ -27,7 +27,8 @@
 
 #### 📱 Dispositivos
 - `POST /api/user/device` - Registrar dispositivo
-- `POST /api/user/push-notification` - Registrar token de push notification
+- `POST /api/user/devices/push-token` - Registrar token de push notification
+- `DELETE /api/user/devices/{deviceId}/push-token` - Remover token de push notification
 
 ## 🛠 Configuração para Desenvolvimento
 
