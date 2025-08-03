@@ -34,7 +34,8 @@ export default ({ config }) => ({
       NSLocationAlwaysUsageDescription: "Precisamos da sua localização em segundo plano para garantir sua segurança em tempo real.",
       NSLocationAlwaysAndWhenInUseUsageDescription:
         "Este app precisa acessar sua localização continuamente para monitoramento de segurança e alertas de emergência.",
-      UIBackgroundModes: ["location"]
+      UIBackgroundModes: ["location"],
+      googleServicesFile: "./GoogleService-Info.plist"
     }
   },
   android: {
