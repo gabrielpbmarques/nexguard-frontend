@@ -27,6 +27,7 @@ interface NotificationContextData {
   registerDevice: () => Promise<boolean>;
   unregisterDevice: () => Promise<void>;
   sendTestNotification: () => Promise<void>;
+  sendTestInteractiveNotification: () => Promise<void>;
   clearBadge: () => Promise<void>;
   refreshStatus: () => Promise<void>;
 }
@@ -180,6 +181,23 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
   }, []);
 
   /**
+   * Envia notificação interativa de teste
+   */
+  const sendTestInteractiveNotification = useCallback(async () => {
+    setIsSendingTest(true);
+    
+    try {
+      console.log('🧪 Enviando notificação interativa de teste...');
+      await notificationService.sendTestInteractiveNotification();
+      console.log('✅ Notificação interativa de teste enviada');
+    } catch (error) {
+      console.error('❌ Erro ao enviar notificação interativa de teste:', error);
+    } finally {
+      setIsSendingTest(false);
+    }
+  }, []);
+
+  /**
    * Limpa badge de notificações
    */
   const clearBadge = useCallback(async () => {
@@ -270,6 +288,7 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
     registerDevice,
     unregisterDevice,
     sendTestNotification,
+    sendTestInteractiveNotification,
     clearBadge,
     refreshStatus,
   };

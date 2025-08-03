@@ -373,6 +373,17 @@ class ApiService {
     return this.get(`/establishments/nearby?${params.toString()}`);
   }
 
+  // Notification Methods
+  async sendNotificationResponse(responseData: {
+    userId: string;
+    alertId: string;
+    actionIdentifier: 'YES' | 'NO';
+    userText?: string;
+    notificationData?: any;
+  }): Promise<ApiResponse> {
+    return this.post('/notification/follow-up', responseData);
+  }
+  
   // Health check
   async healthCheck(): Promise<ApiResponse> {
     return this.get('/health');

@@ -30,6 +30,7 @@ export default function NotificationSettingsScreen() {
     registerDevice,
     unregisterDevice,
     sendTestNotification,
+    sendTestInteractiveNotification,
   } = useNotifications();
 
   const [isLoading, setIsLoading] = useState(false);
@@ -142,6 +143,33 @@ export default function NotificationSettingsScreen() {
     }
   };
 
+  const handleTestInteractiveNotification = async () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    
+    if (!isNotificationsEnabled) {
+      Alert.alert(
+        'Notificações Desativadas',
+        'Ative as notificações primeiro para enviar um teste.',
+        [{ text: 'OK' }]
+      );
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      await sendTestInteractiveNotification();
+      Alert.alert(
+        '✅ Teste Interativo Enviado',
+        'Notificação com botões "Sim" e "Não" enviada! Toque nos botões para testar.',
+        [{ text: 'OK' }]
+      );
+    } catch (error) {
+      Alert.alert('❌ Erro', 'Não foi possível enviar a notificação interativa.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   const getNotificationStatusInfo = () => {
     if (isNotificationsEnabled) {
       return {
@@ -241,6 +269,18 @@ export default function NotificationSettingsScreen() {
               onPress={handleSendTest}
               loading={isLoading}
               disabled={!isNotificationsEnabled}
+              style={styles.testButton}
+            />
+            
+            <Text style={[styles.testDescription, { marginTop: 16 }]}>
+              Teste notificação interativa com botões "Sim" e "Não".
+            </Text>
+            <Button
+              title="Teste Interativo"
+              onPress={handleTestInteractiveNotification}
+              loading={isLoading}
+              disabled={!isNotificationsEnabled}
+              variant="outline"
               style={styles.testButton}
             />
           </View>

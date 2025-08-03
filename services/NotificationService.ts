@@ -20,6 +20,8 @@ Notifications.setNotificationHandler({
     shouldShowAlert: true,
     shouldPlaySound: true,
     shouldSetBadge: true,
+    shouldShowBanner: true,
+    shouldShowList: true,
   }),
 });
 
@@ -65,6 +67,9 @@ class NotificationService {
       // Configurar listeners
       this.setupNotificationListeners();
       
+      // Configurar categorias de notificação interativa
+      await this.setupNotificationCategories();
+      
       this.isInitialized = true;
       console.log('✅ NotificationService inicializado com sucesso');
     } catch (error) {
@@ -105,6 +110,52 @@ class NotificationService {
   }
 
   /**
+   * Configura categorias de notificação interativa
+   */
+  private async setupNotificationCategories() {
+    try {
+      console.log('📱 Configurando categorias de notificação interativa...');
+      
+      // Categoria para follow-up de alertas
+      await Notifications.setNotificationCategoryAsync('ALERT_FOLLOW_UP', [
+        {
+          identifier: 'YES',
+          buttonTitle: 'Sim',
+          options: {
+            opensAppToForeground: true,
+            isAuthenticationRequired: false,
+            isDestructive: false,
+          },
+        },
+        {
+          identifier: 'NO',
+          buttonTitle: 'Não',
+          options: {
+            opensAppToForeground: true,
+            isAuthenticationRequired: false,
+            isDestructive: false,
+          },
+        },
+      ]);
+      
+      console.log('✅ Categorias de notificação configuradas com sucesso');
+      
+      // Verificar se as categorias foram registradas
+      const categories = await Notifications.getNotificationCategoriesAsync();
+      console.log('🗑️ Categorias registradas:', categories);
+      
+      const alertCategory = categories.find(cat => cat.identifier === 'ALERT_FOLLOW_UP');
+      if (alertCategory) {
+        console.log('✅ Categoria ALERT_FOLLOW_UP encontrada:', alertCategory);
+      } else {
+        console.error('❌ Categoria ALERT_FOLLOW_UP NÃO encontrada!');
+      }
+    } catch (error) {
+      console.error('❌ Erro ao configurar categorias de notificação:', error);
+    }
+  }
+
+  /**
    * Manipula notificação recebida (app em foreground)
    */
   private handleNotificationReceived = (notification: Notifications.Notification) => {
@@ -121,8 +172,15 @@ class NotificationService {
     console.log('👆 Usuário tocou na notificação:', response);
     
     const { data } = response.notification.request.content;
+    const { actionIdentifier } = response;
     
-    // Navegar baseado no tipo de notificação
+    // Verificar se é uma resposta interativa
+    if (actionIdentifier && actionIdentifier !== Notifications.DEFAULT_ACTION_IDENTIFIER) {
+      this.handleInteractiveNotificationResponse(actionIdentifier, data);
+      return;
+    }
+    
+    // Navegar baseado no tipo de notificação (toque normal)
     if (data && typeof data === 'object' && data.type && typeof data.type === 'string') {
       this.handleNotificationNavigation(data.type, data);
     }
@@ -148,6 +206,72 @@ class NotificationService {
       default:
         // Navegar para home
         break;
+    }
+  }
+
+  /**
+   * Manipula resposta de notificação interativa (botões)
+   */
+  private async handleInteractiveNotificationResponse(
+    actionIdentifier: string,
+    data: any
+  ) {
+    console.log(`📱 Resposta interativa recebida: ${actionIdentifier}`, data);
+    
+    try {
+      // Verificar se é uma resposta de follow-up de alerta
+      if (data?.type === 'alert_follow_up' && data?.alertId && data?.userId) {
+        console.log('🔍 Dados da notificação:', {
+          type: data.type,
+          alertId: data.alertId,
+          userId: data.userId,
+          actionIdentifier
+        });
+        
+        const payload = {
+          userId: data.userId,
+          alertId: data.alertId,
+          actionIdentifier: actionIdentifier as 'YES' | 'NO',
+          notificationData: data,
+        };
+        
+        console.log('🚀 Enviando payload para backend:', payload);
+        
+        await this.sendAlertFollowUpResponse(payload);
+        
+        // Mostrar feedback ao usuário
+        const message = actionIdentifier === 'YES' 
+          ? 'Obrigado! Sua ocorrência foi marcada como resolvida.' 
+          : 'Entendido. As autoridades continuam monitorando sua ocorrência.';
+        
+        console.log(`✅ ${message}`);
+        
+        // Mostrar alert para o usuário
+        setTimeout(() => {
+          alert(message);
+        }, 500);
+      }
+    } catch (error) {
+      console.error('❌ Erro ao processar resposta interativa:', error);
+    }
+  }
+
+  /**
+   * Envia resposta de follow-up de alerta para o backend
+   */
+  private async sendAlertFollowUpResponse(payload: {
+    userId: string;
+    alertId: string;
+    actionIdentifier: 'YES' | 'NO';
+    notificationData?: any;
+  }) {
+    try {
+      const response = await apiService.sendNotificationResponse(payload);
+      console.log('✅ Resposta de follow-up enviada com sucesso:', response);
+      return response;
+    } catch (error) {
+      console.error('❌ Erro ao enviar resposta de follow-up:', error);
+      throw error;
     }
   }
 
@@ -198,7 +322,17 @@ class NotificationService {
 
       // Solicitar permissões se necessário
       if (existingStatus !== 'granted') {
-        const { status } = await Notifications.requestPermissionsAsync();
+        const { status } = await Notifications.requestPermissionsAsync({
+          ios: {
+            allowAlert: true,
+            allowBadge: true,
+            allowSound: true,
+            allowDisplayInCarPlay: true,
+            allowCriticalAlerts: false,
+            allowProvisional: false,
+            provideAppNotificationSettings: false,
+          },
+        });
         finalStatus = status;
       }
 
@@ -450,6 +584,40 @@ class NotificationService {
       await Notifications.setBadgeCountAsync(0);
     } catch (error) {
       console.error('❌ Erro ao limpar badge:', error);
+    }
+  }
+
+  /**
+   * Envia notificação interativa de teste
+   */
+  async sendTestInteractiveNotification() {
+    try {
+      const notificationContent = {
+        title: 'Teste - Sua ocorrência foi resolvida?',
+        body: 'Toque em "Sim" se foi resolvida ou "Não" se ainda precisa de atenção.',
+        categoryId: 'ALERT_FOLLOW_UP',
+        data: {
+          type: 'alert_follow_up',
+          alertId: 'test-alert-123',
+          userId: 'test-user-456',
+          interactive: true,
+          actions: [
+            { id: 'YES', title: 'Sim' },
+            { id: 'NO', title: 'Não' }
+          ]
+        },
+      };
+      
+      console.log('🧪 Enviando notificação interativa com payload:', notificationContent);
+      
+      await Notifications.scheduleNotificationAsync({
+        content: notificationContent,
+        trigger: null,
+      });
+      
+      console.log('✅ Notificação interativa de teste enviada com sucesso!');
+    } catch (error) {
+      console.error('❌ Erro ao enviar notificação de teste:', error);
     }
   }
 
