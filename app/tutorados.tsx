@@ -13,10 +13,11 @@ import {
   View,
 } from 'react-native';
 
+import { useLocation } from '@/contexts/LocationContext';
 import { LoadingSpinner } from '../components/ui/LoadingSpinner';
+import { MapModal } from '../components/ui/MapModal';
 import { ScreenContainer } from '../components/ui/ScreenContainer';
 import { NexguardColors } from '../constants/Colors';
-import { useLocationTracking } from '../hooks/useLocationTracking';
 import { apiService } from '../services/api';
 import {
   TutoradosResponse,
@@ -25,10 +26,12 @@ import {
 
 export default function TutoradosScreen() {
   const router = useRouter();
-  const { isTracking } = useLocationTracking();
+  const { isTracking } = useLocation();
   const [tutoradosData, setTutoradosData] = useState<TutoradosResponse | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [selectedTutorado, setSelectedTutorado] = useState<TutoradoSummary | null>(null);
+  const [isMapModalVisible, setIsMapModalVisible] = useState(false);
 
   useEffect(() => {
     loadTutorados();
@@ -60,22 +63,14 @@ export default function TutoradosScreen() {
 
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     
-    // TODO: Implementar navegação para o mapa
-    Alert.alert(
-      'Localização de ' + tutorado.user.name,
-      `Última localização:\nLatitude: ${tutorado.lastLocation.latitude}\nLongitude: ${tutorado.lastLocation.longitude}\nAtualizado: ${new Date(tutorado.lastLocation.updatedAt).toLocaleString('pt-BR')}`,
-      [
-        { text: 'Fechar', style: 'cancel' },
-        { text: 'Ver no Mapa', onPress: () => openInMaps(tutorado) }
-      ]
-    );
+    // Abrir modal do mapa
+    setSelectedTutorado(tutorado);
+    setIsMapModalVisible(true);
   };
 
-  const openInMaps = (tutorado: TutoradoSummary) => {
-    if (!tutorado.lastLocation) return;
-    
-    // TODO: Implementar abertura no mapa nativo ou Google Maps
-    console.log('Abrir no mapa:', tutorado.lastLocation);
+  const handleCloseMapModal = () => {
+    setIsMapModalVisible(false);
+    setSelectedTutorado(null);
   };
 
   const getLocationStatus = (tutorado: TutoradoSummary) => {
@@ -244,6 +239,20 @@ export default function TutoradosScreen() {
           </View>
         )}
       </ScrollView>
+
+      {/* Map Modal */}
+      {selectedTutorado && selectedTutorado.lastLocation && (
+        <MapModal
+          visible={isMapModalVisible}
+          onClose={handleCloseMapModal}
+          latitude={selectedTutorado.lastLocation.latitude}
+          longitude={selectedTutorado.lastLocation.longitude}
+          title={`Localização de ${selectedTutorado.user.name}`}
+          subtitle={selectedTutorado.user.email}
+          accuracy={selectedTutorado.lastLocation.accuracy}
+          updatedAt={selectedTutorado.lastLocation.updatedAt}
+        />
+      )}
     </ScreenContainer>
   );
 }

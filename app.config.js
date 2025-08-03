@@ -1,0 +1,60 @@
+export default ({ config }) => ({
+  ...config,
+  name: "Nexguard",
+  slug: "nexguard",
+  version: "1.0.0",
+  orientation: "portrait",
+  icon: "./assets/images/app_icon.png",
+  scheme: "nexguardfrontend",
+  userInterfaceStyle: "automatic",
+  newArchEnabled: true,
+  extra: {
+    eas: {
+      projectId: "79bf0ff8-821f-49b6-be1b-e5507ff6537f"
+    }
+  },
+  ios: {
+    ...config.ios,
+    supportsTablet: true,
+    bundleIdentifier: "com.gabriel.butkus.nexguard-ios",
+    infoPlist: {
+      ...config.ios?.infoPlist,
+      GMSApiKey: process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY,
+      NSAppTransportSecurity: {
+        NSAllowsArbitraryLoads: true,
+        NSExceptionDomains: {
+          localhost: {
+            NSExceptionAllowsInsecureHTTPLoads: true
+          }
+        }
+      },
+      ITSAppUsesNonExemptEncryption: false,
+      NSLocationWhenInUseUsageDescription:
+        "Este app precisa acessar sua localização para mostrar alertas próximos.",
+      NSLocationAlwaysAndWhenInUseUsageDescription:
+        "Este app precisa acessar sua localização continuamente para monitoramento de segurança e alertas de emergência.",
+      UIBackgroundModes: ["location"]
+    }
+  },
+  android: {
+    ...config.android,
+    package: "com.gabriel.butkus.nexguard",
+    permissions: [
+      "ACCESS_COARSE_LOCATION",
+      "ACCESS_FINE_LOCATION",
+      "ACCESS_BACKGROUND_LOCATION",
+      "FOREGROUND_SERVICE",
+      "FOREGROUND_SERVICE_LOCATION",
+      "WAKE_LOCK"
+    ],
+    adaptiveIcon: {
+      foregroundImage: "./assets/images/app_icon.png",
+      backgroundColor: "#1A2332"
+    },
+    config: {
+      googleMaps: {
+        apiKey: process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY
+      }
+    }
+  }
+});
