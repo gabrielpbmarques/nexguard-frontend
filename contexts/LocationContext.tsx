@@ -3,9 +3,9 @@
  * Fornece estado de monitoramento de localização para toda a aplicação
  */
 
-import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
-import { AppState, AppStateStatus } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import React, { createContext, ReactNode, useContext, useEffect, useState } from 'react';
+import { AppState, AppStateStatus } from 'react-native';
 import { locationService } from '../services/LocationService';
 
 interface LocationContextData {
@@ -21,7 +21,6 @@ interface LocationContextData {
   stopTracking: () => Promise<void>;
   enableBackground: () => Promise<boolean>;
   requestPermissions: () => Promise<boolean>;
-  getCurrentLocation: () => Promise<any>;
   clearError: () => void;
 }
 
@@ -107,34 +106,36 @@ export function LocationProvider({ children }: LocationProviderProps) {
 
   const handleAppBecameActive = async () => {
     try {
-      // Verificar status completo do serviço
+      // Obter status do LocationService
       const serviceStatus = await locationService.getServiceStatus();
-      console.log('🔍 Status do serviço ao voltar para primeiro plano:', serviceStatus);
-      
-      // Se o tracking deveria estar ativo mas não está
+      console.log('🔍 Status do serviço ao voltar para foreground:', serviceStatus);
+  
+      // Se estava rastreando mas parou (por algum motivo), reinicia
       if (state.isTracking && !serviceStatus.isMonitoring) {
-        console.log('🔄 Reativando monitoramento após retorno do app');
-        await startTrackingInternal();
+        console.log('🔄 Reativando foreground tracking...');
+        await locationService.startLocationMonitoring();
       }
-      
-      // Se o background deveria estar ativo mas não está
-      if (state.backgroundEnabled && !serviceStatus.backgroundActive) {
-        console.log('🔄 Reativando background location após retorno do app');
-        await locationService.restartBackgroundLocation();
+  
+      // Se background deveria estar ativo mas não está, reinicia
+      const backgroundActive = await locationService.isBackgroundLocationActive();
+      if (state.backgroundEnabled && !backgroundActive) {
+        console.log('🔄 Reativando background location...');
+        await locationService.startLocationMonitoring();
       }
-      
-      // Atualizar estado baseado no status real
-      setState(prev => ({
+  
+      // Atualiza o estado com o status real
+      setState((prev) => ({
         ...prev,
         isTracking: serviceStatus.isMonitoring,
-        backgroundEnabled: serviceStatus.backgroundActive,
+        backgroundEnabled: backgroundActive,
         hasPermission: serviceStatus.hasPermissions,
         lastUpdate: new Date(),
       }));
     } catch (error) {
-      console.error('❌ Erro ao verificar status após retorno do app:', error);
+      console.error('❌ Erro ao verificar status ao voltar para foreground:', error);
     }
   };
+  
 
   const handleAppWentToBackground = () => {
     // Atualizar timestamp da última atualização
@@ -207,24 +208,17 @@ export function LocationProvider({ children }: LocationProviderProps) {
   const enableBackground = async (): Promise<boolean> => {
     try {
       const success = await locationService.enableBackgroundLocation();
-      
       if (success) {
-        await AsyncStorage.setItem(STORAGE_KEYS.BACKGROUND_ENABLED, 'true');
-        setState(prev => ({
+        setState((prev) => ({
           ...prev,
           backgroundEnabled: true,
           error: null,
         }));
-        console.log('🔄 Localização em segundo plano habilitada');
+        await AsyncStorage.setItem(STORAGE_KEYS.BACKGROUND_ENABLED, 'true');
       }
-      
       return success;
     } catch (error) {
-      console.error('❌ Erro ao habilitar segundo plano:', error);
-      setState(prev => ({
-        ...prev,
-        error: 'Erro ao habilitar segundo plano',
-      }));
+      console.error('❌ Erro ao habilitar background:', error);
       return false;
     }
   };
@@ -249,15 +243,6 @@ export function LocationProvider({ children }: LocationProviderProps) {
     }
   };
 
-  const getCurrentLocation = async () => {
-    try {
-      return await locationService.getCurrentLocation();
-    } catch (error) {
-      console.error('❌ Erro ao obter localização:', error);
-      return null;
-    }
-  };
-
   const clearError = () => {
     setState(prev => ({ ...prev, error: null }));
   };
@@ -268,7 +253,6 @@ export function LocationProvider({ children }: LocationProviderProps) {
     stopTracking,
     enableBackground,
     requestPermissions,
-    getCurrentLocation,
     clearError,
   };
 

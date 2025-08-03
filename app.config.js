@@ -31,6 +31,7 @@ export default ({ config }) => ({
       ITSAppUsesNonExemptEncryption: false,
       NSLocationWhenInUseUsageDescription:
         "Este app precisa acessar sua localização para mostrar alertas próximos.",
+      NSLocationAlwaysUsageDescription: "Precisamos da sua localização em segundo plano para garantir sua segurança em tempo real.",
       NSLocationAlwaysAndWhenInUseUsageDescription:
         "Este app precisa acessar sua localização continuamente para monitoramento de segurança e alertas de emergência.",
       UIBackgroundModes: ["location"]

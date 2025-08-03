@@ -3,13 +3,13 @@ import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useState } from 'react';
 import {
-    Alert,
-    ScrollView,
-    StyleSheet,
-    Switch,
-    Text,
-    TouchableOpacity,
-    View,
+  Alert,
+  ScrollView,
+  StyleSheet,
+  Switch,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 
 import { Button } from '../components/ui/Button';
@@ -29,7 +29,6 @@ export default function LocationSettingsScreen() {
     stopTracking,
     enableBackground,
     requestPermissions,
-    getCurrentLocation,
   } = useLocation();
 
   const [isLoading, setIsLoading] = useState(false);
@@ -297,40 +296,6 @@ export default function LocationSettingsScreen() {
               style={styles.actionButton}
             />
           )}
-          
-          <Button
-            title="📍 Testar Localização Atual"
-            variant="outline"
-            onPress={async () => {
-              setIsLoading(true);
-              try {
-                const location = await getCurrentLocation();
-                if (location) {
-                  Alert.alert(
-                    '📍 Localização Atual',
-                    `Latitude: ${location.coords.latitude.toFixed(6)}\nLongitude: ${location.coords.longitude.toFixed(6)}\nPrecisão: ${Math.round(location.coords.accuracy)}m\n\nTimestamp: ${new Date(location.timestamp).toLocaleString('pt-BR')}`,
-                    [{ text: 'OK' }]
-                  );
-                } else {
-                  Alert.alert(
-                    '⚠️ Erro',
-                    'Não foi possível obter a localização atual. Verifique se as permissões estão habilitadas.',
-                    [{ text: 'OK' }]
-                  );
-                }
-              } catch (error) {
-                Alert.alert(
-                  '⚠️ Erro',
-                  'Falha ao obter localização: ' + (error instanceof Error ? error.message : 'Erro desconhecido'),
-                  [{ text: 'OK' }]
-                );
-              } finally {
-                setIsLoading(false);
-              }
-            }}
-            loading={isLoading}
-            style={styles.actionButton}
-          />
         </View>
       </ScrollView>
     </ScreenContainer>
