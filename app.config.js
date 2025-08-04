@@ -18,9 +18,11 @@ export default ({ config }) => ({
     supportsTablet: true,
     bundleIdentifier: "com.gabriel.butkus.nexguard-ios",
     googleServicesFile: "./GoogleService-Info.plist",
+    config: {
+      googleMapsApiKey: process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY
+    },
     infoPlist: {
       ...config.ios?.infoPlist,
-      GMSApiKey: process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY,
       NSAppTransportSecurity: {
         NSAllowsArbitraryLoads: true,
         NSExceptionDomains: {
