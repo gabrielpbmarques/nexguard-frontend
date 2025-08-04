@@ -17,6 +17,7 @@ export default ({ config }) => ({
     ...config.ios,
     supportsTablet: true,
     bundleIdentifier: "com.gabriel.butkus.nexguard-ios",
+    googleServicesFile: "./GoogleService-Info.plist",
     infoPlist: {
       ...config.ios?.infoPlist,
       GMSApiKey: process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY,
@@ -34,8 +35,7 @@ export default ({ config }) => ({
       NSLocationAlwaysUsageDescription: "Precisamos da sua localização em segundo plano para garantir sua segurança em tempo real.",
       NSLocationAlwaysAndWhenInUseUsageDescription:
         "Este app precisa acessar sua localização continuamente para monitoramento de segurança e alertas de emergência.",
-      UIBackgroundModes: ["location"],
-      googleServicesFile: "./GoogleService-Info.plist"
+      UIBackgroundModes: ["location"]
     }
   },
   android: {
