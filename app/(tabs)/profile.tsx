@@ -171,25 +171,25 @@ export default function ProfileScreen() {
             <Text style={styles.userEmail}>{user?.email}</Text>
           </View>
           
-          <TouchableOpacity 
+          {/* <TouchableOpacity 
             style={styles.editButton}
             onPress={handleEditProfile}
           >
             <Ionicons name="pencil" size={16} color={NexguardColors.primary} />
             <Text style={styles.editButtonText}>Editar</Text>
-          </TouchableOpacity>
+          </TouchableOpacity> */}
         </View>
 
         {/* Account Section */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Conta</Text>
           
-          <ProfileOption
+          {/* <ProfileOption
             icon="person-outline"
             title="Informações Pessoais"
             subtitle="Editar dados do perfil"
             onPress={handleEditProfile}
-          />
+          /> */}
           
           <ProfileOption
             icon="notifications-outline"
@@ -198,12 +198,12 @@ export default function ProfileScreen() {
             onPress={handleNotifications}
           />
           
-          <ProfileOption
+          {/* <ProfileOption
             icon="shield-outline"
             title="Segurança"
             subtitle="Senha e autenticação"
             onPress={handleSecurity}
-          />
+          /> */}
           
           <ProfileOption
             icon="people-outline"
@@ -231,12 +231,12 @@ export default function ProfileScreen() {
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Suporte</Text>
           
-          <ProfileOption
+          {/* <ProfileOption
             icon="help-circle-outline"
             title="Central de Ajuda"
             subtitle="Dúvidas e tutoriais"
             onPress={handleHelp}
-          />
+          /> */}
           
           <ProfileOption
             icon="information-circle-outline"
@@ -267,7 +267,7 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingHorizontal: 20,
-    paddingBottom: 120, // Espaço para o footer das tabs
+    paddingBottom: 80,
   },
   profileCard: {
     backgroundColor: NexguardColors.white,

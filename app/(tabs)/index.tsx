@@ -3,8 +3,10 @@ import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useState } from 'react';
 import {
+  Alert,
   ScrollView,
   StyleSheet,
+  Switch,
   Text,
   TouchableOpacity,
   View
@@ -14,6 +16,7 @@ import { ScreenContainer } from '../../components/ui/ScreenContainer';
 import { DeviceRegistrationStatus } from '../../components/DeviceRegistrationStatus';
 import { NexguardColors } from '../../constants/Colors';
 import { useAuth } from '../../contexts/AuthContext';
+import { useLocation } from '../../contexts/LocationContext';
 
 interface QuickActionProps {
   title: string;
@@ -22,6 +25,16 @@ interface QuickActionProps {
   color: string;
   onPress: () => void;
   urgent?: boolean;
+}
+
+interface LocationToggleProps {
+  title: string;
+  description: string;
+  icon: keyof typeof Ionicons.glyphMap;
+  color: string;
+  isEnabled: boolean;
+  onToggle: (value: boolean) => void;
+  isLoading?: boolean;
 }
 
 const QuickAction: React.FC<QuickActionProps> = ({
@@ -49,22 +62,60 @@ const QuickAction: React.FC<QuickActionProps> = ({
     </View>
     {urgent && (
       <View style={styles.urgentBadge}>
-        <Text style={styles.urgentText}>URGENTE</Text>
+        <Text style={styles.urgentText}>!</Text>
       </View>
     )}
-    <Ionicons
-      name="chevron-forward"
-      size={20}
-      color={NexguardColors.gray400}
-      style={styles.actionArrow}
+    <Ionicons 
+      name="chevron-forward" 
+      size={20} 
+      color={NexguardColors.gray400} 
     />
   </TouchableOpacity>
 );
 
+const LocationToggle: React.FC<LocationToggleProps> = ({
+  title,
+  description,
+  icon,
+  color,
+  isEnabled,
+  onToggle,
+  isLoading = false,
+}) => (
+  <View style={styles.quickActionCard}>
+    <View style={[styles.actionIcon, { backgroundColor: `${color}20` }]}>
+      <Ionicons name={icon} size={32} color={color} />
+    </View>
+    <View style={styles.actionContent}>
+      <Text style={styles.actionTitle}>{title}</Text>
+      <Text style={styles.actionDescription}>{description}</Text>
+    </View>
+    <Switch
+      value={isEnabled}
+      onValueChange={onToggle}
+      disabled={isLoading}
+      trackColor={{
+        false: NexguardColors.gray300,
+        true: `${NexguardColors.primary}40`,
+      }}
+      thumbColor={isEnabled ? NexguardColors.primary : NexguardColors.gray500}
+      ios_backgroundColor={NexguardColors.gray300}
+    />
+  </View>
+);
+
 export default function HomeScreen() {
   const router = useRouter();
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
+  const {
+    isTracking,
+    hasPermission,
+    startTracking,
+    stopTracking,
+    requestPermissions,
+  } = useLocation();
   const insets = useSafeAreaInsets();
+  const [isLocationLoading, setIsLocationLoading] = useState(false);
   const [currentTime, setCurrentTime] = useState(new Date());
 
   useEffect(() => {
@@ -87,8 +138,40 @@ export default function HomeScreen() {
     router.push('/nearby-alerts');
   };
 
-  const handleProfile = () => {
-    router.push('/profile');
+  const handleTutorados = () => {
+    router.push('/tutorados' as any);
+  };
+
+  const handleLocationToggle = async (value: boolean) => {
+    setIsLocationLoading(true);
+    try {
+      if (value) {
+        if (!hasPermission) {
+          const granted = await requestPermissions();
+          if (!granted) {
+            Alert.alert(
+              'Permissão Necessária',
+              'É necessário permitir o acesso à localização para compartilhar com seus tutores.',
+              [{ text: 'OK' }]
+            );
+            return;
+          }
+        }
+        
+        const success = await startTracking();
+        if (!success) {
+          Alert.alert(
+            'Erro',
+            'Não foi possível iniciar o monitoramento de localização. Verifique as permissões.',
+            [{ text: 'OK' }]
+          );
+        }
+      } else {
+        await stopTracking();
+      }
+    } finally {
+      setIsLocationLoading(false);
+    }
   };
 
   const formatTime = (date: Date) => {
@@ -135,11 +218,11 @@ export default function HomeScreen() {
       isActive: true,
     },
     {
-      title: "Perfil",
-      description: "Gerenciar dados pessoais e configurações",
-      icon: "person",
-      color: NexguardColors.gray600,
-      onPress: handleProfile,
+      title: "Tutorados",
+      description: "Acompanhar localização dos tutorados",
+      icon: "people",
+      color: NexguardColors.primary,
+      onPress: handleTutorados,
       isActive: true,
     },
   ];
@@ -150,9 +233,8 @@ export default function HomeScreen() {
       
       {/* Header */}
       <View style={[styles.header, { paddingTop: insets.top + 16 }]}>
-        {/* Header reorganizado com avatar à esquerda e informações do usuário */}
         <View style={styles.headerContent}>
-          <TouchableOpacity style={styles.profileButton} onPress={handleProfile}>
+          <TouchableOpacity style={styles.profileButton} onPress={() => router.push('/(tabs)/profile')}>
             <View style={styles.profileAvatar}>
               <Text style={styles.profileInitial}>
                 {user?.name?.charAt(0).toUpperCase() || 'U'}
@@ -188,17 +270,30 @@ export default function HomeScreen() {
         <View style={[styles.section, styles.firstSection]}>
           <Text style={styles.sectionTitle}>Ações Rápidas</Text>
           
-          {features.filter((feature) => feature.isActive).map((feature, index) => (
-            <QuickAction
-              key={index}
-              title={feature.title}
-              description={feature.description}
-              icon={feature.icon as keyof typeof Ionicons.glyphMap}
-              color={feature.color}
-              onPress={feature.onPress}
-              urgent={feature.urgent}
-            />
-          ))}
+          <LocationToggle
+            title="Compartilhar Localização"
+            description={isTracking ? "Localização sendo compartilhada" : "Compartilhar com tutores"}
+            icon="location-outline"
+            color={isTracking ? NexguardColors.success : NexguardColors.gray600}
+            isEnabled={isTracking}
+            onToggle={handleLocationToggle}
+            isLoading={isLocationLoading}
+          />
+          
+          {features
+            .filter(feature => feature.isActive)
+            .map((feature, index) => (
+              <QuickAction
+                key={index}
+                title={feature.title}
+                description={feature.description}
+                icon={feature.icon as keyof typeof Ionicons.glyphMap}
+                color={feature.color}
+                onPress={feature.onPress}
+                urgent={feature.urgent}
+              />
+            ))
+          }
         </View>
 
         {/* Safety Tips */}

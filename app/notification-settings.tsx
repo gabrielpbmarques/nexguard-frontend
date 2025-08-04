@@ -1,8 +1,3 @@
-/**
- * Tela de Configurações de Notificação
- * Interface simplificada para usuários finais
- */
-
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
@@ -17,7 +12,6 @@ import {
   View
 } from 'react-native';
 
-import { Button } from '../components/ui/Button';
 import { ScreenContainer } from '../components/ui/ScreenContainer';
 import { NexguardColors } from '../constants/Colors';
 import { useNotifications } from '../contexts/NotificationContext';
@@ -116,60 +110,6 @@ export default function NotificationSettingsScreen() {
     setRealTimeEnabled(!realTimeEnabled);
   };
 
-  const handleSendTest = async () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    
-    if (!isNotificationsEnabled) {
-      Alert.alert(
-        'Notificações Desativadas',
-        'Ative as notificações primeiro para enviar um teste.',
-        [{ text: 'OK' }]
-      );
-      return;
-    }
-
-    setIsLoading(true);
-    try {
-      await sendTestNotification();
-      Alert.alert(
-        '✅ Teste Enviado',
-        'Notificação de teste enviada com sucesso!',
-        [{ text: 'OK' }]
-      );
-    } catch (error) {
-      Alert.alert('❌ Erro', 'Não foi possível enviar a notificação de teste.');
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleTestInteractiveNotification = async () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    
-    if (!isNotificationsEnabled) {
-      Alert.alert(
-        'Notificações Desativadas',
-        'Ative as notificações primeiro para enviar um teste.',
-        [{ text: 'OK' }]
-      );
-      return;
-    }
-
-    setIsLoading(true);
-    try {
-      await sendTestInteractiveNotification();
-      Alert.alert(
-        '✅ Teste Interativo Enviado',
-        'Notificação com botões "Sim" e "Não" enviada! Toque nos botões para testar.',
-        [{ text: 'OK' }]
-      );
-    } catch (error) {
-      Alert.alert('❌ Erro', 'Não foi possível enviar a notificação interativa.');
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   const getNotificationStatusInfo = () => {
     if (isNotificationsEnabled) {
       return {
@@ -252,36 +192,6 @@ export default function NotificationSettingsScreen() {
                 true: NexguardColors.primary + '40' 
               }}
               thumbColor={realTimeEnabled && isNotificationsEnabled ? NexguardColors.primary : NexguardColors.gray400}
-            />
-          </View>
-        </View>
-
-        {/* Test Section */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>🧪 Teste de Notificação</Text>
-          
-          <View style={styles.testCard}>
-            <Text style={styles.testDescription}>
-              Envie uma notificação de teste para verificar se está funcionando corretamente.
-            </Text>
-            <Button
-              title="Enviar Teste"
-              onPress={handleSendTest}
-              loading={isLoading}
-              disabled={!isNotificationsEnabled}
-              style={styles.testButton}
-            />
-            
-            <Text style={[styles.testDescription, { marginTop: 16 }]}>
-              Teste notificação interativa com botões "Sim" e "Não".
-            </Text>
-            <Button
-              title="Teste Interativo"
-              onPress={handleTestInteractiveNotification}
-              loading={isLoading}
-              disabled={!isNotificationsEnabled}
-              variant="outline"
-              style={styles.testButton}
             />
           </View>
         </View>
@@ -423,27 +333,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: NexguardColors.gray600,
     lineHeight: 20,
-  },
-  testCard: {
-    backgroundColor: NexguardColors.white,
-    borderRadius: 12,
-    padding: 20,
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  testDescription: {
-    fontSize: 14,
-    color: NexguardColors.gray600,
-    textAlign: 'center',
-    marginBottom: 16,
-    lineHeight: 20,
-  },
-  testButton: {
-    minWidth: 140,
   },
   infoCard: {
     backgroundColor: NexguardColors.white,
