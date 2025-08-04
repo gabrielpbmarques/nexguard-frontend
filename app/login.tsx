@@ -173,11 +173,16 @@ export default function LoginScreen() {
 
         {/* Footer */}
         <View style={styles.footer}>
-          <Text style={styles.footerText}>
-            Ao fazer login, você concorda com nossos{' '}
-            <Text style={styles.linkText}>Termos de Uso</Text> e{' '}
-            <Text style={styles.linkText}>Política de Privacidade</Text>
-          </Text>
+          <View style={styles.footerTextContainer}>
+            <Text style={styles.footerText}>Ao fazer login, você concorda com nossos </Text>
+            <TouchableOpacity onPress={() => router.push('/terms-of-use')}>
+              <Text style={styles.linkText}>Termos de Uso</Text>
+            </TouchableOpacity>
+            <Text style={styles.footerText}> e </Text>
+            <TouchableOpacity onPress={() => router.push('/privacy-policy')}>
+              <Text style={styles.linkText}>Política de Privacidade</Text>
+            </TouchableOpacity>
+          </View>
         </View>
       </ScrollView>
 
@@ -260,6 +265,12 @@ const styles = StyleSheet.create({
   },
   footer: {
     marginTop: 32,
+    alignItems: 'center',
+  },
+  footerTextContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
     alignItems: 'center',
   },
   footerText: {

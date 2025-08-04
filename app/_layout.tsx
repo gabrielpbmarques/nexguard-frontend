@@ -1,9 +1,9 @@
-import 'react-native-get-random-values';
 import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, Text, View } from 'react-native';
+import 'react-native-get-random-values';
 import 'react-native-reanimated';
 
 import { useColorScheme } from '@/hooks/useColorScheme';
@@ -184,6 +184,20 @@ export default function RootLayout() {
                 options={{ 
                   headerShown: false,
                   presentation: 'card',
+                }} 
+              />
+              <Stack.Screen 
+                name="terms-of-use" 
+                options={{ 
+                  headerShown: false,
+                  presentation: 'modal',
+                }} 
+              />
+              <Stack.Screen 
+                name="privacy-policy" 
+                options={{ 
+                  headerShown: false,
+                  presentation: 'modal',
                 }} 
               />
               <Stack.Screen name="+not-found" />
