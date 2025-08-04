@@ -19,6 +19,12 @@
     }
   },
   "submit": {
-    "production": {}
+    "production": {
+      "ios": {
+        "ascAppId": "6749516766",
+        "appleId": "gabrielbutkus256@gmail.com",
+        "appleTeamId": "J752CR65XY"
+      }
+    }
   }
 }
