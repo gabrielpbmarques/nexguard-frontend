@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useState } from 'react';
 import {
+  ActivityIndicator,
   Alert,
   RefreshControl,
   ScrollView,
@@ -20,6 +21,7 @@ import { ScreenContainer } from '../components/ui/ScreenContainer';
 import { NexguardColors } from '../constants/Colors';
 import { apiService } from '../services/api';
 import {
+  ReceivedInvite,
   TutoradosResponse,
   TutoradoSummary,
 } from '../types/api';
@@ -32,6 +34,7 @@ export default function TutoradosScreen() {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [selectedTutorado, setSelectedTutorado] = useState<TutoradoSummary | null>(null);
   const [isMapModalVisible, setIsMapModalVisible] = useState(false);
+  const [respondingInviteId, setRespondingInviteId] = useState<string | null>(null);
 
   useEffect(() => {
     loadTutorados();
@@ -55,6 +58,38 @@ export default function TutoradosScreen() {
     loadTutorados();
   };
 
+  const refreshListWithFeedback = () => {
+    setIsRefreshing(true);
+    loadTutorados();
+  };
+
+  const handleRespondToInvite = async (inviteId: string, action: 'accept' | 'reject') => {
+    try {
+      setRespondingInviteId(inviteId);
+
+      const response = await apiService.respondToTutorInvite({ senderId: inviteId, action });
+
+      if (response.status === 200) {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+
+        // Recarregar lista imediatamente com feedback visual
+        await refreshListWithFeedback();
+
+        // Mostrar feedback de sucesso após atualizar
+        const actionText = action === 'accept' ? 'aceito' : 'rejeitado';
+        const emoji = action === 'accept' ? '✅' : '❌';
+        Alert.alert(`${emoji} Sucesso`, `Convite ${actionText}! A lista foi atualizada.`);
+      } else {
+        Alert.alert('Erro', response.message || 'Erro ao responder convite');
+      }
+    } catch (error) {
+      console.error('Erro ao responder convite:', error);
+      Alert.alert('Erro', 'Erro ao responder convite');
+    } finally {
+      setRespondingInviteId(null);
+    }
+  };
+
   const handleViewLocation = (tutorado: TutoradoSummary) => {
     if (!tutorado.lastLocation) {
       Alert.alert('Localização Indisponível', 'Este tutorado não compartilhou sua localização recentemente.');
@@ -62,7 +97,7 @@ export default function TutoradosScreen() {
     }
 
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    
+
     // Abrir modal do mapa
     setSelectedTutorado(tutorado);
     setIsMapModalVisible(true);
@@ -91,9 +126,61 @@ export default function TutoradosScreen() {
     }
   };
 
+  const renderReceivedInvite = (invite: ReceivedInvite) => (
+    <View key={invite.id} style={[styles.card, styles.receivedCard]}>
+      <View style={styles.cardHeader}>
+        <View style={styles.avatarContainer}>
+          <Text style={styles.avatarText}>
+            {invite.user.name.charAt(0).toUpperCase()}
+          </Text>
+        </View>
+        <View style={styles.tutorInfo}>
+          <Text style={styles.tutorName}>{invite.user.name}</Text>
+          <Text style={styles.tutorEmail}>{invite.user.email}</Text>
+          <Text style={styles.receivedText}>Quer você como tutor</Text>
+          {invite.message && (
+            <Text style={styles.messageText}>"{invite.message}"</Text>
+          )}
+        </View>
+      </View>
+      <View style={styles.inviteActions}>
+        <TouchableOpacity
+          style={[
+            styles.actionButton,
+            styles.rejectButton,
+            respondingInviteId === invite.user.id && styles.buttonDisabled
+          ]}
+          onPress={() => handleRespondToInvite(invite.user.id, 'reject')}
+          disabled={respondingInviteId === invite.user.id}
+        >
+          {respondingInviteId === invite.user.id ? (
+            <ActivityIndicator size="small" color={NexguardColors.gray700} />
+          ) : (
+            <Text style={styles.rejectButtonText}>Rejeitar</Text>
+          )}
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={[
+            styles.actionButton,
+            styles.acceptButton,
+            respondingInviteId === invite.user.id && styles.buttonDisabled
+          ]}
+          onPress={() => handleRespondToInvite(invite.user.id, 'accept')}
+          disabled={respondingInviteId === invite.user.id}
+        >
+          {respondingInviteId === invite.user.id ? (
+            <ActivityIndicator size="small" color={NexguardColors.white} />
+          ) : (
+            <Text style={styles.acceptButtonText}>Aceitar</Text>
+          )}
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
+
   const renderTutoradoCard = (tutorado: TutoradoSummary) => {
     const locationStatus = getLocationStatus(tutorado);
-    
+
     return (
       <TouchableOpacity
         key={tutorado.id}
@@ -116,14 +203,14 @@ export default function TutoradosScreen() {
           </View>
           <View style={styles.statusContainer}>
             <View style={[styles.statusIndicator, { backgroundColor: locationStatus.color }]} />
-            <Ionicons 
-              name={locationStatus.icon} 
-              size={20} 
-              color={locationStatus.color} 
+            <Ionicons
+              name={locationStatus.icon}
+              size={20}
+              color={locationStatus.color}
             />
           </View>
         </View>
-        
+
         <View style={styles.cardFooter}>
           <View style={styles.statusRow}>
             <Ionicons name="location-outline" size={16} color={locationStatus.color} />
@@ -131,7 +218,7 @@ export default function TutoradosScreen() {
               {locationStatus.text}
             </Text>
           </View>
-          
+
           {tutorado.lastLocation && (
             <Text style={styles.accuracyText}>
               Precisão: {tutorado.lastLocation.accuracy ? `${Math.round(tutorado.lastLocation.accuracy)}m` : 'N/A'}
@@ -154,7 +241,7 @@ export default function TutoradosScreen() {
   return (
     <ScreenContainer title="Tutorados" onBackPress={() => router.back()} headerBackgroundColor={NexguardColors.secondary}>
       <StatusBar style="light" />
-      
+
       <ScrollView
         style={styles.content}
         refreshControl={
@@ -164,16 +251,16 @@ export default function TutoradosScreen() {
         {/* Location Status Banner */}
         <View style={[styles.statusBanner, isTracking ? styles.statusBannerActive : styles.statusBannerInactive]}>
           <View style={styles.statusBannerContent}>
-            <Ionicons 
-              name={isTracking ? "location" : "location-outline"} 
-              size={20} 
-              color={isTracking ? NexguardColors.success : NexguardColors.gray500} 
+            <Ionicons
+              name={isTracking ? "location" : "location-outline"}
+              size={20}
+              color={isTracking ? NexguardColors.success : NexguardColors.gray500}
             />
             <Text style={[styles.statusBannerText, { color: isTracking ? NexguardColors.success : NexguardColors.gray500 }]}>
               {isTracking ? 'Sua localização está sendo compartilhada' : 'Localização não está sendo compartilhada'}
             </Text>
           </View>
-          <TouchableOpacity 
+          <TouchableOpacity
             style={styles.statusBannerButton}
             onPress={() => router.push('/location-settings' as any)}
           >
@@ -202,6 +289,12 @@ export default function TutoradosScreen() {
                 </Text>
                 <Text style={styles.summaryLabel}>Offline</Text>
               </View>
+              <View style={styles.summaryItem}>
+                <Text style={[styles.summaryNumber, { color: NexguardColors.info }]}>
+                  {tutoradosData?.summary.pendingInvitesReceived}
+                </Text>
+                <Text style={styles.summaryLabel}>Convites</Text>
+              </View>
             </View>
           </View>
         )}
@@ -211,6 +304,14 @@ export default function TutoradosScreen() {
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>Meus Tutorados</Text>
             {tutoradosData.tutorados.map(renderTutoradoCard)}
+          </View>
+        )}
+
+        {/* Received Invites */}
+        {tutoradosData?.receivedInvites && tutoradosData.receivedInvites.length > 0 && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Convites Recebidos</Text>
+            {tutoradosData.receivedInvites.map(renderReceivedInvite)}
           </View>
         )}
 
@@ -224,7 +325,7 @@ export default function TutoradosScreen() {
             <Text style={styles.emptyDescription}>
               Você ainda não foi adicionado como tutor por ninguém. Quando alguém te adicionar como tutor, eles aparecerão aqui e você poderá acompanhar a localização deles.
             </Text>
-            <TouchableOpacity 
+            <TouchableOpacity
               style={styles.emptyStateButton}
               onPress={() => {
                 Alert.alert(
@@ -463,5 +564,66 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: NexguardColors.primary,
     textDecorationLine: 'underline',
+  },
+  tutorInfo: {
+    flex: 1,
+  },
+  tutorName: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: NexguardColors.text,
+    marginBottom: 4,
+  },
+  tutorEmail: {
+    fontSize: 14,
+    color: NexguardColors.gray600,
+    marginBottom: 4,
+  },
+  receivedText: {
+    fontSize: 14,
+    color: NexguardColors.primary,
+    fontWeight: '600',
+    marginBottom: 4,
+  },
+  messageText: {
+    fontSize: 12,
+    color: NexguardColors.gray600,
+    fontStyle: 'italic',
+    marginTop: 4,
+  },
+  inviteActions: {
+    flexDirection: 'row',
+    gap: 8,
+    marginTop: 12,
+  },
+  actionButton: {
+    flex: 1,
+    paddingVertical: 8,
+    paddingHorizontal: 16,
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+  acceptButton: {
+    backgroundColor: NexguardColors.success,
+  },
+  rejectButton: {
+    backgroundColor: NexguardColors.gray200,
+  },
+  acceptButtonText: {
+    color: NexguardColors.white,
+    fontWeight: '600',
+    fontSize: 14,
+  },
+  rejectButtonText: {
+    color: NexguardColors.gray700,
+    fontWeight: '600',
+    fontSize: 14,
+  },
+  receivedCard: {
+    borderLeftWidth: 4,
+    borderLeftColor: NexguardColors.primary,
+  },
+  buttonDisabled: {
+    opacity: 0.5,
   },
 });

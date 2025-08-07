@@ -4,17 +4,17 @@ import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useRef, useState } from 'react';
 import {
-    ActivityIndicator,
-    Alert,
-    KeyboardAvoidingView,
-    Platform,
-    RefreshControl,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  ActivityIndicator,
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 
 import { Button } from '../components/ui/Button';
@@ -24,11 +24,10 @@ import { ScreenContainer } from '../components/ui/ScreenContainer';
 import { NexguardColors } from '../constants/Colors';
 import { apiService } from '../services/api';
 import {
-    AddTutorDto,
-    PendingInvite,
-    ReceivedInvite,
-    TutorsResponse,
-    TutorSummary
+  AddTutorDto,
+  PendingInvite,
+  TutorsResponse,
+  TutorSummary
 } from '../types/api';
 
 export default function TutorsScreen() {
@@ -37,10 +36,9 @@ export default function TutorsScreen() {
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [showAddForm, setShowAddForm] = useState(false);
-  const [newTutorEmail, setNewTutorEmail] = useState('');
+  const [newTutorPhone, setNewTutorPhone] = useState('');
   const [newTutorMessage, setNewTutorMessage] = useState('');
   const [isAddingTutor, setIsAddingTutor] = useState(false);
-  const [respondingInviteId, setRespondingInviteId] = useState<string | null>(null);
   const [removingTutorId, setRemovingTutorId] = useState<string | null>(null);
   
   // Refs para navegação entre campos
@@ -75,15 +73,15 @@ export default function TutorsScreen() {
   };
 
   const handleAddTutor = async () => {
-    if (!newTutorEmail.trim()) {
-      Alert.alert('Atenção', 'Digite o email do tutor');
+    if (!newTutorPhone.trim()) {
+      Alert.alert('Atenção', 'Digite o telefone do tutor');
       return;
     }
 
     setIsAddingTutor(true);
     try {
       const tutorData: AddTutorDto = {
-        tutorEmail: newTutorEmail.trim(),
+        tutorPhone: newTutorPhone.trim(),
         message: newTutorMessage.trim() || undefined,
       };
 
@@ -93,7 +91,7 @@ export default function TutorsScreen() {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
         
         // Limpar formulário e fechar
-        setNewTutorEmail('');
+        setNewTutorPhone('');
         setNewTutorMessage('');
         setShowAddForm(false);
         
@@ -110,33 +108,6 @@ export default function TutorsScreen() {
       Alert.alert('Erro', error.message || 'Erro ao enviar convite');
     } finally {
       setIsAddingTutor(false);
-    }
-  };
-
-  const handleRespondToInvite = async (inviteId: string, action: 'accept' | 'reject') => {
-    try {
-      setRespondingInviteId(inviteId);
-      
-      const response = await apiService.respondToTutorInvite({ senderId: inviteId, action });
-      
-      if (response.status === 200) {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-        
-        // Recarregar lista imediatamente com feedback visual
-        await refreshListWithFeedback();
-        
-        // Mostrar feedback de sucesso após atualizar
-        const actionText = action === 'accept' ? 'aceito' : 'rejeitado';
-        const emoji = action === 'accept' ? '✅' : '❌';
-        Alert.alert(`${emoji} Sucesso`, `Convite ${actionText}! A lista foi atualizada.`);
-      } else {
-        Alert.alert('Erro', response.message || 'Erro ao responder convite');
-      }
-    } catch (error) {
-      console.error('Erro ao responder convite:', error);
-      Alert.alert('Erro', 'Erro ao responder convite');
-    } finally {
-      setRespondingInviteId(null);
     }
   };
 
@@ -227,58 +198,6 @@ export default function TutorsScreen() {
     </View>
   );
 
-  const renderReceivedInvite = (invite: ReceivedInvite) => (
-    <View key={invite.id} style={[styles.card, styles.receivedCard]}>
-      <View style={styles.cardHeader}>
-        <View style={styles.avatarContainer}>
-          <Text style={styles.avatarText}>
-            {invite.user.name.charAt(0).toUpperCase()}
-          </Text>
-        </View>
-        <View style={styles.tutorInfo}>
-          <Text style={styles.tutorName}>{invite.user.name}</Text>
-          <Text style={styles.tutorEmail}>{invite.user.email}</Text>
-          <Text style={styles.receivedText}>Quer você como tutor</Text>
-          {invite.message && (
-            <Text style={styles.messageText}>"{invite.message}"</Text>
-          )}
-        </View>
-      </View>
-      <View style={styles.inviteActions}>
-        <TouchableOpacity
-          style={[
-            styles.actionButton, 
-            styles.rejectButton,
-            respondingInviteId === invite.user.id && styles.buttonDisabled
-          ]}
-          onPress={() => handleRespondToInvite(invite.user.id, 'reject')}
-          disabled={respondingInviteId === invite.user.id}
-        >
-          {respondingInviteId === invite.user.id ? (
-            <ActivityIndicator size="small" color={NexguardColors.gray700} />
-          ) : (
-            <Text style={styles.rejectButtonText}>Rejeitar</Text>
-          )}
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[
-            styles.actionButton, 
-            styles.acceptButton,
-            respondingInviteId === invite.user.id && styles.buttonDisabled
-          ]}
-          onPress={() => handleRespondToInvite(invite.user.id, 'accept')}
-          disabled={respondingInviteId === invite.user.id}
-        >
-          {respondingInviteId === invite.user.id ? (
-            <ActivityIndicator size="small" color={NexguardColors.white} />
-          ) : (
-            <Text style={styles.acceptButtonText}>Aceitar</Text>
-          )}
-        </TouchableOpacity>
-      </View>
-    </View>
-  );
-
   if (isLoading) {
     return (
       <ScreenContainer 
@@ -328,12 +247,6 @@ export default function TutorsScreen() {
                   </Text>
                   <Text style={styles.summaryLabel}>Convites Enviados</Text>
                 </View>
-                <View style={styles.summaryItem}>
-                  <Text style={[styles.summaryNumber, { color: NexguardColors.info }]}>
-                    {tutorsData.summary.pendingInvitesReceived}
-                  </Text>
-                  <Text style={styles.summaryLabel}>Convites Recebidos</Text>
-                </View>
               </View>
             </View>
           )}
@@ -344,11 +257,11 @@ export default function TutorsScreen() {
               <Text style={styles.sectionTitle}>Adicionar Tutor</Text>
               <Input
                 ref={emailInputRef}
-                label="Email do Tutor"
-                value={newTutorEmail}
-                onChangeText={setNewTutorEmail}
-                placeholder="exemplo@email.com"
-                keyboardType="email-address"
+                label="Telefone do Tutor"
+                value={newTutorPhone}
+                onChangeText={setNewTutorPhone}
+                placeholder="(11) 99999-9999"
+                keyboardType="phone-pad"
                 autoCapitalize="none"
                 returnKeyType="next"
                 onSubmitEditing={() => messageInputRef.current?.focus()}
@@ -398,19 +311,10 @@ export default function TutorsScreen() {
             </View>
           )}
 
-          {/* Received Invites */}
-          {tutorsData?.receivedInvites && tutorsData.receivedInvites.length > 0 && (
-            <View style={styles.section}>
-              <Text style={styles.sectionTitle}>Convites Recebidos</Text>
-              {tutorsData.receivedInvites.map(renderReceivedInvite)}
-            </View>
-          )}
-
           {/* Empty State */}
           {tutorsData && 
            tutorsData.tutors.length === 0 && 
-           tutorsData.pendingInvites.length === 0 && 
-           tutorsData.receivedInvites.length === 0 && (
+           tutorsData.pendingInvites.length === 0 && (
             <View style={styles.emptyState}>
               <View style={styles.emptyIconContainer}>
                 <Ionicons name="people-outline" size={64} color={NexguardColors.gray400} />

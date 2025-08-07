@@ -265,7 +265,7 @@ export interface TutorRelation {
 }
 
 export interface AddTutorDto {
-  tutorEmail: string;
+  tutorPhone: string;
   message?: string;
 }
 
@@ -314,11 +314,9 @@ export interface ReceivedInvite {
 export interface TutorsResponse {
   tutors: TutorSummary[];
   pendingInvites: PendingInvite[];
-  receivedInvites: ReceivedInvite[];
   summary: {
     totalTutors: number;
     pendingInvitesSent: number;
-    pendingInvitesReceived: number;
   };
 }
 
@@ -345,10 +343,12 @@ export interface TutoradoSummary {
 
 export interface TutoradosResponse {
   tutorados: TutoradoSummary[];
+  receivedInvites: ReceivedInvite[];
   summary: {
     totalTutorados: number;
     tutoradosWithLocation: number;
     tutoradosOffline: number;
+    pendingInvitesReceived: number;
   };
 }
 
