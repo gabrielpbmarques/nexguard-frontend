@@ -85,9 +85,9 @@ export default function TutorsScreen() {
         message: newTutorMessage.trim() || undefined,
       };
 
-      const response = await apiService.addTutor(tutorData);
-      
-      if (response.status === 201) {
+      await apiService.addTutor(tutorData);
+
+      try {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
         
         // Limpar formulário e fechar
@@ -100,11 +100,10 @@ export default function TutorsScreen() {
         
         // Mostrar feedback de sucesso após atualizar
         Alert.alert('✅ Sucesso', 'Convite enviado! A lista de tutores foi atualizada.');
-      } else {
-        Alert.alert('Erro', response.message || 'Erro ao enviar convite');
+      } catch (error: any) {
+        Alert.alert('Erro', error.message || 'Erro ao enviar convite');
       }
     } catch (error: any) {
-      console.error('Error adding tutor:', error);
       Alert.alert('Erro', error.message || 'Erro ao enviar convite');
     } finally {
       setIsAddingTutor(false);
@@ -124,9 +123,9 @@ export default function TutorsScreen() {
             try {
               setRemovingTutorId(tutorId);
               
-              const response = await apiService.removeTutor({ tutorId });
+              await apiService.removeTutor({ tutorId });
               
-              if (response.status === 200) {
+              try {
                 Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
                 
                 // Recarregar lista imediatamente com feedback visual
@@ -134,11 +133,10 @@ export default function TutorsScreen() {
                 
                 // Mostrar feedback de sucesso após atualizar
                 Alert.alert('🗑️ Sucesso', `${tutorName} foi removido da sua lista de tutores.`);
-              } else {
-                Alert.alert('Erro', response.message || 'Erro ao remover tutor');
+              } catch (error: any) {
+                Alert.alert('Erro', error.message || 'Erro ao remover tutor');
               }
             } catch (error) {
-              console.error('Erro ao remover tutor:', error);
               Alert.alert('Erro', 'Erro ao remover tutor');
             } finally {
               setRemovingTutorId(null);

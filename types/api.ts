@@ -352,6 +352,29 @@ export interface TutoradosResponse {
   };
 }
 
+// Device Status Types
+export interface CheckDeviceStatusDto {
+  device_fingerprint: string;
+}
+
+export interface DeviceStatusResponse {
+  action: 'allow_login' | 'require_device_link' | 'require_device_reactivation' | 'require_device_replacement';
+  modal: {
+    show: boolean;
+    title?: string;
+    message?: string;
+    primaryButton?: string;
+    secondaryButton?: string;
+  };
+  device?: {
+    id: string;
+    name: string;
+    last_used: string;
+    is_current: boolean;
+  };
+  existing_devices_count: number;
+}
+
 // API Response Generic Type
 export interface ApiResponse<T = any> {
   status: number;

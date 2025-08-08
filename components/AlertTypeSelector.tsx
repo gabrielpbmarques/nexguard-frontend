@@ -1,12 +1,12 @@
+import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import {
-  View,
+  ScrollView,
+  StyleSheet,
   Text,
   TouchableOpacity,
-  StyleSheet,
-  ScrollView,
+  View,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { NexguardColors } from '../constants/Colors';
 import { AlertType } from '../types/api';
 
@@ -79,11 +79,6 @@ export const AlertTypeSelector: React.FC<AlertTypeSelectorProps> = ({
 }) => {
   return (
     <View style={[styles.container, style]}>
-      <Text style={styles.title}>Tipo de Ocorrência</Text>
-      <Text style={styles.subtitle}>
-        Selecione o tipo de situação que você deseja reportar
-      </Text>
-      
       <ScrollView 
         style={styles.scrollView}
         showsVerticalScrollIndicator={false}

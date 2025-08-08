@@ -1,15 +1,22 @@
+/**
+ * NotificationSettings - Tela de configurações de notificações melhorada
+ * Versão robusta com melhor tratamento de erros e feedback visual
+ */
+
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
+  ActivityIndicator,
   Alert,
   ScrollView,
   StyleSheet,
   Switch,
   Text,
-  View
+  TouchableOpacity,
+  View,
 } from 'react-native';
 
 import { ScreenContainer } from '../components/ui/ScreenContainer';
@@ -19,22 +26,47 @@ import { useNotifications } from '../contexts/NotificationContext';
 export default function NotificationSettingsScreen() {
   const router = useRouter();
   const {
+    // Estados principais
+    isRegistered,
     pushToken,
+    backendSynced,
+    permissions,
+    isInitialized,
+    initializationError,
+
+    // Estados de loading
+    isRequestingPermissions,
+    isRegistering,
+    isUnregistering,
+    isSendingTest,
+    isSyncing,
+
+    // Ações
     requestPermissions,
     registerDevice,
     unregisterDevice,
     sendTestNotification,
-    sendTestInteractiveNotification,
+    forceSyncWithBackend,
+    refreshStatus,
   } = useNotifications();
 
-  const [isLoading, setIsLoading] = useState(false);
+  // Estados locais
   const [realTimeEnabled, setRealTimeEnabled] = useState(true);
-  const [isNotificationsEnabled, setIsNotificationsEnabled] = useState(!!pushToken);
+  const [isNotificationsEnabled, setIsNotificationsEnabled] = useState(false);
 
+  // Sincronizar estado local com contexto
+  useEffect(() => {
+    setIsNotificationsEnabled(isRegistered && !!pushToken);
+  }, [isRegistered, pushToken]);
+
+  /**
+   * Manipula o toggle de notificações
+   */
   const handleToggleNotifications = async () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    
+
     if (isNotificationsEnabled) {
+      // Desativar notificações
       Alert.alert(
         'Desativar Notificações?',
         'Você não receberá mais alertas de segurança e atualizações importantes.',
@@ -44,36 +76,46 @@ export default function NotificationSettingsScreen() {
             text: 'Desativar',
             style: 'destructive',
             onPress: async () => {
-              setIsLoading(true);
               try {
                 await unregisterDevice();
-                setIsNotificationsEnabled(false);
                 Alert.alert(
                   'Notificações Desativadas',
                   'Você não receberá mais notificações push.',
                   [{ text: 'OK' }]
                 );
               } catch (error) {
-                Alert.alert('Erro', 'Não foi possível desativar as notificações.');
-              } finally {
-                setIsLoading(false);
+                console.error('Erro ao desativar:', error);
+                Alert.alert(
+                  'Erro',
+                  'Não foi possível desativar as notificações. Tente novamente.',
+                  [{ text: 'OK' }]
+                );
               }
             }
           }
         ]
       );
     } else {
-      setIsLoading(true);
+      // Ativar notificações
       try {
-        const permissions = await requestPermissions();
-        if (permissions.granted) {
-          await registerDevice();
-          setIsNotificationsEnabled(true);
-          Alert.alert(
-            'Notificações Ativadas',
-            'Você receberá alertas de segurança e atualizações importantes.',
-            [{ text: 'OK' }]
-          );
+        const permissionResult = await requestPermissions();
+
+        if (permissionResult.granted) {
+          const success = await registerDevice();
+
+          if (success) {
+            Alert.alert(
+              'Notificações Ativadas',
+              'Você receberá alertas de segurança e atualizações importantes.',
+              [{ text: 'OK' }]
+            );
+          } else {
+            Alert.alert(
+              'Erro no Registro',
+              'Não foi possível completar o registro. Verifique sua conexão.',
+              [{ text: 'OK' }]
+            );
+          }
         } else {
           Alert.alert(
             'Permissão Necessária',
@@ -98,162 +140,208 @@ export default function NotificationSettingsScreen() {
           );
         }
       } catch (error) {
-        Alert.alert('Erro', 'Não foi possível ativar as notificações.');
-      } finally {
-        setIsLoading(false);
+        console.error('Erro ao ativar:', error);
+        Alert.alert(
+          'Erro',
+          'Não foi possível ativar as notificações. Tente novamente.',
+          [{ text: 'OK' }]
+        );
       }
     }
   };
 
-  const handleToggleRealTime = () => {
+
+
+  /**
+   * Envia notificação de teste
+   */
+  const handleTestNotification = async () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    setRealTimeEnabled(!realTimeEnabled);
-  };
 
-  const getNotificationStatusInfo = () => {
-    if (isNotificationsEnabled) {
-      return {
-        text: 'Ativo',
-        color: NexguardColors.success,
-        icon: 'notifications' as const,
-        description: 'Recebendo alertas de segurança e atualizações'
-      };
+    if (!isNotificationsEnabled) {
+      Alert.alert(
+        'Notificações Desativadas',
+        'Ative as notificações primeiro para testar.',
+        [{ text: 'OK' }]
+      );
+      return;
     }
-    
-    return {
-      text: 'Inativo',
-      color: NexguardColors.gray500,
-      icon: 'notifications-off-outline' as const,
-      description: 'Notificações desativadas'
-    };
+
+    try {
+      await sendTestNotification();
+      Alert.alert(
+        'Teste Enviado',
+        'Uma notificação de teste foi enviada. Verifique se ela apareceu.',
+        [{ text: 'OK' }]
+      );
+    } catch (error) {
+      Alert.alert('Erro', 'Não foi possível enviar o teste.', [{ text: 'OK' }]);
+    }
   };
 
-  const statusInfo = getNotificationStatusInfo();
+  /**
+   * Atualiza status manualmente
+   */
+  const handleRefreshStatus = async () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+
+    try {
+      await refreshStatus();
+      Alert.alert('Status Atualizado', 'O status foi atualizado com sucesso.', [{ text: 'OK' }]);
+    } catch (error) {
+      Alert.alert('Erro', 'Não foi possível atualizar o status.', [{ text: 'OK' }]);
+    }
+  };
+
+  // Mostrar erro de inicialização se houver
+  if (initializationError) {
+    return (
+      <ScreenContainer>
+        <View style={styles.errorContainer}>
+          <Ionicons name="alert-circle" size={64} color={NexguardColors.error} />
+          <Text style={styles.errorTitle}>Erro de Inicialização</Text>
+          <Text style={styles.errorMessage}>{initializationError}</Text>
+          <TouchableOpacity style={styles.retryButton} onPress={handleRefreshStatus}>
+            <Text style={styles.retryButtonText}>Tentar Novamente</Text>
+          </TouchableOpacity>
+        </View>
+      </ScreenContainer>
+    );
+  }
+
+  // Mostrar loading durante inicialização
+  if (!isInitialized) {
+    return (
+      <ScreenContainer>
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color={NexguardColors.primary} />
+          <Text style={styles.loadingText}>Inicializando notificações...</Text>
+        </View>
+      </ScreenContainer>
+    );
+  }
+
+  const isLoading = isRequestingPermissions || isRegistering || isUnregistering || isSendingTest || isSyncing;
 
   return (
-    <ScreenContainer 
-      title="Configurações de Notificação" 
+    <ScreenContainer
+      title="Configurações de Notificação"
       onBackPress={() => router.back()}
       headerBackgroundColor={NexguardColors.secondary}
     >
       <StatusBar style="light" />
-      
-      <ScrollView style={styles.content}>
-        {/* Status Card */}
-        <View style={styles.statusCard}>
-          <View style={styles.statusHeader}>
-            <View style={[styles.statusIndicator, { backgroundColor: statusInfo.color }]} />
-            <Ionicons name={statusInfo.icon} size={24} color={statusInfo.color} />
-            <Text style={[styles.statusText, { color: statusInfo.color }]}>
-              {statusInfo.text}
-            </Text>
-          </View>
-          <Text style={styles.statusDescription}>
-            {statusInfo.description}
-          </Text>
-        </View>
 
-        {/* Main Settings */}
+      <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
+        {/* Status de Sincronização */}
+        {isNotificationsEnabled && (
+          <View style={styles.statusContainer}>
+            <View style={styles.statusItem}>
+              <Ionicons
+                name={backendSynced ? "checkmark-circle" : "sync"}
+                size={20}
+                color={backendSynced ? NexguardColors.success : NexguardColors.primary}
+              />
+              <Text style={[
+                styles.statusText,
+                { color: backendSynced ? NexguardColors.success : NexguardColors.primary }
+              ]}>
+                {backendSynced ? 'Notificações sincronizadas' : 'Sincronizando automaticamente...'}
+              </Text>
+            </View>
+          </View>
+        )}
+        {/* Seção Principal */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Configurações de Notificação</Text>
-          
+          {/* Toggle Principal */}
           <View style={styles.settingItem}>
             <View style={styles.settingInfo}>
-              <Text style={styles.settingTitle}>Notificações Push</Text>
+              <Text style={styles.settingTitle}>Notificações de Push</Text>
               <Text style={styles.settingDescription}>
-                Receber alertas de segurança e atualizações importantes
+                {isNotificationsEnabled
+                  ? 'Você receberá notificações de alertas e atualizações'
+                  : 'Ative para receber alertas de segurança'
+                }
               </Text>
             </View>
             <Switch
               value={isNotificationsEnabled}
               onValueChange={handleToggleNotifications}
-              disabled={isLoading}
-              trackColor={{ 
-                false: NexguardColors.gray300, 
-                true: NexguardColors.primary + '40' 
+              trackColor={{
+                false: NexguardColors.gray500,
+                true: NexguardColors.primary + '80'
               }}
-              thumbColor={isNotificationsEnabled ? NexguardColors.primary : NexguardColors.gray400}
+              thumbColor={isNotificationsEnabled ? NexguardColors.primary : NexguardColors.gray300}
+              disabled={isLoading}
             />
           </View>
+        </View>
+
+        {/* Seção de Tipos de Notificação */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Tipos de Notificação</Text>
 
           <View style={styles.settingItem}>
             <View style={styles.settingInfo}>
-              <Text style={styles.settingTitle}>Tempo Real</Text>
+              <Text style={styles.settingTitle}>Alertas em Tempo Real</Text>
               <Text style={styles.settingDescription}>
-                Receber notificações instantâneas de emergência
+                Receba notificações imediatas sobre alertas de segurança na sua região
               </Text>
             </View>
             <Switch
-              value={realTimeEnabled && isNotificationsEnabled}
-              onValueChange={handleToggleRealTime}
-              disabled={isLoading || !isNotificationsEnabled}
-              trackColor={{ 
-                false: NexguardColors.gray300, 
-                true: NexguardColors.primary + '40' 
+              value={realTimeEnabled}
+              onValueChange={setRealTimeEnabled}
+              trackColor={{
+                false: NexguardColors.gray500,
+                true: NexguardColors.primary + '80'
               }}
-              thumbColor={realTimeEnabled && isNotificationsEnabled ? NexguardColors.primary : NexguardColors.gray400}
+              thumbColor={realTimeEnabled ? NexguardColors.primary : NexguardColors.gray300}
+              disabled={!isNotificationsEnabled || isLoading}
             />
           </View>
         </View>
 
-        {/* Information Section */}
+        {/* Seção de Testes e Diagnósticos */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>🔒 Privacidade e Segurança</Text>
-          
-          <View style={styles.infoCard}>
-            <View style={styles.infoItem}>
-              <Ionicons name="shield-checkmark-outline" size={20} color={NexguardColors.primary} />
-              <Text style={styles.infoText}>
-                Notificações são enviadas apenas para alertas importantes
-              </Text>
-            </View>
-            
-            <View style={styles.infoItem}>
-              <Ionicons name="lock-closed-outline" size={20} color={NexguardColors.primary} />
-              <Text style={styles.infoText}>
-                Seus dados de notificação são criptografados e seguros
-              </Text>
-            </View>
-            
-            <View style={styles.infoItem}>
-              <Ionicons name="eye-off-outline" size={20} color={NexguardColors.primary} />
-              <Text style={styles.infoText}>
-                Você pode desativar as notificações a qualquer momento
-              </Text>
-            </View>
-          </View>
+          {/* Botão de Teste */}
+          <TouchableOpacity
+            style={[
+              styles.actionButton,
+              (!isNotificationsEnabled || isSendingTest) && styles.actionButtonDisabled
+            ]}
+            onPress={handleTestNotification}
+            disabled={!isNotificationsEnabled || isSendingTest}
+          >
+            {isSendingTest ? (
+              <ActivityIndicator size="small" color={NexguardColors.white} />
+            ) : (
+              <Ionicons name="notifications" size={20} color={NexguardColors.white} />
+            )}
+            <Text style={styles.actionButtonText}>
+              {isSendingTest ? 'Enviando...' : 'Enviar Notificação de Teste'}
+            </Text>
+          </TouchableOpacity>
         </View>
 
-        {/* Technical Info Section */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>⚙️ Informações Técnicas</Text>
-          
-          <View style={styles.infoCard}>
-            <View style={styles.infoItem}>
-              <Ionicons name="battery-charging-outline" size={20} color={NexguardColors.info} />
-              <Text style={styles.infoText}>
-                Notificações otimizadas para economizar bateria
-              </Text>
-            </View>
-            
-            <View style={styles.infoItem}>
-              <Ionicons name="flash-outline" size={20} color={NexguardColors.info} />
-              <Text style={styles.infoText}>
-                Alertas de emergência são entregues instantaneamente
-              </Text>
-            </View>
-            
-            <View style={styles.infoItem}>
-              <Ionicons name="checkmark-circle-outline" size={20} color={NexguardColors.info} />
-              <Text style={styles.infoText}>
-                Sistema confiável com confirmação de entrega
-              </Text>
+        {/* Informações Técnicas (apenas em desenvolvimento) */}
+        {__DEV__ && (
+          <View style={styles.section}>
+            {/* Botão de Atualizar Status */}
+            <TouchableOpacity
+              style={styles.secondaryButton}
+              onPress={handleRefreshStatus}
+            >
+              <Ionicons name="refresh" size={20} color={NexguardColors.primary} />
+              <Text style={styles.secondaryButtonText}>Atualizar Status</Text>
+            </TouchableOpacity>
+            <Text style={styles.sectionTitle}>Informações Técnicas</Text>
+            <View style={styles.debugInfo}>
+              <Text style={styles.debugText}>Token: {pushToken ? '✅' : '❌'}</Text>
+              <Text style={styles.debugText}>Registrado: {isRegistered ? '✅' : '❌'}</Text>
+              <Text style={styles.debugText}>Backend Sync: {backendSynced ? '✅' : '❌'}</Text>
+              <Text style={styles.debugText}>Permissões: {permissions?.granted ? '✅' : '❌'}</Text>
             </View>
           </View>
-        </View>
-
-        {/* Spacer */}
-        <View style={{ height: 32 }} />
+        )}
       </ScrollView>
     </ScreenContainer>
   );
@@ -264,60 +352,34 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 16,
   },
-  statusCard: {
+  section: {
+    marginTop: 12,
+  },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: NexguardColors.text,
+    marginBottom: 8,
+  },
+  sectionDescription: {
+    fontSize: 14,
+    color: NexguardColors.gray600,
+    marginBottom: 16,
+    lineHeight: 20,
+  },
+  settingItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 16,
+    paddingHorizontal: 20,
     backgroundColor: NexguardColors.white,
     borderRadius: 12,
-    padding: 16,
-    marginBottom: 24,
+    marginBottom: 12,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
-    elevation: 3,
-  },
-  statusHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  statusIndicator: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    marginRight: 8,
-  },
-  statusText: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    marginLeft: 8,
-  },
-  statusDescription: {
-    fontSize: 14,
-    color: NexguardColors.gray600,
-    marginTop: 4,
-  },
-  section: {
-    marginBottom: 24,
-  },
-  sectionTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: NexguardColors.text,
-    marginBottom: 16,
-  },
-  settingItem: {
-    backgroundColor: NexguardColors.white,
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 12,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
-    elevation: 1,
+    elevation: 2,
   },
   settingInfo: {
     flex: 1,
@@ -332,28 +394,125 @@ const styles = StyleSheet.create({
   settingDescription: {
     fontSize: 14,
     color: NexguardColors.gray600,
-    lineHeight: 20,
+    lineHeight: 18,
   },
-  infoCard: {
+  statusContainer: {
     backgroundColor: NexguardColors.white,
     borderRadius: 12,
     padding: 16,
+    marginBottom: 12,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  statusItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  statusText: {
+    fontSize: 16,
+    fontWeight: '500',
+    marginLeft: 8,
+  },
+  actionButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 16,
+    paddingHorizontal: 24,
+    backgroundColor: NexguardColors.primary,
+    borderRadius: 12,
+    marginBottom: 12,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.15,
+    shadowRadius: 6,
+    elevation: 3,
+  },
+  actionButtonDisabled: {
+    backgroundColor: NexguardColors.gray500,
+  },
+  actionButtonText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: NexguardColors.white,
+    marginLeft: 8,
+  },
+  secondaryButton: {
+    backgroundColor: NexguardColors.gray100,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 14,
+    paddingHorizontal: 20,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: NexguardColors.gray300,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05,
     shadowRadius: 2,
     elevation: 1,
+    marginBottom: 32,
   },
-  infoItem: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    marginBottom: 12,
-  },
-  infoText: {
+  secondaryButtonText: {
     fontSize: 14,
-    color: NexguardColors.gray700,
-    marginLeft: 12,
+    fontWeight: '500',
+    color: NexguardColors.primary,
+    marginLeft: 8,
+  },
+  debugInfo: {
+    backgroundColor: NexguardColors.gray200,
+    borderRadius: 8,
+    padding: 12,
+  },
+  debugText: {
+    fontSize: 12,
+    fontFamily: 'monospace',
+    color: NexguardColors.text,
+    marginBottom: 4,
+  },
+  loadingContainer: {
     flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  loadingText: {
+    fontSize: 16,
+    color: NexguardColors.gray600,
+    marginTop: 16,
+  },
+  errorContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 32,
+  },
+  errorTitle: {
+    fontSize: 20,
+    fontWeight: '600',
+    color: NexguardColors.error,
+    marginTop: 16,
+    marginBottom: 8,
+  },
+  errorMessage: {
+    fontSize: 14,
+    color: NexguardColors.gray600,
+    textAlign: 'center',
     lineHeight: 20,
+    marginBottom: 24,
+  },
+  retryButton: {
+    paddingVertical: 12,
+    paddingHorizontal: 24,
+    backgroundColor: NexguardColors.primary,
+    borderRadius: 8,
+  },
+  retryButtonText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: NexguardColors.white,
   },
 });

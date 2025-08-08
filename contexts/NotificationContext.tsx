@@ -1,35 +1,47 @@
 /**
- * NotificationContext - Gerenciamento de estado das notificações
- * Integrado com AuthContext para registro automático
+ * NotificationContext - Contexto robusto para gerenciamento de notificações
+ * Versão melhorada com melhor tratamento de erros e sincronização de estado
  */
 
-import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { AppState, AppStateStatus } from 'react-native';
-import { notificationService, NotificationPermissionStatus } from '../services/NotificationService';
+import {
+  NotificationPermissionStatus,
+  notificationService
+} from '../services/NotificationService';
 import { useAuth } from './AuthContext';
 
 interface NotificationContextData {
-  // Estados
+  // Estados principais
   isRegistered: boolean;
   pushToken: string | null;
   deviceId: string | null;
+  deviceFingerprint: string | null;
   permissions: NotificationPermissionStatus | null;
+  backendSynced: boolean;
   
-  // Loading states
+  // Estados de loading
   isRequestingPermissions: boolean;
   isRegistering: boolean;
   isUnregistering: boolean;
   isSendingTest: boolean;
   isClearingBadge: boolean;
+  isSyncing: boolean;
   
-  // Ações
+  // Ações principais
   requestPermissions: () => Promise<NotificationPermissionStatus>;
   registerDevice: () => Promise<boolean>;
   unregisterDevice: () => Promise<void>;
-  sendTestNotification: () => Promise<void>;
-  sendTestInteractiveNotification: () => Promise<void>;
-  clearBadge: () => Promise<void>;
   refreshStatus: () => Promise<void>;
+  
+  // Ações de teste e utilitários
+  sendTestNotification: () => Promise<void>;
+  clearBadge: () => Promise<void>;
+  forceSyncWithBackend: () => Promise<boolean>;
+  
+  // Estado de inicialização
+  isInitialized: boolean;
+  initializationError: string | null;
 }
 
 const NotificationContext = createContext<NotificationContextData>({} as NotificationContextData);
@@ -39,45 +51,60 @@ interface NotificationProviderProps {
 }
 
 export const NotificationProvider: React.FC<NotificationProviderProps> = ({ children }) => {
-  // Estados
+  // Estados principais
   const [isRegistered, setIsRegistered] = useState(false);
   const [pushToken, setPushToken] = useState<string | null>(null);
   const [deviceId, setDeviceId] = useState<string | null>(null);
+  const [deviceFingerprint, setDeviceFingerprint] = useState<string | null>(null);
   const [permissions, setPermissions] = useState<NotificationPermissionStatus | null>(null);
+  const [backendSynced, setBackendSynced] = useState(false);
   
-  // Loading states
+  // Estados de loading
   const [isRequestingPermissions, setIsRequestingPermissions] = useState(false);
   const [isRegistering, setIsRegistering] = useState(false);
   const [isUnregistering, setIsUnregistering] = useState(false);
   const [isSendingTest, setIsSendingTest] = useState(false);
   const [isClearingBadge, setIsClearingBadge] = useState(false);
+  const [isSyncing, setIsSyncing] = useState(false);
+  
+  // Estados de inicialização
+  const [isInitialized, setIsInitialized] = useState(false);
+  const [initializationError, setInitializationError] = useState<string | null>(null);
+  
+  // Estado para controlar desativação intencional
+  const [userDisabledNotifications, setUserDisabledNotifications] = useState(false);
 
-  // Auth context
   const { user, isAuthenticated } = useAuth();
 
   /**
-   * Atualiza status do serviço
+   * Atualiza o estado do contexto com base no serviço
    */
   const refreshStatus = useCallback(async () => {
     try {
-      const [currentPermissions, currentToken, currentDeviceId] = await Promise.all([
+      console.log('🔄 Atualizando status das notificações...');
+      
+      const [currentPermissions, registrationStatus] = await Promise.all([
         notificationService.getPermissionStatus(),
-        Promise.resolve(notificationService.getPushToken()),
-        Promise.resolve(notificationService.getDeviceId()),
+        notificationService.getRegistrationStatus(),
       ]);
 
+      // Atualizar estados
       setPermissions(currentPermissions);
-      setPushToken(currentToken);
-      setDeviceId(currentDeviceId);
-      setIsRegistered(!!currentToken && !!currentDeviceId);
+      setIsRegistered(registrationStatus.isRegistered);
+      setPushToken(registrationStatus.pushToken);
+      setDeviceId(registrationStatus.deviceId);
+      setDeviceFingerprint(registrationStatus.deviceFingerprint);
+      setBackendSynced(registrationStatus.backendSynced);
 
-      console.log('🔄 Status das notificações atualizado:', {
+      console.log('✅ Status atualizado:', {
         permissions: currentPermissions.granted,
-        token: !!currentToken,
-        deviceId: !!currentDeviceId,
+        isRegistered: registrationStatus.isRegistered,
+        hasToken: !!registrationStatus.pushToken,
+        backendSynced: registrationStatus.backendSynced,
       });
     } catch (error) {
-      console.error('❌ Erro ao atualizar status das notificações:', error);
+      console.error('❌ Erro ao atualizar status:', error);
+      setInitializationError(error instanceof Error ? error.message : 'Erro desconhecido');
     }
   }, []);
 
@@ -88,11 +115,11 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
     setIsRequestingPermissions(true);
     
     try {
-      console.log('🔐 Solicitando permissões de notificação...');
+      console.log('🔐 Solicitando permissões...');
       const result = await notificationService.requestPermissions();
       
       setPermissions(result);
-      console.log(`✅ Permissões ${result.granted ? 'concedidas' : 'negadas'}`);
+      console.log(`${result.granted ? '✅' : '❌'} Permissões ${result.granted ? 'concedidas' : 'negadas'}`);
       
       return result;
     } catch (error) {
@@ -110,26 +137,27 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
   }, []);
 
   /**
-   * Registra dispositivo para push notifications
+   * Registra o dispositivo para notificações
    */
   const registerDevice = useCallback(async (): Promise<boolean> => {
     if (!isAuthenticated) {
-      console.warn('⚠️ Usuário não autenticado - não é possível registrar notificações');
+      console.warn('⚠️ Usuário não autenticado - não é possível registrar');
       return false;
     }
 
     setIsRegistering(true);
     
     try {
-      console.log('📱 Registrando dispositivo para notificações...');
+      console.log('📱 Registrando dispositivo...');
       const token = await notificationService.registerForPushNotifications();
       
       if (token) {
+        setUserDisabledNotifications(false); // Resetar estado quando usuário ativar intencionalmente
         await refreshStatus();
         console.log('✅ Dispositivo registrado com sucesso');
         return true;
       } else {
-        console.warn('⚠️ Falha ao obter push token');
+        console.warn('⚠️ Falha ao registrar dispositivo');
         return false;
       }
     } catch (error) {
@@ -141,20 +169,49 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
   }, [isAuthenticated, refreshStatus]);
 
   /**
-   * Remove registro do dispositivo
+   * Remove o registro do dispositivo
    */
   const unregisterDevice = useCallback(async () => {
     setIsUnregistering(true);
     
     try {
-      console.log('🗑️ Removendo registro do dispositivo...');
+      console.log('🗑️ Removendo registro...');
+      setUserDisabledNotifications(true); // Marcar que usuário desativou intencionalmente
       await notificationService.unregisterFromPushNotifications();
       await refreshStatus();
       console.log('✅ Registro removido com sucesso');
     } catch (error) {
       console.error('❌ Erro ao remover registro:', error);
+      setUserDisabledNotifications(false); // Reverter se houver erro
+      throw error; // Re-throw para que o componente possa tratar
     } finally {
       setIsUnregistering(false);
+    }
+  }, [refreshStatus]);
+
+  /**
+   * Força sincronização com o backend
+   */
+  const forceSyncWithBackend = useCallback(async (): Promise<boolean> => {
+    setIsSyncing(true);
+    
+    try {
+      console.log('🔄 Forçando sincronização com backend...');
+      const success = await notificationService.forceSyncWithBackend();
+      
+      if (success) {
+        await refreshStatus();
+        console.log('✅ Sincronização concluída');
+      } else {
+        console.warn('⚠️ Falha na sincronização');
+      }
+      
+      return success;
+    } catch (error) {
+      console.error('❌ Erro na sincronização:', error);
+      return false;
+    } finally {
+      setIsSyncing(false);
     }
   }, [refreshStatus]);
 
@@ -174,24 +231,7 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
       });
       console.log('✅ Notificação de teste enviada');
     } catch (error) {
-      console.error('❌ Erro ao enviar notificação de teste:', error);
-    } finally {
-      setIsSendingTest(false);
-    }
-  }, []);
-
-  /**
-   * Envia notificação interativa de teste
-   */
-  const sendTestInteractiveNotification = useCallback(async () => {
-    setIsSendingTest(true);
-    
-    try {
-      console.log('🧪 Enviando notificação interativa de teste...');
-      await notificationService.sendTestInteractiveNotification();
-      console.log('✅ Notificação interativa de teste enviada');
-    } catch (error) {
-      console.error('❌ Erro ao enviar notificação interativa de teste:', error);
+      console.error('❌ Erro ao enviar teste:', error);
     } finally {
       setIsSendingTest(false);
     }
@@ -213,39 +253,77 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
     }
   }, []);
 
+  /**
+   * Inicialização do contexto
+   */
+  useEffect(() => {
+    const initializeContext = async () => {
+      try {
+        console.log('🔔 Inicializando NotificationContext...');
+        setInitializationError(null);
+        
+        // Aguardar inicialização do serviço
+        await notificationService.isServiceInitialized();
+        
+        // Atualizar status inicial
+        await refreshStatus();
+        
+        setIsInitialized(true);
+        console.log('✅ NotificationContext inicializado');
+      } catch (error) {
+        console.error('❌ Erro na inicialização do contexto:', error);
+        setInitializationError(error instanceof Error ? error.message : 'Erro de inicialização');
+      }
+    };
 
+    initializeContext();
+  }, [refreshStatus]);
 
   /**
-   * Auto-registro quando usuário faz login
+   * Registro automático quando usuário faz login
    */
   useEffect(() => {
     const handleAutoRegistration = async () => {
+      if (!isInitialized) return;
+      
+      // Não fazer auto-registro se o usuário desativou intencionalmente
+      if (userDisabledNotifications) {
+        console.log('⚠️ Auto-registro bloqueado - usuário desativou intencionalmente');
+        return;
+      }
+      
       if (isAuthenticated && user && !isRegistered) {
-        console.log('🔄 Usuário logado - verificando registro de notificações...');
+        console.log('🔄 Usuário logado - verificando registro automático...');
         
-        // Verificar se já tem token salvo
-        const existingToken = notificationService.getPushToken();
-        
-        if (!existingToken) {
-          console.log('📱 Registrando automaticamente para notificações...');
-          await registerDevice();
-        } else {
-          console.log('✅ Push token já existe - atualizando status');
-          await refreshStatus();
+        try {
+          const registrationStatus = await notificationService.getRegistrationStatus();
+          
+          if (!registrationStatus.pushToken) {
+            console.log('📱 Registrando automaticamente...');
+            await registerDevice();
+          } else if (!registrationStatus.backendSynced) {
+            console.log('🔄 Token existe mas não sincronizado - forçando sync...');
+            await forceSyncWithBackend();
+          } else {
+            console.log('✅ Registro já existe e sincronizado');
+            await refreshStatus();
+          }
+        } catch (error) {
+          console.error('❌ Erro no registro automático:', error);
         }
       }
     };
 
     handleAutoRegistration();
-  }, [isAuthenticated, user, isRegistered, registerDevice, refreshStatus]);
+  }, [isAuthenticated, user, isRegistered, isInitialized, userDisabledNotifications, registerDevice, forceSyncWithBackend, refreshStatus]);
 
   /**
-   * Limpa badge quando app volta para foreground
+   * Limpar badge quando app volta para foreground
    */
   useEffect(() => {
     const handleAppStateChange = (nextAppState: AppStateStatus) => {
       if (nextAppState === 'active' && isRegistered) {
-        console.log('📱 App voltou para foreground - limpando badge');
+        console.log('📱 App ativo - limpando badge');
         clearBadge();
       }
     };
@@ -258,39 +336,75 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
   }, [isRegistered, clearBadge]);
 
   /**
-   * Inicialização do contexto
+   * Sistema de sincronização automática e silenciosa
+   * - Retry quando app volta para foreground (detecta rede)
+   * - Verificação periódica mais frequente se não sincronizado
    */
   useEffect(() => {
-    const initializeContext = async () => {
-      console.log('🔔 Inicializando NotificationContext...');
-      await refreshStatus();
+    if (!isRegistered || !isInitialized) return;
+
+    const handleAppStateChange = async (nextAppState: AppStateStatus) => {
+      // Quando app volta para foreground, tentar sincronizar se necessário
+      if (nextAppState === 'active' && !backendSynced) {
+        console.log('📱 App ativo - tentando sincronização automática...');
+        try {
+          await forceSyncWithBackend();
+        } catch (error) {
+          console.log('⚠️ Sync automático falhou, tentará novamente em breve');
+        }
+      }
     };
 
-    initializeContext();
-  }, [refreshStatus]);
+    // Listener para mudanças de estado do app
+    const subscription = AppState.addEventListener('change', handleAppStateChange);
+
+    // Verificação periódica mais frequente se não sincronizado
+    const interval = setInterval(async () => {
+      if (AppState.currentState === 'active' && !backendSynced) {
+        console.log('🔄 Verificação periódica - sync automático...');
+        try {
+          await forceSyncWithBackend();
+        } catch (error) {
+          console.log('⚠️ Sync periódico falhou, continuará tentando');
+        }
+      }
+    }, backendSynced ? 10 * 60 * 1000 : 2 * 60 * 1000); // 10min se sincronizado, 2min se não
+
+    return () => {
+      subscription?.remove();
+      clearInterval(interval);
+    };
+  }, [isRegistered, isInitialized, backendSynced, forceSyncWithBackend]);
 
   const contextValue: NotificationContextData = {
-    // Estados
+    // Estados principais
     isRegistered,
     pushToken,
     deviceId,
+    deviceFingerprint,
     permissions,
+    backendSynced,
     
-    // Loading states
+    // Estados de loading
     isRequestingPermissions,
     isRegistering,
     isUnregistering,
     isSendingTest,
     isClearingBadge,
+    isSyncing,
     
     // Ações
     requestPermissions,
     registerDevice,
     unregisterDevice,
-    sendTestNotification,
-    sendTestInteractiveNotification,
-    clearBadge,
     refreshStatus,
+    sendTestNotification,
+    clearBadge,
+    forceSyncWithBackend,
+    
+    // Estado de inicialização
+    isInitialized,
+    initializationError,
   };
 
   return (
@@ -307,7 +421,7 @@ export const useNotifications = (): NotificationContextData => {
   const context = useContext(NotificationContext);
   
   if (!context) {
-    throw new Error('useNotifications deve ser usado dentro de um NotificationProvider');
+    throw new Error('useNotifications deve ser usado dentro de NotificationProvider');
   }
   
   return context;

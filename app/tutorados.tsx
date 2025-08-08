@@ -67,9 +67,9 @@ export default function TutoradosScreen() {
     try {
       setRespondingInviteId(inviteId);
 
-      const response = await apiService.respondToTutorInvite({ senderId: inviteId, action });
+      await apiService.respondToTutorInvite({ senderId: inviteId, action });
 
-      if (response.status === 200) {
+      try {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
 
         // Recarregar lista imediatamente com feedback visual
@@ -79,11 +79,10 @@ export default function TutoradosScreen() {
         const actionText = action === 'accept' ? 'aceito' : 'rejeitado';
         const emoji = action === 'accept' ? '✅' : '❌';
         Alert.alert(`${emoji} Sucesso`, `Convite ${actionText}! A lista foi atualizada.`);
-      } else {
-        Alert.alert('Erro', response.message || 'Erro ao responder convite');
+      } catch (error: any) {
+        Alert.alert('Erro', error.message || 'Erro ao responder convite');
       }
     } catch (error) {
-      console.error('Erro ao responder convite:', error);
       Alert.alert('Erro', 'Erro ao responder convite');
     } finally {
       setRespondingInviteId(null);

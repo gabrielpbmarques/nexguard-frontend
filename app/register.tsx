@@ -1,24 +1,26 @@
-import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  Alert,
-  TouchableOpacity,
-} from 'react-native';
+import { FormContainer } from '@/components/ui/FormContainer';
+import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { Ionicons } from '@expo/vector-icons';
-import { Input } from '../components/ui/Input';
+import React, { useState } from 'react';
+import {
+  Alert,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View
+} from 'react-native';
 import { Button } from '../components/ui/Button';
+import { CodeInput } from '../components/ui/CodeInput';
+import { Input } from '../components/ui/Input';
 import { LoadingSpinner } from '../components/ui/LoadingSpinner';
-import { FormContainer } from '../components/ui/FormContainer';
 import { NexguardColors } from '../constants/Colors';
-import { apiService } from '../services/api';
-import { SignUpDto, UserType } from '../types/api';
-import { useMultiStepForm } from '../hooks/useMultiStepForm';
 import { useInputNavigation } from '../hooks/useInputNavigation';
+import { useMultiStepForm } from '../hooks/useMultiStepForm';
+import { apiService } from '../services/api';
+import { cepService } from '../services/CepService';
+import { SignUpDto, UserType } from '../types/api';
 
 export default function RegisterScreen() {
   const router = useRouter();
@@ -42,7 +44,11 @@ export default function RegisterScreen() {
   const [errors, setErrors] = useState<Partial<SignUpDto>>({});
   const [isLoading, setIsLoading] = useState(false);
   const [currentStep, setCurrentStep] = useState(1);
-  const totalSteps = 3;
+  const totalSteps = 4;
+  const [smsCode, setSmsCode] = useState('');
+  const [isSmsSent, setIsSmsSent] = useState(false);
+  const [smsVerified, setSmsVerified] = useState(false);
+  const [isLoadingCep, setIsLoadingCep] = useState(false);
 
   // Multi-step form hook
   const { scrollViewRef, goToNextStep, goToPreviousStep } = useMultiStepForm({
@@ -53,6 +59,68 @@ export default function RegisterScreen() {
 
   // Input navigation hook
   const { createInputRef, handleSubmitEditing, getReturnKeyType } = useInputNavigation();
+
+  const sendSmsCode = async () => {
+    if (!formData.phone) {
+      Alert.alert('Erro', 'Informe o telefone antes de solicitar o código');
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      const cleanPhone = '55' + formData.phone.replace(/\D/g, '');
+      await apiService.sendSms(cleanPhone);
+      setIsSmsSent(true);
+      Alert.alert('Código Enviado', 'Código de verificação enviado por SMS');
+    } catch (error: any) {
+      Alert.alert('Erro', error.message || 'Erro ao enviar código SMS');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const verifySmsCode = async () => {
+    if (!smsCode || smsCode.length !== 6) {
+      Alert.alert('Erro', 'Digite o código de 6 dígitos');
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      const cleanPhone = '55' + formData.phone.replace(/\D/g, '');
+      await apiService.verifySms(cleanPhone, smsCode);
+      setSmsVerified(true);
+      
+      // SMS verificado com sucesso - usuário pode finalizar o cadastro
+    } catch (error: any) {
+      Alert.alert('Erro', error.message || 'Código inválido');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const searchCep = async (cep: string) => {
+    const cleanCep = cep.replace(/\D/g, '');
+    if (cleanCep.length !== 8) return;
+
+    setIsLoadingCep(true);
+    try {
+      const cepData = await cepService.searchCep(cleanCep);
+      if (cepData) {
+        setFormData({
+          ...formData,
+          zipCode: cepService.formatCep(cleanCep),
+          address: cepData.logradouro,
+          city: cepData.localidade,
+          state: cepData.uf
+        });
+      }
+    } catch (error) {
+      console.error('Erro ao buscar CEP:', error);
+    } finally {
+      setIsLoadingCep(false);
+    }
+  };
 
   const validateStep = (step: number): boolean => {
     const newErrors: Partial<SignUpDto> = {};
@@ -70,7 +138,7 @@ export default function RegisterScreen() {
       } else if (formData.phone.replace(/\D/g, '').length !== 11) {
         newErrors.phone = 'Telefone deve ter 11 dígitos';
       }
-      
+
       if (!formData.document) {
         newErrors.document = 'CPF é obrigatório';
       } else if (formData.document.replace(/\D/g, '').length !== 11) {
@@ -78,7 +146,7 @@ export default function RegisterScreen() {
       }
       if (!formData.birthDate) newErrors.birthDate = 'Data de nascimento é obrigatória';
     } else if (step === 2) {
-      // Address Information
+      // SMS Verification
       if (!formData.zipCode) newErrors.zipCode = 'CEP é obrigatório';
       if (!formData.address) newErrors.address = 'Endereço é obrigatório';
       if (!formData.city) newErrors.city = 'Cidade é obrigatória';
@@ -98,16 +166,66 @@ export default function RegisterScreen() {
       }
     }
 
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleNext = () => {
-    if (validateStep(currentStep)) {
-      if (currentStep < totalSteps) {
-        goToNextStep();
+  // Função para criar usuário silenciosamente (Step 3)
+  const createUserSilently = async () => {
+    setIsLoading(true);
+    try {
+      // Preparar dados limpos (sem máscaras) para envio
+      const dataToSend = cleanFormData(formData);
+      
+      const response = await apiService.register(dataToSend);
+      
+      // Log para debug
+      if (__DEV__) {
+        console.log('User created successfully:', response);
+      }
+      
+      // Navegar para Step 4 (verificação SMS)
+      setCurrentStep(4);
+      
+    } catch (error: any) {
+      console.error('Create user error:', error);
+      Alert.alert(
+        'Erro no Cadastro',
+        error.message || 'Ocorreu um erro ao criar sua conta. Tente novamente.',
+        [{ text: 'OK' }]
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleNext = async () => {
+    if (currentStep < totalSteps) {
+      const isValid = await validateStep(currentStep);
+      if (isValid) {
+        if (currentStep === 3) {
+          // Step 3: Criar usuário silenciosamente e ir para Step 4
+          await createUserSilently();
+          return;
+        }
+        setCurrentStep(currentStep + 1);
+      }
+    } else {
+      // Step 4: Finalizar após verificação SMS
+      if (smsVerified) {
+        Alert.alert(
+          'Cadastro Finalizado!',
+          'Sua conta foi criada e verificada com sucesso.',
+          [
+            {
+              text: 'Ir para Login',
+              onPress: () => router.replace('/login'),
+            },
+          ]
+        );
       } else {
-        handleRegister();
+        Alert.alert('Verificação Pendente', 'Verifique seu telefone antes de finalizar o cadastro.');
       }
     }
   };
@@ -123,16 +241,16 @@ export default function RegisterScreen() {
   // Função para converter data DD/MM/AAAA para ISO 8601
   const formatDateToISO = (dateStr: string): string => {
     if (!dateStr) return '';
-    
+
     // Se já estiver no formato ISO, retorna como está
     if (dateStr.includes('-')) return dateStr;
-    
+
     // Converte DD/MM/AAAA para AAAA-MM-DD
     const [day, month, year] = dateStr.split('/');
     if (day && month && year && day.length === 2 && month.length === 2 && year.length === 4) {
       return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
     }
-    
+
     return dateStr;
   };
 
@@ -147,7 +265,7 @@ export default function RegisterScreen() {
   };
 
   const handleRegister = async () => {
-    if (!validateStep(3)) {
+    if (!validateStep(4)) {
       return;
     }
 
@@ -155,21 +273,21 @@ export default function RegisterScreen() {
     try {
       // Preparar dados limpos (sem máscaras) para envio
       const dataToSend = cleanFormData(formData);
-      
+
       const response = await apiService.register(dataToSend);
-      
+
       // Log para debug
       if (__DEV__) {
         console.log('Register Response:', response);
       }
-      
+
       if (response && (response.status === 200 || response.message)) {
         const message = response.data?.message || response.message || 'Cadastro realizado com sucesso!';
-        
+
         // Determinar título e ação baseado na mensagem
         const isEmailVerificationNeeded = message.toLowerCase().includes('verify');
         const title = isEmailVerificationNeeded ? 'Verifique seu Email' : 'Cadastro Realizado!';
-        
+
         Alert.alert(
           title,
           message,
@@ -357,65 +475,104 @@ export default function RegisterScreen() {
     </View>
   );
 
-  const renderStep2 = () => (
-    <View style={styles.stepContent}>
-      <Text style={styles.stepTitle}>Endereço</Text>
-      <Text style={styles.stepDescription}>
-        Informe seu endereço para melhor localização
-      </Text>
+  const renderStep2 = () => {
+    const cleanCep = formData.zipCode.replace(/\D/g, '');
 
-      <Input
-        label="CEP"
-        placeholder="00000-000"
-        value={formData.zipCode}
-        onChangeText={(text) => setFormData({ ...formData, zipCode: text })}
-        keyboardType="numeric"
-        leftIcon="location"
-        error={errors.zipCode}
-        required
-      />
+    return (
+      <View style={styles.stepContent}>
+        <Text style={styles.stepTitle}>Endereço</Text>
+        <Text style={styles.stepDescription}>
+          Informe seu endereço para localização em emergências
+        </Text>
 
-      <Input
-        label="Endereço"
-        placeholder="Rua, Avenida, etc."
-        value={formData.address}
-        onChangeText={(text) => setFormData({ ...formData, address: text })}
-        leftIcon="home"
-        error={errors.address}
-        required
-      />
+        <Input
+          ref={createInputRef('zipCode')}
+          label="CEP"
+          placeholder="00000-000"
+          value={formData.zipCode}
+          onChangeText={(text) => {
+            let maskedCep = text.replace(/\D/g, '');
+            if (maskedCep.length > 5) {
+              maskedCep = maskedCep.substring(0, 5) + '-' + maskedCep.substring(5, 8);
+            }
+            setFormData({ ...formData, zipCode: maskedCep });
 
-      <Input
-        label="Número"
-        placeholder="123"
-        value={formData.number}
-        onChangeText={(text) => setFormData({ ...formData, number: text })}
-        keyboardType="numeric"
-        error={errors.number}
-        required
-      />
+            const cleanCepForSearch = maskedCep.replace(/\D/g, '');
+            if (cleanCepForSearch.length === 8) {
+              searchCep(cleanCepForSearch);
+            }
+          }}
+          keyboardType="numeric"
+          leftIcon="location"
+          error={errors.zipCode}
+          required
+          returnKeyType="next"
+          blurOnSubmit={false}
+        />
 
-      <Input
-        label="Cidade"
-        placeholder="Digite sua cidade"
-        value={formData.city}
-        onChangeText={(text) => setFormData({ ...formData, city: text })}
-        leftIcon="business"
-        error={errors.city}
-        required
-      />
+        {isLoadingCep && (
+          <View style={styles.loadingContainer}>
+            <LoadingSpinner size="small" />
+            <Text style={styles.loadingText}>Buscando endereço...</Text>
+          </View>
+        )}
 
-      <Input
-        label="Estado"
-        placeholder="SP"
-        value={formData.state}
-        onChangeText={(text) => setFormData({ ...formData, state: text })}
-        autoCapitalize="characters"
-        error={errors.state}
-        required
-      />
-    </View>
-  );
+        <Input
+          ref={createInputRef('address')}
+          label="Endereço"
+          placeholder="Rua, Avenida, etc."
+          value={formData.address}
+          onChangeText={(text) => setFormData({ ...formData, address: text })}
+          leftIcon="home"
+          error={errors.address}
+          required
+          returnKeyType="next"
+          blurOnSubmit={false}
+        />
+
+        <Input
+          ref={createInputRef('number')}
+          label="Número"
+          placeholder="123"
+          value={formData.number}
+          onChangeText={(text) => setFormData({ ...formData, number: text })}
+          keyboardType="numeric"
+          leftIcon="keypad"
+          error={errors.number}
+          returnKeyType="next"
+          blurOnSubmit={false}
+        />
+
+        <Input
+          ref={createInputRef('city')}
+          label="Cidade"
+          placeholder="Nome da cidade"
+          value={formData.city}
+          onChangeText={(text) => setFormData({ ...formData, city: text })}
+          leftIcon="business"
+          error={errors.city}
+          required
+          returnKeyType="next"
+          blurOnSubmit={false}
+        />
+
+        <Input
+          ref={createInputRef('state')}
+          label="Estado"
+          placeholder="SP"
+          value={formData.state}
+          onChangeText={(text) => setFormData({ ...formData, state: text.toUpperCase() })}
+          leftIcon="flag"
+          error={errors.state}
+          required
+          maxLength={2}
+          returnKeyType="done"
+        />
+      </View>
+    );
+  };
+
+
 
   const renderStep3 = () => (
     <View style={styles.stepContent}>
@@ -425,6 +582,7 @@ export default function RegisterScreen() {
       </Text>
 
       <Input
+        ref={createInputRef('password')}
         label="Senha"
         placeholder="Mínimo 8 caracteres"
         value={formData.password}
@@ -433,9 +591,12 @@ export default function RegisterScreen() {
         leftIcon="lock-closed"
         error={errors.password}
         required
+        returnKeyType="next"
+        blurOnSubmit={false}
       />
 
       <Input
+        ref={createInputRef('confirmPassword')}
         label="Confirmar Senha"
         placeholder="Digite a senha novamente"
         value={formData.confirmPassword}
@@ -444,17 +605,91 @@ export default function RegisterScreen() {
         leftIcon="lock-closed"
         error={errors.confirmPassword}
         required
+        returnKeyType="done"
       />
 
       <View style={styles.termsContainer}>
         <Text style={styles.termsText}>
           Ao criar sua conta, você concorda com nossos{' '}
           <Text style={styles.linkText}>Termos de Uso</Text> e{' '}
-          <Text style={styles.linkText}>Política de Privacidade</Text>
+          <Text style={styles.linkText}>Política de Privacidade</Text>.
         </Text>
       </View>
     </View>
   );
+
+  const renderStep4 = () => {
+    const formatPhoneForDisplay = (phone: string) => {
+      const cleaned = phone.replace(/\D/g, '');
+      if (cleaned.length === 11) {
+        return `(${cleaned.slice(0, 2)}) ${cleaned.slice(2, 7)}-${cleaned.slice(7)}`;
+      }
+      return phone;
+    };
+
+    return (
+      <View style={styles.stepContent}>
+        <Text style={styles.stepTitle}>Verificação do Telefone</Text>
+        <Text style={styles.stepDescription}>
+          {!isSmsSent
+            ? `Confirme seu número ${formatPhoneForDisplay(formData.phone)} para segurança`
+            : `Digite o código enviado para ${formatPhoneForDisplay(formData.phone)}`
+          }
+        </Text>
+
+        <View style={styles.phoneVerificationContainer}>
+          {!isSmsSent ? (
+            <Button
+              title="Enviar Código SMS"
+              onPress={sendSmsCode}
+              loading={isLoading}
+              style={styles.sendSmsButton}
+            />
+          ) : (
+            <View style={styles.smsVerificationContainer}>
+              <View style={styles.codeInputContainer}>
+                <Text style={styles.codeInputLabel}>Código de Verificação</Text>
+                <CodeInput
+                  length={6}
+                  value={smsCode}
+                  onChangeText={setSmsCode}
+                  style={styles.codeInput}
+                  disabled={smsVerified}
+                />
+              </View>
+
+              {!smsVerified && (
+                <View style={styles.smsButtonsContainer}>
+                  <Button
+                    title="Verificar Código"
+                    onPress={verifySmsCode}
+                    loading={isLoading}
+                    disabled={smsCode.length !== 6}
+                    style={styles.verifyButton}
+                  />
+
+                  <TouchableOpacity
+                    style={styles.resendButton}
+                    onPress={sendSmsCode}
+                    disabled={isLoading}
+                  >
+                    <Text style={styles.resendButtonText}>Reenviar</Text>
+                  </TouchableOpacity>
+                </View>
+              )}
+
+              {smsVerified && (
+                <View style={styles.verifiedContainer}>
+                  <Ionicons name="checkmark-circle" size={24} color={NexguardColors.success} />
+                  <Text style={styles.verifiedText}>Telefone verificado!</Text>
+                </View>
+              )}
+            </View>
+          )}
+        </View>
+      </View>
+    );
+  };
 
   const renderCurrentStep = () => {
     switch (currentStep) {
@@ -464,6 +699,8 @@ export default function RegisterScreen() {
         return renderStep2();
       case 3:
         return renderStep3();
+      case 4:
+        return renderStep4();
       default:
         return renderStep1();
     }
@@ -485,7 +722,7 @@ export default function RegisterScreen() {
       footerComponent={footerComponent}
     >
       <StatusBar style="light" backgroundColor={NexguardColors.secondary} />
-      
+
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity style={styles.backButton} onPress={handleBack}>
@@ -525,6 +762,9 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: NexguardColors.secondary,
   },
+  keyboardContainer: {
+    flex: 1,
+  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -554,6 +794,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 24,
+    marginTop: 20,
     marginBottom: 32,
   },
   stepContainer: {
@@ -625,7 +866,7 @@ const styles = StyleSheet.create({
   },
   footer: {
     padding: 24,
-    paddingBottom: 40,
+    backgroundColor: NexguardColors.secondary,
   },
   loadingOverlay: {
     position: 'absolute',
@@ -636,5 +877,91 @@ const styles = StyleSheet.create({
     backgroundColor: NexguardColors.backdrop,
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  loadingContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginVertical: 16,
+  },
+  loadingText: {
+    fontSize: 14,
+    color: NexguardColors.gray400,
+    marginLeft: 8,
+  },
+  phoneVerificationContainer: {
+    alignItems: 'center',
+    marginVertical: 32,
+  },
+
+  sendSmsButton: {
+    marginTop: 24,
+    width: '100%',
+  },
+  verifyButton: {
+    flex: 1,
+    marginRight: 12,
+  },
+  smsVerificationContainer: {
+    width: '100%',
+    alignItems: 'center',
+  },
+  codeInputContainer: {
+    width: '100%',
+    alignItems: 'center',
+    marginBottom: 24,
+  },
+  codeInputLabel: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: NexguardColors.white,
+    marginBottom: 16,
+    textAlign: 'center',
+  },
+  codeInput: {
+    marginTop: 8,
+  },
+  smsCodeInput: {
+    marginBottom: 20,
+    width: '100%',
+  },
+  smsButtonsContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    width: '100%',
+    marginTop: 16,
+    marginBottom: 20,
+  },
+  resendButton: {
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    backgroundColor: NexguardColors.secondaryLight,
+    borderRadius: 8,
+    flex: 0.4,
+  },
+  resendButtonText: {
+    color: NexguardColors.primary,
+    fontSize: 14,
+    fontWeight: '600',
+    textAlign: 'center',
+  },
+  verifiedContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(34, 197, 94, 0.1)',
+    borderWidth: 1,
+    borderColor: NexguardColors.success,
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    borderRadius: 12,
+    marginTop: 24,
+    width: '100%',
+  },
+  verifiedText: {
+    color: NexguardColors.success,
+    fontSize: 16,
+    fontWeight: '600',
+    marginLeft: 8,
   },
 });

@@ -1,13 +1,11 @@
 /**
- * NotificationService - Gerenciamento completo de Push Notifications
- * Integrado com Expo Notifications e API Rota Segura Brasil
+ * NotificationService - Sistema de notificações robusto e confiável
+ * Versão melhorada com melhor gerenciamento de estado e tratamento de erros
  */
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
-import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
-import { Platform } from 'react-native';
 import 'react-native-get-random-values';
 import { v4 as uuidv4 } from 'uuid';
 import { RegisterPushNotificationDto } from '../types/api';
@@ -29,8 +27,10 @@ Notifications.setNotificationHandler({
 const STORAGE_KEYS = {
   PUSH_TOKEN: '@nexguard:push_token',
   DEVICE_ID: '@nexguard:device_id',
-  NOTIFICATION_PERMISSIONS: '@nexguard:notification_permissions',
-};
+  DEVICE_FINGERPRINT: '@nexguard:device_fingerprint',
+  REGISTRATION_STATUS: '@nexguard:registration_status',
+  LAST_REGISTRATION: '@nexguard:last_registration',
+} as const;
 
 export interface NotificationData {
   type: 'alert' | 'tutor_invite' | 'location_request' | 'emergency' | 'general';
@@ -45,19 +45,41 @@ export interface NotificationPermissionStatus {
   status: Notifications.PermissionStatus;
 }
 
+export interface NotificationRegistrationStatus {
+  isRegistered: boolean;
+  pushToken: string | null;
+  deviceId: string | null;
+  deviceFingerprint: string | null;
+  lastRegistration: string | null;
+  backendSynced: boolean;
+}
+
 class NotificationService {
   private pushToken: string | null = null;
   private deviceId: string | null = null;
-  private isInitialized = false;
+  private deviceFingerprint: string | null = null;
+  private isRegistered: boolean = false;
+  private backendSynced: boolean = false;
+  private isInitialized: boolean = false;
+  private initializationPromise: Promise<void> | null = null;
 
   constructor() {
     this.initializeService();
   }
 
   /**
-   * Inicializa o serviço de notificações
+   * Inicializa o serviço de notificações de forma assíncrona
    */
-  private async initializeService() {
+  private async initializeService(): Promise<void> {
+    if (this.initializationPromise) {
+      return this.initializationPromise;
+    }
+
+    this.initializationPromise = this._doInitialize();
+    return this.initializationPromise;
+  }
+
+  private async _doInitialize(): Promise<void> {
     try {
       console.log('🔔 Inicializando NotificationService...');
       
@@ -70,285 +92,207 @@ class NotificationService {
       // Configurar categorias de notificação interativa
       await this.setupNotificationCategories();
       
+      // Validar estado atual
+      await this.validateCurrentState();
+      
       this.isInitialized = true;
       console.log('✅ NotificationService inicializado com sucesso');
     } catch (error) {
       console.error('❌ Erro ao inicializar NotificationService:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Garante que o serviço está inicializado antes de qualquer operação
+   */
+  private async ensureInitialized(): Promise<void> {
+    if (!this.isInitialized) {
+      await this.initializeService();
     }
   }
 
   /**
    * Carrega dados salvos do AsyncStorage
    */
-  private async loadStoredData() {
+  private async loadStoredData(): Promise<void> {
     try {
-      const [storedToken, storedDeviceId] = await Promise.all([
+      const [
+        storedToken,
+        storedDeviceId,
+        storedFingerprint,
+        storedStatus,
+        lastRegistration
+      ] = await Promise.all([
         AsyncStorage.getItem(STORAGE_KEYS.PUSH_TOKEN),
         AsyncStorage.getItem(STORAGE_KEYS.DEVICE_ID),
+        AsyncStorage.getItem(STORAGE_KEYS.DEVICE_FINGERPRINT),
+        AsyncStorage.getItem(STORAGE_KEYS.REGISTRATION_STATUS),
+        AsyncStorage.getItem(STORAGE_KEYS.LAST_REGISTRATION),
       ]);
 
       this.pushToken = storedToken;
       this.deviceId = storedDeviceId;
-
-      if (this.pushToken) {
-        console.log('📱 Push token carregado do storage');
+      this.deviceFingerprint = storedFingerprint;
+      
+      if (storedStatus) {
+        const status = JSON.parse(storedStatus);
+        this.isRegistered = status.isRegistered || false;
+        this.backendSynced = status.backendSynced || false;
       }
+
+      console.log('📱 Dados carregados do storage:', {
+        hasToken: !!this.pushToken,
+        hasDeviceId: !!this.deviceId,
+        hasFingerprint: !!this.deviceFingerprint,
+        isRegistered: this.isRegistered,
+        backendSynced: this.backendSynced,
+        lastRegistration
+      });
     } catch (error) {
       console.error('❌ Erro ao carregar dados do storage:', error);
     }
   }
 
   /**
-   * Configura listeners para notificações
+   * Valida o estado atual e corrige inconsistências
    */
-  private setupNotificationListeners() {
-    // Listener para quando app está em foreground
-    Notifications.addNotificationReceivedListener(this.handleNotificationReceived);
+  private async validateCurrentState(): Promise<void> {
+    try {
+      // Se não temos device fingerprint, gerar um novo
+      if (!this.deviceFingerprint) {
+        this.deviceFingerprint = await deviceService.generateDeviceFingerprint();
+        await AsyncStorage.setItem(STORAGE_KEYS.DEVICE_FINGERPRINT, this.deviceFingerprint);
+        console.log('🔑 Device fingerprint gerado:', this.deviceFingerprint.substring(0, 8) + '...');
+      }
+      
+      // Se não temos device ID, gerar um novo UUID
+      if (!this.deviceId) {
+        this.deviceId = uuidv4();
+        await AsyncStorage.setItem(STORAGE_KEYS.DEVICE_ID, this.deviceId);
+        console.log('🔑 Device ID gerado:', this.deviceId.substring(0, 8) + '...');
+      }
+
+      // Se temos token mas não está registrado, marcar como registrado
+      if (this.pushToken && !this.isRegistered) {
+        this.isRegistered = true;
+        await this.saveRegistrationStatus();
+        console.log('🔄 Estado corrigido: token existe, marcando como registrado');
+      }
+
+      // Se não temos token mas está marcado como registrado, limpar estado
+      if (!this.pushToken && this.isRegistered) {
+        await this.clearRegistrationState();
+        console.log('🔄 Estado corrigido: sem token, limpando registro');
+      }
+    } catch (error) {
+      console.error('❌ Erro ao validar estado:', error);
+    }
+  }
+
+  /**
+   * Configura listeners de notificações
+   */
+  private setupNotificationListeners(): void {
+    // Listener para notificações recebidas
+    Notifications.addNotificationReceivedListener((notification) => {
+      console.log('📥 Notificação recebida:', notification.request.content.title);
+    });
 
     // Listener para quando usuário toca na notificação
-    Notifications.addNotificationResponseReceivedListener(this.handleNotificationResponse);
+    Notifications.addNotificationResponseReceivedListener((response) => {
+      console.log('👆 Notificação tocada:', response.notification.request.content.title);
+      
+      // Processar ações interativas se existirem
+      if (response.actionIdentifier && response.actionIdentifier !== Notifications.DEFAULT_ACTION_IDENTIFIER) {
+        this.handleInteractiveNotificationResponse(response);
+      }
+    });
   }
 
   /**
    * Configura categorias de notificação interativa
    */
-  private async setupNotificationCategories() {
+  private async setupNotificationCategories(): Promise<void> {
     try {
-      console.log('📱 Configurando categorias de notificação interativa...');
-      
-      // Categoria para follow-up de alertas
       await Notifications.setNotificationCategoryAsync('ALERT_FOLLOW_UP', [
         {
           identifier: 'YES',
           buttonTitle: 'Sim',
           options: {
-            opensAppToForeground: true,
-            isAuthenticationRequired: false,
             isDestructive: false,
+            isAuthenticationRequired: false,
           },
         },
         {
           identifier: 'NO',
           buttonTitle: 'Não',
           options: {
-            opensAppToForeground: true,
-            isAuthenticationRequired: false,
             isDestructive: false,
+            isAuthenticationRequired: false,
           },
         },
       ]);
-      
-      console.log('✅ Categorias de notificação configuradas com sucesso');
-      
-      // Verificar se as categorias foram registradas
-      const categories = await Notifications.getNotificationCategoriesAsync();
-      console.log('🗑️ Categorias registradas:', categories);
-      
-      const alertCategory = categories.find(cat => cat.identifier === 'ALERT_FOLLOW_UP');
-      if (alertCategory) {
-        console.log('✅ Categoria ALERT_FOLLOW_UP encontrada:', alertCategory);
-      } else {
-        console.error('❌ Categoria ALERT_FOLLOW_UP NÃO encontrada!');
-      }
+
+      console.log('✅ Categorias de notificação configuradas');
     } catch (error) {
-      console.error('❌ Erro ao configurar categorias de notificação:', error);
+      console.error('❌ Erro ao configurar categorias:', error);
     }
   }
 
   /**
-   * Manipula notificação recebida (app em foreground)
+   * Processa respostas de notificações interativas
    */
-  private handleNotificationReceived = (notification: Notifications.Notification) => {
-    console.log('🔔 Notificação recebida (foreground):', notification);
-    
-    const { title, body, data } = notification.request.content;
-    console.log(`📱 ${title}: ${body}`, data);
-  };
+  private handleInteractiveNotificationResponse(response: Notifications.NotificationResponse): void {
+    const { actionIdentifier, notification } = response;
+    const notificationData = notification.request.content.data;
 
-  /**
-   * Manipula resposta à notificação (usuário tocou)
-   */
-  private handleNotificationResponse = (response: Notifications.NotificationResponse) => {
-    console.log('👆 Usuário tocou na notificação:', response);
-    
-    const { data } = response.notification.request.content;
-    const { actionIdentifier } = response;
-    
-    // Verificar se é uma resposta interativa
-    if (actionIdentifier && actionIdentifier !== Notifications.DEFAULT_ACTION_IDENTIFIER) {
-      this.handleInteractiveNotificationResponse(actionIdentifier, data);
-      return;
-    }
-    
-    // Navegar baseado no tipo de notificação (toque normal)
-    if (data && typeof data === 'object' && data.type && typeof data.type === 'string') {
-      this.handleNotificationNavigation(data.type, data);
-    }
-  };
+    console.log('🎯 Resposta interativa:', {
+      action: actionIdentifier,
+      data: notificationData
+    });
 
-  /**
-   * Navega baseado no tipo de notificação
-   */
-  private handleNotificationNavigation(type: string, data: any) {
-    // TODO: Implementar navegação baseada no tipo
-    console.log(`🧭 Navegando para: ${type}`, data);
-    
-    switch (type) {
-      case 'alert':
-        // Navegar para alertas próximos
-        break;
-      case 'tutor_invite':
-        // Navegar para tela de tutores
-        break;
-      case 'emergency':
-        // Navegar para tela de emergência
-        break;
-      default:
-        // Navegar para home
-        break;
-    }
-  }
-
-  /**
-   * Manipula resposta de notificação interativa (botões)
-   */
-  private async handleInteractiveNotificationResponse(
-    actionIdentifier: string,
-    data: any
-  ) {
-    console.log(`📱 Resposta interativa recebida: ${actionIdentifier}`, data);
-    
-    try {
-      // Verificar se é uma resposta de follow-up de alerta
-      if (data?.type === 'alert_follow_up' && data?.alertId && data?.userId) {
-        console.log('🔍 Dados da notificação:', {
-          type: data.type,
-          alertId: data.alertId,
-          userId: data.userId,
-          actionIdentifier
-        });
-        
-        const payload = {
-          userId: data.userId,
-          alertId: data.alertId,
-          actionIdentifier: actionIdentifier as 'YES' | 'NO',
-          notificationData: data,
-        };
-        
-        console.log('🚀 Enviando payload para backend:', payload);
-        
-        await this.sendAlertFollowUpResponse(payload);
-        
-        // Mostrar feedback ao usuário
-        const message = actionIdentifier === 'YES' 
-          ? 'Obrigado! Sua ocorrência foi marcada como resolvida.' 
-          : 'Entendido. As autoridades continuam monitorando sua ocorrência.';
-        
-        console.log(`✅ ${message}`);
-        
-        // Mostrar alert para o usuário
-        setTimeout(() => {
-          alert(message);
-        }, 500);
-      }
-    } catch (error) {
-      console.error('❌ Erro ao processar resposta interativa:', error);
-    }
-  }
-
-  /**
-   * Envia resposta de follow-up de alerta para o backend
-   */
-  private async sendAlertFollowUpResponse(payload: {
-    userId: string;
-    alertId: string;
-    actionIdentifier: 'YES' | 'NO';
-    notificationData?: any;
-  }) {
-    try {
-      const response = await apiService.sendNotificationResponse(payload);
-      console.log('✅ Resposta de follow-up enviada com sucesso:', response);
-      return response;
-    } catch (error) {
-      console.error('❌ Erro ao enviar resposta de follow-up:', error);
-      throw error;
-    }
-  }
-
-  /**
-   * Verifica se o dispositivo suporta push notifications
-   */
-  private async checkDeviceSupport(): Promise<boolean> {
-    if (!Device.isDevice) {
-      console.warn('⚠️ Push notifications não funcionam no simulador');
-      return false;
-    }
-
-    if (Platform.OS === 'android') {
-      await Notifications.setNotificationChannelAsync('default', {
-        name: 'Nexguard Notifications',
-        importance: Notifications.AndroidImportance.MAX,
-        vibrationPattern: [0, 250, 250, 250],
-        lightColor: '#00FF88',
-        sound: 'default',
-        enableVibrate: true,
-        enableLights: true,
-      });
-    }
-
-    return true;
+    // Aqui você pode implementar a lógica específica para cada tipo de resposta
+    // Por exemplo, enviar para o backend, atualizar estado local, etc.
   }
 
   /**
    * Solicita permissões de notificação
    */
   async requestPermissions(): Promise<NotificationPermissionStatus> {
+    await this.ensureInitialized();
+    
     try {
       console.log('🔐 Solicitando permissões de notificação...');
-
-      // Verificar suporte do dispositivo
-      const isSupported = await this.checkDeviceSupport();
-      if (!isSupported) {
+      
+      // Verificar se já temos permissões
+      const existingPermissions = await Notifications.getPermissionsAsync();
+      
+      if (existingPermissions.granted) {
+        console.log('✅ Permissões já concedidas');
         return {
-          granted: false,
-          canAskAgain: false,
-          status: 'denied' as Notifications.PermissionStatus,
+          granted: true,
+          canAskAgain: true,
+          status: existingPermissions.status,
         };
       }
 
-      // Verificar permissões atuais
-      const { status: existingStatus } = await Notifications.getPermissionsAsync();
-      let finalStatus = existingStatus;
+      // Solicitar permissões
+      const { status } = await Notifications.requestPermissionsAsync({
+        ios: {
+          allowAlert: true,
+          allowBadge: true,
+          allowSound: true,
+        },
+      });
 
-      // Solicitar permissões se necessário
-      if (existingStatus !== 'granted') {
-        const { status } = await Notifications.requestPermissionsAsync({
-          ios: {
-            allowAlert: true,
-            allowBadge: true,
-            allowSound: true,
-            allowDisplayInCarPlay: true,
-            allowCriticalAlerts: false,
-            allowProvisional: false,
-            provideAppNotificationSettings: false,
-          },
-        });
-        finalStatus = status;
-      }
-
-      const result = {
-        granted: finalStatus === 'granted',
-        canAskAgain: finalStatus !== 'denied',
-        status: finalStatus,
+      const result: NotificationPermissionStatus = {
+        granted: status === 'granted',
+        canAskAgain: status !== 'denied',
+        status,
       };
 
-      // Salvar status das permissões
-      await AsyncStorage.setItem(
-        STORAGE_KEYS.NOTIFICATION_PERMISSIONS,
-        JSON.stringify(result)
-      );
-
-      console.log(`🔐 Permissões de notificação: ${finalStatus}`);
+      console.log(`${result.granted ? '✅' : '❌'} Permissões ${result.granted ? 'concedidas' : 'negadas'}`);
       return result;
     } catch (error) {
       console.error('❌ Erro ao solicitar permissões:', error);
@@ -364,8 +308,16 @@ class NotificationService {
    * Registra o dispositivo para push notifications
    */
   async registerForPushNotifications(): Promise<string | null> {
+    await this.ensureInitialized();
+    
     try {
-      console.log('📱 Registrando dispositivo para push notifications...');
+      console.log('📱 Iniciando registro para push notifications...');
+
+      // Verificar se já está registrado
+      if (this.isRegistered && this.pushToken && this.backendSynced) {
+        console.log('✅ Dispositivo já registrado e sincronizado');
+        return this.pushToken;
+      }
 
       // Verificar permissões
       const permissions = await this.requestPermissions();
@@ -375,36 +327,37 @@ class NotificationService {
       }
 
       // Obter push token
-      const projectId = Constants.expoConfig?.extra?.eas?.projectId;
-      
-      if (!projectId) {
-        console.error('❌ Project ID não encontrado no Constants.expoConfig');
-        throw new Error('Project ID é necessário para obter push token');
+      const pushToken = await this.obtainPushToken();
+      if (!pushToken) {
+        console.error('❌ Falha ao obter push token');
+        return null;
       }
-      
-      const tokenData = await Notifications.getExpoPushTokenAsync({
-        projectId: projectId,
-      });
 
-      const pushToken = tokenData.data;
-      console.log('🎯 Push token obtido:', pushToken);
-
-      // Gerar device ID único
-      const deviceId = await this.generateDeviceId();
+      // Gerar device ID se não existir
+      if (!this.deviceId) {
+        this.deviceId = uuidv4();
+        await AsyncStorage.setItem(STORAGE_KEYS.DEVICE_ID, this.deviceId);
+      }
 
       // Salvar dados localmente
-      await Promise.all([
-        AsyncStorage.setItem(STORAGE_KEYS.PUSH_TOKEN, pushToken),
-        AsyncStorage.setItem(STORAGE_KEYS.DEVICE_ID, deviceId),
-      ]);
-
-      this.pushToken = pushToken;
-      this.deviceId = deviceId;
+      await this.saveRegistrationData(pushToken, this.deviceId);
 
       // Registrar no backend
-      await this.registerWithBackend(pushToken, deviceId);
+      const backendSuccess = await this.registerWithBackend(pushToken);
 
-      console.log('✅ Dispositivo registrado com sucesso para push notifications');
+      // Atualizar estado
+      this.pushToken = pushToken;
+      this.isRegistered = true;
+      this.backendSynced = backendSuccess;
+
+      await this.saveRegistrationStatus();
+
+      console.log('✅ Registro concluído:', {
+        token: pushToken.substring(0, 20) + '...',
+        deviceId: this.deviceId.substring(0, 8) + '...',
+        backendSynced: this.backendSynced
+      });
+
       return pushToken;
     } catch (error) {
       console.error('❌ Erro ao registrar para push notifications:', error);
@@ -413,126 +366,85 @@ class NotificationService {
   }
 
   /**
-   * Gera um ID único para o dispositivo (UUID v4)
+   * Obtém o push token do Expo
    */
-  private async generateDeviceId(): Promise<string> {
-    // Tentar usar device ID existente
-    const existingId = await AsyncStorage.getItem(STORAGE_KEYS.DEVICE_ID);
-    if (existingId) {
-      return existingId;
-    }
-
-    // Gerar UUID v4 válido
-    const deviceId = this.generateUUID();
-    return deviceId;
-  }
-
-  /**
-   * Gera um UUID v4 válido com fallback para React Native
-   */
-  private generateUUID(): string {
+  private async obtainPushToken(): Promise<string | null> {
     try {
-      // Tentar usar biblioteca UUID (funciona com polyfill)
-      return uuidv4();
-    } catch (error) {
-      console.warn('⚠️ Fallback para geração manual de UUID:', error);
-      // Fallback para implementação manual mais robusta
-      return this.generateUUIDFallback();
-    }
-  }
+      const projectId = Constants.expoConfig?.extra?.eas?.projectId;
+      
+      if (!projectId) {
+        console.error('❌ Project ID não encontrado');
+        throw new Error('Project ID é necessário para obter push token');
+      }
+      
+      const tokenData = await Notifications.getExpoPushTokenAsync({
+        projectId: projectId,
+      });
 
-  /**
-   * Implementação de fallback para UUID v4
-   */
-  private generateUUIDFallback(): string {
-    // Usar Date.now() e Math.random() para maior entropia
-    const timestamp = Date.now().toString(16);
-    const randomPart = Math.random().toString(16).substring(2);
-    const randomPart2 = Math.random().toString(16).substring(2);
-    
-    // Formato UUID v4: xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx
-    const uuid = [
-      timestamp.substring(0, 8),
-      randomPart.substring(0, 4),
-      '4' + randomPart.substring(4, 7), // Versão 4
-      ((parseInt(randomPart2[0], 16) & 0x3) | 0x8).toString(16) + randomPart2.substring(1, 4), // Variant
-      randomPart2.substring(4) + timestamp.substring(8)
-    ].join('-');
-    
-    // Garantir que tenha o tamanho correto
-    return uuid.padEnd(36, '0').substring(0, 36);
+      const pushToken = tokenData.data;
+      console.log('🎯 Push token obtido:', pushToken.substring(0, 20) + '...');
+      
+      return pushToken;
+    } catch (error) {
+      console.error('❌ Erro ao obter push token:', error);
+      return null;
+    }
   }
 
   /**
    * Registra o push token no backend
    */
-  private async registerWithBackend(pushToken: string, deviceId: string) {
+  private async registerWithBackend(pushToken: string): Promise<boolean> {
     try {
-      // Gerar deviceFingerprint para identificar o dispositivo
-      const deviceFingerprint = await deviceService.generateDeviceFingerprint();
-      
+      if (!this.deviceFingerprint) {
+        console.error('❌ Device fingerprint não disponível');
+        return false;
+      }
+
       const registrationData: RegisterPushNotificationDto = {
         device_token: pushToken,
-        device_id: deviceFingerprint, // Usar deviceFingerprint em vez de deviceId
+        device_id: this.deviceFingerprint,
       };
+
+      console.log('🌐 Registrando no backend:', {
+        deviceId: this.deviceId ?? this.getDeviceFingerprint(),
+        tokenLength: pushToken.length
+      });
 
       await apiService.registerPushNotification(registrationData);
       console.log('✅ Push token registrado no backend');
+      return true;
     } catch (error) {
-      console.error('❌ Erro ao registrar push token no backend:', error);
+      console.error('❌ Erro ao registrar no backend:', error);
       // Não falha o processo se backend estiver indisponível
+      return false;
     }
   }
 
   /**
-   * Envia notificação local (para testes)
-   */
-  async sendLocalNotification(notification: NotificationData) {
-    try {
-      await Notifications.scheduleNotificationAsync({
-        content: {
-          title: notification.title,
-          body: notification.body,
-          data: notification.data || {},
-          sound: 'default',
-        },
-        trigger: null, // Imediata
-      });
-
-      console.log('📤 Notificação local enviada:', notification.title);
-    } catch (error) {
-      console.error('❌ Erro ao enviar notificação local:', error);
-    }
-  }
-
-  /**
-   * Remove registro de push notifications
+   * Remove o registro de push notifications
    */
   async unregisterFromPushNotifications(): Promise<void> {
+    await this.ensureInitialized();
+    
     try {
-      console.log('🗑️ Removendo registro de push notifications...');
+      console.log('🗑️ Iniciando remoção de registro...');
       
-      // Remover do backend usando deviceFingerprint
-      try {
-        const deviceFingerprint = await deviceService.generateDeviceFingerprint();
-        await apiService.unregisterPushNotification(deviceFingerprint);
-        console.log('✅ Push token removido do backend');
-      } catch (error) {
-        console.warn('⚠️ Erro ao remover do backend:', error);
-        // Continua mesmo se falhar no backend
+      // Remover do backend primeiro
+      if (this.deviceFingerprint && this.backendSynced) {
+        try {
+          console.log('🌐 Removendo do backend:', this.deviceFingerprint.substring(0, 8) + '...');
+          await apiService.unregisterPushNotification(this.deviceFingerprint);
+          console.log('✅ Removido do backend');
+        } catch (error) {
+          console.warn('⚠️ Erro ao remover do backend (continuando):', error);
+        }
       }
       
-      // Limpar dados locais
-      this.pushToken = null;
-      this.deviceId = null;
+      // Limpar estado local
+      await this.clearRegistrationState();
       
-      // Remover do AsyncStorage
-      await AsyncStorage.multiRemove([
-        STORAGE_KEYS.PUSH_TOKEN,
-        STORAGE_KEYS.DEVICE_ID,
-      ]);
-      
-      console.log('✅ Registro de push notifications removido');
+      console.log('✅ Registro removido completamente');
     } catch (error) {
       console.error('❌ Erro ao remover registro:', error);
       throw error;
@@ -540,9 +452,70 @@ class NotificationService {
   }
 
   /**
+   * Salva dados de registro no AsyncStorage
+   */
+  private async saveRegistrationData(pushToken: string, deviceId: string): Promise<void> {
+    try {
+      await Promise.all([
+        AsyncStorage.setItem(STORAGE_KEYS.PUSH_TOKEN, pushToken),
+        AsyncStorage.setItem(STORAGE_KEYS.DEVICE_ID, deviceId),
+        AsyncStorage.setItem(STORAGE_KEYS.LAST_REGISTRATION, new Date().toISOString()),
+      ]);
+      
+      console.log('💾 Dados de registro salvos');
+    } catch (error) {
+      console.error('❌ Erro ao salvar dados:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Salva status de registro no AsyncStorage
+   */
+  private async saveRegistrationStatus(): Promise<void> {
+    try {
+      const status = {
+        isRegistered: this.isRegistered,
+        backendSynced: this.backendSynced,
+      };
+      
+      await AsyncStorage.setItem(STORAGE_KEYS.REGISTRATION_STATUS, JSON.stringify(status));
+    } catch (error) {
+      console.error('❌ Erro ao salvar status:', error);
+    }
+  }
+
+  /**
+   * Limpa todo o estado de registro
+   */
+  private async clearRegistrationState(): Promise<void> {
+    try {
+      // Limpar variáveis de instância
+      this.pushToken = null;
+      this.deviceId = null;
+      this.isRegistered = false;
+      this.backendSynced = false;
+      
+      // Remover do AsyncStorage (mantém device fingerprint)
+      await AsyncStorage.multiRemove([
+        STORAGE_KEYS.PUSH_TOKEN,
+        STORAGE_KEYS.DEVICE_ID,
+        STORAGE_KEYS.REGISTRATION_STATUS,
+        STORAGE_KEYS.LAST_REGISTRATION,
+      ]);
+      
+      console.log('🧹 Estado de registro limpo');
+    } catch (error) {
+      console.error('❌ Erro ao limpar estado:', error);
+    }
+  }
+
+  /**
    * Verifica status das permissões
    */
   async getPermissionStatus(): Promise<NotificationPermissionStatus> {
+    await this.ensureInitialized();
+    
     try {
       const { status } = await Notifications.getPermissionsAsync();
       
@@ -562,6 +535,77 @@ class NotificationService {
   }
 
   /**
+   * Obtém status completo do registro
+   */
+  async getRegistrationStatus(): Promise<NotificationRegistrationStatus> {
+    await this.ensureInitialized();
+    
+    const lastRegistration = await AsyncStorage.getItem(STORAGE_KEYS.LAST_REGISTRATION);
+    
+    return {
+      isRegistered: this.isRegistered,
+      pushToken: this.pushToken,
+      deviceId: this.deviceId,
+      deviceFingerprint: this.deviceFingerprint,
+      lastRegistration,
+      backendSynced: this.backendSynced,
+    };
+  }
+
+  /**
+   * Força sincronização com o backend
+   */
+  async forceSyncWithBackend(): Promise<boolean> {
+    await this.ensureInitialized();
+    
+    if (!this.pushToken || !this.isRegistered) {
+      console.warn('⚠️ Não há registro para sincronizar');
+      return false;
+    }
+
+    const success = await this.registerWithBackend(this.pushToken);
+    this.backendSynced = success;
+    await this.saveRegistrationStatus();
+    
+    return success;
+  }
+
+  /**
+   * Envia notificação local para teste
+   */
+  async sendLocalNotification(notification: NotificationData): Promise<void> {
+    await this.ensureInitialized();
+    
+    try {
+      await Notifications.scheduleNotificationAsync({
+        content: {
+          title: notification.title,
+          body: notification.body,
+          data: notification.data || {},
+          sound: 'default',
+        },
+        trigger: null, // Imediata
+      });
+
+      console.log('📤 Notificação local enviada:', notification.title);
+    } catch (error) {
+      console.error('❌ Erro ao enviar notificação local:', error);
+    }
+  }
+
+  /**
+   * Limpa badge de notificações
+   */
+  async clearBadge(): Promise<void> {
+    try {
+      await Notifications.setBadgeCountAsync(0);
+      console.log('🔢 Badge limpo');
+    } catch (error) {
+      console.error('❌ Erro ao limpar badge:', error);
+    }
+  }
+
+  /**
    * Getters para dados do serviço
    */
   getPushToken(): string | null {
@@ -572,65 +616,20 @@ class NotificationService {
     return this.deviceId;
   }
 
+  getDeviceFingerprint(): string | null {
+    return this.deviceFingerprint;
+  }
+
+  isServiceRegistered(): boolean {
+    return this.isRegistered;
+  }
+
+  isBackendSynced(): boolean {
+    return this.backendSynced;
+  }
+
   isServiceInitialized(): boolean {
     return this.isInitialized;
-  }
-
-  /**
-   * Limpa badge de notificações
-   */
-  async clearBadge() {
-    try {
-      await Notifications.setBadgeCountAsync(0);
-    } catch (error) {
-      console.error('❌ Erro ao limpar badge:', error);
-    }
-  }
-
-  /**
-   * Envia notificação interativa de teste
-   */
-  async sendTestInteractiveNotification() {
-    try {
-      const notificationContent = {
-        title: 'Teste - Sua ocorrência foi resolvida?',
-        body: 'Toque em "Sim" se foi resolvida ou "Não" se ainda precisa de atenção.',
-        categoryId: 'ALERT_FOLLOW_UP',
-        data: {
-          type: 'alert_follow_up',
-          alertId: 'test-alert-123',
-          userId: 'test-user-456',
-          interactive: true,
-          actions: [
-            { id: 'YES', title: 'Sim' },
-            { id: 'NO', title: 'Não' }
-          ]
-        },
-      };
-      
-      console.log('🧪 Enviando notificação interativa com payload:', notificationContent);
-      
-      await Notifications.scheduleNotificationAsync({
-        content: notificationContent,
-        trigger: null,
-      });
-      
-      console.log('✅ Notificação interativa de teste enviada com sucesso!');
-    } catch (error) {
-      console.error('❌ Erro ao enviar notificação de teste:', error);
-    }
-  }
-
-  /**
-   * Cancela todas as notificações pendentes
-   */
-  async cancelAllNotifications() {
-    try {
-      await Notifications.cancelAllScheduledNotificationsAsync();
-      console.log('🗑️ Todas as notificações pendentes foram canceladas');
-    } catch (error) {
-      console.error('❌ Erro ao cancelar notificações:', error);
-    }
   }
 }
 

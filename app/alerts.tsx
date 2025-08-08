@@ -26,6 +26,7 @@ const alertTypeLabels: Record<AlertType, string> = {
   'school-security': 'Segurança Escolar',
   'illegal-event': 'Evento Ilegal',
   'past-crime': 'Crime Passado',
+  unknown: ''
 };
 
 const alertStatusLabels: Record<AlertStatus, string> = {
@@ -47,6 +48,7 @@ const alertTypeIcons: Record<AlertType, keyof typeof Ionicons.glyphMap> = {
   'school-security': 'school',
   'illegal-event': 'ban',
   'past-crime': 'time',
+  unknown: 'link'
 };
 
 interface AlertCardProps {

@@ -8,8 +8,10 @@ import {
   Alert,
   ApiResponse,
   AuthResponse,
+  CheckDeviceStatusDto,
   CreateAlertDto,
   CreateUserDeviceDto,
+  DeviceStatusResponse,
   ListAlertsDto,
   LoginDto,
   NearbyAlert,
@@ -302,7 +304,20 @@ class ApiService {
   }
 
   async createUserDevice(deviceData: CreateUserDeviceDto): Promise<ApiResponse> {
-    return this.post('/user/device', deviceData);
+    return this.post('/user/devices', deviceData);
+  }
+
+  async checkDeviceStatus(deviceData: CheckDeviceStatusDto): Promise<ApiResponse<DeviceStatusResponse>> {
+    return this.post('/user/device/status', deviceData);
+  }
+
+  // SMS Methods
+  async sendSms(phone: string, userId?: string): Promise<ApiResponse> {
+    return this.post('/auth/send-sms', { phone, userId });
+  }
+
+  async verifySms(phone: string, code: string): Promise<ApiResponse> {
+    return this.post('/auth/verify-sms', { phone, code });
   }
 
   // Tutor Methods

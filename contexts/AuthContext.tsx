@@ -4,7 +4,6 @@ import React, { createContext, ReactNode, useContext, useEffect, useState } from
 import { apiService } from '../services/api';
 import { deviceService } from '../services/DeviceService';
 import { locationService } from '../services/LocationService';
-import { notificationService } from '../services/NotificationService';
 import { User } from '../types/api';
 
 interface AuthContextData {
@@ -12,11 +11,12 @@ interface AuthContextData {
   token: string | null;
   isLoading: boolean;
   isAuthenticated: boolean;
-  hasToCreateDevice: boolean;
+  deviceStatus: any;
+  showDeviceModal: boolean;
   isRegisteringDevice: boolean;
   login: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
-  registerDevice: () => Promise<void>;
+  handleDeviceAction: (action: 'link' | 'reactivate' | 'cancel') => Promise<void>;
   updateUser: (userData: Partial<User>) => void;
 }
 
@@ -37,7 +37,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [hasToCreateDevice, setHasToCreateDevice] = useState(false);
+  const [deviceStatus, setDeviceStatus] = useState<any>(null);
+  const [showDeviceModal, setShowDeviceModal] = useState(false);
   const [isRegisteringDevice, setIsRegisteringDevice] = useState(false);
 
   const isAuthenticated = !!user && !!token;
@@ -108,7 +109,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       setIsLoading(true);
       
       const deviceFingerprint = await deviceService.generateDeviceFingerprint();
-      console.log('🔐 Device fingerprint gerado:', deviceFingerprint);
       
       const response = await apiService.login({ 
         email, 
@@ -116,26 +116,35 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         deviceFingerprint 
       });
       
-      console.log('📱 Resposta do login:', response);
-      
       if (response.data) {
-        const { token: authToken, user: userData, has_to_create_device } = response.data;
-        
-        console.log('🔑 has_to_create_device:', has_to_create_device);
+        const { token: authToken, user: userData } = response.data;
         
         await storeAuth(authToken, userData);
-        
         setToken(authToken);
         setUser(userData);
-        setHasToCreateDevice(has_to_create_device || false);
-        
         apiService.setAuthToken(authToken);
         
-        if (has_to_create_device) {
-          console.log('📲 Iniciando registro de dispositivo...');
-          await registerDevice();
+        const deviceStatusResponse = await apiService.checkDeviceStatus({ 
+          device_fingerprint: deviceFingerprint 
+        });
+        
+        console.log('🔍 Device Status Response:', deviceStatusResponse);
+        
+        if (deviceStatusResponse) {
+          const status = deviceStatusResponse as any;
+          console.log('📱 Device Status:', status);
+          console.log('🎭 Modal should show:', status.modal?.show);
+          
+          setDeviceStatus(status);
+          
+          if (status.modal?.show) {
+            console.log('✅ Setting showDeviceModal to true');
+            setShowDeviceModal(true);
+          } else {
+            console.log('❌ Modal show is false or undefined');
+          }
         } else {
-          console.log('✅ Dispositivo já está registrado');
+          console.log('❌ No deviceStatusResponse');
         }
       } else {
         throw new Error('Dados de autenticação inválidos');
@@ -148,34 +157,34 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     }
   };
 
-  const registerDevice = async () => {
+  const handleDeviceAction = async (action: 'link' | 'reactivate' | 'cancel') => {
+    if (action === 'cancel') {
+      setShowDeviceModal(false);
+      await logout();
+      return;
+    }
+    
     try {
       setIsRegisteringDevice(true);
-      console.log('📲 Iniciando registro de dispositivo...');
       
       const deviceFingerprint = await deviceService.generateDeviceFingerprint();
-      const deviceType = deviceService.getDeviceType();
-      const deviceName = deviceService.getDeviceName();
       const isVirtualEnvironment = deviceService.isVirtualEnvironment();
       
-      console.log('📱 Dados do dispositivo:', {
-        deviceFingerprint,
-        deviceType,
-        deviceName,
-        isVirtualEnvironment,
+      const isUpdating = action === 'reactivate';
+      
+      const deviceInfo = await deviceService.getDeviceInfo();
+      
+      await apiService.createUserDevice({
+        device_fingerprint: deviceFingerprint,
+        device_info: deviceInfo,
+        is_virtual_environment: isVirtualEnvironment,
+        is_updating_device: isUpdating
       });
       
-      const response = await apiService.registerDevice({
-        deviceFingerprint,
-        deviceType,
-        deviceName,
-        isVirtualEnvironment,
-      });
-      
-      console.log('✅ Dispositivo registrado com sucesso:', response);
-      setHasToCreateDevice(false);
+      setShowDeviceModal(false);
+      setDeviceStatus(null);
     } catch (error: any) {
-      console.error('❌ Erro ao registrar dispositivo:', error);
+      console.error('❌ Erro ao processar ação do dispositivo:', error);
       throw error;
     } finally {
       setIsRegisteringDevice(false);
@@ -194,13 +203,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         console.warn('Erro ao parar monitoramento de localização:', locationError);
       }
       
-      // Unregister push notifications when user logs out
-      try {
-        await notificationService.unregisterFromPushNotifications();
-        console.log('🔔 Push notifications removidas no logout');
-      } catch (notificationError) {
-        console.warn('Erro ao remover push notifications:', notificationError);
-      }
+
       
       // Clear API service token
       apiService.clearAuthToken();
@@ -211,7 +214,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       // Clear state
       setToken(null);
       setUser(null);
-      setHasToCreateDevice(false);
+      setDeviceStatus(null);
+      setShowDeviceModal(false);
       setIsRegisteringDevice(false);
       
       // Call logout endpoint if available
@@ -253,11 +257,12 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     token,
     isLoading,
     isAuthenticated,
-    hasToCreateDevice,
+    deviceStatus,
+    showDeviceModal,
     isRegisteringDevice,
     login,
     logout,
-    registerDevice,
+    handleDeviceAction,
     updateUser,
   };
 

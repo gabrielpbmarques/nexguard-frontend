@@ -12,7 +12,6 @@ import {
   View,
 } from 'react-native';
 
-import { Button } from '../components/ui/Button';
 import { ScreenContainer } from '../components/ui/ScreenContainer';
 import { NexguardColors } from '../constants/Colors';
 import { useLocation } from '../contexts/LocationContext';
@@ -153,150 +152,148 @@ export default function LocationSettingsScreen() {
   const statusInfo = getTrackingStatusInfo();
 
   return (
-    <ScreenContainer 
-      title="Configurações de Localização" 
+    <ScreenContainer
+      title="Configurações de Localização"
       onBackPress={() => router.back()}
       headerBackgroundColor={NexguardColors.secondary}
     >
       <StatusBar style="light" />
-      
-      <ScrollView style={styles.content}>
-        {/* Status Card */}
-        <View style={styles.statusCard}>
-          <View style={styles.statusHeader}>
-            <View style={[styles.statusIndicator, { backgroundColor: statusInfo.color }]} />
-            <Ionicons name={statusInfo.icon} size={24} color={statusInfo.color} />
-            <Text style={[styles.statusText, { color: statusInfo.color }]}>
-              {statusInfo.text}
-            </Text>
-          </View>
-          <Text style={styles.statusDescription}>
-            {statusInfo.description}
-          </Text>
-          
-          {error && (
-            <View style={styles.errorContainer}>
-              <Ionicons name="warning-outline" size={16} color={NexguardColors.error} />
-              <Text style={styles.errorText}>{error}</Text>
-            </View>
-          )}
-        </View>
 
-        {/* Main Settings */}
+      <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
+        {/* Status de Localização */}
+        {isTracking && (
+          <View style={styles.statusContainer}>
+            <View style={styles.statusItem}>
+              <Ionicons
+                name={statusInfo.icon}
+                size={20}
+                color={statusInfo.color}
+              />
+              <Text style={[
+                styles.statusText,
+                { color: statusInfo.color }
+              ]}>
+                {statusInfo.description}
+              </Text>
+            </View>
+          </View>
+        )}
+
+        {/* Seção Principal */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Compartilhamento de Localização</Text>
-          
+          {/* Toggle Principal */}
           <View style={styles.settingItem}>
             <View style={styles.settingInfo}>
-              <Text style={styles.settingTitle}>Monitoramento Ativo</Text>
+              <Text style={styles.settingTitle}>Compartilhamento de Localização</Text>
               <Text style={styles.settingDescription}>
-                Compartilhar localização em tempo real com tutores
+                {isTracking
+                  ? 'Compartilhando localização com tutores em tempo real'
+                  : 'Ative para compartilhar sua localização com tutores'
+                }
               </Text>
             </View>
             <Switch
               value={isTracking}
               onValueChange={handleToggleTracking}
               disabled={isLoading || !isInitialized}
-              trackColor={{ 
-                false: NexguardColors.gray300, 
-                true: NexguardColors.primary + '40' 
+              trackColor={{
+                false: NexguardColors.gray500,
+                true: NexguardColors.primary + '80'
               }}
-              thumbColor={isTracking ? NexguardColors.primary : NexguardColors.gray400}
+              thumbColor={isTracking ? NexguardColors.primary : NexguardColors.gray300}
             />
-          </View>
-
-          <View style={styles.settingItem}>
-            <View style={styles.settingInfo}>
-              <Text style={styles.settingTitle}>Segundo Plano</Text>
-              <Text style={styles.settingDescription}>
-                Continuar compartilhando quando o app estiver fechado
-              </Text>
-            </View>
-            <TouchableOpacity
-              style={[
-                styles.backgroundButton,
-                backgroundEnabled && styles.backgroundButtonEnabled
-              ]}
-              onPress={handleEnableBackground}
-              disabled={isLoading}
-            >
-              <Text style={[
-                styles.backgroundButtonText,
-                backgroundEnabled && styles.backgroundButtonTextEnabled
-              ]}>
-                {backgroundEnabled ? 'Habilitado' : 'Habilitar'}
-              </Text>
-            </TouchableOpacity>
           </View>
         </View>
 
-        {/* Information Section */}
+        {/* Configurações Avançadas */}
+        {isTracking && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Configurações Avançadas</Text>
+
+            <View style={styles.settingItem}>
+              <View style={styles.settingInfo}>
+                <Text style={styles.settingTitle}>Localização em Segundo Plano</Text>
+                <Text style={styles.settingDescription}>
+                  Continuar compartilhando quando o app estiver fechado
+                </Text>
+              </View>
+              <TouchableOpacity
+                style={[
+                  styles.backgroundButton,
+                  backgroundEnabled && styles.backgroundButtonEnabled
+                ]}
+                onPress={handleEnableBackground}
+                disabled={isLoading}
+              >
+                <Text style={[
+                  styles.backgroundButtonText,
+                  backgroundEnabled && styles.backgroundButtonTextEnabled
+                ]}>
+                  {backgroundEnabled ? 'Ativo' : 'Ativar'}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        )}
+
+        {/* Informações de Segurança */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>🔒 Privacidade e Segurança</Text>
-          
+          <Text style={styles.sectionTitle}>Privacidade e Segurança</Text>
+
           <View style={styles.infoCard}>
             <View style={styles.infoItem}>
               <Ionicons name="shield-checkmark-outline" size={20} color={NexguardColors.primary} />
               <Text style={styles.infoText}>
-                Sua localização é compartilhada apenas com tutores aprovados
+                Compartilhado apenas com tutores aprovados
               </Text>
             </View>
-            
+
             <View style={styles.infoItem}>
               <Ionicons name="lock-closed-outline" size={20} color={NexguardColors.primary} />
               <Text style={styles.infoText}>
-                Dados criptografados e armazenados com segurança
+                Dados criptografados e seguros
               </Text>
             </View>
-            
+
             <View style={styles.infoItem}>
               <Ionicons name="eye-off-outline" size={20} color={NexguardColors.primary} />
               <Text style={styles.infoText}>
-                Você pode desativar o compartilhamento a qualquer momento
+                Controle total sobre o compartilhamento
               </Text>
             </View>
           </View>
         </View>
 
-        {/* Technical Info Section */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>⚙️ Informações Técnicas</Text>
-          
-          <View style={styles.infoCard}>
-            <View style={styles.infoItem}>
-              <Ionicons name="battery-charging-outline" size={20} color={NexguardColors.info} />
-              <Text style={styles.infoText}>
-                Monitoramento otimizado para economizar bateria
-              </Text>
-            </View>
-            
-            <View style={styles.infoItem}>
-              <Ionicons name="time-outline" size={20} color={NexguardColors.info} />
-              <Text style={styles.infoText}>
-                Localização atualizada a cada 30 segundos quando ativo
-              </Text>
-            </View>
-            
-            <View style={styles.infoItem}>
-              <Ionicons name="location-outline" size={20} color={NexguardColors.info} />
-              <Text style={styles.infoText}>
-                Precisão de até 10 metros em condições ideais
-              </Text>
-            </View>
-          </View>
-        </View>
-
-        {/* Actions */}
-        <View style={styles.actions}>
-          {!hasPermission && (
-            <Button
-              title="Solicitar Permissões"
-              onPress={requestPermissions}
-              loading={isLoading}
+        {/* Ações */}
+        {!hasPermission && (
+          <View style={styles.section}>
+            <TouchableOpacity
               style={styles.actionButton}
-            />
-          )}
-        </View>
+              onPress={requestPermissions}
+              disabled={isLoading}
+            >
+              <Ionicons name="location" size={20} color={NexguardColors.white} />
+              <Text style={styles.actionButtonText}>
+                {isLoading ? 'Solicitando...' : 'Solicitar Permissões'}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        )}
+
+        {/* Informações Técnicas (apenas em desenvolvimento) */}
+        {__DEV__ && (
+          <View style={styles.section}>
+            <TouchableOpacity
+              style={styles.secondaryButton}
+              onPress={() => {
+                Alert.alert('Status Técnico', `Permissão: ${hasPermission ? '✅' : '❌'}\nRastreamento: ${isTracking ? '✅' : '❌'}\nSegundo Plano: ${backgroundEnabled ? '✅' : '❌'}\nInicializado: ${isInitialized ? '✅' : '❌'}`);
+              }}
+            >
+              <Ionicons name="information-circle" size={20} color={NexguardColors.primary} />
+              <Text style={styles.secondaryButtonText}>Informações Técnicas</Text>
+            </TouchableOpacity>
+          </View>
+        )}
       </ScrollView>
     </ScreenContainer>
   );
@@ -306,6 +303,21 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
     padding: 16,
+  },
+  statusContainer: {
+    backgroundColor: NexguardColors.white,
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 24,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  statusItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   statusCard: {
     backgroundColor: NexguardColors.white,
@@ -330,12 +342,12 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   statusText: {
-    fontSize: 18,
-    fontWeight: 'bold',
+    fontSize: 14,
+    fontWeight: '500',
     marginLeft: 8,
   },
   statusDescription: {
-    fontSize: 14,
+    fontSize: 16,
     color: NexguardColors.gray600,
     marginTop: 4,
   },
@@ -371,10 +383,10 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     marginBottom: 12,
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
-    elevation: 1,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 2,
   },
   settingInfo: {
     flex: 1,
@@ -413,10 +425,10 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: 16,
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
-    elevation: 1,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 2,
   },
   infoItem: {
     flexDirection: 'row',
@@ -435,6 +447,41 @@ const styles = StyleSheet.create({
     marginBottom: 32,
   },
   actionButton: {
+    backgroundColor: NexguardColors.primary,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 16,
+    paddingHorizontal: 24,
+    borderRadius: 12,
     marginBottom: 12,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.15,
+    shadowRadius: 6,
+    elevation: 3,
+  },
+  actionButtonText: {
+    color: NexguardColors.white,
+    fontSize: 16,
+    fontWeight: '600',
+    marginLeft: 8,
+  },
+  secondaryButton: {
+    backgroundColor: NexguardColors.gray100,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 14,
+    paddingHorizontal: 20,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: NexguardColors.gray300,
+  },
+  secondaryButtonText: {
+    color: NexguardColors.primary,
+    fontSize: 14,
+    fontWeight: '500',
+    marginLeft: 8,
   },
 });

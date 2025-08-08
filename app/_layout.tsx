@@ -7,8 +7,9 @@ import 'react-native-get-random-values';
 import 'react-native-reanimated';
 
 import { useColorScheme } from '@/hooks/useColorScheme';
+import { DeviceModal } from '../components/DeviceModal';
 import { NexguardColors } from '../constants/Colors';
-import { AuthProvider } from '../contexts/AuthContext';
+import { AuthProvider, useAuth } from '../contexts/AuthContext';
 import { LocationProvider } from '../contexts/LocationContext';
 import { NotificationProvider } from '../contexts/NotificationContext';
 
@@ -79,6 +80,109 @@ const errorStyles = StyleSheet.create({
   },
 });
 
+function AppContent() {
+  const { deviceStatus, showDeviceModal, isRegisteringDevice, handleDeviceAction } = useAuth();
+  
+  return (
+    <>
+      <Stack>
+        <Stack.Screen 
+          name="index" 
+          options={{ 
+            headerShown: false,
+            gestureEnabled: false,
+          }} 
+        />
+        <Stack.Screen 
+          name="loading" 
+          options={{ 
+            headerShown: false,
+            gestureEnabled: false,
+          }} 
+        />
+        <Stack.Screen 
+          name="login" 
+          options={{ 
+            headerShown: false,
+            gestureEnabled: false,
+          }} 
+        />
+        <Stack.Screen 
+          name="register" 
+          options={{ 
+            headerShown: false,
+            presentation: 'modal',
+          }} 
+        />
+        <Stack.Screen 
+          name="(tabs)" 
+          options={{ 
+            headerShown: false,
+          }} 
+        />
+
+        <Stack.Screen 
+          name="notification-settings" 
+          options={{ 
+            headerShown: false,
+            presentation: 'card',
+          }} 
+        />
+        <Stack.Screen 
+          name="tutorados" 
+          options={{ 
+            headerShown: false,
+            presentation: 'card',
+          }} 
+        />
+        <Stack.Screen 
+          name="tutors" 
+          options={{ 
+            headerShown: false,
+            presentation: 'card',
+          }} 
+        />
+        <Stack.Screen 
+          name="location-settings" 
+          options={{ 
+            headerShown: false,
+            presentation: 'card',
+          }} 
+        />
+        <Stack.Screen 
+          name="create-alert" 
+          options={{ 
+            headerShown: false,
+            presentation: 'card',
+          }} 
+        />
+        <Stack.Screen 
+          name="nearby-alerts" 
+          options={{ 
+            headerShown: false,
+            presentation: 'card',
+          }} 
+        />
+
+        <Stack.Screen 
+          name="+not-found" 
+          options={{
+            title: 'Página não encontrada',
+            headerShown: false,
+          }}
+        />
+      </Stack>
+      
+      <DeviceModal
+        visible={showDeviceModal}
+        deviceStatus={deviceStatus}
+        isLoading={isRegisteringDevice}
+        onAction={handleDeviceAction}
+      />
+    </>
+  );
+}
+
 export default function RootLayout() {
   const colorScheme = useColorScheme();
   const [loaded] = useFonts({
@@ -86,7 +190,6 @@ export default function RootLayout() {
   });
 
   if (!loaded) {
-    // Async font loading only occurs in development.
     return null;
   }
 
@@ -95,114 +198,8 @@ export default function RootLayout() {
       <LocationProvider>
         <NotificationProvider>
           <ThemeProvider value={colorScheme === 'dark' ? NexguardDarkTheme : NexguardTheme}>
-            <Stack>
-              <Stack.Screen 
-                name="index" 
-                options={{ 
-                  headerShown: false,
-                  gestureEnabled: false,
-                }} 
-              />
-              <Stack.Screen 
-                name="loading" 
-                options={{ 
-                  headerShown: false,
-                  gestureEnabled: false,
-                }} 
-              />
-              <Stack.Screen 
-                name="login" 
-                options={{ 
-                  headerShown: false,
-                  gestureEnabled: false,
-                }} 
-              />
-              <Stack.Screen 
-                name="register" 
-                options={{ 
-                  headerShown: false,
-                  presentation: 'modal',
-                }} 
-              />
-              <Stack.Screen 
-                name="(tabs)" 
-                options={{ 
-                  headerShown: false,
-                }} 
-              />
-              <Stack.Screen 
-                name="profile" 
-                options={{ 
-                  headerShown: false,
-                  presentation: 'card',
-                }} 
-              />
-              <Stack.Screen 
-                name="notification-settings" 
-                options={{ 
-                  headerShown: false,
-                  presentation: 'card',
-                }} 
-              />
-              <Stack.Screen 
-                name="tutorados" 
-                options={{ 
-                  headerShown: false,
-                  presentation: 'card',
-                }} 
-              />
-              <Stack.Screen 
-                name="tutors" 
-                options={{ 
-                  headerShown: false,
-                  presentation: 'card',
-                }} 
-              />
-              <Stack.Screen 
-                name="location-settings" 
-                options={{ 
-                  headerShown: false,
-                  presentation: 'card',
-                }} 
-              />
-              <Stack.Screen 
-                name="alerts" 
-                options={{ 
-                  headerShown: false,
-                  presentation: 'card',
-                }} 
-              />
-              <Stack.Screen 
-                name="create-alert" 
-                options={{ 
-                  headerShown: false,
-                  presentation: 'modal',
-                }} 
-              />
-              <Stack.Screen 
-                name="nearby-alerts" 
-                options={{ 
-                  headerShown: false,
-                  presentation: 'card',
-                }} 
-              />
-              <Stack.Screen 
-                name="terms-of-use" 
-                options={{ 
-                  headerShown: false,
-                  presentation: 'modal',
-                }} 
-              />
-              <Stack.Screen 
-                name="privacy-policy" 
-                options={{ 
-                  headerShown: false,
-                  presentation: 'modal',
-                }} 
-              />
-              <Stack.Screen name="+not-found" />
-            </Stack>
-            <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
+            <AppContent />
+            <StatusBar style="auto" />
           </ThemeProvider>
         </NotificationProvider>
       </LocationProvider>
