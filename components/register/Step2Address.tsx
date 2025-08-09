@@ -41,7 +41,7 @@ export const Step2Address = forwardRef<Step2AddressRef, Step2AddressProps>(
           onUpdateField('address', addressData.logradouro || '');
           onUpdateField('city', addressData.localidade || '');
           onUpdateField('state', addressData.uf || '');
-          setTimeout(() => numberRef.current?.focus(), 100);
+          setTimeout(() => numberRef.current?.focus(), 80);
         }
       } catch (error) {
         console.error('Erro ao buscar CEP:', error);
@@ -52,9 +52,7 @@ export const Step2Address = forwardRef<Step2AddressRef, Step2AddressProps>(
 
     const handleZipCodeChange = (text: string) => {
       let maskedCep = text.replace(/\D/g, '');
-      if (maskedCep.length > 5) {
-        maskedCep = maskedCep.substring(0, 5) + '-' + maskedCep.substring(5, 8);
-      }
+      if (maskedCep.length > 5) maskedCep = maskedCep.substring(0, 5) + '-' + maskedCep.substring(5, 8);
       onUpdateField('zipCode', maskedCep);
 
       const cleanCepForSearch = maskedCep.replace(/\D/g, '');
@@ -81,6 +79,7 @@ export const Step2Address = forwardRef<Step2AddressRef, Step2AddressProps>(
           error={errors.zipCode}
           required
           returnKeyType="next"
+          blurOnSubmit={false}
           onSubmitEditing={() => streetRef.current?.focus()}
         />
 
@@ -101,6 +100,7 @@ export const Step2Address = forwardRef<Step2AddressRef, Step2AddressProps>(
           error={errors.address}
           required
           returnKeyType="next"
+          blurOnSubmit={false}
           onSubmitEditing={() => numberRef.current?.focus()}
         />
 
@@ -115,6 +115,7 @@ export const Step2Address = forwardRef<Step2AddressRef, Step2AddressProps>(
           error={errors.number}
           required
           returnKeyType="next"
+          blurOnSubmit={false}
           onSubmitEditing={() => cityRef.current?.focus()}
         />
 
@@ -128,6 +129,7 @@ export const Step2Address = forwardRef<Step2AddressRef, Step2AddressProps>(
           error={errors.city}
           required
           returnKeyType="next"
+          blurOnSubmit={false}
           onSubmitEditing={() => stateRef.current?.focus()}
         />
 
@@ -150,32 +152,18 @@ export const Step2Address = forwardRef<Step2AddressRef, Step2AddressProps>(
 );
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
+  container: { flex: 1 },
   title: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: NexguardColors.white,
-    marginBottom: 8,
-    textAlign: 'center',
+    fontSize: 24, fontWeight: 'bold', color: NexguardColors.white,
+    marginBottom: 8, textAlign: 'center',
   },
   description: {
-    fontSize: 16,
-    color: NexguardColors.gray400,
-    textAlign: 'center',
-    marginBottom: 30,
-    lineHeight: 22,
+    fontSize: 16, color: NexguardColors.gray400,
+    textAlign: 'center', marginBottom: 30, lineHeight: 22,
   },
   loadingContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
     paddingVertical: 10,
   },
-  loadingText: {
-    fontSize: 14,
-    color: NexguardColors.gray400,
-    marginLeft: 10,
-  },
+  loadingText: { fontSize: 14, color: NexguardColors.gray400, marginLeft: 10 },
 });

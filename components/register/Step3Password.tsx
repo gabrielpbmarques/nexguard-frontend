@@ -20,7 +20,6 @@ export const Step3Password = forwardRef<Step3PasswordRef, Step3PasswordProps>(
   ({ formData, errors, onUpdateField, onNext }, ref) => {
     const { createInputRef, handleSubmitEditing, getReturnKeyType } = useInputNavigation();
 
-    // cria refs uma vez só
     const passwordRef = createInputRef('password');
     const confirmRef = createInputRef('confirmPassword');
 
@@ -48,6 +47,7 @@ export const Step3Password = forwardRef<Step3PasswordRef, Step3PasswordProps>(
           error={errors.password}
           required
           returnKeyType={getReturnKeyType('confirmPassword')}
+          blurOnSubmit={false}
           onSubmitEditing={handleSubmitEditing('password', 'confirmPassword')}
         />
 
@@ -80,33 +80,20 @@ export const Step3Password = forwardRef<Step3PasswordRef, Step3PasswordProps>(
 const styles = StyleSheet.create({
   container: { flex: 1 },
   title: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: NexguardColors.white,
-    marginBottom: 8,
-    textAlign: 'center',
+    fontSize: 24, fontWeight: 'bold', color: NexguardColors.white,
+    marginBottom: 8, textAlign: 'center',
   },
   description: {
-    fontSize: 16,
-    color: NexguardColors.gray400,
-    textAlign: 'center',
-    marginBottom: 30,
-    lineHeight: 22,
+    fontSize: 16, color: NexguardColors.gray400,
+    textAlign: 'center', marginBottom: 30, lineHeight: 22,
   },
   termsContainer: {
-    marginTop: 20,
-    padding: 15,
-    backgroundColor: NexguardColors.gray800,
-    borderRadius: 8,
+    marginTop: 20, padding: 15,
+    backgroundColor: NexguardColors.gray800, borderRadius: 8,
   },
   termsText: {
-    fontSize: 12,
-    color: NexguardColors.gray400,
-    textAlign: 'center',
-    lineHeight: 18,
+    fontSize: 12, color: NexguardColors.gray400,
+    textAlign: 'center', lineHeight: 18,
   },
-  linkText: {
-    color: NexguardColors.primary,
-    textDecorationLine: 'underline',
-  },
+  linkText: { color: NexguardColors.primary, textDecorationLine: 'underline' },
 });

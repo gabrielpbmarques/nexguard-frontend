@@ -31,37 +31,23 @@ export const Step1PersonalInfo = forwardRef<Step1PersonalInfoRef, Step1PersonalI
 
     const handlePhoneChange = (text: string) => {
       let masked = text.replace(/\D/g, '');
-      if (masked.length >= 2) {
-        masked = '(' + masked.substring(0, 2) + ') ' + masked.substring(2);
-      }
-      if (masked.length >= 10) {
-        masked = masked.substring(0, 10) + '-' + masked.substring(10, 14);
-      }
+      if (masked.length >= 2) masked = '(' + masked.substring(0, 2) + ') ' + masked.substring(2);
+      if (masked.length >= 10) masked = masked.substring(0, 10) + '-' + masked.substring(10, 14);
       onUpdateField('phone', masked);
     };
 
     const handleDocumentChange = (text: string) => {
       let masked = text.replace(/\D/g, '');
-      if (masked.length >= 3) {
-        masked = masked.substring(0, 3) + '.' + masked.substring(3);
-      }
-      if (masked.length >= 7) {
-        masked = masked.substring(0, 7) + '.' + masked.substring(7);
-      }
-      if (masked.length >= 11) {
-        masked = masked.substring(0, 11) + '-' + masked.substring(11, 13);
-      }
+      if (masked.length >= 3) masked = masked.substring(0, 3) + '.' + masked.substring(3);
+      if (masked.length >= 7) masked = masked.substring(0, 7) + '.' + masked.substring(7);
+      if (masked.length >= 11) masked = masked.substring(0, 11) + '-' + masked.substring(11, 13);
       onUpdateField('document', masked);
     };
 
     const handleBirthDateChange = (text: string) => {
       let masked = text.replace(/\D/g, '');
-      if (masked.length >= 2) {
-        masked = masked.substring(0, 2) + '/' + masked.substring(2);
-      }
-      if (masked.length >= 5) {
-        masked = masked.substring(0, 5) + '/' + masked.substring(5, 9);
-      }
+      if (masked.length >= 2) masked = masked.substring(0, 2) + '/' + masked.substring(2);
+      if (masked.length >= 5) masked = masked.substring(0, 5) + '/' + masked.substring(5, 9);
       onUpdateField('birthDate', masked);
     };
 
@@ -80,6 +66,7 @@ export const Step1PersonalInfo = forwardRef<Step1PersonalInfoRef, Step1PersonalI
           error={errors.name}
           ref={nameRef}
           returnKeyType="next"
+          blurOnSubmit={false}
           onSubmitEditing={() => emailRef.current?.focus()}
         />
 
@@ -93,6 +80,7 @@ export const Step1PersonalInfo = forwardRef<Step1PersonalInfoRef, Step1PersonalI
           autoCapitalize="none"
           ref={emailRef}
           returnKeyType="next"
+          blurOnSubmit={false}
           onSubmitEditing={() => phoneRef.current?.focus()}
         />
 
@@ -105,6 +93,7 @@ export const Step1PersonalInfo = forwardRef<Step1PersonalInfoRef, Step1PersonalI
           keyboardType="phone-pad"
           ref={phoneRef}
           returnKeyType="next"
+          blurOnSubmit={false}
           onSubmitEditing={() => cpfRef.current?.focus()}
           maxLength={15}
         />
@@ -118,6 +107,7 @@ export const Step1PersonalInfo = forwardRef<Step1PersonalInfoRef, Step1PersonalI
           keyboardType="numeric"
           ref={cpfRef}
           returnKeyType="next"
+          blurOnSubmit={false}
           onSubmitEditing={() => birthDateRef.current?.focus()}
           maxLength={14}
         />
@@ -140,21 +130,13 @@ export const Step1PersonalInfo = forwardRef<Step1PersonalInfoRef, Step1PersonalI
 );
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
+  container: { flex: 1 },
   title: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: NexguardColors.white,
-    marginBottom: 8,
-    textAlign: 'center',
+    fontSize: 24, fontWeight: 'bold', color: NexguardColors.white,
+    marginBottom: 8, textAlign: 'center',
   },
   description: {
-    fontSize: 16,
-    color: NexguardColors.gray400,
-    textAlign: 'center',
-    marginBottom: 30,
-    lineHeight: 22,
+    fontSize: 16, color: NexguardColors.gray400,
+    textAlign: 'center', marginBottom: 30, lineHeight: 22,
   },
 });
