@@ -3,6 +3,7 @@
  * Centralized HTTP client for communicating with Rota Segura Brasil API
  */
 
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   AddTutorDto,
   Alert,
@@ -25,18 +26,20 @@ import {
   SignUpDto,
   TutoradosResponse,
   TutorsResponse,
-  UpdateUserLocationDto
+  UpdateUserLocationDto,
+  ValidateTokenResponse
 } from '../types/api';
 
-// API Configuration
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL || (
   __DEV__ 
-    ? 'http://localhost:3000/api' // Development fallback
-    : 'https://your-production-api.com/api' // Production fallback
+    ? 'http://localhost:3000/api' 
+    : 'https://your-production-api.com/api' 
 );
 
-// Timeout configuration for network requests
-const REQUEST_TIMEOUT = 10000; // 10 seconds
+const STORAGE_KEYS = {
+  TOKEN: '@nexguard:token',
+  USER: '@nexguard:user',
+};
 
 class ApiService {
   private baseURL: string;
@@ -45,28 +48,85 @@ class ApiService {
   constructor(baseURL: string = API_BASE_URL) {
     this.baseURL = baseURL;
     
-    // Log da configuração da API em desenvolvimento
     if (__DEV__) {
       console.log('🔗 API Base URL:', this.baseURL);
     }
   }
 
-  // Set authentication token
   setAuthToken(token: string) {
     this.token = token;
   }
 
-  // Clear authentication token
   clearAuthToken() {
     this.token = null;
   }
 
-  // Check if user is authenticated
   isAuthenticated(): boolean {
     return !!this.token;
   }
 
-  // Generic HTTP request method
+  async isAuthenticatedWithStorage(): Promise<boolean> {
+    try {
+      if (!this.token) {
+        return false;
+      }
+
+      const [storedToken, storedUser] = await Promise.all([
+        AsyncStorage.getItem(STORAGE_KEYS.TOKEN),
+        AsyncStorage.getItem(STORAGE_KEYS.USER),
+      ]);
+
+      const hasValidToken = storedToken && storedToken === this.token;
+      const hasValidUser = storedUser && JSON.parse(storedUser);
+      
+      if (!hasValidToken || !hasValidUser) {
+        return false;
+      }
+
+      try {
+        const response = await this.get<ValidateTokenResponse>('/auth/validate');
+        const validateData = response.data || (response as any);
+        const isBackendValid = validateData?.valid === true;
+        
+        if (__DEV__) {
+          console.log('🔐 Validação de autenticação:', {
+            hasToken: !!this.token,
+            hasStoredToken: !!storedToken,
+            tokensMatch: storedToken === this.token,
+            hasStoredUser: !!hasValidUser,
+            backendValid: isBackendValid,
+            isValid: isBackendValid
+          });
+        }
+        
+        if (!isBackendValid) {
+          await this.clearAuthData();
+          return false;
+        }
+        
+        return true;
+      } catch (error) {
+        await this.clearAuthData();
+        return false;
+      }
+    } catch (error) {
+      console.error('❌ Erro ao validar autenticação:', error);
+      return false;
+    }
+  }
+
+  private async clearAuthData(): Promise<void> {
+    try {
+      await Promise.all([
+        AsyncStorage.removeItem(STORAGE_KEYS.TOKEN),
+        AsyncStorage.removeItem(STORAGE_KEYS.USER),
+      ]);
+      this.token = null;
+    } catch (error) {
+      console.error('❌ Erro ao limpar dados de autenticação:', error);
+    }
+  }
+
   private async request<T>(
     endpoint: string, 
     options: RequestInit = {}
@@ -78,13 +138,20 @@ class ApiService {
       ...(options.headers as Record<string, string>),
     };
 
-    // Add authorization header if token exists
     if (this.token) {
       headers['Authorization'] = `Bearer ${this.token}`;
     }
 
     try {
-      // Log da requisição em desenvolvimento
+      const requiresAuth = this.token && !endpoint.includes('/auth/') && !endpoint.includes('/register');
+      if (requiresAuth) {
+        const isValidAuth = await this.isAuthenticatedWithStorage();
+        if (!isValidAuth) {
+          console.warn('⚠️ Token inválido ou dados de usuário ausentes');
+          throw new Error('Sessão inválida - faça login novamente');
+        }
+      }
+
       if (__DEV__) {
         console.log(`🚀 ${options.method || 'GET'} ${url}`);
         if (options.body && typeof options.body === 'string') {
@@ -116,7 +183,6 @@ class ApiService {
         data = { message: text };
       }
 
-      // Log da resposta em desenvolvimento
       if (__DEV__) {
         console.log(`✅ Response ${response.status}:`, data);
       }
@@ -133,7 +199,6 @@ class ApiService {
         console.error('Options:', options);
       }
       
-      // Melhorar mensagem de erro para o usuário
       if (error instanceof Error) {
         if (error.message.includes('JSON Parse error') || error.message.includes('Unexpected token')) {
           throw new Error('Erro de comunicação com o servidor. Tente novamente.');
@@ -147,12 +212,9 @@ class ApiService {
     }
   }
 
-  // GET request
   private async get<T>(endpoint: string): Promise<ApiResponse<T>> {
     return this.request<T>(endpoint, { method: 'GET' });
   }
-
-  // POST request
   private async post<T>(endpoint: string, data?: any): Promise<ApiResponse<T>> {
     return this.request<T>(endpoint, {
       method: 'POST',
@@ -160,7 +222,6 @@ class ApiService {
     });
   }
 
-  // PUT request
   private async put<T>(endpoint: string, data?: any): Promise<ApiResponse<T>> {
     return this.request<T>(endpoint, {
       method: 'PUT',
@@ -168,7 +229,6 @@ class ApiService {
     });
   }
 
-  // DELETE request
   private async delete<T>(endpoint: string, data?: any): Promise<ApiResponse<T>> {
     return this.request<T>(endpoint, {
       method: 'DELETE',
@@ -176,21 +236,15 @@ class ApiService {
     });
   }
 
-  // Authentication Methods
   async login(credentials: LoginDto): Promise<AuthResponse> {
     const response = await this.post<any>('/auth/login', credentials);
 
-    console.log(response);
-    
-    // A API retorna os dados diretamente na resposta
-    // Estrutura real: { token, user, expiresAt }
-    const loginData = response.data || response; // Fallback para diferentes estruturas
+    const loginData = response.data || response; 
     
     if (loginData.token) {
       this.setAuthToken(loginData.token);
     }
     
-    // Adaptar para o formato esperado pelo cliente
     return {
       status: 200,
       message: 'Login realizado com sucesso',
@@ -205,27 +259,30 @@ class ApiService {
   async register(userData: SignUpDto): Promise<RegisterResponse> {
     const response = await this.post<any>('/sign-up', userData);
     
-    // A API retorna um objeto simples com message
-    // Estrutura real: { message: "Registration successful..." }
     const registerData = response.data || response;
     
-    // Adaptar para o formato esperado pelo cliente
     return {
       status: 200,
       message: registerData.message || 'Cadastro realizado com sucesso',
       data: {
-        message: registerData.message || 'Cadastro realizado com sucesso'
+        message: registerData.message || 'Cadastro realizado com sucesso',
+        user: {
+          id: registerData.user.id,
+          name: registerData.user.name,
+          email: registerData.user.email,
+          phone: registerData.user.phone,
+          role: registerData.user.role,
+          status: registerData.user.status,
+        }
       }
     } as RegisterResponse;
   }
 
   async registerDevice(deviceData: RegisterDeviceDto): Promise<RegisterDeviceResponse> {
-    // Obter userId do token atual
     if (!this.token) {
       throw new Error('Token de autenticação não encontrado');
     }
     
-    // Decodificar o token para obter o userId
     const tokenPayload = JSON.parse(atob(this.token.split('.')[1]));
     const userId = tokenPayload.sub;
     
@@ -257,11 +314,8 @@ class ApiService {
 
   async logout(): Promise<void> {
     this.clearAuthToken();
-    // If you have a logout endpoint on the server, call it here
-    // await this.post('/auth/logout');
   }
 
-  // Alert Methods
   async createAlert(alertData: CreateAlertDto): Promise<ApiResponse<Alert>> {
     return this.post<Alert>('/alert', alertData);
   }
@@ -290,7 +344,6 @@ class ApiService {
     return this.get<NearbyAlert[]>('/alert/nearby');
   }
 
-  // User Methods
   async updateUserLocation(locationData: UpdateUserLocationDto): Promise<ApiResponse> {
     return this.post('/user/update-location', locationData);
   }
@@ -310,17 +363,19 @@ class ApiService {
   async checkDeviceStatus(deviceData: CheckDeviceStatusDto): Promise<ApiResponse<DeviceStatusResponse>> {
     return this.post('/user/device/status', deviceData);
   }
+  
+  async unlinkDevice(): Promise<ApiResponse> {
+    return this.post('/user/devices/unlink');
+  }
 
-  // SMS Methods
   async sendSms(phone: string, userId?: string): Promise<ApiResponse> {
     return this.post('/auth/send-sms', { phone, userId });
   }
 
-  async verifySms(phone: string, code: string): Promise<ApiResponse> {
-    return this.post('/auth/verify-sms', { phone, code });
+  async verifySms(phone: string, code: string, userId: string): Promise<ApiResponse> {
+    return this.post('/auth/verify-sms', { phone, code, userId });
   }
 
-  // Tutor Methods
   async addTutor(tutorData: AddTutorDto): Promise<ApiResponse> {
     return this.post('/user/add-tutor', tutorData);
   }
@@ -329,17 +384,14 @@ class ApiService {
     const response = await this.get<TutorsResponse>('/user/tutors');
     console.log('🔍 Debug getTutors response:', response);
     
-    // Se a resposta já é o objeto direto (sem wrapper .data)
     if (response && typeof response === 'object' && 'tutors' in response) {
       return response as unknown as TutorsResponse;
     }
     
-    // Se tem wrapper .data
     if (response.data) {
       return response.data as TutorsResponse;
     }
     
-    // Fallback
     throw new Error('Resposta inválida da API de tutores');
   }
 
@@ -351,26 +403,21 @@ class ApiService {
     return this.delete('/user/tutor', tutorData);
   }
 
-  // Tutorados Methods
   async getTutorados(): Promise<TutoradosResponse> {
     const response = await this.get<TutoradosResponse>('/user/tutorados');
     console.log('🔍 Debug getTutorados response:', response);
     
-    // Se a resposta já é o objeto direto (sem wrapper .data)
     if (response && typeof response === 'object' && 'tutorados' in response) {
       return response as unknown as TutoradosResponse;
     }
     
-    // Se tem wrapper .data
     if (response.data) {
       return response.data as TutoradosResponse;
     }
     
-    // Fallback
     throw new Error('Resposta inválida da API de tutorados');
   }
 
-  // Establishment Methods
   async registerEstablishment(establishmentData: RegisterEstablishmentDto): Promise<ApiResponse> {
     return this.post('/establishments', establishmentData);
   }
@@ -388,7 +435,6 @@ class ApiService {
     return this.get(`/establishments/nearby?${params.toString()}`);
   }
 
-  // Notification Methods
   async sendNotificationResponse(responseData: {
     userId: string;
     alertId: string;
@@ -399,12 +445,10 @@ class ApiService {
     return this.post('/notification/follow-up', responseData);
   }
   
-  // Health check
   async healthCheck(): Promise<ApiResponse> {
     return this.get('/health');
   }
 }
 
-// Export singleton instance
 export const apiService = new ApiService();
 export default apiService;

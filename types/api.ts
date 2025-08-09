@@ -22,6 +22,11 @@ export interface LoginDto {
   deviceFingerprint?: string;
 }
 
+export interface ValidateTokenResponse {
+  valid: boolean;
+  user: User | null;
+}
+
 // Based on sign-up.dto.ts
 export interface SignUpDto {
   name: string;
@@ -79,6 +84,7 @@ export interface RegisterResponse {
   message: string;
   data: {
     message: string;
+    user: Pick<User, 'id' | 'name' | 'email' | 'phone' | 'role' | 'status'>;
   };
 }
 

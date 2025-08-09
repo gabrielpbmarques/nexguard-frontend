@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   Alert,
   Image,
@@ -17,50 +17,41 @@ import { Input } from '../components/ui/Input';
 import { LoadingSpinner } from '../components/ui/LoadingSpinner';
 import { NexguardColors } from '../constants/Colors';
 import { useAuth } from '../contexts/AuthContext';
+import { useInputNavigation } from '../hooks/useInputNavigation';
+import { useKeyboardPadding } from '../hooks/useKeyboardPadding';
 import { LoginDto } from '../types/api';
 
 export default function LoginScreen() {
   const router = useRouter();
   const { login } = useAuth();
-  const [formData, setFormData] = useState<LoginDto>({
-    email: '',
-    password: '',
-  });
+
+  const [formData, setFormData] = useState<LoginDto>({ email: '', password: '' });
   const [errors, setErrors] = useState<Partial<LoginDto>>({});
   const [isLoading, setIsLoading] = useState(false);
 
+  const scrollViewRef = useRef<ScrollView | null>(null);
+  const { createInputRef, handleSubmitEditing, getReturnKeyType, setScrollViewRef } = useInputNavigation();
+
+  // padding inferior dinâmico ao abrir/fechar o teclado
+  const bottomPad = useKeyboardPadding(24, 48);
+
   const validateForm = (): boolean => {
     const newErrors: Partial<LoginDto> = {};
+    if (!formData.email) newErrors.email = 'Email é obrigatório';
+    else if (!/\S+@\S+\.\S+/.test(formData.email)) newErrors.email = 'Email inválido';
 
-    // Email validation
-    if (!formData.email) {
-      newErrors.email = 'Email é obrigatório';
-    } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
-      newErrors.email = 'Email inválido';
-    }
-
-    // Password validation
-    if (!formData.password) {
-      newErrors.password = 'Senha é obrigatória';
-    } else if (formData.password.length < 8) {
-      newErrors.password = 'Senha deve ter pelo menos 8 caracteres';
-    }
+    if (!formData.password) newErrors.password = 'Senha é obrigatória';
+    else if (formData.password.length < 8) newErrors.password = 'Senha deve ter pelo menos 8 caracteres';
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
   const handleLogin = async () => {
-    if (!validateForm()) {
-      return;
-    }
-
+    if (!validateForm()) return;
     setIsLoading(true);
     try {
       await login(formData.email, formData.password);
-      
-      // Navigation will be handled by the auth context
-      // The loading screen will redirect to tabs when authenticated
       router.replace('/loading');
     } catch (error: any) {
       console.error('Login error:', error);
@@ -82,27 +73,31 @@ export default function LoginScreen() {
     );
   };
 
-  const handleRegister = () => {
-    router.push('/register');
-  };
+  const handleRegister = () => router.push('/register');
 
   return (
     <KeyboardAvoidingView
       style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 64 : 0} // ajuste fino se precisar (56/72)
     >
       <StatusBar style="light" backgroundColor={NexguardColors.secondary} />
-      
+
       <ScrollView
-        contentContainerStyle={styles.scrollContent}
+        ref={(ref) => {
+          if (scrollViewRef) scrollViewRef.current = ref;
+          setScrollViewRef(ref);
+        }}
+        contentContainerStyle={[styles.scrollContent, { paddingBottom: bottomPad }]}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
+        keyboardDismissMode="on-drag"
+        automaticallyAdjustKeyboardInsets
       >
-        {/* Header with Logo */}
         <View style={styles.header}>
           <View style={styles.logoContainer}>
-            <Image 
-              source={require('@/assets/images/logo_no_background.png')} 
+            <Image
+              source={require('@/assets/images/logo_no_background.png')}
               style={styles.mainLogo}
               resizeMode="contain"
             />
@@ -113,9 +108,9 @@ export default function LoginScreen() {
           </Text>
         </View>
 
-        {/* Login Form */}
         <View style={styles.formContainer}>
           <Input
+            ref={createInputRef('email')}
             label="Email"
             placeholder="Digite seu email"
             value={formData.email}
@@ -125,9 +120,13 @@ export default function LoginScreen() {
             leftIcon="mail"
             error={errors.email}
             required
+            returnKeyType={getReturnKeyType('password')}
+            onSubmitEditing={handleSubmitEditing('email', 'password')}
+            blurOnSubmit={false} // evita “piscar” do teclado
           />
 
           <Input
+            ref={createInputRef('password')}
             label="Senha"
             placeholder="Digite sua senha"
             value={formData.password}
@@ -136,15 +135,17 @@ export default function LoginScreen() {
             leftIcon="lock-closed"
             error={errors.password}
             required
+            returnKeyType="done"
+            onSubmitEditing={() => {
+              if (validateForm()) handleLogin();
+            }}
           />
 
           <TouchableOpacity
             style={styles.forgotPasswordContainer}
             onPress={handleForgotPassword}
           >
-            <Text style={styles.forgotPasswordText}>
-              Esqueceu sua senha?
-            </Text>
+            <Text style={styles.forgotPasswordText}>Esqueceu sua senha?</Text>
           </TouchableOpacity>
 
           <Button
@@ -171,7 +172,6 @@ export default function LoginScreen() {
           />
         </View>
 
-        {/* Footer */}
         <View style={styles.footer}>
           <View style={styles.footerTextContainer}>
             <Text style={styles.footerText}>Ao fazer login, você concorda com nossos </Text>
@@ -186,7 +186,6 @@ export default function LoginScreen() {
         </View>
       </ScrollView>
 
-      {/* Loading Overlay */}
       {isLoading && (
         <View style={styles.loadingOverlay}>
           <LoadingSpinner

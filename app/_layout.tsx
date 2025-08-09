@@ -163,6 +163,13 @@ function AppContent() {
             presentation: 'card',
           }} 
         />
+        <Stack.Screen 
+          name="device-management" 
+          options={{ 
+            headerShown: false,
+            presentation: 'card',
+          }} 
+        />
 
         <Stack.Screen 
           name="+not-found" 

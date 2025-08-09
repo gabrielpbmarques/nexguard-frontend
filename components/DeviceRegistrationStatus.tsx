@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { View, Text, ActivityIndicator, StyleSheet, Alert } from 'react-native';
-import { useAuth } from '../contexts/AuthContext';
+import { ActivityIndicator, Alert, StyleSheet, Text, View } from 'react-native';
 import { NexguardColors } from '../constants/Colors';
+import { useAuth } from '../contexts/AuthContext';
 import { Button } from './ui/Button';
 
 interface DeviceRegistrationStatusProps {
@@ -11,10 +11,10 @@ interface DeviceRegistrationStatusProps {
 export const DeviceRegistrationStatus: React.FC<DeviceRegistrationStatusProps> = ({
   onRegisterPress
 }) => {
-  const { hasToCreateDevice, isRegisteringDevice, registerDevice } = useAuth();
+  const { isRegisteringDevice, showDeviceModal } = useAuth();
   const [hasError, setHasError] = useState(false);
 
-  if (!hasToCreateDevice) {
+  if (isRegisteringDevice) {
     return null;
   }
 
@@ -24,8 +24,6 @@ export const DeviceRegistrationStatus: React.FC<DeviceRegistrationStatusProps> =
       if (onRegisterPress) {
         onRegisterPress();
       } else {
-        await registerDevice();
-        // Se chegou aqui, o registro foi bem-sucedido
         Alert.alert(
           'Sucesso!',
           'Dispositivo registrado com sucesso.',
@@ -44,35 +42,37 @@ export const DeviceRegistrationStatus: React.FC<DeviceRegistrationStatusProps> =
   };
 
   return (
-    <View style={styles.container}>
-      <View style={styles.content}>
-        <Text style={styles.title}>🔐 Segurança do Dispositivo</Text>
-        <Text style={styles.message}>
-          Para sua segurança, precisamos registrar este dispositivo.
-        </Text>
-        
-        {hasError && (
-          <Text style={styles.errorMessage}>
-            ❌ Erro no registro. Tente novamente.
+    showDeviceModal && (
+      <View style={styles.container}>
+        <View style={styles.content}>
+          <Text style={styles.title}>🔐 Segurança do Dispositivo</Text>
+          <Text style={styles.message}>
+            Para sua segurança, precisamos registrar este dispositivo.
           </Text>
-        )}
-        
-        {isRegisteringDevice ? (
-          <View style={styles.loadingContainer}>
-            <ActivityIndicator size="small" color={NexguardColors.primary} />
-            <Text style={styles.loadingText}>Registrando dispositivo...</Text>
-          </View>
-        ) : (
-          <Button
-            title="Registrar Dispositivo"
-            onPress={handleRegister}
-            variant="primary"
-            size="medium"
-            style={styles.button}
-          />
-        )}
+
+          {hasError && (
+            <Text style={styles.errorMessage}>
+              ❌ Erro no registro. Tente novamente.
+            </Text>
+          )}
+
+          {isRegisteringDevice ? (
+            <View style={styles.loadingContainer}>
+              <ActivityIndicator size="small" color={NexguardColors.primary} />
+              <Text style={styles.loadingText}>Registrando dispositivo...</Text>
+            </View>
+          ) : (
+            <Button
+              title="Registrar Dispositivo"
+              onPress={handleRegister}
+              variant="primary"
+              size="medium"
+              style={styles.button}
+            />
+          )}
+        </View>
       </View>
-    </View>
+    )
   );
 };
 

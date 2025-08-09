@@ -198,6 +198,13 @@ export default function ProfileScreen() {
             onPress={handleNotifications}
           />
           
+          <ProfileOption
+            icon="phone-portrait-outline"
+            title="Gerenciamento de Dispositivo"
+            subtitle="Vincular ou desvincular dispositivo"
+            onPress={() => router.push('/device-management')}
+          />
+          
           {/* <ProfileOption
             icon="shield-outline"
             title="Segurança"

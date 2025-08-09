@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Location from 'expo-location';
 import { router } from 'expo-router';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import {
   Alert,
   Platform,
@@ -20,6 +20,7 @@ import { LoadingSpinner } from '../components/ui/LoadingSpinner';
 import { NexguardColors } from '../constants/Colors';
 import { useAuth } from '../contexts/AuthContext';
 import { useMultiStepForm } from '../hooks/useMultiStepForm';
+import { useInputNavigation } from '../hooks/useInputNavigation';
 import { apiService } from '../services/api';
 import { AlertType, CreateAlertDto } from '../types/api';
 
@@ -54,11 +55,14 @@ export default function CreateAlertScreen() {
   const [location, setLocation] = useState<Location.LocationObject | null>(null);
 
   // Multi-step form hook
-  const { scrollViewRef, goToNextStep, goToPreviousStep } = useMultiStepForm({
+  const { scrollViewRef: multiStepScrollViewRef, goToNextStep, goToPreviousStep } = useMultiStepForm({
     totalSteps: 3,
     currentStep,
     onStepChange: (step: number) => setCurrentStep(step as Step),
   });
+  
+  // Input navigation hook para ajuste de scroll
+  const { createInputRef, handleSubmitEditing, getReturnKeyType, setScrollViewRef, adjustScrollForStep } = useInputNavigation();
 
   useEffect(() => {
     getCurrentLocation();
@@ -103,6 +107,8 @@ export default function CreateAlertScreen() {
     
     if (currentStep < 3) {
       goToNextStep();
+      // Ajustar o scroll após mudar de etapa
+      setTimeout(() => adjustScrollForStep(), 200);
     }
   };
 
@@ -279,6 +285,7 @@ export default function CreateAlertScreen() {
       </Text>
 
       <Input
+        ref={createInputRef('description')}
         label="Descrição da Situação"
         value={description}
         onChangeText={setDescription}
@@ -286,6 +293,8 @@ export default function CreateAlertScreen() {
         multiline
         numberOfLines={4}
         style={styles.descriptionInput}
+        returnKeyType="done"
+        onSubmitEditing={() => {}}
       />
 
       <View style={styles.locationContainer}>
@@ -373,9 +382,17 @@ export default function CreateAlertScreen() {
       {renderStepIndicator()}
 
       <ScrollView 
-        ref={scrollViewRef}
+        ref={(ref) => {
+          // Atribuir a referência ao scrollViewRef do hook de múltiplas etapas
+          if (multiStepScrollViewRef) {
+            multiStepScrollViewRef.current = ref;
+          }
+          // Atribuir a referência ao hook de navegação entre inputs
+          setScrollViewRef(ref);
+        }}
         style={styles.content} 
         showsVerticalScrollIndicator={false}
+        keyboardDismissMode="interactive"
       >
         {currentStep === 1 && renderStep1()}
         {currentStep === 2 && renderStep2()}

@@ -19,7 +19,8 @@ TaskManager.defineTask(LOCATION_TASK_NAME, async ({ data, error }: any) => {
       const location = locations[0];
       console.log('📍 Background update:', location.coords);
 
-      if (!apiService.isAuthenticated()) return;
+      const isAuthenticated = await apiService.isAuthenticatedWithStorage();
+      if (!isAuthenticated) return;
 
       try {
         const locationData: UpdateUserLocationDto = {
@@ -87,6 +88,26 @@ class LocationService {
 
     this.isMonitoring = false;
   }
+
+  isLocationMonitoring(): boolean {
+    return this.isMonitoring;
+  }
+
+  async getCurrentLocation(): Promise<Location.LocationObject | null> {
+    try {
+      const isAuthenticated = await apiService.isAuthenticatedWithStorage();
+      if (!isAuthenticated) return null;
+
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      if (status !== 'granted') return null;
+
+      return await Location.getCurrentPositionAsync({
+        accuracy: Location.Accuracy.High,
+      });
+    } catch {
+      return null;
+    }
+  }
   
   async enableBackgroundLocation(): Promise<boolean> {
     // Pede permissões de background
@@ -140,7 +161,8 @@ class LocationService {
     const now = Date.now();
     if (now - this.lastUpdateTime < LOCATION_UPDATE_INTERVAL) return;
 
-    if (!apiService.isAuthenticated()) return;
+    const isAuthenticated = await apiService.isAuthenticatedWithStorage();
+    if (!isAuthenticated) return;
 
     try {
       const locationData: UpdateUserLocationDto = {

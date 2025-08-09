@@ -1,12 +1,22 @@
-import React, { useRef, useState } from 'react';
+import React, {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from 'react';
 import {
-  View,
-  TextInput,
   StyleSheet,
-  ViewStyle,
+  TextInput,
   TouchableOpacity,
+  View,
+  ViewStyle,
 } from 'react-native';
 import { NexguardColors } from '../../constants/Colors';
+
+export interface CodeInputHandle {
+  focus: () => void;
+}
 
 interface CodeInputProps {
   length: number;
@@ -14,109 +24,134 @@ interface CodeInputProps {
   onChangeText: (text: string) => void;
   style?: ViewStyle;
   disabled?: boolean;
+  autoFocus?: boolean;
 }
 
-export const CodeInput: React.FC<CodeInputProps> = ({
-  length,
-  value,
-  onChangeText,
-  style,
-  disabled = false,
-}) => {
-  const [focusedIndex, setFocusedIndex] = useState<number | null>(null);
-  const inputRefs = useRef<(TextInput | null)[]>([]);
+export const CodeInput = forwardRef<CodeInputHandle, CodeInputProps>(
+  ({ length, value, onChangeText, style, disabled = false, autoFocus = false }, ref) => {
+    const [focusedIndex, setFocusedIndex] = useState<number | null>(null);
+    const inputRefs = useRef<(TextInput | null)[]>([]);
 
-  // Manipula input dos campos individuais
-  const handleChangeText = (text: string, index: number) => {
-    // Se o texto tem mais de 1 caractere, é preenchimento automático
-    if (text.length > 1) {
-      const digits = text.replace(/\D/g, '').slice(0, length);
-      onChangeText(digits);
-      
-      // Blur do campo atual para remover foco após preenchimento completo
-      if (digits.length === length) {
-        inputRefs.current[index]?.blur();
+    // Garante o array de refs no tamanho certo
+    if (inputRefs.current.length !== length) {
+      inputRefs.current = Array.from({ length }, (_, i) => inputRefs.current[i] || null);
+    }
+
+    const getFirstEmptyIndex = () => {
+      for (let i = 0; i < length; i++) {
+        if (!value[i]) return i;
       }
-      return;
-    }
+      return 0;
+    };
 
-    // Comportamento normal para digitação manual
-    const newValue = value.split('');
-    newValue[index] = text;
-    
-    const updatedValue = newValue.join('').slice(0, length);
-    onChangeText(updatedValue);
+    const focusAt = (index: number) => {
+      const clamped = Math.max(0, Math.min(length - 1, index));
+      inputRefs.current[clamped]?.focus();
+      setFocusedIndex(clamped);
+    };
 
-    if (text && index < length - 1) {
-      inputRefs.current[index + 1]?.focus();
-    }
-  };
+    // Exposição do método imperativo
+    useImperativeHandle(ref, () => ({
+      focus: () => {
+        if (!disabled) {
+          focusAt(getFirstEmptyIndex());
+        }
+      },
+    }));
 
-
-
-  // Foca em um campo específico
-  const handleFieldPress = (index: number) => {
-    if (!disabled) {
-      // Se o campo já tem valor, seleciona o texto para substituição
-      if (value[index]) {
-        setTimeout(() => {
-          inputRefs.current[index]?.setSelection(0, 1);
-        }, 10);
+    // Foco automático ao montar / quando autoFocus muda
+    useEffect(() => {
+      if (autoFocus && !disabled) {
+        const t = setTimeout(() => focusAt(getFirstEmptyIndex()), 120);
+        return () => clearTimeout(t);
       }
-      inputRefs.current[index]?.focus();
-      setFocusedIndex(index);
-    }
-  };
+    }, [autoFocus, disabled, value]);
 
-  const handleKeyPress = (key: string, index: number) => {
-    if (key === 'Backspace' && !value[index] && index > 0) {
-      inputRefs.current[index - 1]?.focus();
-    }
-  };
+    // Manipula input dos campos individuais
+    const handleChangeText = (text: string, index: number) => {
+      // Paste/OTP: múltiplos caracteres
+      if (text.length > 1) {
+        const digits = text.replace(/\D/g, '').slice(0, length);
+        onChangeText(digits);
 
-  const handleFocus = (index: number) => {
-    setFocusedIndex(index);
-  };
+        // Se completou tudo, tira o foco; senão, foca na próxima posição vazia
+        if (digits.length === length) {
+          inputRefs.current[index]?.blur();
+          setFocusedIndex(null);
+        } else {
+          const nextIdx = digits.length;
+          focusAt(nextIdx);
+        }
+        return;
+      }
 
-  const handleBlur = () => {
-    setFocusedIndex(null);
-  };
+      // Digitação normal (1 char)
+      const newValue = value.split('');
+      newValue[index] = text;
+      const updatedValue = newValue.join('').slice(0, length);
+      onChangeText(updatedValue);
 
-  return (
-    <View style={[styles.container, style]}>
-      {/* Campos visuais */}
-      {Array.from({ length }, (_, index) => (
-        <TouchableOpacity
-          key={index}
-          style={[
-            styles.input,
-            focusedIndex === index && styles.inputFocused,
-            value[index] && styles.inputFilled,
-          ]}
-          onPress={() => handleFieldPress(index)}
-        >
-          <TextInput
-            ref={(ref) => {
-              inputRefs.current[index] = ref;
-            }}
-            style={styles.inputText}
-            value={value[index] || ''}
-            onChangeText={(text) => handleChangeText(text, index)}
-            onKeyPress={({ nativeEvent }) => handleKeyPress(nativeEvent.key, index)}
-            onFocus={() => handleFocus(index)}
-            onBlur={handleBlur}
-            keyboardType="numeric"
-            maxLength={length} // Permite código completo
-            selectTextOnFocus
-            editable={!disabled}
-            autoComplete="sms-otp"
-            textContentType="oneTimeCode"
-          />
-        </TouchableOpacity>
-      ))}
-    </View>
-  );
-};
+      if (text && index < length - 1) {
+        inputRefs.current[index + 1]?.focus();
+        setFocusedIndex(index + 1);
+      }
+    };
+
+    const handleFieldPress = (index: number) => {
+      if (!disabled) {
+        // Se já tem valor, seleciona para substituir
+        if (value[index]) {
+          setTimeout(() => inputRefs.current[index]?.setSelection(0, 1), 10);
+        }
+        focusAt(index);
+      }
+    };
+
+    const handleKeyPress = (key: string, index: number) => {
+      if (key === 'Backspace' && !value[index] && index > 0) {
+        inputRefs.current[index - 1]?.focus();
+        setFocusedIndex(index - 1);
+      }
+    };
+
+    const handleFocus = (index: number) => setFocusedIndex(index);
+    const handleBlur = () => setFocusedIndex(null);
+
+    return (
+      <View style={[styles.container, style]}>
+        {Array.from({ length }, (_, index) => (
+          <TouchableOpacity
+            key={index}
+            style={[
+              styles.input,
+              focusedIndex === index && styles.inputFocused,
+              value[index] && styles.inputFilled,
+            ]}
+            onPress={() => handleFieldPress(index)}
+            activeOpacity={0.9}
+          >
+            <TextInput
+              ref={(ref) => { inputRefs.current[index] = ref; }}
+              style={styles.inputText}
+              value={value[index] || ''}
+              onChangeText={(text) => handleChangeText(text, index)}
+              onKeyPress={({ nativeEvent }) => handleKeyPress(nativeEvent.key, index)}
+              onFocus={() => handleFocus(index)}
+              onBlur={handleBlur}
+              keyboardType="number-pad"
+              // maxLength permite colar o código inteiro de uma vez
+              maxLength={length}
+              selectTextOnFocus
+              editable={!disabled}
+              autoComplete="sms-otp"
+              textContentType="oneTimeCode"
+            />
+          </TouchableOpacity>
+        ))}
+      </View>
+    );
+  }
+);
 
 const styles = StyleSheet.create({
   container: {

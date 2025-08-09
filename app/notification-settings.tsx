@@ -22,6 +22,7 @@ import {
 import { ScreenContainer } from '../components/ui/ScreenContainer';
 import { NexguardColors } from '../constants/Colors';
 import { useNotifications } from '../contexts/NotificationContext';
+import { NotificationPermissionStatus } from '../services/NotificationService';
 
 export default function NotificationSettingsScreen() {
   const router = useRouter();
@@ -46,7 +47,6 @@ export default function NotificationSettingsScreen() {
     registerDevice,
     unregisterDevice,
     sendTestNotification,
-    forceSyncWithBackend,
     refreshStatus,
   } = useNotifications();
 
@@ -100,7 +100,7 @@ export default function NotificationSettingsScreen() {
       try {
         const permissionResult = await requestPermissions();
 
-        if (permissionResult.granted) {
+        if (permissionResult === NotificationPermissionStatus.GRANTED) {
           const success = await registerDevice();
 
           if (success) {
@@ -338,7 +338,7 @@ export default function NotificationSettingsScreen() {
               <Text style={styles.debugText}>Token: {pushToken ? '✅' : '❌'}</Text>
               <Text style={styles.debugText}>Registrado: {isRegistered ? '✅' : '❌'}</Text>
               <Text style={styles.debugText}>Backend Sync: {backendSynced ? '✅' : '❌'}</Text>
-              <Text style={styles.debugText}>Permissões: {permissions?.granted ? '✅' : '❌'}</Text>
+              <Text style={styles.debugText}>Permissões: {permissions === NotificationPermissionStatus.GRANTED ? '✅' : '❌'}</Text>
             </View>
           </View>
         )}

@@ -34,6 +34,7 @@ interface InputProps {
   returnKeyType?: 'done' | 'next' | 'search' | 'send' | 'go' | 'default';
   onSubmitEditing?: () => void;
   blurOnSubmit?: boolean;
+  onFocus?: (e: any) => void;
 }
 
 export const Input = forwardRef<TextInput, InputProps>((

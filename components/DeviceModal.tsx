@@ -1,13 +1,13 @@
+import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import {
+  ActivityIndicator,
   Modal,
-  View,
+  StyleSheet,
   Text,
   TouchableOpacity,
-  StyleSheet,
-  ActivityIndicator,
+  View,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { NexguardColors } from '../constants/Colors';
 import { DeviceStatusResponse } from '../types/api';
 
@@ -24,31 +24,30 @@ export const DeviceModal: React.FC<DeviceModalProps> = ({
   isLoading,
   onAction,
 }) => {
-  console.log('🎭 DeviceModal props:', { visible, deviceStatus, isLoading });
-  
   if (!deviceStatus || !deviceStatus.modal.show) {
-    console.log('❌ DeviceModal returning null:', { 
-      hasDeviceStatus: !!deviceStatus, 
-      modalShow: deviceStatus?.modal?.show 
-    });
     return null;
   }
-  
-  console.log('✅ DeviceModal will render');
 
   const getIconName = () => {
     switch (deviceStatus.action) {
       case 'require_device_link':
         return 'phone-portrait-outline';
       case 'require_device_reactivation':
-        return 'refresh-outline';
+        return 'refresh-circle-outline';
+      case 'require_device_replacement':
+        return 'swap-horizontal-outline';
       default:
-        return 'alert-circle-outline';
+        return 'phone-portrait-outline';
     }
   };
 
-  const getPrimaryAction = (): 'link' | 'reactivate' => {
-    return deviceStatus.action === 'require_device_reactivation' ? 'reactivate' : 'link';
+  const handlePrimaryAction = () => {
+    const action = deviceStatus.action === 'require_device_reactivation' ? 'reactivate' : 'link';
+    onAction(action);
+  };
+
+  const handleSecondaryAction = () => {
+    onAction('cancel');
   };
 
   return (
@@ -59,52 +58,42 @@ export const DeviceModal: React.FC<DeviceModalProps> = ({
       statusBarTranslucent
     >
       <View style={styles.overlay}>
-        <View style={styles.modalContainer}>
+        <View style={styles.container}>
           <View style={styles.iconContainer}>
             <Ionicons
               name={getIconName()}
-              size={48}
+              size={64}
               color={NexguardColors.primary}
             />
           </View>
 
           <Text style={styles.title}>
-            {deviceStatus.modal.title}
+            {deviceStatus.modal.title || 'Vincular Dispositivo'}
           </Text>
 
           <Text style={styles.message}>
-            {deviceStatus.modal.message}
+            {deviceStatus.modal.message || 'Para sua segurança, precisamos vincular este dispositivo à sua conta.'}
           </Text>
-
-          {deviceStatus.device && (
-            <View style={styles.deviceInfo}>
-              <Text style={styles.deviceLabel}>Dispositivo:</Text>
-              <Text style={styles.deviceName}>{deviceStatus.device.name}</Text>
-              <Text style={styles.deviceDate}>
-                Último uso: {new Date(deviceStatus.device.last_used).toLocaleDateString('pt-BR')}
-              </Text>
-            </View>
-          )}
 
           <View style={styles.buttonContainer}>
             <TouchableOpacity
-              style={[styles.button, styles.primaryButton]}
-              onPress={() => onAction(getPrimaryAction())}
+              style={[styles.primaryButton, isLoading && styles.disabledButton]}
+              onPress={handlePrimaryAction}
               disabled={isLoading}
             >
               {isLoading ? (
-                <ActivityIndicator color="white" size="small" />
+                <ActivityIndicator size="small" color={NexguardColors.white} />
               ) : (
                 <Text style={styles.primaryButtonText}>
-                  {deviceStatus.modal.primaryButton}
+                  {deviceStatus.modal.primaryButton || 'Vincular Dispositivo'}
                 </Text>
               )}
             </TouchableOpacity>
 
             {deviceStatus.modal.secondaryButton && (
               <TouchableOpacity
-                style={[styles.button, styles.secondaryButton]}
-                onPress={() => onAction('cancel')}
+                style={styles.secondaryButton}
+                onPress={handleSecondaryAction}
                 disabled={isLoading}
               >
                 <Text style={styles.secondaryButtonText}>
@@ -127,86 +116,79 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 20,
   },
-  modalContainer: {
+  container: {
     backgroundColor: 'white',
     borderRadius: 16,
-    padding: 24,
-    width: '100%',
+    padding: 32,
+    width: '90%',
     maxWidth: 400,
     alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 8,
+    elevation: 8,
   },
   iconContainer: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
+    width: 96,
+    height: 96,
+    borderRadius: 48,
     backgroundColor: `${NexguardColors.primary}15`,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 16,
+    marginBottom: 24,
   },
   title: {
-    fontSize: 20,
-    fontWeight: '600',
-    color: NexguardColors.text,
+    fontSize: 22,
+    fontWeight: 'bold',
+    color: NexguardColors.secondary,
     textAlign: 'center',
-    marginBottom: 8,
+    marginBottom: 16,
   },
   message: {
     fontSize: 16,
     color: NexguardColors.gray600,
     textAlign: 'center',
-    lineHeight: 22,
-    marginBottom: 20,
-  },
-  deviceInfo: {
-    backgroundColor: NexguardColors.background,
-    borderRadius: 8,
-    padding: 12,
-    width: '100%',
-    marginBottom: 20,
-  },
-  deviceLabel: {
-    fontSize: 12,
-    color: NexguardColors.gray600,
-    marginBottom: 4,
-  },
-  deviceName: {
-    fontSize: 16,
-    fontWeight: '500',
-    color: NexguardColors.text,
-    marginBottom: 4,
-  },
-  deviceDate: {
-    fontSize: 14,
-    color: NexguardColors.gray600,
+    lineHeight: 24,
+    marginBottom: 32,
   },
   buttonContainer: {
     width: '100%',
     gap: 12,
   },
-  button: {
-    paddingVertical: 14,
-    paddingHorizontal: 24,
-    borderRadius: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
-    minHeight: 48,
-  },
   primaryButton: {
     backgroundColor: NexguardColors.primary,
+    paddingVertical: 16,
+    paddingHorizontal: 24,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 56,
   },
-  secondaryButton: {
-    backgroundColor: 'transparent',
-    borderWidth: 1,
-    borderColor: NexguardColors.gray300,
+  disabledButton: {
+    backgroundColor: NexguardColors.gray400,
   },
   primaryButtonText: {
-    color: 'white',
+    color: NexguardColors.white,
     fontSize: 16,
     fontWeight: '600',
   },
+  secondaryButton: {
+    backgroundColor: 'transparent',
+    paddingVertical: 16,
+    paddingHorizontal: 24,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: NexguardColors.gray300,
+    minHeight: 56,
+  },
   secondaryButtonText: {
-    color: NexguardColors.text,
+    color: NexguardColors.gray600,
     fontSize: 16,
     fontWeight: '500',
   },

@@ -1,5 +1,5 @@
 import { useRef, useCallback, RefObject } from 'react';
-import { TextInput } from 'react-native';
+import { TextInput, ScrollView, findNodeHandle } from 'react-native';
 
 export interface InputRef {
   focus: () => void;
@@ -8,6 +8,7 @@ export interface InputRef {
 
 export const useInputNavigation = () => {
   const inputRefs = useRef<{ [key: string]: RefObject<TextInput | null> }>({});
+  const scrollViewRef = useRef<ScrollView | null>(null);
 
   // Create a ref for an input field
   const createInputRef = useCallback((fieldName: string) => {
@@ -25,14 +26,59 @@ export const useInputNavigation = () => {
     }
   }, []);
 
+  // Configurar referência para o ScrollView
+  const setScrollViewRef = useCallback((ref: ScrollView | null) => {
+    scrollViewRef.current = ref;
+  }, []);
+
+  // Ajustar o scroll para garantir que o input esteja visível
+  const adjustScrollForInput = useCallback((fieldName: string) => {
+    const inputRef = inputRefs.current[fieldName];
+    if (inputRef?.current && scrollViewRef.current) {
+      // Pequeno atraso para garantir que o teclado esteja visível
+      setTimeout(() => {
+        const node = findNodeHandle(inputRef.current);
+        if (node) {
+          // Usar scrollResponderScrollNativeHandleToKeyboard para ajustar o scroll
+          // considerando o teclado e o footer
+          scrollViewRef.current?.scrollResponderScrollNativeHandleToKeyboard(
+            node,
+            150, // Espaço extra abaixo do campo para evitar que fique coberto pelo footer
+            true
+          );
+        }
+      }, 150);
+    }
+  }, []);
+  
+  // Função para ajustar o scroll quando o usuário muda de etapa
+  const adjustScrollForStep = useCallback((targetFieldName?: string) => {
+    if (scrollViewRef.current) {
+      // Adicionar um pequeno delay para garantir que a UI foi atualizada
+      setTimeout(() => {
+        if (targetFieldName) {
+          // Se um campo específico foi fornecido, ajustar scroll para ele
+          adjustScrollForInput(targetFieldName);
+        } else {
+          // Scroll para o topo da nova etapa
+          scrollViewRef.current?.scrollTo({
+            y: 80,
+            animated: true
+          });
+        }
+      }, 100);
+    }
+  }, [adjustScrollForInput]);
+
   // Focus on the next input field in the sequence
   const focusNextInput = useCallback((currentField: string, nextField?: string) => {
     if (nextField) {
       setTimeout(() => {
         focusInput(nextField);
+        adjustScrollForInput(nextField);
       }, 100);
     }
-  }, [focusInput]);
+  }, [focusInput, adjustScrollForInput]);
 
   // Handle submit editing (when user presses "next" or "done" on keyboard)
   const handleSubmitEditing = useCallback((currentField: string, nextField?: string) => {
@@ -52,5 +98,8 @@ export const useInputNavigation = () => {
     focusNextInput,
     handleSubmitEditing,
     getReturnKeyType,
+    setScrollViewRef,
+    adjustScrollForInput,
+    adjustScrollForStep,
   };
 };

@@ -7,6 +7,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { createContext, ReactNode, useContext, useEffect, useState } from 'react';
 import { AppState, AppStateStatus } from 'react-native';
 import { locationService } from '../services/LocationService';
+import { useAuth } from './AuthContext';
 
 interface LocationContextData {
   isTracking: boolean;
@@ -36,6 +37,7 @@ const STORAGE_KEYS = {
 };
 
 export function LocationProvider({ children }: LocationProviderProps) {
+  const { isAuthenticated, user } = useAuth();
   const [state, setState] = useState({
     isTracking: false,
     isInitialized: false,
@@ -45,10 +47,15 @@ export function LocationProvider({ children }: LocationProviderProps) {
     lastUpdate: null as Date | null,
   });
 
-  // Inicializar contexto
+  // Inicializar contexto apenas quando autenticado
   useEffect(() => {
-    initializeLocationContext();
-  }, []);
+    if (isAuthenticated && user) {
+      initializeLocationContext();
+    } else {
+      // Se não está autenticado, parar monitoramento
+      handleLogout();
+    }
+  }, [isAuthenticated, user]);
 
   // Monitorar mudanças no estado do app
   useEffect(() => {
@@ -89,8 +96,8 @@ export function LocationProvider({ children }: LocationProviderProps) {
         backgroundEnabled: backgroundEnabled === 'true',
       }));
 
-      // Restaurar monitoramento se estava ativo
-      if (initialized && trackingEnabled === 'true') {
+      // Restaurar monitoramento se estava ativo E usuário está autenticado
+      if (initialized && trackingEnabled === 'true' && isAuthenticated && user) {
         await startTrackingInternal();
       }
 
@@ -146,6 +153,16 @@ export function LocationProvider({ children }: LocationProviderProps) {
   };
 
   const startTrackingInternal = async (): Promise<boolean> => {
+    // Verificar se usuário está autenticado antes de iniciar
+    if (!isAuthenticated || !user) {
+      console.warn('⚠️ Tentativa de iniciar monitoramento sem autenticação');
+      setState(prev => ({
+        ...prev,
+        error: 'Usuário não autenticado',
+      }));
+      return false;
+    }
+
     try {
       const success = await locationService.startLocationMonitoring();
       
@@ -172,6 +189,15 @@ export function LocationProvider({ children }: LocationProviderProps) {
   };
 
   const startTracking = async (): Promise<boolean> => {
+    // Verificar autenticação antes de qualquer coisa
+    if (!isAuthenticated || !user) {
+      setState(prev => ({
+        ...prev,
+        error: 'Faça login para ativar o monitoramento de localização',
+      }));
+      return false;
+    }
+
     setState(prev => ({ ...prev, error: null }));
     
     if (!state.hasPermission) {
@@ -182,6 +208,22 @@ export function LocationProvider({ children }: LocationProviderProps) {
     }
     
     return await startTrackingInternal();
+  };
+
+  const handleLogout = async (): Promise<void> => {
+    try {
+      console.log('🔐 Parando monitoramento devido ao logout');
+      await locationService.stopLocationMonitoring();
+      await AsyncStorage.setItem(STORAGE_KEYS.TRACKING_ENABLED, 'false');
+      
+      setState(prev => ({
+        ...prev,
+        isTracking: false,
+        error: null,
+      }));
+    } catch (error) {
+      console.error('❌ Erro ao parar monitoramento no logout:', error);
+    }
   };
 
   const stopTracking = async (): Promise<void> => {

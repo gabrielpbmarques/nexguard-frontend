@@ -18,6 +18,7 @@ interface AuthContextData {
   logout: () => Promise<void>;
   handleDeviceAction: (action: 'link' | 'reactivate' | 'cancel') => Promise<void>;
   updateUser: (userData: Partial<User>) => void;
+  isValidSession: () => boolean;
 }
 
 const AuthContext = createContext<AuthContextData>({} as AuthContextData);
@@ -36,7 +37,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
   const [deviceStatus, setDeviceStatus] = useState<any>(null);
   const [showDeviceModal, setShowDeviceModal] = useState(false);
   const [isRegisteringDevice, setIsRegisteringDevice] = useState(false);
@@ -108,7 +109,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     try {
       setIsLoading(true);
       
-      const deviceFingerprint = await deviceService.generateDeviceFingerprint();
+      const deviceFingerprint = await deviceService.generateFingerprint();
       
       const response = await apiService.login({ 
         email, 
@@ -117,34 +118,50 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       });
       
       if (response.data) {
-        const { token: authToken, user: userData } = response.data;
+        const { token: authToken, user: userData, has_to_create_device } = response.data;
         
+        // Sempre armazenar o token e dados do usuário primeiro
         await storeAuth(authToken, userData);
         setToken(authToken);
         setUser(userData);
         apiService.setAuthToken(authToken);
         
-        const deviceStatusResponse = await apiService.checkDeviceStatus({ 
-          device_fingerprint: deviceFingerprint 
-        });
-        
-        console.log('🔍 Device Status Response:', deviceStatusResponse);
-        
-        if (deviceStatusResponse) {
-          const status = deviceStatusResponse as any;
-          console.log('📱 Device Status:', status);
-          console.log('🎭 Modal should show:', status.modal?.show);
+        // Se precisa criar dispositivo, mostrar modal
+        if (has_to_create_device) {
+          console.log('🔄 Usuário precisa registrar dispositivo');
           
-          setDeviceStatus(status);
+          const deviceStatus = {
+            action: 'require_device_link',
+            modal: {
+              show: true,
+              title: 'Vincular Dispositivo',
+              message: 'Para sua segurança, precisamos vincular este dispositivo à sua conta.',
+              primaryButton: 'Vincular Dispositivo',
+              secondaryButton: 'Cancelar',
+            },
+            existing_devices_count: 0
+          };
           
-          if (status.modal?.show) {
-            console.log('✅ Setting showDeviceModal to true');
-            setShowDeviceModal(true);
-          } else {
-            console.log('❌ Modal show is false or undefined');
-          }
+          setDeviceStatus(deviceStatus);
+          setShowDeviceModal(true);
         } else {
-          console.log('❌ No deviceStatusResponse');
+          // Se não precisa criar dispositivo, verificar status
+          try {
+            const deviceStatusResponse = await apiService.checkDeviceStatus({ 
+              device_fingerprint: deviceFingerprint 
+            });
+            
+            if (deviceStatusResponse?.data) {
+              const status = deviceStatusResponse.data;
+              setDeviceStatus(status);
+              
+              if (status.modal?.show) {
+                setShowDeviceModal(true);
+              }
+            }
+          } catch (deviceError) {
+            console.warn('Erro ao verificar status do dispositivo:', deviceError);
+          }
         }
       } else {
         throw new Error('Dados de autenticação inválidos');
@@ -166,23 +183,26 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     
     try {
       setIsRegisteringDevice(true);
-      
-      const deviceFingerprint = await deviceService.generateDeviceFingerprint();
-      const isVirtualEnvironment = deviceService.isVirtualEnvironment();
-      
-      const isUpdating = action === 'reactivate';
-      
+      const deviceFingerprint = await deviceService.generateFingerprint();
+      const isVirtual = false;
       const deviceInfo = await deviceService.getDeviceInfo();
       
-      await apiService.createUserDevice({
-        device_fingerprint: deviceFingerprint,
-        device_info: deviceInfo,
-        is_virtual_environment: isVirtualEnvironment,
-        is_updating_device: isUpdating
+      // Usar o endpoint correto para registrar dispositivo
+      await apiService.registerDevice({
+        deviceFingerprint: deviceFingerprint,
+        deviceType: deviceInfo.platform as 'android' | 'ios' | 'web',
+        deviceName: deviceInfo.model,
+        isVirtualEnvironment: isVirtual
       });
+      
+      console.log('✅ Dispositivo registrado com sucesso');
       
       setShowDeviceModal(false);
       setDeviceStatus(null);
+      
+      // Redirecionar para a tela de carregamento após sucesso
+      router.replace('/loading');
+      
     } catch (error: any) {
       console.error('❌ Erro ao processar ação do dispositivo:', error);
       throw error;
@@ -252,6 +272,10 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     }
   };
 
+  const isValidSession = (): boolean => {
+    return !!(token && user && isAuthenticated);
+  };
+
   const contextValue: AuthContextData = {
     user,
     token,
@@ -264,6 +288,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     logout,
     handleDeviceAction,
     updateUser,
+    isValidSession,
   };
 
   return (
