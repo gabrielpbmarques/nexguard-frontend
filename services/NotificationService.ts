@@ -7,7 +7,6 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
-import { RegisterPushNotificationDto } from '../types/api';
 import { apiService } from './api';
 import { deviceService } from './DeviceService';
 
@@ -233,38 +232,8 @@ class NotificationService {
         return false;
       }
 
-      const deviceState = deviceService.getState();
-      if (!deviceState.fingerprint) {
-        return false;
-      }
-
-      const registrationData: RegisterPushNotificationDto = {
-        device_token: pushToken,
-        device_id: deviceState.fingerprint,
-      };
-
-      try {
-        await apiService.registerPushNotification(registrationData);
-        return true;
-      } catch (pushTokenError: any) {
-        if (pushTokenError?.response?.status === 404 || 
-            pushTokenError?.message?.includes('Dispositivo não encontrado') ||
-            pushTokenError?.message?.includes('Device not found')) {
-          
-          try {
-            if (!deviceState.isRegistered) {
-              await deviceService.registerDevice();
-            }
-            
-            await apiService.registerPushNotification(registrationData);
-            return true;
-          } catch (deviceRegisterError) {
-            return false;
-          }
-        }
-        
-        throw pushTokenError;
-      }
+      await deviceService.updatePushToken(pushToken, 'expo');
+      return true;
     } catch (error) {
       return false;
     }
@@ -336,8 +305,8 @@ class NotificationService {
     };
   }
 
-  getDeviceFingerprint(): string | null {
-    return deviceService.getState().fingerprint;
+  async getDeviceFingerprint(): Promise<string> {
+    return deviceService.getDeviceFingerprint();
   }
 
   get isRegistered(): boolean {

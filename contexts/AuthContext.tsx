@@ -3,8 +3,8 @@ import { useRouter } from 'expo-router';
 import React, { createContext, ReactNode, useContext, useEffect, useState } from 'react';
 import { apiService } from '../services/api';
 import { deviceService } from '../services/DeviceService';
-import notificationService from '../services/NotificationService';
 import { locationService } from '../services/LocationService';
+import notificationService from '../services/NotificationService';
 import { User } from '../types/api';
 
 interface AuthContextData {
@@ -73,10 +73,10 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         setToken(storedToken);
         setUser(parsedUser);
         apiService.setAuthToken(storedToken);
+        await deviceService.ensureInstallationId();
       }
     } catch (error) {
       console.error('Error loading stored auth:', error);
-      // Clear potentially corrupted data
       await clearStoredAuth();
     } finally {
       setIsLoading(false);
@@ -125,6 +125,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         setToken(authToken);
         setUser(userData);
         apiService.setAuthToken(authToken);
+        await deviceService.ensureInstallationId();
         
         if (has_to_create_device) {
           console.log('🔄 Usuário precisa registrar dispositivo');
@@ -183,7 +184,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       setIsRegisteringDevice(true);
       
       await deviceService.registerDevice()
-      await notificationService.forceSyncWithBackend()
+      await deviceService.ensureInstallationId();
+      await notificationService.registerForPushNotifications()
       
       console.log('✅ Dispositivo registrado com sucesso');
       

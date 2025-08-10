@@ -19,7 +19,6 @@ import {
   RegisterDeviceDto,
   RegisterDeviceResponse,
   RegisterEstablishmentDto,
-  RegisterPushNotificationDto,
   RegisterResponse,
   RemoveTutorDto,
   RespondTutorInviteDto,
@@ -229,6 +228,13 @@ class ApiService {
     });
   }
 
+  private async patch<T>(endpoint: string, data?: any): Promise<ApiResponse<T>> {
+    return this.request<T>(endpoint, {
+      method: 'PATCH',
+      body: data ? JSON.stringify(data) : undefined,
+    });
+  }
+
   private async delete<T>(endpoint: string, data?: any): Promise<ApiResponse<T>> {
     return this.request<T>(endpoint, {
       method: 'DELETE',
@@ -348,14 +354,6 @@ class ApiService {
     return this.post('/user/update-location', locationData);
   }
 
-  async registerPushNotification(notificationData: RegisterPushNotificationDto): Promise<ApiResponse> {
-    return this.post('/user/devices/push-token', notificationData);
-  }
-
-  async unregisterPushNotification(deviceId: string): Promise<ApiResponse> {
-    return this.delete(`/user/devices/${deviceId}/push-token`);
-  }
-
   async createUserDevice(deviceData: CreateUserDeviceDto): Promise<ApiResponse> {
     return this.post('/user/devices', deviceData);
   }
@@ -366,6 +364,15 @@ class ApiService {
   
   async unlinkDevice(): Promise<ApiResponse> {
     return this.delete('/user/devices/unlink');
+  }
+
+  // Installations (new flow)
+  async installationsRegister(input: { stable_fingerprint: string; platform: 'ios'|'android'; appVersion: string }): Promise<ApiResponse<{ installationId: string }>> {
+    return this.post('/installations/register', input);
+  }
+
+  async installationsUpdatePushToken(id: string, input: { pushToken: string; provider: 'apns'|'fcm'|'expo' }): Promise<ApiResponse<{ ok: boolean }>> {
+    return this.patch(`/installations/${id}/push-token`, input);
   }
 
   async sendSms(phone: string, userId?: string): Promise<ApiResponse> {

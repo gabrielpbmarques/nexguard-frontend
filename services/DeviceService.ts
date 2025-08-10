@@ -26,16 +26,88 @@ class DeviceService {
   private listeners: Array<(state: DeviceState) => void> = [];
 
   private readonly STORAGE_KEYS = {
-    DEVICE_FINGERPRINT: '@nexguard:device_fingerprint', // fingerprint hash (estável)
+    DEVICE_FINGERPRINT: '@nexguard:device_fingerprint',
     DEVICE_REGISTERED: '@nexguard:device_registered',
-    RAW_DEVICE_ID: '@nexguard:raw_device_id',           // ID bruto persistido (UUID fallback)
+    RAW_DEVICE_ID: '@nexguard:raw_device_id',
   };
   private readonly SECURE_OPTS = { keychainService: 'nexguard.raw_device_id' as const };
-  private readonly SECURE_FINGERPRINT_KEY = 'nexguard:device_fingerprint_secure';
+  private readonly SECURE_RAW_DEVICE_ID_KEY = 'nexguard_raw_device_id';
+  private readonly OLD_SECURE_RAW_DEVICE_ID_KEY = 'nexguard:raw_device_id';
+  private readonly SECURE_FINGERPRINT_KEY = 'nexguard_device_fingerprint_secure';
+  private readonly OLD_SECURE_FINGERPRINT_KEY = 'nexguard:device_fingerprint_secure';
   private readonly FINGERPRINT_SALT = 'nexguard:v1';
+  private readonly KEY_INSTALLATION_ID = 'nexguard_installation_id';
+  private readonly OLD_KEY_INSTALLATION_ID = 'nexguard:installation_id';
+  private ensureInstallationLock: Promise<string> | null = null;
 
   constructor() {
     this.initialize();
+  }
+
+  async getDeviceFingerprint(): Promise<string> {
+    return this.generateFingerprint();
+  }
+
+  async ensureInstallationId(): Promise<string> {
+    if (this.ensureInstallationLock) return this.ensureInstallationLock;
+    this.ensureInstallationLock = (async () => {
+      let cached = await SecureStore.getItemAsync(this.KEY_INSTALLATION_ID);
+      if (!cached) {
+        try {
+          const oldCached = await SecureStore.getItemAsync(this.OLD_KEY_INSTALLATION_ID);
+          if (oldCached) {
+            await SecureStore.setItemAsync(this.KEY_INSTALLATION_ID, oldCached);
+            await SecureStore.deleteItemAsync(this.OLD_KEY_INSTALLATION_ID).catch(() => {});
+            cached = oldCached;
+          }
+        } catch {}
+      }
+      try {
+        const stableFingerprint = await this.getDeviceFingerprint();
+        const res = await apiService.installationsRegister({
+          stable_fingerprint: stableFingerprint,
+          platform: Platform.OS === 'ios' ? 'ios' : 'android',
+          appVersion: (Application as any)?.nativeApplicationVersion ?? (Application as any)?.applicationName ?? 'unknown',
+        });
+        const installationId = (res as any).installationId || (res as any)?.data?.installationId;
+        await SecureStore.setItemAsync(this.KEY_INSTALLATION_ID, String(installationId));
+        return String(installationId);
+      } catch {
+        if (cached) return cached;
+        throw new Error('installationId unavailable');
+      }
+    })();
+    try { return await this.ensureInstallationLock; } finally { this.ensureInstallationLock = null; }
+  }
+
+  async updatePushToken(pushToken: string, provider: 'expo'|'fcm'|'apns') {
+    const installationId = await this.ensureInstallationId();
+    try {
+      await apiService.installationsUpdatePushToken(installationId, { pushToken, provider });
+    } catch (err: any) {
+      const status = err?.response?.status || err?.status;
+      if (status === 404 || status === 409) {
+        await SecureStore.deleteItemAsync(this.KEY_INSTALLATION_ID);
+        const id = await this.ensureInstallationId();
+        await apiService.installationsUpdatePushToken(id, { pushToken, provider });
+        return;
+      }
+      throw err;
+    }
+  }
+
+  async getInstallationIdUnsafe(): Promise<string | null> {
+    const current = await SecureStore.getItemAsync(this.KEY_INSTALLATION_ID);
+    if (current) return current;
+    try {
+      const old = await SecureStore.getItemAsync(this.OLD_KEY_INSTALLATION_ID);
+      if (old) {
+        await SecureStore.setItemAsync(this.KEY_INSTALLATION_ID, old);
+        await SecureStore.deleteItemAsync(this.OLD_KEY_INSTALLATION_ID).catch(() => {});
+        return old;
+      }
+    } catch {}
+    return null;
   }
 
   private async initialize() {
@@ -89,10 +161,18 @@ class DeviceService {
 
     // 2) Fallback: pega do SecureStore, ou cria/guarda um UUID
     try {
-      let raw = await SecureStore.getItemAsync(this.STORAGE_KEYS.RAW_DEVICE_ID, this.SECURE_OPTS);
+      let raw = await SecureStore.getItemAsync(this.SECURE_RAW_DEVICE_ID_KEY, this.SECURE_OPTS);
+      if (!raw) {
+        const old = await SecureStore.getItemAsync(this.OLD_SECURE_RAW_DEVICE_ID_KEY, this.SECURE_OPTS);
+        if (old) {
+          await SecureStore.setItemAsync(this.SECURE_RAW_DEVICE_ID_KEY, old, this.SECURE_OPTS);
+          await SecureStore.deleteItemAsync(this.OLD_SECURE_RAW_DEVICE_ID_KEY, this.SECURE_OPTS).catch(() => {});
+          raw = old;
+        }
+      }
       if (!raw) {
         raw = uuidv4();
-        await SecureStore.setItemAsync(this.STORAGE_KEYS.RAW_DEVICE_ID, raw, this.SECURE_OPTS);
+        await SecureStore.setItemAsync(this.SECURE_RAW_DEVICE_ID_KEY, raw, this.SECURE_OPTS);
       }
       return raw;
     } catch {
@@ -106,6 +186,10 @@ class DeviceService {
     }
   }
 
+  async getStableDeviceId(): Promise<string> {
+    return this.getStableRawDeviceId();
+  }
+
   /**
    * Gera fingerprint estável (hash) baseado em um ID cru estável + escopo do app.
    * Sem timestamp, sem OS version, sem campos que mudam.
@@ -114,7 +198,15 @@ class DeviceService {
     if (this.state.fingerprint) return this.state.fingerprint;
 
     try {
-      const secureFp = await SecureStore.getItemAsync(this.SECURE_FINGERPRINT_KEY, this.SECURE_OPTS);
+      let secureFp = await SecureStore.getItemAsync(this.SECURE_FINGERPRINT_KEY, this.SECURE_OPTS);
+      if (!secureFp) {
+        const old = await SecureStore.getItemAsync(this.OLD_SECURE_FINGERPRINT_KEY, this.SECURE_OPTS);
+        if (old) {
+          await SecureStore.setItemAsync(this.SECURE_FINGERPRINT_KEY, old, this.SECURE_OPTS);
+          await SecureStore.deleteItemAsync(this.OLD_SECURE_FINGERPRINT_KEY, this.SECURE_OPTS).catch(() => {});
+          secureFp = old;
+        }
+      }
       if (secureFp) {
         this.setState({ fingerprint: secureFp });
         await AsyncStorage.setItem(this.STORAGE_KEYS.DEVICE_FINGERPRINT, secureFp);
@@ -213,8 +305,10 @@ class DeviceService {
       await Promise.all([
         AsyncStorage.removeItem(this.STORAGE_KEYS.DEVICE_REGISTERED),
         AsyncStorage.removeItem(this.STORAGE_KEYS.DEVICE_FINGERPRINT),
-        SecureStore.deleteItemAsync(this.STORAGE_KEYS.RAW_DEVICE_ID, this.SECURE_OPTS).catch(() => {}),
+        SecureStore.deleteItemAsync(this.SECURE_RAW_DEVICE_ID_KEY, this.SECURE_OPTS).catch(() => {}),
+        SecureStore.deleteItemAsync(this.OLD_SECURE_RAW_DEVICE_ID_KEY, this.SECURE_OPTS).catch(() => {}),
         SecureStore.deleteItemAsync(this.SECURE_FINGERPRINT_KEY, this.SECURE_OPTS).catch(() => {}),
+        SecureStore.deleteItemAsync(this.OLD_SECURE_FINGERPRINT_KEY, this.SECURE_OPTS).catch(() => {}),
       ]);
 
       this.setState({ fingerprint: null, isRegistered: false, isLoading: false });
