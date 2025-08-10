@@ -84,7 +84,6 @@ export default function NotificationSettingsScreen() {
                   [{ text: 'OK' }]
                 );
               } catch (error) {
-                console.error('Erro ao desativar:', error);
                 Alert.alert(
                   'Erro',
                   'Não foi possível desativar as notificações. Tente novamente.',
@@ -140,7 +139,6 @@ export default function NotificationSettingsScreen() {
           );
         }
       } catch (error) {
-        console.error('Erro ao ativar:', error);
         Alert.alert(
           'Erro',
           'Não foi possível ativar as notificações. Tente novamente.',
@@ -221,7 +219,7 @@ export default function NotificationSettingsScreen() {
     );
   }
 
-  const isLoading = isRequestingPermissions || isRegistering || isUnregistering || isSendingTest || isSyncing;
+  const isLoading = isRequestingPermissions || isRegistering || isUnregistering || isSendingTest;
 
   return (
     <ScreenContainer

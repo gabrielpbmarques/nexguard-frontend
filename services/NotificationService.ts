@@ -98,13 +98,8 @@ class NotificationService {
   }
 
   private setupNotificationListeners() {
-    Notifications.addNotificationReceivedListener((notification) => {
-      console.log('📨 Notification received:', notification);
-    });
-
-    Notifications.addNotificationResponseReceivedListener((response) => {
-      console.log('👆 Notification tapped:', response);
-    });
+    Notifications.addNotificationReceivedListener(() => {});
+    Notifications.addNotificationResponseReceivedListener(() => {});
   }
 
   private async setupNotificationCategories() {
@@ -121,9 +116,7 @@ class NotificationService {
           options: { opensAppToForeground: true },
         },
       ]);
-    } catch (error) {
-      console.error('Error setting up notification categories:', error);
-    }
+    } catch (error) {}
   }
 
   async requestPermissions() {
@@ -215,13 +208,14 @@ class NotificationService {
         });
       }
 
+      const projectId = (Constants as any)?.easConfig?.projectId
+        || (Constants as any)?.expoConfig?.extra?.eas?.projectId;
       const { data: token } = await Notifications.getExpoPushTokenAsync({
-        projectId: Constants.expoConfig?.extra?.eas?.projectId,
+        projectId,
       });
 
       return token;
     } catch (error) {
-      console.error('Error obtaining push token:', error);
       return null;
     }
   }
@@ -259,7 +253,6 @@ class NotificationService {
             await apiService.registerPushNotification(registrationData);
             return true;
           } catch (deviceRegisterError) {
-            console.error('Error registering device and push token:', deviceRegisterError);
             return false;
           }
         }
@@ -267,7 +260,6 @@ class NotificationService {
         throw pushTokenError;
       }
     } catch (error) {
-      console.error('Error registering with backend:', error);
       return false;
     }
   }
@@ -320,7 +312,6 @@ class NotificationService {
         trigger: null,
       });
     } catch (error) {
-      console.error('Error sending local notification:', error);
       throw error;
     }
   }
@@ -328,9 +319,7 @@ class NotificationService {
   async clearBadge() {
     try {
       await Notifications.setBadgeCountAsync(0);
-    } catch (error) {
-      console.error('Error clearing badge:', error);
-    }
+    } catch (error) {}
   }
 
   getRegistrationStatus() {

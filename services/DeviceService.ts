@@ -30,6 +30,7 @@ class DeviceService {
     DEVICE_REGISTERED: '@nexguard:device_registered',
     RAW_DEVICE_ID: '@nexguard:raw_device_id',           // ID bruto persistido (UUID fallback)
   };
+  private readonly SECURE_OPTS = { keychainService: 'nexguard.raw_device_id' as const };
 
   constructor() {
     this.initialize();
@@ -86,12 +87,10 @@ class DeviceService {
 
     // 2) Fallback: pega do SecureStore, ou cria/guarda um UUID
     try {
-      let raw = await SecureStore.getItemAsync(this.STORAGE_KEYS.RAW_DEVICE_ID);
+      let raw = await SecureStore.getItemAsync(this.STORAGE_KEYS.RAW_DEVICE_ID, this.SECURE_OPTS);
       if (!raw) {
         raw = uuidv4();
-        await SecureStore.setItemAsync(this.STORAGE_KEYS.RAW_DEVICE_ID, raw, {
-          keychainService: 'nexguard.raw_device_id',
-        });
+        await SecureStore.setItemAsync(this.STORAGE_KEYS.RAW_DEVICE_ID, raw, this.SECURE_OPTS);
       }
       return raw;
     } catch {
@@ -181,7 +180,7 @@ class DeviceService {
       await Promise.all([
         AsyncStorage.removeItem(this.STORAGE_KEYS.DEVICE_REGISTERED),
         AsyncStorage.removeItem(this.STORAGE_KEYS.DEVICE_FINGERPRINT),
-        SecureStore.deleteItemAsync(this.STORAGE_KEYS.RAW_DEVICE_ID).catch(() => {}),
+        SecureStore.deleteItemAsync(this.STORAGE_KEYS.RAW_DEVICE_ID, this.SECURE_OPTS).catch(() => {}),
       ]);
 
       this.setState({ fingerprint: null, isRegistered: false, isLoading: false });

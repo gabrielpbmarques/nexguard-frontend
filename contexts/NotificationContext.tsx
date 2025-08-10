@@ -196,7 +196,6 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
       const success = await notificationService.forceSyncWithBackend();
       return success;
     } catch (error) {
-      console.error('Error syncing with backend:', error);
       return false;
     } finally {
       setIsSyncing(false);

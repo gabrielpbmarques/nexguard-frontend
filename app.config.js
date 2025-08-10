@@ -49,7 +49,8 @@ export default ({ config }) => ({
       "ACCESS_BACKGROUND_LOCATION",
       "FOREGROUND_SERVICE",
       "FOREGROUND_SERVICE_LOCATION",
-      "WAKE_LOCK"
+      "WAKE_LOCK",
+      "POST_NOTIFICATIONS"
     ],
     adaptiveIcon: {
       foregroundImage: "./assets/images/app_icon.png",
