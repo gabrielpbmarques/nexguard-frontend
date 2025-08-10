@@ -1,10 +1,14 @@
+// services/DeviceService.ts
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as Application from 'expo-application';
 import * as Crypto from 'expo-crypto';
 import * as Device from 'expo-device';
+import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 import { v4 as uuidv4 } from 'uuid';
 import { CreateUserDeviceDto } from '../types/api';
 import { apiService } from './api';
+import notificationService from './NotificationService';
 
 interface DeviceState {
   fingerprint: string | null;
@@ -20,9 +24,11 @@ class DeviceService {
   };
 
   private listeners: Array<(state: DeviceState) => void> = [];
+
   private readonly STORAGE_KEYS = {
-    DEVICE_FINGERPRINT: '@nexguard:device_fingerprint',
+    DEVICE_FINGERPRINT: '@nexguard:device_fingerprint', // fingerprint hash (estável)
     DEVICE_REGISTERED: '@nexguard:device_registered',
+    RAW_DEVICE_ID: '@nexguard:raw_device_id',           // ID bruto persistido (UUID fallback)
   };
 
   constructor() {
@@ -48,77 +54,104 @@ class DeviceService {
 
   private setState(updates: Partial<DeviceState>) {
     this.state = { ...this.state, ...updates };
-    this.notifyListeners();
-  }
-
-  private notifyListeners() {
-    this.listeners.forEach(listener => listener(this.state));
+    this.listeners.forEach(l => l(this.state));
   }
 
   subscribe(listener: (state: DeviceState) => void) {
     this.listeners.push(listener);
-    return () => {
-      this.listeners = this.listeners.filter(l => l !== listener);
-    };
+    return () => { this.listeners = this.listeners.filter(l => l !== listener); };
   }
 
-  getState(): DeviceState {
-    return this.state;
-  }
+  getState() { return this.state; }
 
-  async generateFingerprint(): Promise<string> {
-    if (this.state.fingerprint) {
-      return this.state.fingerprint;
-    }
-
+  /**
+   * Pega um identificador estável do dispositivo:
+   * - iOS: IDFV (por vendor) via expo-application
+   * - Android: ANDROID_ID via expo-application
+   * - Fallback: UUID salvo no SecureStore
+   */
+  private async getStableRawDeviceId(): Promise<string> {
+    // 1) Tenta pegar um que o SO fornece
     try {
-      const deviceInfo = [
-        Device.modelName || 'unknown',
-        Device.brand || 'unknown',
-        Platform.OS,
-        Platform.Version?.toString() || 'unknown',
-      ].join('|');
-
-      const fingerprint = await Crypto.digestStringAsync(
-        Crypto.CryptoDigestAlgorithm.SHA256,
-        deviceInfo
-      );
-
-      await AsyncStorage.setItem(this.STORAGE_KEYS.DEVICE_FINGERPRINT, fingerprint);
-      this.setState({ fingerprint });
-      
-      return fingerprint;
+      if (Platform.OS === 'ios') {
+        const idfv = await Application.getIosIdForVendorAsync?.();
+        if (idfv) return idfv;
+      } else if (Platform.OS === 'android') {
+        const androidId = Application.getAndroidId(); // pode ser null em alguns devices
+        if (androidId) return androidId;
+      }
     } catch {
-      const fallback = uuidv4();
-      await AsyncStorage.setItem(this.STORAGE_KEYS.DEVICE_FINGERPRINT, fallback);
-      this.setState({ fingerprint: fallback });
-      return fallback;
+      // ignora, vamos para o fallback
     }
+
+    // 2) Fallback: pega do SecureStore, ou cria/guarda um UUID
+    try {
+      let raw = await SecureStore.getItemAsync(this.STORAGE_KEYS.RAW_DEVICE_ID);
+      if (!raw) {
+        raw = uuidv4();
+        await SecureStore.setItemAsync(this.STORAGE_KEYS.RAW_DEVICE_ID, raw, {
+          keychainService: 'nexguard.raw_device_id',
+        });
+      }
+      return raw;
+    } catch {
+      // último fallback: AsyncStorage (menos seguro, mas melhor que nada)
+      let raw = await AsyncStorage.getItem(this.STORAGE_KEYS.RAW_DEVICE_ID);
+      if (!raw) {
+        raw = uuidv4();
+        await AsyncStorage.setItem(this.STORAGE_KEYS.RAW_DEVICE_ID, raw);
+      }
+      return raw;
+    }
+  }
+
+  /**
+   * Gera fingerprint estável (hash) baseado em um ID cru estável + escopo do app.
+   * Sem timestamp, sem OS version, sem campos que mudam.
+   */
+  async generateFingerprint(): Promise<string> {
+    if (this.state.fingerprint) return this.state.fingerprint;
+
+    // escopo por app: bundleId no iOS/Android
+    const appScope =
+      Application.applicationId || Application.applicationName || 'nexguard-app';
+
+    const rawId = await this.getStableRawDeviceId();
+    const toHash = `${rawId}|${appScope}`;
+
+    const fingerprint = await Crypto.digestStringAsync(
+      Crypto.CryptoDigestAlgorithm.SHA256,
+      toHash
+    );
+
+    await AsyncStorage.setItem(this.STORAGE_KEYS.DEVICE_FINGERPRINT, fingerprint);
+    this.setState({ fingerprint });
+    return fingerprint;
   }
 
   async registerDevice(): Promise<void> {
     const isAuthenticated = await apiService.isAuthenticatedWithStorage();
-    if (!isAuthenticated) {
-      throw new Error('User not authenticated');
-    }
+    if (!isAuthenticated) throw new Error('User not authenticated');
+
+    if (this.state.isRegistered) return;
 
     this.setState({ isLoading: true });
 
     try {
       const fingerprint = await this.generateFingerprint();
       const now = new Date();
-      
+
       const deviceData: CreateUserDeviceDto = {
         device_fingerprint: fingerprint,
         device_info: {
           model: Device.modelName || 'Unknown Device',
           platform: Platform.OS,
-          os_version: Platform.Version?.toString() || 'Unknown',
-          app_version: '1.0.0',
-          build_number: '1',
+          os_version: String(Platform.Version ?? 'Unknown'),
+          app_version: String(Application.nativeApplicationVersion ?? '1.0.0'),
+          build_number: String(Application.nativeBuildVersion ?? '1'),
           timestamp: now.toISOString(),
           timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-          timezone_offset: now.getTimezoneOffset().toString(),
+          timezone_offset: String(now.getTimezoneOffset()),
           locale: Intl.DateTimeFormat().resolvedOptions().locale,
           is_physical_device: Device.isDevice,
         },
@@ -127,13 +160,11 @@ class DeviceService {
       };
 
       await apiService.createUserDevice(deviceData);
-      
+      await notificationService.registerForPushNotifications();
+
       await AsyncStorage.setItem(this.STORAGE_KEYS.DEVICE_REGISTERED, 'true');
-      
-      this.setState({
-        isRegistered: true,
-        isLoading: false,
-      });
+
+      this.setState({ isRegistered: true, isLoading: false });
     } catch (error) {
       this.setState({ isLoading: false });
       throw error;
@@ -144,20 +175,16 @@ class DeviceService {
     if (!this.state.fingerprint) return;
 
     this.setState({ isLoading: true });
-
     try {
       await apiService.unlinkDevice();
 
       await Promise.all([
         AsyncStorage.removeItem(this.STORAGE_KEYS.DEVICE_REGISTERED),
         AsyncStorage.removeItem(this.STORAGE_KEYS.DEVICE_FINGERPRINT),
+        SecureStore.deleteItemAsync(this.STORAGE_KEYS.RAW_DEVICE_ID).catch(() => {}),
       ]);
 
-      this.setState({
-        fingerprint: null,
-        isRegistered: false,
-        isLoading: false,
-      });
+      this.setState({ fingerprint: null, isRegistered: false, isLoading: false });
     } catch (error) {
       this.setState({ isLoading: false });
       throw error;
@@ -168,7 +195,7 @@ class DeviceService {
     return {
       model: Device.modelName || 'Unknown Device',
       platform: Platform.OS,
-      osVersion: Platform.Version?.toString() || 'Unknown',
+      osVersion: String(Platform.Version ?? 'Unknown'),
       isVirtual: !Device.isDevice,
     };
   }

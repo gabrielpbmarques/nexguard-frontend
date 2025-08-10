@@ -21,12 +21,10 @@ import {
 import { ScreenContainer } from '../components/ui/ScreenContainer';
 import { NexguardColors } from '../constants/Colors';
 import { useNotifications } from '../contexts/NotificationContext';
-import { useAuth } from '../contexts/AuthContext';
 import { deviceService } from '../services/DeviceService';
 
 export default function DeviceManagementScreen() {
   const router = useRouter();
-  const { user } = useAuth();
   const {
     isRegistered,
     pushToken,
@@ -38,6 +36,7 @@ export default function DeviceManagementScreen() {
   const [deviceInfo, setDeviceInfo] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isUnlinking, setIsUnlinking] = useState(false);
+  const [isLinking, setIsLinking] = useState(false);
 
   // Carregar informações do dispositivo
   useEffect(() => {
@@ -104,6 +103,24 @@ export default function DeviceManagementScreen() {
         }
       ]
     );
+  };
+
+  /**
+   * Manipula a ação de vincular o dispositivo (DEV somente)
+   */
+  const handleLinkDevice = async () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+
+    try {
+      setIsLinking(true);
+      await deviceService.registerDevice();
+      await loadDeviceInfo();
+      Alert.alert('Dispositivo Vinculado', 'Seu dispositivo foi vinculado com sucesso.');
+    } catch (error) {
+      Alert.alert('Erro', 'Não foi possível vincular o dispositivo. Tente novamente.');
+    } finally {
+      setIsLinking(false);
+    }
   };
 
   return (
@@ -213,6 +230,26 @@ export default function DeviceManagementScreen() {
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Ações</Text>
           
+          {__DEV__ && !isRegistered && (
+            <TouchableOpacity
+              style={[
+                styles.primaryButton,
+                (isLinking) && styles.buttonDisabled
+              ]}
+              onPress={handleLinkDevice}
+              disabled={isLinking}
+            >
+              {isLinking ? (
+                <ActivityIndicator size="small" color={NexguardColors.white} />
+              ) : (
+                <Ionicons name="link-outline" size={20} color={NexguardColors.white} />
+              )}
+              <Text style={styles.buttonText}>
+                {isLinking ? 'Vinculando...' : 'Vincular Dispositivo'}
+              </Text>
+            </TouchableOpacity>
+          )}
+
           {/* Botão de Desvincular */}
           <TouchableOpacity
             style={[
@@ -339,6 +376,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: NexguardColors.error,
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 12,
+  },
+  primaryButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: NexguardColors.primary,
     borderRadius: 12,
     padding: 16,
     marginBottom: 12,

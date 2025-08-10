@@ -365,7 +365,7 @@ class ApiService {
   }
   
   async unlinkDevice(): Promise<ApiResponse> {
-    return this.post('/user/devices/unlink');
+    return this.delete('/user/devices/unlink');
   }
 
   async sendSms(phone: string, userId?: string): Promise<ApiResponse> {

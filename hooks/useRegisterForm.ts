@@ -1,8 +1,9 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert } from 'react-native';
 import { apiService } from '../services/api';
 import { SignUpDto, UserType } from '../types/api';
+
+import Toast from 'react-native-toast-message';
 
 function parseDdMmYyyyToIso(dateStr: string): string | null {
   // Espera "DD/MM/AAAA"
@@ -153,10 +154,13 @@ export const useRegisterForm = () => {
       if (response.data?.user?.id) {
         setUserId(response.data.user.id);
         setCurrentStep(4);
-        Alert.alert('Sucesso', 'Conta criada! Agora verifique seu telefone.');
       }
     } catch (error: any) {
-      Alert.alert('Erro', error.message || 'Erro ao criar conta');
+      Toast.show({
+        type: 'error',
+        text1: 'Erro ao criar conta',
+        text2: error.message || 'Erro ao criar conta',
+      });
     } finally {
       setIsLoading(false);
     }
@@ -168,9 +172,15 @@ export const useRegisterForm = () => {
       const cleanPhone = formData.phone.replace(/\D/g, '');
       await apiService.sendSms(cleanPhone, userId);
       setIsSmsSent(true);
-      Alert.alert('Sucesso', 'Código SMS enviado com sucesso!');
+      Toast.show({
+        type: 'success',
+        text1: 'Código SMS enviado com sucesso!',
+      });
     } catch (error: any) {
-      Alert.alert('Erro', error.message || 'Erro ao enviar SMS');
+      Toast.show({
+        type: 'error',
+        text1: 'Erro ao enviar SMS',
+      });
     } finally {
       setIsLoading(false);
     }
@@ -182,9 +192,16 @@ export const useRegisterForm = () => {
       const cleanPhone = formData.phone.replace(/\D/g, '');
       await apiService.verifySms(cleanPhone, smsCode, userId);
       setSmsVerified(true);
-      Alert.alert('Sucesso', 'Telefone verificado com sucesso!');
+      Toast.show({
+        type: 'success',
+        text1: 'Telefone verificado com sucesso!',
+      });
     } catch (error: any) {
-      Alert.alert('Erro', error.message || 'Código inválido');
+      Toast.show({
+        type: 'error',
+        text1: 'Erro ao verificar SMS',
+        text2: error.message || 'Código inválido',
+      });
     } finally {
       setIsLoading(false);
     }

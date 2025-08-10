@@ -12,6 +12,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
 import { LoadingSpinner } from '../components/ui/LoadingSpinner';
@@ -22,6 +23,7 @@ import { useKeyboardPadding } from '../hooks/useKeyboardPadding';
 import { LoginDto } from '../types/api';
 
 export default function LoginScreen() {
+  const insets = useSafeAreaInsets();
   const router = useRouter();
   const { login } = useAuth();
 
@@ -33,7 +35,7 @@ export default function LoginScreen() {
   const { createInputRef, handleSubmitEditing, getReturnKeyType, setScrollViewRef } = useInputNavigation();
 
   // padding inferior dinâmico ao abrir/fechar o teclado
-  const bottomPad = useKeyboardPadding(24, 48);
+  const bottomPad = useKeyboardPadding(insets.bottom + 16, insets.bottom);
 
   const validateForm = (): boolean => {
     const newErrors: Partial<LoginDto> = {};
@@ -78,8 +80,8 @@ export default function LoginScreen() {
   return (
     <KeyboardAvoidingView
       style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      keyboardVerticalOffset={Platform.OS === 'ios' ? 64 : 0} // ajuste fino se precisar (56/72)
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0} // ajuste fino se precisar (56/72)
     >
       <StatusBar style="light" backgroundColor={NexguardColors.secondary} />
 
@@ -207,6 +209,7 @@ const styles = StyleSheet.create({
   scrollContent: {
     flexGrow: 1,
     padding: 24,
+    paddingBottom: 0,
   },
   header: {
     alignItems: 'center',

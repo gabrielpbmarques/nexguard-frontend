@@ -120,13 +120,11 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       if (response.data) {
         const { token: authToken, user: userData, has_to_create_device } = response.data;
         
-        // Sempre armazenar o token e dados do usuário primeiro
         await storeAuth(authToken, userData);
         setToken(authToken);
         setUser(userData);
         apiService.setAuthToken(authToken);
         
-        // Se precisa criar dispositivo, mostrar modal
         if (has_to_create_device) {
           console.log('🔄 Usuário precisa registrar dispositivo');
           
@@ -145,7 +143,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
           setDeviceStatus(deviceStatus);
           setShowDeviceModal(true);
         } else {
-          // Se não precisa criar dispositivo, verificar status
           try {
             const deviceStatusResponse = await apiService.checkDeviceStatus({ 
               device_fingerprint: deviceFingerprint 
@@ -183,24 +180,14 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     
     try {
       setIsRegisteringDevice(true);
-      const deviceFingerprint = await deviceService.generateFingerprint();
-      const isVirtual = false;
-      const deviceInfo = await deviceService.getDeviceInfo();
       
-      // Usar o endpoint correto para registrar dispositivo
-      await apiService.registerDevice({
-        deviceFingerprint: deviceFingerprint,
-        deviceType: deviceInfo.platform as 'android' | 'ios' | 'web',
-        deviceName: deviceInfo.model,
-        isVirtualEnvironment: isVirtual
-      });
+      await deviceService.registerDevice()
       
       console.log('✅ Dispositivo registrado com sucesso');
       
       setShowDeviceModal(false);
       setDeviceStatus(null);
       
-      // Redirecionar para a tela de carregamento após sucesso
       router.replace('/loading');
       
     } catch (error: any) {

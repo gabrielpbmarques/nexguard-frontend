@@ -1,10 +1,10 @@
 import React, { ReactNode } from 'react';
 import {
-    KeyboardAvoidingView,
-    Platform,
-    StyleSheet,
-    View,
-    ViewStyle,
+  KeyboardAvoidingView,
+  Platform,
+  StyleSheet,
+  View,
+  ViewStyle,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -40,7 +40,7 @@ export const FormContainer: React.FC<FormContainerProps> = ({
           style={[
             styles.footer, 
             footerStyle,
-            { paddingBottom: insets.bottom + 36 }
+            { paddingBottom: insets.bottom }
           ]}
         >
           {footerComponent}

@@ -7,14 +7,15 @@ import 'react-native-get-random-values';
 import 'react-native-reanimated';
 
 import { useColorScheme } from '@/hooks/useColorScheme';
+import { MD3DarkTheme, MD3LightTheme, Provider as PaperProvider } from 'react-native-paper';
 import { DeviceModal } from '../components/DeviceModal';
 import { NexguardColors } from '../constants/Colors';
 import { AuthProvider, useAuth } from '../contexts/AuthContext';
+import { DialogProvider } from '../contexts/DialogContext';
 import { LocationProvider } from '../contexts/LocationContext';
 import { NotificationProvider } from '../contexts/NotificationContext';
 
-// Custom theme based on Nexguard colors
-const NexguardTheme = {
+const NexguardNavTheme = {
   ...DefaultTheme,
   colors: {
     ...DefaultTheme.colors,
@@ -27,7 +28,7 @@ const NexguardTheme = {
   },
 };
 
-const NexguardDarkTheme = {
+const NexguardNavDarkTheme = {
   ...DarkTheme,
   colors: {
     ...DarkTheme.colors,
@@ -37,6 +38,30 @@ const NexguardDarkTheme = {
     text: NexguardColors.white,
     border: NexguardColors.gray700,
     notification: NexguardColors.primary,
+  },
+};
+
+const NexguardPaperTheme = {
+  ...MD3LightTheme,
+  colors: {
+    ...MD3LightTheme.colors,
+    primary: NexguardColors.primary,
+    background: NexguardColors.white,
+    surface: NexguardColors.white,
+    onSurface: NexguardColors.secondary,
+    outline: NexguardColors.gray200,
+  },
+};
+
+const NexguardPaperDarkTheme = {
+  ...MD3DarkTheme,
+  colors: {
+    ...MD3DarkTheme.colors,
+    primary: NexguardColors.primary,
+    background: NexguardColors.secondary,
+    surface: NexguardColors.secondaryLight,
+    onSurface: NexguardColors.white,
+    outline: NexguardColors.gray700,
   },
 };
 
@@ -82,104 +107,104 @@ const errorStyles = StyleSheet.create({
 
 function AppContent() {
   const { deviceStatus, showDeviceModal, isRegisteringDevice, handleDeviceAction } = useAuth();
-  
+
   return (
     <>
       <Stack>
-        <Stack.Screen 
-          name="index" 
-          options={{ 
+        <Stack.Screen
+          name="index"
+          options={{
             headerShown: false,
             gestureEnabled: false,
-          }} 
+          }}
         />
-        <Stack.Screen 
-          name="loading" 
-          options={{ 
+        <Stack.Screen
+          name="loading"
+          options={{
             headerShown: false,
             gestureEnabled: false,
-          }} 
+          }}
         />
-        <Stack.Screen 
-          name="login" 
-          options={{ 
+        <Stack.Screen
+          name="login"
+          options={{
             headerShown: false,
             gestureEnabled: false,
-          }} 
+          }}
         />
-        <Stack.Screen 
-          name="register" 
-          options={{ 
+        <Stack.Screen
+          name="register"
+          options={{
             headerShown: false,
             presentation: 'modal',
-          }} 
+          }}
         />
-        <Stack.Screen 
-          name="(tabs)" 
-          options={{ 
+        <Stack.Screen
+          name="(tabs)"
+          options={{
             headerShown: false,
-          }} 
+          }}
         />
 
-        <Stack.Screen 
-          name="notification-settings" 
-          options={{ 
+        <Stack.Screen
+          name="notification-settings"
+          options={{
             headerShown: false,
             presentation: 'card',
-          }} 
+          }}
         />
-        <Stack.Screen 
-          name="tutorados" 
-          options={{ 
+        <Stack.Screen
+          name="tutorados"
+          options={{
             headerShown: false,
             presentation: 'card',
-          }} 
+          }}
         />
-        <Stack.Screen 
-          name="tutors" 
-          options={{ 
+        <Stack.Screen
+          name="tutors"
+          options={{
             headerShown: false,
             presentation: 'card',
-          }} 
+          }}
         />
-        <Stack.Screen 
-          name="location-settings" 
-          options={{ 
+        <Stack.Screen
+          name="location-settings"
+          options={{
             headerShown: false,
             presentation: 'card',
-          }} 
+          }}
         />
-        <Stack.Screen 
-          name="create-alert" 
-          options={{ 
+        <Stack.Screen
+          name="create-alert"
+          options={{
             headerShown: false,
             presentation: 'card',
-          }} 
+          }}
         />
-        <Stack.Screen 
-          name="nearby-alerts" 
-          options={{ 
+        <Stack.Screen
+          name="nearby-alerts"
+          options={{
             headerShown: false,
             presentation: 'card',
-          }} 
+          }}
         />
-        <Stack.Screen 
-          name="device-management" 
-          options={{ 
+        <Stack.Screen
+          name="device-management"
+          options={{
             headerShown: false,
             presentation: 'card',
-          }} 
+          }}
         />
 
-        <Stack.Screen 
-          name="+not-found" 
+        <Stack.Screen
+          name="+not-found"
           options={{
             title: 'Página não encontrada',
             headerShown: false,
           }}
         />
       </Stack>
-      
+
       <DeviceModal
         visible={showDeviceModal}
         deviceStatus={deviceStatus}
@@ -204,9 +229,13 @@ export default function RootLayout() {
     <AuthProvider>
       <LocationProvider>
         <NotificationProvider>
-          <ThemeProvider value={colorScheme === 'dark' ? NexguardDarkTheme : NexguardTheme}>
-            <AppContent />
-            <StatusBar style="auto" />
+          <ThemeProvider value={colorScheme === 'dark' ? NexguardNavDarkTheme : NexguardNavTheme}>
+            <PaperProvider theme={colorScheme === 'dark' ? NexguardPaperDarkTheme : NexguardPaperTheme}>
+              <DialogProvider>
+                <AppContent />
+                <StatusBar style="auto" />
+              </DialogProvider>
+            </PaperProvider>
           </ThemeProvider>
         </NotificationProvider>
       </LocationProvider>
