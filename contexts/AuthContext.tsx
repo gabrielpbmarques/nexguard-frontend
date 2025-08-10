@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import React, { createContext, ReactNode, useContext, useEffect, useState } from 'react';
 import { apiService } from '../services/api';
 import { deviceService } from '../services/DeviceService';
+import notificationService from '../services/NotificationService';
 import { locationService } from '../services/LocationService';
 import { User } from '../types/api';
 
@@ -182,6 +183,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       setIsRegisteringDevice(true);
       
       await deviceService.registerDevice()
+      await notificationService.forceSyncWithBackend()
       
       console.log('✅ Dispositivo registrado com sucesso');
       

@@ -31,6 +31,8 @@ class DeviceService {
     RAW_DEVICE_ID: '@nexguard:raw_device_id',           // ID bruto persistido (UUID fallback)
   };
   private readonly SECURE_OPTS = { keychainService: 'nexguard.raw_device_id' as const };
+  private readonly SECURE_FINGERPRINT_KEY = 'nexguard:device_fingerprint_secure';
+  private readonly FINGERPRINT_SALT = 'nexguard:v1';
 
   constructor() {
     this.initialize();
@@ -111,18 +113,26 @@ class DeviceService {
   async generateFingerprint(): Promise<string> {
     if (this.state.fingerprint) return this.state.fingerprint;
 
-    // escopo por app: bundleId no iOS/Android
-    const appScope =
-      Application.applicationId || Application.applicationName || 'nexguard-app';
+    try {
+      const secureFp = await SecureStore.getItemAsync(this.SECURE_FINGERPRINT_KEY, this.SECURE_OPTS);
+      if (secureFp) {
+        this.setState({ fingerprint: secureFp });
+        await AsyncStorage.setItem(this.STORAGE_KEYS.DEVICE_FINGERPRINT, secureFp);
+        return secureFp;
+      }
+    } catch {}
 
     const rawId = await this.getStableRawDeviceId();
-    const toHash = `${rawId}|${appScope}`;
+    const toHash = `${this.FINGERPRINT_SALT}:${rawId}`;
 
     const fingerprint = await Crypto.digestStringAsync(
       Crypto.CryptoDigestAlgorithm.SHA256,
       toHash
     );
 
+    try {
+      await SecureStore.setItemAsync(this.SECURE_FINGERPRINT_KEY, fingerprint, this.SECURE_OPTS);
+    } catch {}
     await AsyncStorage.setItem(this.STORAGE_KEYS.DEVICE_FINGERPRINT, fingerprint);
     this.setState({ fingerprint });
     return fingerprint;
@@ -204,6 +214,7 @@ class DeviceService {
         AsyncStorage.removeItem(this.STORAGE_KEYS.DEVICE_REGISTERED),
         AsyncStorage.removeItem(this.STORAGE_KEYS.DEVICE_FINGERPRINT),
         SecureStore.deleteItemAsync(this.STORAGE_KEYS.RAW_DEVICE_ID, this.SECURE_OPTS).catch(() => {}),
+        SecureStore.deleteItemAsync(this.SECURE_FINGERPRINT_KEY, this.SECURE_OPTS).catch(() => {}),
       ]);
 
       this.setState({ fingerprint: null, isRegistered: false, isLoading: false });
