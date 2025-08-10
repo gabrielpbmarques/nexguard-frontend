@@ -6,7 +6,7 @@ import * as Device from 'expo-device';
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 import { v4 as uuidv4 } from 'uuid';
-import { CreateUserDeviceDto } from '../types/api';
+import { CreateUserDeviceDto, DeviceStatusResponse } from '../types/api';
 import { apiService } from './api';
 import notificationService from './NotificationService';
 
@@ -132,12 +132,33 @@ class DeviceService {
     const isAuthenticated = await apiService.isAuthenticatedWithStorage();
     if (!isAuthenticated) throw new Error('User not authenticated');
 
-    if (this.state.isRegistered) return;
-
     this.setState({ isLoading: true });
 
     try {
       const fingerprint = await this.generateFingerprint();
+
+      let shouldRegister = true;
+      try {
+        const statusResp = await apiService.checkDeviceStatus({ device_fingerprint: fingerprint });
+        const status: DeviceStatusResponse = ((statusResp as any)?.data ?? (statusResp as any)) as DeviceStatusResponse;
+        // Se o backend não solicitar ação (sem modal ou modal.show === false), não precisamos registrar
+        if (status && status.action && status.modal && status.modal.show === false) {
+          shouldRegister = false;
+        }
+        // Se não houver ação definida mas não houver modal para exibir, assumimos que está OK
+        if (status && !status.action && status.modal && status.modal.show === false) {
+          shouldRegister = false;
+        }
+      } catch {
+        // Se a checagem falhar, tentaremos registrar para garantir consistência
+        shouldRegister = true;
+      }
+
+      if (!shouldRegister && this.state.isRegistered) {
+        this.setState({ isLoading: false });
+        return;
+      }
+
       const now = new Date();
 
       const deviceData: CreateUserDeviceDto = {
@@ -158,7 +179,9 @@ class DeviceService {
         is_updating_device: false,
       };
 
-      await apiService.createUserDevice(deviceData);
+      if (shouldRegister) {
+        await apiService.createUserDevice(deviceData);
+      }
       await notificationService.registerForPushNotifications();
 
       await AsyncStorage.setItem(this.STORAGE_KEYS.DEVICE_REGISTERED, 'true');

@@ -210,9 +210,15 @@ class NotificationService {
 
       const projectId = (Constants as any)?.easConfig?.projectId
         || (Constants as any)?.expoConfig?.extra?.eas?.projectId;
-      const { data: token } = await Notifications.getExpoPushTokenAsync({
-        projectId,
-      });
+
+      let token: string | null = null;
+      if (projectId) {
+        const res = await Notifications.getExpoPushTokenAsync({ projectId });
+        token = res.data;
+      } else {
+        const res = await Notifications.getExpoPushTokenAsync();
+        token = res.data;
+      }
 
       return token;
     } catch (error) {
