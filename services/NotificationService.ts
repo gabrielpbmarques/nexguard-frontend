@@ -153,7 +153,7 @@ class NotificationService {
   }
 
   async registerForPushNotifications(): Promise<string | null> {
-    const isAuthenticated = await apiService.isAuthenticatedWithStorage();
+    const isAuthenticated = apiService.isAuthenticated();
     if (!isAuthenticated) {
       return null;
     }
@@ -207,8 +207,10 @@ class NotificationService {
         });
       }
 
-      const projectId = (Constants as any)?.easConfig?.projectId
-        || (Constants as any)?.expoConfig?.extra?.eas?.projectId;
+      const projectId =
+        (Constants as any)?.easConfig?.projectId ||
+        (process as any)?.env?.EXPO_PUBLIC_EAS_PROJECT_ID ||
+        (Constants as any)?.expoConfig?.extra?.eas?.projectId;
 
       let token: string | null = null;
       if (projectId) {
@@ -227,7 +229,7 @@ class NotificationService {
 
   private async registerWithBackend(pushToken: string): Promise<boolean> {
     try {
-      const isAuthenticated = await apiService.isAuthenticatedWithStorage();
+      const isAuthenticated = apiService.isAuthenticated();
       if (!isAuthenticated) {
         return false;
       }

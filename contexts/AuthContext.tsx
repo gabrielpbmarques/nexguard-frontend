@@ -38,7 +38,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [deviceStatus, setDeviceStatus] = useState<any>(null);
   const [showDeviceModal, setShowDeviceModal] = useState(false);
   const [isRegisteringDevice, setIsRegisteringDevice] = useState(false);
