@@ -4,7 +4,6 @@
  */
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import Constants from 'expo-constants';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 import { apiService } from './api';
@@ -207,21 +206,9 @@ class NotificationService {
         });
       }
 
-      const projectId =
-        (Constants as any)?.easConfig?.projectId ||
-        (process as any)?.env?.EXPO_PUBLIC_EAS_PROJECT_ID ||
-        (Constants as any)?.expoConfig?.extra?.eas?.projectId;
-
-      let token: string | null = null;
-      if (projectId) {
-        const res = await Notifications.getExpoPushTokenAsync({ projectId });
-        token = res.data;
-      } else {
-        const res = await Notifications.getExpoPushTokenAsync();
-        token = res.data;
-      }
-
-      return token;
+      const res = await Notifications.getExpoPushTokenAsync();
+      
+      return res.data;
     } catch (error) {
       return null;
     }
