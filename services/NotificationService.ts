@@ -9,6 +9,7 @@ import { Platform } from 'react-native';
 import { apiService } from './api';
 import { deviceService } from './DeviceService';
 import Constants from 'expo-constants';
+import * as Device from 'expo-device';
 
 export enum NotificationPermissionStatus {
   GRANTED = 'granted',
@@ -207,14 +208,33 @@ class NotificationService {
         });
       }
 
+      if (!Device.isDevice) {
+        throw new Error('Push token indisponível em simulador. Teste em um dispositivo físico.');
+      }
+
       const projectId = (Constants as any)?.easConfig?.projectId ?? (Constants as any)?.expoConfig?.extra?.eas?.projectId;
       if (!projectId) {
-        return null;
+        throw new Error('EAS projectId não encontrado na build. Verifique a configuração do projeto no EAS.');
       }
-      const res = await Notifications.getExpoPushTokenAsync({ projectId });
-      return res.data;
-    } catch (error) {
-      return null;
+      const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+      let lastError: any = null;
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        try {
+          const res = await Notifications.getExpoPushTokenAsync({ projectId });
+          if (res?.data) {
+            return res.data;
+          }
+          lastError = new Error('Expo Push Token vazio.');
+        } catch (err) {
+          lastError = err;
+        }
+        await sleep(attempt * 500);
+      }
+      const message = (lastError && lastError.message) ? lastError.message : 'Falha ao obter o Expo Push Token.';
+      throw new Error(message);
+    } catch (error: any) {
+      const message = error?.message || 'Falha ao obter o Expo Push Token.';
+      throw new Error(message);
     }
   }
 
