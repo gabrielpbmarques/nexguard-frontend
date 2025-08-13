@@ -8,6 +8,7 @@ import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 import { apiService } from './api';
 import { deviceService } from './DeviceService';
+import Constants from 'expo-constants';
 
 export enum NotificationPermissionStatus {
   GRANTED = 'granted',
@@ -206,8 +207,11 @@ class NotificationService {
         });
       }
 
-      const res = await Notifications.getExpoPushTokenAsync();
-      
+      const projectId = (Constants as any)?.easConfig?.projectId ?? (Constants as any)?.expoConfig?.extra?.eas?.projectId;
+      if (!projectId) {
+        return null;
+      }
+      const res = await Notifications.getExpoPushTokenAsync({ projectId });
       return res.data;
     } catch (error) {
       return null;
