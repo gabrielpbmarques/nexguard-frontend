@@ -105,11 +105,11 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
 
   const registerDevice = useCallback(async (): Promise<boolean> => {
     if (!isAuthenticated || !user) {
-      return false;
+      throw new Error('Sessão inválida. Faça login novamente.');
     }
 
     if (isRegistering) {
-      return false;
+      throw new Error('Registro de notificações já em andamento.');
     }
 
     try {
@@ -117,19 +117,20 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
       
       const permissionResult = await requestPermissions();
       if (permissionResult !== NotificationPermissionStatus.GRANTED) {
-        return false;
+        throw new Error('Permissão de notificações não concedida.');
       }
 
       const token = await notificationService.registerForPushNotifications();
-      const success = !!token;
-      if (success) {
-        await refreshStatus();
-        setUserDisabledNotifications(false);
+      if (!token) {
+        throw new Error('Falha ao obter o push token. Verifique permissões e conexão.');
       }
-      
-      return success;
-    } catch (error) {
-      return false;
+
+      await refreshStatus();
+      setUserDisabledNotifications(false);
+      return true;
+    } catch (error: any) {
+      const message = error?.message || 'Falha ao registrar o dispositivo para notificações.';
+      throw new Error(message);
     } finally {
       setIsRegistering(false);
     }

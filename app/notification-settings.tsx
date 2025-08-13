@@ -100,20 +100,25 @@ export default function NotificationSettingsScreen() {
         const permissionResult = await requestPermissions();
 
         if (permissionResult === NotificationPermissionStatus.GRANTED) {
-          const success = await registerDevice();
+          try {
+            const success = await registerDevice();
 
-          if (success) {
-            Alert.alert(
-              'Notificações Ativadas',
-              'Você receberá alertas de segurança e atualizações importantes.',
-              [{ text: 'OK' }]
-            );
-          } else {
-            Alert.alert(
-              'Erro no Registro',
-              'Não foi possível completar o registro. Verifique sua conexão.',
-              [{ text: 'OK' }]
-            );
+            if (success) {
+              Alert.alert(
+                'Notificações Ativadas',
+                'Você receberá alertas de segurança e atualizações importantes.',
+                [{ text: 'OK' }]
+              );
+            } else {
+              Alert.alert(
+                'Erro no Registro',
+                'Não foi possível completar o registro. Verifique sua conexão.',
+                [{ text: 'OK' }]
+              );
+            }
+          } catch (error: any) {
+            const message = error?.message || 'Não foi possível completar o registro. Verifique sua conexão.';
+            Alert.alert('Erro no Registro', message, [{ text: 'OK' }]);
           }
         } else {
           Alert.alert(
@@ -138,12 +143,9 @@ export default function NotificationSettingsScreen() {
             ]
           );
         }
-      } catch (error) {
-        Alert.alert(
-          'Erro',
-          'Não foi possível ativar as notificações. Tente novamente.',
-          [{ text: 'OK' }]
-        );
+      } catch (error: any) {
+        const message = error?.message || 'Não foi possível ativar as notificações. Tente novamente.';
+        Alert.alert('Erro', message, [{ text: 'OK' }]);
       }
     }
   };
