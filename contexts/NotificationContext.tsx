@@ -233,6 +233,9 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
 
   useEffect(() => {
     const handleAutoRegistration = async () => {
+      if (isRegistering) {
+        return;
+      }
       if (isAuthenticated && user && !isRegistered && !userDisabledNotifications) {
         const registrationStatus = await notificationService.getRegistrationStatus();
         
@@ -247,7 +250,7 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
     if (isInitialized) {
       handleAutoRegistration();
     }
-  }, [isAuthenticated, user, isRegistered, userDisabledNotifications, isInitialized, registerDevice]);
+  }, [isAuthenticated, user, isRegistered, userDisabledNotifications, isInitialized, isRegistering, registerDevice]);
 
   useEffect(() => {
     if (!isAuthenticated || !user || !isRegistered || backendSynced) {
