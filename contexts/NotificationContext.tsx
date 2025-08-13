@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { AppState, AppStateStatus } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import {
@@ -55,6 +55,7 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
   const [isInitialized, setIsInitialized] = useState(false);
   const [initializationError, setInitializationError] = useState<string | null>(null);
   const [userDisabledNotifications, setUserDisabledNotifications] = useState(false);
+  const autoRegisterAttemptedRef = useRef(false);
 
   const { user, isAuthenticated } = useAuth();
 
@@ -236,12 +237,14 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
       if (isRegistering) {
         return;
       }
-      if (isAuthenticated && user && !isRegistered && !userDisabledNotifications) {
+      if (autoRegisterAttemptedRef.current) {
+        return;
+      }
+      if (isAuthenticated && user && !userDisabledNotifications) {
         const registrationStatus = await notificationService.getRegistrationStatus();
         
-        if (!registrationStatus.pushToken) {
-          await registerDevice();
-        } else if (!registrationStatus.backendSynced) {
+        if (registrationStatus.pushToken && !registrationStatus.backendSynced) {
+          autoRegisterAttemptedRef.current = true;
           await forceSyncWithBackend();
         }
       }

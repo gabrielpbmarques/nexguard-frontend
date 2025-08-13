@@ -53,6 +53,7 @@ export default function NotificationSettingsScreen() {
   // Estados locais
   const [realTimeEnabled, setRealTimeEnabled] = useState(true);
   const [isNotificationsEnabled, setIsNotificationsEnabled] = useState(false);
+  const [isToggling, setIsToggling] = useState(false);
 
   // Sincronizar estado local com contexto
   useEffect(() => {
@@ -63,6 +64,8 @@ export default function NotificationSettingsScreen() {
    * Manipula o toggle de notificações
    */
   const handleToggleNotifications = async () => {
+    if (isToggling) return;
+    setIsToggling(true);
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
 
     if (isNotificationsEnabled) {
@@ -119,6 +122,8 @@ export default function NotificationSettingsScreen() {
           } catch (error: any) {
             const message = error?.message || 'Não foi possível completar o registro. Verifique sua conexão.';
             Alert.alert('Erro no Registro', message, [{ text: 'OK' }]);
+          } finally {
+            setIsToggling(false);
           }
         } else {
           Alert.alert(
@@ -142,10 +147,12 @@ export default function NotificationSettingsScreen() {
               }
             ]
           );
+          setIsToggling(false);
         }
       } catch (error: any) {
         const message = error?.message || 'Não foi possível ativar as notificações. Tente novamente.';
         Alert.alert('Erro', message, [{ text: 'OK' }]);
+        setIsToggling(false);
       }
     }
   };
@@ -271,7 +278,7 @@ export default function NotificationSettingsScreen() {
                 true: NexguardColors.primary + '80'
               }}
               thumbColor={isNotificationsEnabled ? NexguardColors.primary : NexguardColors.gray300}
-              disabled={isLoading}
+              disabled={isLoading || isToggling}
             />
           </View>
         </View>
