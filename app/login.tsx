@@ -1,5 +1,6 @@
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import StatusBarBackground from '../components/StatusBarBackground';
 import React, { useRef, useState } from 'react';
 import {
   Alert,
@@ -83,7 +84,8 @@ export default function LoginScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0} // ajuste fino se precisar (56/72)
     >
-      <StatusBar style="light" backgroundColor={NexguardColors.secondary} />
+      <StatusBar style="light" />
+      <StatusBarBackground backgroundColor={NexguardColors.secondary} />
 
       <ScrollView
         ref={(ref) => {

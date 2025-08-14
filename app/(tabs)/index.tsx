@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import StatusBarBackground from '../../components/StatusBarBackground';
 import React, { useEffect, useState } from 'react';
 import {
   Alert,
@@ -229,7 +230,8 @@ export default function HomeScreen() {
 
   return (
     <ScreenContainer showHeader={false} excludeTop={true}>
-      <StatusBar style="light" backgroundColor={NexguardColors.secondary} />
+      <StatusBar style="light" />
+      <StatusBarBackground backgroundColor={NexguardColors.secondary} />
       
       {/* Header */}
       <View style={[styles.header, { paddingTop: insets.top + 16 }]}>

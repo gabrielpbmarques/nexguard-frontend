@@ -8,7 +8,6 @@ import { Platform } from 'react-native';
 import { v4 as uuidv4 } from 'uuid';
 import { CreateUserDeviceDto, DeviceStatusResponse } from '../types/api';
 import { apiService } from './api';
-import notificationService from './NotificationService';
 
 interface DeviceState {
   fingerprint: string | null;
@@ -284,7 +283,6 @@ class DeviceService {
       if (shouldRegister) {
         await apiService.createUserDevice(deviceData);
       }
-      await notificationService.registerForPushNotifications();
 
       await AsyncStorage.setItem(this.STORAGE_KEYS.DEVICE_REGISTERED, 'true');
 

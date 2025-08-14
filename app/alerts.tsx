@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import StatusBarBackground from '../components/StatusBarBackground';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   FlatList,
@@ -246,7 +247,8 @@ export default function AlertsScreen() {
 
   return (
     <ScreenContainer showHeader={false}>
-      <StatusBar style="light" backgroundColor={NexguardColors.secondary} />
+      <StatusBar style="light" />
+      <StatusBarBackground backgroundColor={NexguardColors.secondary} />
       
       <View style={styles.header}>
         <Text style={styles.headerTitle}>Alertas de Segurança</Text>
