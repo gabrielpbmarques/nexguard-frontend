@@ -8,6 +8,9 @@ export default ({ config }) => ({
   scheme: "nexguardfrontend",
   userInterfaceStyle: "automatic",
   newArchEnabled: true,
+  plugins: [
+    "expo-notifications"
+  ],
   extra: {
     eas: {
       projectId: "79bf0ff8-821f-49b6-be1b-e5507ff6537f"
@@ -18,6 +21,9 @@ export default ({ config }) => ({
     supportsTablet: true,
     bundleIdentifier: "com.gabriel.butkus.nexguard-ios",
     googleServicesFile: "./GoogleService-Info.plist",
+    entitlements: {
+      "aps-environment": "production"
+    },
     config: {
       googleMapsApiKey: process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY
     },
@@ -34,10 +40,11 @@ export default ({ config }) => ({
       ITSAppUsesNonExemptEncryption: false,
       NSLocationWhenInUseUsageDescription:
         "Este app precisa acessar sua localização para mostrar alertas próximos.",
-      NSLocationAlwaysUsageDescription: "Precisamos da sua localização em segundo plano para garantir sua segurança em tempo real.",
+      NSLocationAlwaysUsageDescription:
+        "Precisamos da sua localização em segundo plano para garantir sua segurança em tempo real.",
       NSLocationAlwaysAndWhenInUseUsageDescription:
         "Este app precisa acessar sua localização continuamente para monitoramento de segurança e alertas de emergência.",
-      UIBackgroundModes: ["location"]
+      UIBackgroundModes: ["location", "remote-notification"]
     }
   },
   android: {
