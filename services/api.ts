@@ -9,6 +9,8 @@ import {
   Alert,
   ApiResponse,
   AuthResponse,
+  Route,
+  RouteWithCheckpoints,
   CheckDeviceStatusDto,
   CreateAlertDto,
   CreateUserDeviceDto,
@@ -364,6 +366,14 @@ class ApiService {
   
   async unlinkDevice(): Promise<ApiResponse> {
     return this.delete('/user/devices/unlink');
+  }
+
+  async getRoutes(): Promise<ApiResponse<Route[]>> {
+    return this.get<Route[]>('/routes');
+  }
+
+  async getRouteById(id: string): Promise<ApiResponse<RouteWithCheckpoints>> {
+    return this.get<RouteWithCheckpoints>(`/routes/${id}`);
   }
 
   // Installations (new flow)

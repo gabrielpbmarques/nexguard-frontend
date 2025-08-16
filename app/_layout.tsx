@@ -147,6 +147,21 @@ function AppContent() {
         />
 
         <Stack.Screen
+          name="routes"
+          options={{
+            title: 'Rotas',
+            headerShown: false,
+          }}
+        />
+        <Stack.Screen
+          name="route/[id]"
+          options={{
+            title: 'Detalhes da Rota',
+            headerShown: false,
+          }}
+        />
+
+        <Stack.Screen
           name="notification-settings"
           options={{
             headerShown: false,

@@ -139,6 +139,10 @@ export default function HomeScreen() {
     router.push('/nearby-alerts');
   };
 
+  const handleViewRoutes = () => {
+    router.push('/routes');
+  };
+
   const handleTutorados = () => {
     router.push('/tutorados' as any);
   };
@@ -216,6 +220,14 @@ export default function HomeScreen() {
       icon: "location",
       color: NexguardColors.warning,
       onPress: handleNearbyAlerts,
+      isActive: true,
+    },
+    {
+      title: "Rotas",
+      description: "Explore rotas oficiais e pontos de apoio",
+      icon: "map",
+      color: NexguardColors.info,
+      onPress: handleViewRoutes,
       isActive: true,
     },
     {

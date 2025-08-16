@@ -388,3 +388,29 @@ export interface ApiResponse<T = any> {
   data?: T;
   error?: string;
 }
+
+// Routes Types
+export interface Route {
+  id: string;
+  name: string;
+  description?: string;
+  starts_at_latitude?: number;
+  starts_at_longitude?: number;
+  ends_at_latitude?: number;
+  ends_at_longitude?: number;
+  distance?: number;
+}
+
+export interface RouteCheckpoint {
+  id: string;
+  route_id: string;
+  order: number;
+  latitude: number;
+  longitude: number;
+  elevation?: number;
+  name?: string;
+}
+
+export interface RouteWithCheckpoints extends Route {
+  checkpoints: RouteCheckpoint[];
+}
