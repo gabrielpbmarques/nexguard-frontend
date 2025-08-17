@@ -1,6 +1,6 @@
-import React from 'react';
-import { TouchableOpacity, View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import React from 'react';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { NexguardColors } from '../../constants/Colors';
 import { Route } from '../../types/api';
 
@@ -21,7 +21,7 @@ export function RouteCard({ route, onPress }: Props) {
       <View style={styles.footer}>
         <View style={styles.meta}>
           <Ionicons name="walk" size={16} color={NexguardColors.gray600} />
-          <Text style={styles.metaText}>{route.distance ? `${route.distance.toFixed(1)} km` : 'Distância N/D'}</Text>
+          <Text style={styles.metaText}>{route.distance ? `${(route.distance / 1000).toFixed(1)} km` : 'Distância N/D'}</Text>
         </View>
         <View style={styles.cta}>
           <Text style={styles.ctaText}>Ver detalhes</Text>

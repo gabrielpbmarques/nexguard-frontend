@@ -399,6 +399,12 @@ export interface Route {
   ends_at_latitude?: number;
   ends_at_longitude?: number;
   distance?: number;
+  elevation_gain_m?: number | null;
+  elevation_loss_m?: number | null;
+  min_elevation_m?: number | null;
+  max_elevation_m?: number | null;
+  offline_available?: boolean;
+  offline_updated_at?: string;
 }
 
 export interface RouteCheckpoint {

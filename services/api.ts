@@ -376,6 +376,19 @@ class ApiService {
     return this.get<RouteWithCheckpoints>(`/routes/${id}`);
   }
 
+  async getRouteCheckpoints(routeId: string, page = 1, limit = 500): Promise<ApiResponse<{ data: any[]; meta: { page: number; limit: number; total: number; totalPages: number } }>> {
+    const params = new URLSearchParams({ page: String(page), limit: String(limit) });
+    return this.get(`/routes/${routeId}/checkpoints?${params.toString()}`);
+  }
+
+  async getRouteShape(routeId: string, full = false): Promise<ApiResponse<{ polyline: string; bbox: [number, number, number, number] | null; points: number; simplified: boolean }>> {
+    const params = new URLSearchParams();
+    if (full) params.set('full', 'true');
+    const qs = params.toString();
+    const suffix = qs ? `?${qs}` : '';
+    return this.get(`/routes/${routeId}/shape${suffix}`);
+  }
+
   // Installations (new flow)
   async installationsRegister(input: { stable_fingerprint: string; platform: 'ios'|'android'; appVersion: string }): Promise<ApiResponse<{ installationId: string }>> {
     return this.post('/installations/register', input);

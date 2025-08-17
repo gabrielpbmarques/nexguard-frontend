@@ -67,16 +67,18 @@ export const Button: React.FC<ButtonProps> = ({
     const variantStyles: Record<string, ViewStyle> = {
       primary: {
         backgroundColor: disabled ? NexguardColors.gray400 : NexguardColors.primary,
-        borderWidth: 0,
+        borderWidth: 1,
+        borderColor: 'transparent',
       },
       secondary: {
         backgroundColor: disabled ? NexguardColors.gray200 : NexguardColors.secondary,
-        borderWidth: 0,
+        borderWidth: 1,
+        borderColor: 'transparent',
       },
       outline: {
         backgroundColor: 'transparent',
-        borderWidth: 2,
-        borderColor: disabled ? NexguardColors.gray400 : NexguardColors.primary,
+        borderWidth: 1,
+        borderColor: disabled ? NexguardColors.gray400 : NexguardColors.secondary,
       },
       ghost: {
         backgroundColor: 'transparent',
@@ -115,13 +117,13 @@ export const Button: React.FC<ButtonProps> = ({
     // Variant styles
     const variantStyles: Record<string, TextStyle> = {
       primary: {
-        color: NexguardColors.secondary,
+        color: NexguardColors.white,
       },
       secondary: {
         color: NexguardColors.white,
       },
       outline: {
-        color: disabled ? NexguardColors.gray400 : NexguardColors.primary,
+        color: disabled ? NexguardColors.gray400 : NexguardColors.secondary,
       },
       ghost: {
         color: disabled ? NexguardColors.gray400 : NexguardColors.primary,
@@ -142,9 +144,9 @@ export const Button: React.FC<ButtonProps> = ({
       case 'secondary':
         return NexguardColors.white;
       case 'outline':
-        return NexguardColors.primary;
+        return NexguardColors.secondary;
       case 'ghost':
-        return NexguardColors.primary;
+        return NexguardColors.secondary;
       default:
         return NexguardColors.white;
     }
@@ -176,7 +178,7 @@ export const Button: React.FC<ButtonProps> = ({
       {loading && (
         <ActivityIndicator
           size="small"
-          color={variant === 'primary' ? NexguardColors.secondary : NexguardColors.primary}
+          color={variant === 'primary' ? NexguardColors.white : NexguardColors.primary}
           style={{ marginRight: 8 }}
         />
       )}
