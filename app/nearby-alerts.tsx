@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 
+import { AppCard } from '@/components/ui/AppCard';
 import { LoadingSpinner } from '../components/ui/LoadingSpinner';
 import { ScreenContainer } from '../components/ui/ScreenContainer';
 import { NexguardColors } from '../constants/Colors';
@@ -147,34 +148,19 @@ export default function NearbyAlertsScreen() {
   };
 
   const renderAlertCard = (alert: NearbyAlert) => (
-    <View key={alert.id} style={styles.alertCard}>
-      <View style={styles.alertHeader}>
-        <View style={styles.alertTypeContainer}>
-          <View style={[styles.alertIcon, { backgroundColor: getStatusColor(alert.status) + '20' }]}>
-            <Ionicons 
-              name={getAlertTypeIcon(alert.type)} 
-              size={20} 
-              color={getStatusColor(alert.status)} 
-            />
-          </View>
-          <View style={styles.alertInfo}>
-            <Text style={styles.alertType}>{getAlertTypeDisplayName(alert.type)}</Text>
-            <Text style={styles.alertDate}>{formatDate(alert.created_at)}</Text>
-          </View>
-        </View>
-        
+    <AppCard
+      key={alert.id}
+      title={getAlertTypeDisplayName(alert.type)}
+      description={formatDate(alert.created_at)}
+      iconName={getAlertTypeIcon(alert.type)}
+      color={getStatusColor(alert.status)}
+      right={
         <View style={[styles.statusBadge, { backgroundColor: getStatusColor(alert.status) }]}>
           <Text style={styles.statusText}>{getStatusDisplayName(alert.status)}</Text>
         </View>
-      </View>
-
-      <View style={styles.alertLocation}>
-        <Ionicons name="location-outline" size={16} color={NexguardColors.gray500} />
-        <Text style={styles.locationText}>
-          {alert.latitude.toFixed(6)}, {alert.longitude.toFixed(6)}
-        </Text>
-      </View>
-    </View>
+      }
+      onPress={() => {}}
+    />
   );
   
   const renderMapMarkers = () => {
@@ -344,13 +330,11 @@ export default function NearbyAlertsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: 16,
-  },
-  content: {
-    flex: 1,
-    padding: 16,
+    paddingHorizontal: 0,
+    paddingVertical: 16,
   },
   infoCard: {
+    marginHorizontal: 12,
     backgroundColor: NexguardColors.white,
     borderRadius: 12,
     padding: 16,
@@ -367,13 +351,13 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   infoTitle: {
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: '600',
     color: NexguardColors.secondary,
     marginLeft: 8,
   },
   infoDescription: {
-    fontSize: 14,
+    fontSize: 16,
     color: NexguardColors.gray600,
     lineHeight: 20,
   },
@@ -381,7 +365,7 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   sectionTitle: {
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: '600',
     color: NexguardColors.secondary,
     marginBottom: 16,
@@ -420,13 +404,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   alertType: {
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: '600',
     color: NexguardColors.secondary,
     marginBottom: 2,
   },
   alertDate: {
-    fontSize: 12,
+    fontSize: 14,
     color: NexguardColors.gray500,
   },
   statusBadge: {
@@ -435,7 +419,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   statusText: {
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: '600',
     color: NexguardColors.white,
   },
@@ -444,7 +428,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   locationText: {
-    fontSize: 12,
+    fontSize: 14,
     color: NexguardColors.gray500,
     marginLeft: 4,
   },
@@ -462,14 +446,14 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   emptyTitle: {
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: '600',
     color: NexguardColors.secondary,
     marginBottom: 8,
     textAlign: 'center',
   },
   emptyDescription: {
-    fontSize: 14,
+    fontSize: 16,
     color: NexguardColors.gray600,
     textAlign: 'center',
     lineHeight: 20,
@@ -485,14 +469,14 @@ const styles = StyleSheet.create({
     borderStyle: 'dashed',
   },
   mapPlaceholderTitle: {
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: '600',
     color: NexguardColors.gray600,
     marginTop: 12,
     marginBottom: 8,
   },
   mapPlaceholderDescription: {
-    fontSize: 14,
+    fontSize: 16,
     color: NexguardColors.gray500,
     textAlign: 'center',
     lineHeight: 20,
@@ -503,6 +487,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 16,
+    paddingHorizontal: 12,
   },
   toggleButtons: {
     flexDirection: 'row',
@@ -521,7 +506,7 @@ const styles = StyleSheet.create({
     backgroundColor: NexguardColors.secondary,
   },
   toggleButtonText: {
-    fontSize: 14,
+    fontSize: 16,
     fontWeight: '500',
     color: NexguardColors.gray600,
     marginLeft: 4,
@@ -530,7 +515,7 @@ const styles = StyleSheet.create({
     color: NexguardColors.white,
   },
   alertCount: {
-    fontSize: 14,
+    fontSize: 16,
     color: NexguardColors.gray600,
     fontWeight: '500',
   },
@@ -543,11 +528,14 @@ const styles = StyleSheet.create({
   map: {
     flex: 1,
     minHeight: 400,
+    paddingHorizontal: 12,
+    borderRadius: 12,
   },
   listContainer: {
     flex: 1,
   },
   alertsList: {
     paddingBottom: 20,
+    paddingHorizontal: 12,
   },
 });

@@ -2,14 +2,14 @@ import { Ionicons } from '@expo/vector-icons';
 import * as Linking from 'expo-linking';
 import React from 'react';
 import {
-  Alert,
-  Dimensions,
-  Modal,
-  Platform,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
+    Alert,
+    Dimensions,
+    Modal,
+    Platform,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
 } from 'react-native';
 import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 import { NexguardColors } from '../../constants/Colors';
@@ -219,13 +219,13 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
   },
   headerTitle: {
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: 'bold',
     color: NexguardColors.white,
     textAlign: 'center',
   },
   headerSubtitle: {
-    fontSize: 14,
+    fontSize: 16,
     color: NexguardColors.gray300,
     textAlign: 'center',
     marginTop: 2,
@@ -259,13 +259,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   infoLabel: {
-    fontSize: 14,
+    fontSize: 16,
     color: NexguardColors.gray600,
     marginLeft: 8,
     fontWeight: '500',
   },
   infoValue: {
-    fontSize: 14,
+    fontSize: 16,
     color: NexguardColors.gray800,
     fontWeight: '600',
   },
@@ -285,7 +285,7 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
   },
   actionButtonText: {
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: '600',
     color: NexguardColors.white,
     marginLeft: 8,

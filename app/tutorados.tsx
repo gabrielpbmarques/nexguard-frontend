@@ -247,26 +247,6 @@ export default function TutoradosScreen() {
           <RefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} />
         }
       >
-        {/* Location Status Banner */}
-        <View style={[styles.statusBanner, isTracking ? styles.statusBannerActive : styles.statusBannerInactive]}>
-          <View style={styles.statusBannerContent}>
-            <Ionicons
-              name={isTracking ? "location" : "location-outline"}
-              size={20}
-              color={isTracking ? NexguardColors.success : NexguardColors.gray500}
-            />
-            <Text style={[styles.statusBannerText, { color: isTracking ? NexguardColors.success : NexguardColors.gray500 }]}>
-              {isTracking ? 'Sua localização está sendo compartilhada' : 'Localização não está sendo compartilhada'}
-            </Text>
-          </View>
-          <TouchableOpacity
-            style={styles.statusBannerButton}
-            onPress={() => router.push('/location-settings' as any)}
-          >
-            <Text style={styles.statusBannerButtonText}>Configurar</Text>
-          </TouchableOpacity>
-        </View>
-
         {/* Summary */}
         {tutoradosData && (
           <View style={styles.summaryCard}>
@@ -386,7 +366,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   statusBannerText: {
-    fontSize: 14,
+    fontSize: 16,
     fontWeight: '500',
     marginLeft: 8,
     flex: 1,
@@ -398,7 +378,7 @@ const styles = StyleSheet.create({
     backgroundColor: NexguardColors.primary,
   },
   statusBannerButtonText: {
-    fontSize: 12,
+    fontSize: 14,
     color: NexguardColors.white,
     fontWeight: '600',
   },
@@ -414,7 +394,7 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   summaryTitle: {
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: 'bold',
     color: NexguardColors.text,
     marginBottom: 12,
@@ -427,12 +407,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   summaryNumber: {
-    fontSize: 24,
+    fontSize: 26,
     fontWeight: 'bold',
     color: NexguardColors.primary,
   },
   summaryLabel: {
-    fontSize: 12,
+    fontSize: 14,
     color: NexguardColors.gray600,
     marginTop: 4,
   },
@@ -440,7 +420,7 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   sectionTitle: {
-    fontSize: 20,
+    fontSize: 22,
     fontWeight: 'bold',
     color: NexguardColors.text,
     marginBottom: 16,
@@ -471,7 +451,7 @@ const styles = StyleSheet.create({
     marginRight: 12,
   },
   avatarText: {
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: 'bold',
     color: NexguardColors.white,
   },
@@ -479,18 +459,18 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   tutoradoName: {
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: 'bold',
     color: NexguardColors.text,
     marginBottom: 4,
   },
   tutoradoEmail: {
-    fontSize: 14,
+    fontSize: 16,
     color: NexguardColors.gray600,
     marginBottom: 4,
   },
   addedDate: {
-    fontSize: 12,
+    fontSize: 14,
     color: NexguardColors.gray500,
   },
   statusContainer: {
@@ -518,12 +498,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   statusText: {
-    fontSize: 14,
+    fontSize: 16,
     fontWeight: '600',
     marginLeft: 4,
   },
   accuracyText: {
-    fontSize: 12,
+    fontSize: 14,
     color: NexguardColors.gray500,
   },
   emptyState: {
@@ -541,14 +521,14 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   emptyTitle: {
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: 'bold',
     color: NexguardColors.gray600,
     marginTop: 16,
     marginBottom: 8,
   },
   emptyDescription: {
-    fontSize: 14,
+    fontSize: 16,
     color: NexguardColors.gray500,
     textAlign: 'center',
     paddingHorizontal: 32,
@@ -560,7 +540,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   emptyStateButtonText: {
-    fontSize: 14,
+    fontSize: 16,
     color: NexguardColors.primary,
     textDecorationLine: 'underline',
   },
@@ -568,24 +548,24 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   tutorName: {
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: 'bold',
     color: NexguardColors.text,
     marginBottom: 4,
   },
   tutorEmail: {
-    fontSize: 14,
+    fontSize: 16,
     color: NexguardColors.gray600,
     marginBottom: 4,
   },
   receivedText: {
-    fontSize: 14,
+    fontSize: 16,
     color: NexguardColors.primary,
     fontWeight: '600',
     marginBottom: 4,
   },
   messageText: {
-    fontSize: 12,
+    fontSize: 14,
     color: NexguardColors.gray600,
     fontStyle: 'italic',
     marginTop: 4,
@@ -611,12 +591,12 @@ const styles = StyleSheet.create({
   acceptButtonText: {
     color: NexguardColors.white,
     fontWeight: '600',
-    fontSize: 14,
+    fontSize: 16,
   },
   rejectButtonText: {
     color: NexguardColors.gray700,
     fontWeight: '600',
-    fontSize: 14,
+    fontSize: 16,
   },
   receivedCard: {
     borderLeftWidth: 4,

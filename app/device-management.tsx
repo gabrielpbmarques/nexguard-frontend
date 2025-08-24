@@ -9,13 +9,13 @@ import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useState } from 'react';
 import {
-  ActivityIndicator,
-  Alert,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
+    ActivityIndicator,
+    Alert,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
 } from 'react-native';
 
 import { ScreenContainer } from '../components/ui/ScreenContainer';
@@ -289,7 +289,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   sectionTitle: {
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: '600',
     color: NexguardColors.text,
     marginBottom: 12,
@@ -313,7 +313,7 @@ const styles = StyleSheet.create({
     borderBottomColor: NexguardColors.gray200,
   },
   deviceName: {
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: '600',
     color: NexguardColors.text,
     marginLeft: 12,
@@ -327,7 +327,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   statusText: {
-    fontSize: 16,
+    fontSize: 18,
     color: NexguardColors.text,
     marginLeft: 8,
   },
@@ -349,13 +349,13 @@ const styles = StyleSheet.create({
     borderBottomColor: NexguardColors.gray100,
   },
   infoLabel: {
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: '500',
     color: NexguardColors.gray700,
     width: 120,
   },
   infoValue: {
-    fontSize: 16,
+    fontSize: 18,
     color: NexguardColors.text,
     flex: 1,
   },
@@ -368,7 +368,7 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     marginTop: 8,
-    fontSize: 16,
+    fontSize: 18,
     color: NexguardColors.gray600,
   },
   dangerButton: {
@@ -394,12 +394,12 @@ const styles = StyleSheet.create({
   },
   buttonText: {
     color: NexguardColors.white,
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: '600',
     marginLeft: 8,
   },
   warningText: {
-    fontSize: 14,
+    fontSize: 16,
     color: NexguardColors.gray600,
     fontStyle: 'italic',
     textAlign: 'center',

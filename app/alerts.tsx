@@ -316,13 +316,13 @@ const styles = StyleSheet.create({
     paddingBottom: 20,
   },
   headerTitle: {
-    fontSize: 24,
+    fontSize: 26,
     fontWeight: 'bold',
     color: NexguardColors.white,
     marginBottom: 4,
   },
   headerSubtitle: {
-    fontSize: 14,
+    fontSize: 16,
     color: NexguardColors.gray400,
   },
   filtersContainer: {
@@ -332,7 +332,7 @@ const styles = StyleSheet.create({
     borderBottomColor: NexguardColors.gray200,
   },
   filtersTitle: {
-    fontSize: 14,
+    fontSize: 16,
     fontWeight: '600',
     color: NexguardColors.secondary,
     marginBottom: 12,
@@ -381,13 +381,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   alertTitle: {
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: '600',
     color: NexguardColors.secondary,
     marginBottom: 2,
   },
   alertLocation: {
-    fontSize: 14,
+    fontSize: 16,
     color: NexguardColors.gray600,
   },
   statusBadge: {
@@ -396,12 +396,12 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   statusText: {
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: '600',
     color: NexguardColors.white,
   },
   alertDescription: {
-    fontSize: 14,
+    fontSize: 16,
     color: NexguardColors.gray700,
     lineHeight: 20,
     marginBottom: 12,
@@ -412,7 +412,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   alertTime: {
-    fontSize: 12,
+    fontSize: 14,
     color: NexguardColors.gray500,
   },
   alertTags: {
@@ -428,7 +428,7 @@ const styles = StyleSheet.create({
     backgroundColor: NexguardColors.error,
   },
   dangerTagText: {
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: 'bold',
     color: NexguardColors.white,
   },
@@ -436,7 +436,7 @@ const styles = StyleSheet.create({
     backgroundColor: NexguardColors.warning,
   },
   warningTagText: {
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: 'bold',
     color: NexguardColors.secondary,
   },
@@ -446,14 +446,14 @@ const styles = StyleSheet.create({
     paddingVertical: 60,
   },
   emptyTitle: {
-    fontSize: 20,
+    fontSize: 22,
     fontWeight: 'bold',
     color: NexguardColors.secondary,
     marginTop: 16,
     marginBottom: 8,
   },
   emptyDescription: {
-    fontSize: 14,
+    fontSize: 16,
     color: NexguardColors.gray600,
     textAlign: 'center',
     lineHeight: 20,

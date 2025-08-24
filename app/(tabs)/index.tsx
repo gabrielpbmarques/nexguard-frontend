@@ -286,7 +286,7 @@ const styles = StyleSheet.create({
     borderColor: NexguardColors.white,
   },
   profileInitial: {
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: 'bold',
     color: NexguardColors.white,
   },
@@ -326,18 +326,18 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   welcomeText: {
-    fontSize: 24,
+    fontSize: 26,
     fontWeight: 'bold',
     color: NexguardColors.white,
     marginBottom: 4,
   },
   dateText: {
-    fontSize: 14,
+    fontSize: 16,
     color: NexguardColors.gray400,
     marginBottom: 2,
   },
   timeText: {
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: '600',
     color: NexguardColors.primary,
   },
@@ -354,7 +354,7 @@ const styles = StyleSheet.create({
     paddingTop: 24,
   },
   sectionTitle: {
-    fontSize: 20,
+    fontSize: 22,
     fontWeight: 'bold',
     color: NexguardColors.secondary,
     marginBottom: 16,

@@ -198,7 +198,7 @@ const styles = StyleSheet.create({
   },
   title: {
     textAlign: 'center',
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: '700',
     color: NexguardColors.white,
     marginBottom: 6,
@@ -210,7 +210,7 @@ const styles = StyleSheet.create({
   },
   message: {
     textAlign: 'center',
-    fontSize: 15,
+    fontSize: 17,
     lineHeight: 22,
     color: NexguardColors.gray300,
   },

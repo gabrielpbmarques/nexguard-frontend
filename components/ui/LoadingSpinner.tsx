@@ -1,12 +1,12 @@
 import React, { useEffect, useRef } from 'react';
 import {
-  View,
-  Text,
-  StyleSheet,
-  Animated,
-  Easing,
-  ViewStyle,
-  Image,
+    Animated,
+    Easing,
+    Image,
+    StyleSheet,
+    Text,
+    View,
+    ViewStyle,
 } from 'react-native';
 import { NexguardColors } from '../../constants/Colors';
 
@@ -198,7 +198,7 @@ const styles = StyleSheet.create({
     height: 80,
   },
   tagline: {
-    fontSize: 14,
+    fontSize: 16,
     color: NexguardColors.primary,
     letterSpacing: 1.5,
     fontWeight: '600',
@@ -206,7 +206,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   loadingText: {
-    fontSize: 14,
+    fontSize: 16,
     color: NexguardColors.gray400,
     textAlign: 'center',
     marginTop: 20,

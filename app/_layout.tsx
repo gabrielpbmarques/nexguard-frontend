@@ -87,19 +87,19 @@ const errorStyles = StyleSheet.create({
     backgroundColor: NexguardColors.background,
   },
   title: {
-    fontSize: 24,
+    fontSize: 26,
     fontWeight: 'bold',
     color: NexguardColors.error,
     marginBottom: 16,
   },
   message: {
-    fontSize: 16,
+    fontSize: 18,
     color: NexguardColors.text,
     textAlign: 'center',
     marginBottom: 16,
   },
   error: {
-    fontSize: 12,
+    fontSize: 14,
     color: NexguardColors.gray600,
     textAlign: 'center',
   },

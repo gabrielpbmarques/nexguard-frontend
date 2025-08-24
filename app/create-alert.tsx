@@ -446,7 +446,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   headerTitle: {
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: "bold",
     color: NexguardColors.white,
   },
@@ -469,7 +469,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   stepCircleActive: { backgroundColor: NexguardColors.primary },
-  stepText: { fontSize: 14, fontWeight: "bold", color: NexguardColors.gray600 },
+  stepText: { fontSize: 16, fontWeight: "bold", color: NexguardColors.gray600 },
   stepTextActive: { color: NexguardColors.white },
   stepLine: {
     width: 40,
@@ -482,14 +482,14 @@ const styles = StyleSheet.create({
   content: { flex: 1 },
   stepContent: { paddingHorizontal: 0, paddingVertical: 24 },
   stepTitle: {
-    fontSize: 24,
+    fontSize: 26,
     fontWeight: "bold",
     color: NexguardColors.secondary,
     marginBottom: 8,
     marginHorizontal: 12,
   },
   stepDescription: {
-    fontSize: 16,
+    fontSize: 18,
     color: NexguardColors.gray600,
     lineHeight: 22,
     marginBottom: 24,
@@ -517,7 +517,7 @@ const styles = StyleSheet.create({
   },
   detailOptionContent: { flexDirection: "row", alignItems: "center", flex: 1 },
   detailOptionText: {
-    fontSize: 16,
+    fontSize: 18,
     color: NexguardColors.gray700,
     marginLeft: 12,
     flex: 1,
@@ -534,7 +534,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   urgentText: {
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: "bold",
     color: NexguardColors.white,
     letterSpacing: 0.5,
@@ -554,31 +554,31 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   locationTitle: {
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: "600",
     color: NexguardColors.secondary,
     marginLeft: 8,
   },
   locationLoading: { flexDirection: "row", alignItems: "center" },
   locationLoadingText: {
-    fontSize: 14,
+    fontSize: 16,
     color: NexguardColors.gray600,
     marginLeft: 8,
   },
   locationInfo: { gap: 4 },
   locationText: {
-    fontSize: 14,
+    fontSize: 16,
     color: NexguardColors.gray700,
     fontFamily: Platform.OS === "ios" ? "Courier" : "monospace",
   },
   locationAccuracy: {
-    fontSize: 12,
+    fontSize: 14,
     color: NexguardColors.gray500,
     marginTop: 4,
   },
   locationRetry: { flexDirection: "row", alignItems: "center" },
   locationRetryText: {
-    fontSize: 14,
+    fontSize: 16,
     color: NexguardColors.primary,
     marginLeft: 8,
     fontWeight: "600",
@@ -594,7 +594,7 @@ const styles = StyleSheet.create({
     borderLeftColor: NexguardColors.warning,
   },
   warningText: {
-    fontSize: 14,
+    fontSize: 16,
     color: NexguardColors.warning,
     lineHeight: 20,
     marginLeft: 12,
@@ -614,5 +614,5 @@ const styles = StyleSheet.create({
     alignItems: "center",
     backgroundColor: NexguardColors.gray100,
   },
-  loadingText: { fontSize: 16, color: NexguardColors.gray600, marginTop: 16 },
+  loadingText: { fontSize: 18, color: NexguardColors.gray600, marginTop: 16 },
 });

@@ -89,21 +89,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   title: {
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: '600',
     color: NexguardColors.text,
     marginBottom: 8,
     textAlign: 'center',
   },
   message: {
-    fontSize: 14,
+    fontSize: 16,
     color: NexguardColors.gray600,
     textAlign: 'center',
     marginBottom: 16,
     lineHeight: 20,
   },
   errorMessage: {
-    fontSize: 14,
+    fontSize: 16,
     color: NexguardColors.error,
     textAlign: 'center',
     marginBottom: 12,
@@ -115,7 +115,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   loadingText: {
-    fontSize: 14,
+    fontSize: 16,
     color: NexguardColors.gray600,
     marginLeft: 8,
   },

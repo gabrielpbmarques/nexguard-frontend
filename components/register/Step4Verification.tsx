@@ -127,11 +127,11 @@ export const Step4Verification = forwardRef<Step4VerificationRef, Step4Verificat
 const styles = StyleSheet.create({
   container: { flex: 1 },
   title: {
-    fontSize: 24, fontWeight: 'bold', color: NexguardColors.white,
+    fontSize: 26, fontWeight: 'bold', color: NexguardColors.white,
     marginBottom: 8, textAlign: 'center',
   },
   description: {
-    fontSize: 16, color: NexguardColors.gray400, textAlign: 'center',
+    fontSize: 18, color: NexguardColors.gray400, textAlign: 'center',
     marginBottom: 30, lineHeight: 22,
   },
   verificationContainer: { alignItems: 'center' },
@@ -142,11 +142,11 @@ const styles = StyleSheet.create({
     borderRadius: 8, marginBottom: 20,
   },
   phoneDisplayText: {
-    fontSize: 16, color: NexguardColors.white, marginLeft: 10, fontWeight: '500',
+    fontSize: 18, color: NexguardColors.white, marginLeft: 10, fontWeight: '500',
   },
   smsVerificationContainer: { width: '100%', alignItems: 'center' },
   codeInputContainer: { width: '100%', alignItems: 'center', marginBottom: 16 },
-  codeInputLabel: { fontSize: 16, color: NexguardColors.white, marginBottom: 10, fontWeight: '500' },
+  codeInputLabel: { fontSize: 18, color: NexguardColors.white, marginBottom: 10, fontWeight: '500' },
   codeInput: { marginBottom: 8 },
   verifiedPill: {
     flexDirection: 'row', alignItems: 'center',
@@ -163,5 +163,5 @@ const styles = StyleSheet.create({
   buttonsContainer: { width: '100%', marginTop: 12 },
   verifyButton: { marginBottom: 8 },
   resendButton: { alignItems: 'center', paddingVertical: 10 },
-  resendButtonText: { fontSize: 14, color: NexguardColors.primary, textDecorationLine: 'underline' },
+  resendButtonText: { fontSize: 16, color: NexguardColors.primary, textDecorationLine: 'underline' },
 });

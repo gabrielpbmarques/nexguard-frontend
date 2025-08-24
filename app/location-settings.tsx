@@ -24,7 +24,6 @@ export default function LocationSettingsScreen() {
     isInitialized,
     hasPermission,
     backgroundEnabled,
-    error,
     startTracking,
     stopTracking,
     enableBackground,
@@ -123,35 +122,6 @@ export default function LocationSettingsScreen() {
     );
   };
 
-  const getTrackingStatusInfo = () => {
-    if (!hasPermission) {
-      return {
-        text: 'Sem Permissão',
-        color: NexguardColors.error,
-        icon: 'location-outline' as const,
-        description: 'Permissões de localização não concedidas'
-      };
-    }
-    
-    if (isTracking) {
-      return {
-        text: 'Ativo',
-        color: NexguardColors.success,
-        icon: 'location' as const,
-        description: 'Compartilhando localização com tutores'
-      };
-    }
-    
-    return {
-      text: 'Inativo',
-      color: NexguardColors.gray500,
-      icon: 'location-outline' as const,
-      description: 'Localização não está sendo compartilhada'
-    };
-  };
-
-  const statusInfo = getTrackingStatusInfo();
-
   return (
     <ScreenContainer
       title="Configurações de Localização"
@@ -161,25 +131,6 @@ export default function LocationSettingsScreen() {
       <StatusBar style="light" />
 
       <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
-        {/* Status de Localização */}
-        {isTracking && (
-          <View style={styles.statusContainer}>
-            <View style={styles.statusItem}>
-              <Ionicons
-                name={statusInfo.icon}
-                size={20}
-                color={statusInfo.color}
-              />
-              <Text style={[
-                styles.statusText,
-                { color: statusInfo.color }
-              ]}>
-                {statusInfo.description}
-              </Text>
-            </View>
-          </View>
-        )}
-
         {/* Seção Principal */}
         <View style={styles.section}>
           <AppCard
@@ -203,66 +154,26 @@ export default function LocationSettingsScreen() {
               />
             }
           />
-        </View>
-
-        {/* Configurações Avançadas */}
-        {isTracking && (
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Configurações Avançadas</Text>
-
-            <AppCard
+          {isTracking &&( <AppCard
               title="Localização em Segundo Plano"
               description="Continuar compartilhando quando o app estiver fechado"
               iconName="time-outline"
               color={backgroundEnabled ? NexguardColors.primary : NexguardColors.gray600}
               showChevron={false}
               right={
-                <TouchableOpacity
-                  style={[
-                    styles.backgroundButton,
-                    backgroundEnabled && styles.backgroundButtonEnabled
-                  ]}
-                  onPress={handleEnableBackground}
-                  disabled={isLoading}
-                >
-                  <Text style={[
-                    styles.backgroundButtonText,
-                    backgroundEnabled && styles.backgroundButtonTextEnabled
-                  ]}>
-                    {backgroundEnabled ? 'Ativo' : 'Ativar'}
-                  </Text>
-                </TouchableOpacity>
+                <Switch
+                  value={backgroundEnabled}
+                  onValueChange={handleEnableBackground}
+                  disabled={isLoading || !isInitialized}
+                  trackColor={{
+                    false: NexguardColors.gray500,
+                    true: NexguardColors.primary + '80'
+                  }}
+                  thumbColor={backgroundEnabled ? NexguardColors.primary : NexguardColors.gray300}
+                />
               }
-            />
-          </View>
-        )}
-
-        {/* Informações de Segurança */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Privacidade e Segurança</Text>
-
-          <View style={styles.infoCard}>
-            <View style={styles.infoItem}>
-              <Ionicons name="shield-checkmark-outline" size={20} color={NexguardColors.primary} />
-              <Text style={styles.infoText}>
-                Compartilhado apenas com tutores aprovados
-              </Text>
-            </View>
-
-            <View style={styles.infoItem}>
-              <Ionicons name="lock-closed-outline" size={20} color={NexguardColors.primary} />
-              <Text style={styles.infoText}>
-                Dados criptografados e seguros
-              </Text>
-            </View>
-
-            <View style={styles.infoItem}>
-              <Ionicons name="eye-off-outline" size={20} color={NexguardColors.primary} />
-              <Text style={styles.infoText}>
-                Controle total sobre o compartilhamento
-              </Text>
-            </View>
-          </View>
+            />)
+          }
         </View>
 
         {/* Ações */}
@@ -343,12 +254,12 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   statusText: {
-    fontSize: 14,
+    fontSize: 16,
     fontWeight: '500',
     marginLeft: 8,
   },
   statusDescription: {
-    fontSize: 16,
+    fontSize: 18,
     color: NexguardColors.gray600,
     marginTop: 4,
   },
@@ -361,7 +272,7 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   errorText: {
-    fontSize: 12,
+    fontSize: 14,
     color: NexguardColors.error,
     marginLeft: 4,
     flex: 1,
@@ -370,7 +281,7 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   sectionTitle: {
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: 'bold',
     color: NexguardColors.text,
     marginBottom: 16,
@@ -386,7 +297,7 @@ const styles = StyleSheet.create({
     backgroundColor: NexguardColors.primary,
   },
   backgroundButtonText: {
-    fontSize: 14,
+    fontSize: 16,
     color: NexguardColors.primary,
     fontWeight: '600',
   },
@@ -409,7 +320,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   infoText: {
-    fontSize: 14,
+    fontSize: 16,
     color: NexguardColors.gray700,
     marginLeft: 12,
     flex: 1,
@@ -436,7 +347,7 @@ const styles = StyleSheet.create({
   },
   actionButtonText: {
     color: NexguardColors.white,
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: '600',
     marginLeft: 8,
   },
@@ -453,7 +364,7 @@ const styles = StyleSheet.create({
   },
   secondaryButtonText: {
     color: NexguardColors.primary,
-    fontSize: 14,
+    fontSize: 16,
     fontWeight: '500',
     marginLeft: 8,
   },

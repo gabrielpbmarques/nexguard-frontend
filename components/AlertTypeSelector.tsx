@@ -105,13 +105,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   title: {
-    fontSize: 20,
+    fontSize: 22,
     fontWeight: 'bold',
     color: NexguardColors.secondary,
     marginBottom: 8,
   },
   subtitle: {
-    fontSize: 14,
+    fontSize: 16,
     color: NexguardColors.gray600,
     marginBottom: 20,
     lineHeight: 20,

@@ -191,13 +191,13 @@ const EmergencyButton = () => {
         )}
         
         <Text style={{ 
-          fontSize: 18, 
+          fontSize: 20, 
           fontWeight: '800', 
           color: NexguardColors.white,
           letterSpacing: 0.5,
         }}>190</Text>
         <Text style={{ 
-          fontSize: 8, 
+          fontSize: 10, 
           fontWeight: '700', 
           color: NexguardColors.white, 
           marginTop: 1,
@@ -246,7 +246,7 @@ export default function TabLayout() {
           },
         }),
         tabBarLabelStyle: {
-          fontSize: 11,
+          fontSize: 13,
           fontWeight: '600',
           marginTop: -2,
           marginBottom: 4,

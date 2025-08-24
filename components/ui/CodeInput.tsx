@@ -1,16 +1,16 @@
 import React, {
-  forwardRef,
-  useEffect,
-  useImperativeHandle,
-  useRef,
-  useState,
+    forwardRef,
+    useEffect,
+    useImperativeHandle,
+    useRef,
+    useState,
 } from 'react';
 import {
-  StyleSheet,
-  TextInput,
-  TouchableOpacity,
-  View,
-  ViewStyle,
+    StyleSheet,
+    TextInput,
+    TouchableOpacity,
+    View,
+    ViewStyle,
 } from 'react-native';
 import { NexguardColors } from '../../constants/Colors';
 
@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
   },
   inputText: {
     textAlign: 'center',
-    fontSize: 20,
+    fontSize: 22,
     fontWeight: 'bold',
     color: NexguardColors.text,
     width: '100%',

@@ -132,11 +132,11 @@ export const Step1PersonalInfo = forwardRef<Step1PersonalInfoRef, Step1PersonalI
 const styles = StyleSheet.create({
   container: { flex: 1 },
   title: {
-    fontSize: 24, fontWeight: 'bold', color: NexguardColors.white,
+    fontSize: 26, fontWeight: 'bold', color: NexguardColors.white,
     marginBottom: 8, textAlign: 'center',
   },
   description: {
-    fontSize: 16, color: NexguardColors.gray400,
+    fontSize: 18, color: NexguardColors.gray400,
     textAlign: 'center', marginBottom: 30, lineHeight: 22,
   },
 });

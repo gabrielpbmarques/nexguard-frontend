@@ -1,8 +1,3 @@
-/**
- * NotificationSettings - Tela de configurações de notificações melhorada
- * Versão robusta com melhor tratamento de erros e feedback visual
- */
-
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
@@ -19,8 +14,8 @@ import {
   View,
 } from 'react-native';
 
-import { ScreenContainer } from '../components/ui/ScreenContainer';
 import { AppCard } from '../components/ui/AppCard';
+import { ScreenContainer } from '../components/ui/ScreenContainer';
 import { NexguardColors } from '../constants/Colors';
 import { useNotifications } from '../contexts/NotificationContext';
 import { NotificationPermissionStatus } from '../services/NotificationService';
@@ -28,22 +23,16 @@ import { NotificationPermissionStatus } from '../services/NotificationService';
 export default function NotificationSettingsScreen() {
   const router = useRouter();
   const {
-    // Estados principais
     isRegistered,
     pushToken,
     backendSynced,
     permissions,
     isInitialized,
     initializationError,
-
-    // Estados de loading
     isRequestingPermissions,
     isRegistering,
     isUnregistering,
     isSendingTest,
-    isSyncing,
-
-    // Ações
     requestPermissions,
     registerDevice,
     unregisterDevice,
@@ -158,8 +147,6 @@ export default function NotificationSettingsScreen() {
     }
   };
 
-
-
   /**
    * Envia notificação de teste
    */
@@ -240,24 +227,6 @@ export default function NotificationSettingsScreen() {
       <StatusBar style="light" />
 
       <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
-        {/* Status de Sincronização */}
-        {isNotificationsEnabled && (
-          <View style={styles.statusContainer}>
-            <View style={styles.statusItem}>
-              <Ionicons
-                name={backendSynced ? "checkmark-circle" : "sync"}
-                size={20}
-                color={backendSynced ? NexguardColors.success : NexguardColors.primary}
-              />
-              <Text style={[
-                styles.statusText,
-                { color: backendSynced ? NexguardColors.success : NexguardColors.primary }
-              ]}>
-                {backendSynced ? 'Notificações sincronizadas' : 'Sincronizando automaticamente...'}
-              </Text>
-            </View>
-          </View>
-        )}
         {/* Seção Principal */}
         <View style={styles.section}>
           <AppCard
@@ -285,8 +254,6 @@ export default function NotificationSettingsScreen() {
 
         {/* Seção de Tipos de Notificação */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Tipos de Notificação</Text>
-
           <AppCard
             title="Alertas em Tempo Real"
             description="Receba notificações imediatas sobre alertas de segurança na sua região"
@@ -364,7 +331,7 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   sectionTitle: {
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: '600',
     color: NexguardColors.text,
     marginBottom: 8,
@@ -385,7 +352,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   statusText: {
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: '500',
     marginLeft: 8,
   },
@@ -408,7 +375,7 @@ const styles = StyleSheet.create({
     backgroundColor: NexguardColors.gray500,
   },
   actionButtonText: {
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: '600',
     color: NexguardColors.white,
     marginLeft: 8,
@@ -431,7 +398,7 @@ const styles = StyleSheet.create({
     marginBottom: 32,
   },
   secondaryButtonText: {
-    fontSize: 14,
+    fontSize: 16,
     fontWeight: '500',
     color: NexguardColors.primary,
     marginLeft: 8,
@@ -442,7 +409,7 @@ const styles = StyleSheet.create({
     padding: 12,
   },
   debugText: {
-    fontSize: 12,
+    fontSize: 14,
     fontFamily: 'monospace',
     color: NexguardColors.text,
     marginBottom: 4,
@@ -453,7 +420,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   loadingText: {
-    fontSize: 16,
+    fontSize: 18,
     color: NexguardColors.gray600,
     marginTop: 16,
   },
@@ -464,14 +431,14 @@ const styles = StyleSheet.create({
     padding: 32,
   },
   errorTitle: {
-    fontSize: 20,
+    fontSize: 22,
     fontWeight: '600',
     color: NexguardColors.error,
     marginTop: 16,
     marginBottom: 8,
   },
   errorMessage: {
-    fontSize: 14,
+    fontSize: 16,
     color: NexguardColors.gray600,
     textAlign: 'center',
     lineHeight: 20,
@@ -484,7 +451,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   retryButtonText: {
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: '600',
     color: NexguardColors.white,
   },

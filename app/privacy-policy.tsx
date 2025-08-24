@@ -2,10 +2,10 @@ import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React from 'react';
 import {
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
+    ScrollView,
+    StyleSheet,
+    Text,
+    View,
 } from 'react-native';
 
 import { ScreenContainer } from '../components/ui/ScreenContainer';
@@ -141,14 +141,14 @@ const styles = StyleSheet.create({
     paddingBottom: 40,
   },
   title: {
-    fontSize: 24,
+    fontSize: 26,
     fontWeight: '700',
     color: NexguardColors.gray800,
     marginBottom: 8,
     textAlign: 'center',
   },
   lastUpdated: {
-    fontSize: 14,
+    fontSize: 16,
     color: NexguardColors.gray500,
     textAlign: 'center',
     marginBottom: 32,
@@ -157,13 +157,13 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   sectionTitle: {
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: '600',
     color: NexguardColors.gray800,
     marginBottom: 12,
   },
   paragraph: {
-    fontSize: 14,
+    fontSize: 16,
     color: NexguardColors.gray600,
     lineHeight: 20,
     marginBottom: 8,
@@ -184,13 +184,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   contactTitle: {
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: '600',
     color: NexguardColors.gray800,
     marginBottom: 8,
   },
   contactText: {
-    fontSize: 14,
+    fontSize: 16,
     color: NexguardColors.gray600,
     textAlign: 'center',
     marginBottom: 8,

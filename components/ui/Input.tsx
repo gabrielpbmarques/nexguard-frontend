@@ -1,13 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
 import React, { forwardRef, useState } from 'react';
 import {
-  StyleSheet,
-  Text,
-  TextInput,
-  TextStyle,
-  TouchableOpacity,
-  View,
-  ViewStyle,
+    StyleSheet,
+    Text,
+    TextInput,
+    TextStyle,
+    TouchableOpacity,
+    View,
+    ViewStyle,
 } from 'react-native';
 import { NexguardColors } from '../../constants/Colors';
 
@@ -74,7 +74,7 @@ export const Input = forwardRef<TextInput, InputProps>((
   });
 
   const getLabelStyle = (): TextStyle => ({
-    fontSize: 14,
+    fontSize: 16,
     fontWeight: '600',
     color: NexguardColors.secondary,
   });
@@ -96,14 +96,14 @@ export const Input = forwardRef<TextInput, InputProps>((
 
   const getInputStyle = (): TextStyle => ({
     flex: 1,
-    fontSize: 16,
+    fontSize: 18,
     color: NexguardColors.secondary,
     paddingVertical: multiline ? 12 : 0,
     textAlignVertical: multiline ? 'top' : 'center',
   });
 
   const getErrorStyle = (): TextStyle => ({
-    fontSize: 12,
+    fontSize: 14,
     color: NexguardColors.error,
     marginTop: 4,
   });
@@ -120,7 +120,7 @@ export const Input = forwardRef<TextInput, InputProps>((
         <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
           <Text style={getLabelStyle()}>{label}</Text>
           {/* {required && (
-            <Text style={{ color: NexguardColors.error, fontSize: 14, fontWeight: '600', marginLeft: 2 }}>*</Text>
+            <Text style={{ color: NexguardColors.error, fontSize: 16, fontWeight: '600', marginLeft: 2 }}>*</Text>
           )} */}
         </View>
       )}

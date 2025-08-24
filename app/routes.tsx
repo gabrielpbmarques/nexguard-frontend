@@ -118,13 +118,13 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   infoTitle: {
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: '600',
     color: NexguardColors.secondary,
     marginLeft: 8,
   },
   infoDescription: {
-    fontSize: 14,
+    fontSize: 16,
     color: NexguardColors.gray600,
     lineHeight: 20,
   },
@@ -136,7 +136,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12
   },
   countText: {
-    fontSize: 14,
+    fontSize: 16,
     color: NexguardColors.gray600,
     fontWeight: '500',
   },
@@ -154,14 +154,14 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   emptyTitle: {
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: '600',
     color: NexguardColors.secondary,
     marginBottom: 8,
     textAlign: 'center',
   },
   emptyDescription: {
-    fontSize: 14,
+    fontSize: 16,
     color: NexguardColors.gray600,
     textAlign: 'center',
     lineHeight: 20,

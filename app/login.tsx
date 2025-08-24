@@ -226,13 +226,13 @@ const styles = StyleSheet.create({
     height: 180,
   },
   tagline: {
-    fontSize: 12,
+    fontSize: 14,
     color: NexguardColors.primary,
     letterSpacing: 1,
     marginBottom: 16,
   },
   subtitle: {
-    fontSize: 16,
+    fontSize: 18,
     color: NexguardColors.gray400,
     textAlign: 'center',
     lineHeight: 22,
@@ -245,7 +245,7 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   forgotPasswordText: {
-    fontSize: 14,
+    fontSize: 16,
     color: NexguardColors.primary,
     fontWeight: '500',
   },
@@ -263,7 +263,7 @@ const styles = StyleSheet.create({
     backgroundColor: NexguardColors.gray600,
   },
   dividerText: {
-    fontSize: 14,
+    fontSize: 16,
     color: NexguardColors.gray400,
     marginHorizontal: 16,
   },
@@ -278,7 +278,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   footerText: {
-    fontSize: 12,
+    fontSize: 14,
     color: NexguardColors.gray500,
     textAlign: 'center',
     lineHeight: 18,

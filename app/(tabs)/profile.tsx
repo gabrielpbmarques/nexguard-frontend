@@ -253,7 +253,7 @@ const styles = StyleSheet.create({
     elevation: 6,
   },
   avatarText: {
-    fontSize: 28,
+    fontSize: 30,
     fontWeight: 'bold',
     color: NexguardColors.white,
   },
@@ -273,13 +273,13 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   userName: {
-    fontSize: 24,
+    fontSize: 26,
     fontWeight: 'bold',
     color: NexguardColors.secondary,
     marginBottom: 4,
   },
   userRole: {
-    fontSize: 14,
+    fontSize: 16,
     fontWeight: '600',
     color: NexguardColors.primary,
     marginBottom: 8,
@@ -287,7 +287,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   userEmail: {
-    fontSize: 16,
+    fontSize: 18,
     color: NexguardColors.gray600,
   },
   editButton: {
@@ -300,7 +300,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   editButtonText: {
-    fontSize: 14,
+    fontSize: 16,
     fontWeight: '600',
     color: NexguardColors.primary,
   },
@@ -308,7 +308,7 @@ const styles = StyleSheet.create({
     marginBottom: 32,
   },
   sectionTitle: {
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: 'bold',
     color: NexguardColors.secondary,
     marginBottom: 16,
@@ -353,7 +353,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   optionTitle: {
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: '600',
     color: NexguardColors.secondary,
     marginBottom: 2,
@@ -362,7 +362,7 @@ const styles = StyleSheet.create({
     color: NexguardColors.error,
   },
   optionSubtitle: {
-    fontSize: 14,
+    fontSize: 16,
     color: NexguardColors.gray600,
   },
 });

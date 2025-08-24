@@ -40,7 +40,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   metaText: {
-    fontSize: 14,
+    fontSize: 16,
     color: NexguardColors.gray600,
     fontWeight: '600',
     marginLeft: 6
@@ -57,6 +57,6 @@ const styles = StyleSheet.create({
   ctaText: {
     color: NexguardColors.white,
     fontWeight: '600',
-    fontSize: 12,
+    fontSize: 14,
   },
 });

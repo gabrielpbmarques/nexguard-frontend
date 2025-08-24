@@ -1,12 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import {
-  ActivityIndicator,
-  Modal,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
+    ActivityIndicator,
+    Modal,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
 } from 'react-native';
 import { NexguardColors } from '../constants/Colors';
 import { DeviceStatusResponse } from '../types/api';
@@ -142,14 +142,14 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   title: {
-    fontSize: 22,
+    fontSize: 24,
     fontWeight: 'bold',
     color: NexguardColors.secondary,
     textAlign: 'center',
     marginBottom: 16,
   },
   message: {
-    fontSize: 16,
+    fontSize: 18,
     color: NexguardColors.gray600,
     textAlign: 'center',
     lineHeight: 24,
@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
   },
   primaryButtonText: {
     color: NexguardColors.white,
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: '600',
   },
   secondaryButton: {
@@ -189,7 +189,7 @@ const styles = StyleSheet.create({
   },
   secondaryButtonText: {
     color: NexguardColors.gray600,
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: '500',
   },
 });

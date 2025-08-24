@@ -381,7 +381,7 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   summaryTitle: {
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: 'bold',
     color: NexguardColors.text,
     marginBottom: 12,
@@ -394,12 +394,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   summaryNumber: {
-    fontSize: 24,
+    fontSize: 26,
     fontWeight: 'bold',
     color: NexguardColors.primary,
   },
   summaryLabel: {
-    fontSize: 12,
+    fontSize: 14,
     color: NexguardColors.gray600,
     marginTop: 4,
     textAlign: 'center',
@@ -408,7 +408,7 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   sectionTitle: {
-    fontSize: 20,
+    fontSize: 22,
     fontWeight: 'bold',
     color: NexguardColors.text,
     marginBottom: 16,
@@ -471,7 +471,7 @@ const styles = StyleSheet.create({
     backgroundColor: NexguardColors.warning + '20',
   },
   avatarText: {
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: 'bold',
     color: NexguardColors.white,
   },
@@ -479,34 +479,34 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   tutorName: {
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: 'bold',
     color: NexguardColors.text,
     marginBottom: 4,
   },
   tutorEmail: {
-    fontSize: 14,
+    fontSize: 16,
     color: NexguardColors.gray600,
     marginBottom: 4,
   },
   addedDate: {
-    fontSize: 12,
+    fontSize: 14,
     color: NexguardColors.gray500,
   },
   pendingText: {
-    fontSize: 14,
+    fontSize: 16,
     color: NexguardColors.warning,
     fontWeight: '600',
     marginBottom: 4,
   },
   receivedText: {
-    fontSize: 14,
+    fontSize: 16,
     color: NexguardColors.primary,
     fontWeight: '600',
     marginBottom: 4,
   },
   messageText: {
-    fontSize: 12,
+    fontSize: 14,
     color: NexguardColors.gray600,
     fontStyle: 'italic',
     marginTop: 4,
@@ -535,12 +535,12 @@ const styles = StyleSheet.create({
   acceptButtonText: {
     color: NexguardColors.white,
     fontWeight: '600',
-    fontSize: 14,
+    fontSize: 16,
   },
   rejectButtonText: {
     color: NexguardColors.gray700,
     fontWeight: '600',
-    fontSize: 14,
+    fontSize: 16,
   },
   emptyState: {
     alignItems: 'center',
@@ -557,14 +557,14 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   emptyTitle: {
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: 'bold',
     color: NexguardColors.gray600,
     marginTop: 16,
     marginBottom: 8,
   },
   emptyDescription: {
-    fontSize: 14,
+    fontSize: 16,
     color: NexguardColors.gray500,
     textAlign: 'center',
     paddingHorizontal: 32,
@@ -581,7 +581,7 @@ const styles = StyleSheet.create({
   emptyStateButtonText: {
     color: NexguardColors.white,
     fontWeight: '600',
-    fontSize: 16,
+    fontSize: 18,
   },
   emptyStateSecondaryButton: {
     paddingVertical: 8,
@@ -589,7 +589,7 @@ const styles = StyleSheet.create({
   },
   emptyStateSecondaryText: {
     color: NexguardColors.primary,
-    fontSize: 14,
+    fontSize: 16,
     textDecorationLine: 'underline',
   },
   buttonDisabled: {

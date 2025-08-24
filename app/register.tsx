@@ -193,7 +193,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20, paddingVertical: 15, backgroundColor: NexguardColors.secondary,
   },
   backButton: { padding: 5 },
-  headerTitle: { fontSize: 18, fontWeight: '600', color: NexguardColors.white },
+  headerTitle: { fontSize: 20, fontWeight: '600', color: NexguardColors.white },
   placeholder: { width: 34 },
 
   stepIndicator: {
@@ -206,7 +206,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center', alignItems: 'center', borderWidth: 2, borderColor: NexguardColors.gray600,
   },
   stepCircleActive: { backgroundColor: NexguardColors.primary, borderColor: NexguardColors.primary },
-  stepText: { fontSize: 14, fontWeight: '600', color: NexguardColors.white },
+  stepText: { fontSize: 16, fontWeight: '600', color: NexguardColors.white },
   stepTextActive: { color: NexguardColors.white },
   stepLine: { width: 40, height: 2, backgroundColor: NexguardColors.gray600, marginHorizontal: 10 },
   stepLineActive: { backgroundColor: NexguardColors.primary },
@@ -229,7 +229,7 @@ const styles = StyleSheet.create({
     backgroundColor: NexguardColors.gray600,
   },
   dividerText: {
-    fontSize: 14,
+    fontSize: 16,
     color: NexguardColors.gray400,
     marginHorizontal: 16,
   },
@@ -249,7 +249,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: NexguardColors.gray700,
   },
-  footerText: { fontSize: 12, color: NexguardColors.gray500, textAlign: 'center', lineHeight: 18 },
+  footerText: { fontSize: 14, color: NexguardColors.gray500, textAlign: 'center', lineHeight: 18 },
   linkText: { color: NexguardColors.primary, fontWeight: '500' },
 
   loadingOverlay: {

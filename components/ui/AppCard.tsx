@@ -117,7 +117,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   title: {
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: '600',
     color: NexguardColors.secondary,
     marginBottom: 4,
@@ -126,7 +126,7 @@ const styles = StyleSheet.create({
     color: NexguardColors.primary,
   },
   description: {
-    fontSize: 16,
+    fontSize: 18,
     color: NexguardColors.gray600,
     lineHeight: 18,
   },
@@ -145,12 +145,15 @@ const styles = StyleSheet.create({
   urgentBadge: {
     backgroundColor: NexguardColors.error,
     paddingHorizontal: 8,
-    paddingVertical: 4,
     borderRadius: 12,
     marginRight: 8,
+    width: 24,
+    height: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   urgentText: {
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: 'bold',
     color: NexguardColors.white,
     letterSpacing: 0.5,
