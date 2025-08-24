@@ -299,7 +299,7 @@ export default function CreateAlertScreen() {
   );
 
   const renderStep3 = () => (
-    <View style={styles.stepContent}>
+    <View style={{...styles.stepContent, paddingHorizontal: 12}}>
       <Text style={styles.stepTitle}>Descrição do Alerta</Text>
       <Text style={styles.stepDescription}>
         Descreva a situação com detalhes que possam ajudar as autoridades:
@@ -496,7 +496,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 12,
   },
 
-  detailsContainer: { gap: 12 },
+  detailsContainer: { gap: 12, paddingHorizontal: 12 },
   detailOption: {
     backgroundColor: NexguardColors.white,
     borderRadius: 12,

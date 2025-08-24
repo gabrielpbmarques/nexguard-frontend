@@ -106,9 +106,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   iconContainer: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,
@@ -117,7 +117,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   title: {
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: '600',
     color: NexguardColors.secondary,
     marginBottom: 4,
@@ -126,7 +126,7 @@ const styles = StyleSheet.create({
     color: NexguardColors.primary,
   },
   description: {
-    fontSize: 14,
+    fontSize: 16,
     color: NexguardColors.gray600,
     lineHeight: 18,
   },
@@ -150,7 +150,7 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   urgentText: {
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: 'bold',
     color: NexguardColors.white,
     letterSpacing: 0.5,

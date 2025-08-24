@@ -87,7 +87,6 @@ export const AlertTypeSelector: React.FC<AlertTypeSelectorProps> = ({
           <AppCard
             key={option.type}
             title={option.title}
-            description={option.description}
             iconName={option.icon}
             color={option.color}
             urgent={option.urgent}

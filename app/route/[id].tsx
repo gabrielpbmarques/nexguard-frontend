@@ -1,18 +1,17 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView } from 'react-native';
-import MapView, { Polyline, PROVIDER_GOOGLE, Region } from 'react-native-maps';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { routesService } from '../../services/RoutesService';
-import { Route, RouteWithCheckpoints } from '../../types/api';
-import { NexguardColors } from '../../constants/Colors';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import MapView, { Polyline, PROVIDER_GOOGLE, Region } from 'react-native-maps';
 import { Button } from '../../components/ui/Button';
 import { ScreenContainer } from '../../components/ui/ScreenContainer';
+import { NexguardColors } from '../../constants/Colors';
+import { routesService } from '../../services/RoutesService';
+import { Route } from '../../types/api';
 
 export default function RouteDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const [route, setRoute] = useState<Route | null>(null);
-  const [loading, setLoading] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [shapeCoords, setShapeCoords] = useState<Array<{ latitude: number; longitude: number }>>([]);
   const [bbox, setBbox] = useState<[number, number, number, number] | null>(null);
@@ -23,10 +22,8 @@ export default function RouteDetailScreen() {
 
   const load = useCallback(async () => {
     if (!id) return;
-    setLoading(true);
     const data = await routesService.getRouteDetails(id);
     setRoute(data as unknown as Route);
-    setLoading(false);
   }, [id]);
 
   useEffect(() => {
@@ -106,21 +103,6 @@ export default function RouteDetailScreen() {
     return `${h} h ${r} min`;
   }, []);
 
-  const elevation = useMemo(() => {
-    return {
-      gain: route?.elevation_gain_m ?? null,
-      loss: route?.elevation_loss_m ?? null,
-      min: route?.min_elevation_m ?? null,
-      max: route?.max_elevation_m ?? null,
-    };
-  }, [route?.elevation_gain_m, route?.elevation_loss_m, route?.min_elevation_m, route?.max_elevation_m]);
-
-  const formatMeters = useCallback((v: number | null | undefined) => {
-    if (v === null || v === undefined) return 'N/D';
-    const n = Math.round(v);
-    return `${n} m`;
-  }, []);
-
   const handleDownload = useCallback(async () => {
     if (!route) return;
     setDownloading(true);
@@ -180,8 +162,6 @@ export default function RouteDetailScreen() {
       </View>
 
       <ScrollView style={styles.content} contentContainerStyle={styles.contentContainer}>
-        {!!route?.description && <Text style={styles.description}>{route.description}</Text>}
-
         <View style={styles.card}>
           <View style={styles.infoRow}>
             <Text style={styles.infoLabel}>Distância</Text>
@@ -193,41 +173,25 @@ export default function RouteDetailScreen() {
             <Text style={styles.infoLabel}>Tempo estimado</Text>
             <Text style={styles.infoValue}>{estimatedMinutes > 0 ? formatTime(estimatedMinutes) : 'N/D'}</Text>
           </View>
-          <View style={[styles.infoRow, { marginTop: 12 }]}>
-            <Text style={styles.infoLabel}>Ganho de elevação</Text>
-            <Text style={styles.infoValue}>{formatMeters(elevation.gain)}</Text>
-          </View>
-          <View style={styles.infoRow}>
-            <Text style={styles.infoLabel}>Perda de elevação</Text>
-            <Text style={styles.infoValue}>{formatMeters(elevation.loss)}</Text>
-          </View>
-          <View style={styles.infoRow}>
-            <Text style={styles.infoLabel}>Elevação mínima</Text>
-            <Text style={styles.infoValue}>{formatMeters(elevation.min)}</Text>
-          </View>
-          <View style={styles.infoRow}>
-            <Text style={styles.infoLabel}>Elevação máxima</Text>
-            <Text style={styles.infoValue}>{formatMeters(elevation.max)}</Text>
-          </View>
           <View style={styles.profileRow}>
             <Button
               title="Caminhar"
               onPress={() => setProfile('walk')}
-              variant={profile === 'walk' ? 'secondary' : 'outline'}
+              variant={profile === 'walk' ? 'primary' : 'outline'}
               size="small"
               style={styles.profileBtn}
             />
             <Button
               title="Correr"
               onPress={() => setProfile('run')}
-              variant={profile === 'run' ? 'secondary' : 'outline'}
+              variant={profile === 'run' ? 'primary' : 'outline'}
               size="small"
               style={styles.profileBtn}
             />
             <Button
               title="Bicicleta"
               onPress={() => setProfile('bike')}
-              variant={profile === 'bike' ? 'secondary' : 'outline'}
+              variant={profile === 'bike' ? 'primary' : 'outline'}
               size="small"
               style={styles.profileBtn}
             />

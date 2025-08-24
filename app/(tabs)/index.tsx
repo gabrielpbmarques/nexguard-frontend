@@ -226,7 +226,6 @@ export default function HomeScreen() {
               <AppCard
                 key={index}
                 title={feature.title}
-                description={feature.description}
                 iconName={feature.icon as keyof typeof Ionicons.glyphMap}
                 color={feature.color}
                 onPress={feature.onPress}
@@ -236,28 +235,26 @@ export default function HomeScreen() {
         </View>
 
         {/* Safety Tips */}
-        <View style={styles.section}>
+        <View style={{...styles.section, marginTop: 24}}>
           <Text style={styles.sectionTitle}>Dicas de Segurança</Text>
-          
-          <View style={styles.tipCard}>
-            <Ionicons name="shield-checkmark" size={24} color={NexguardColors.primary} />
-            <View style={styles.tipContent}>
-              <Text style={styles.tipTitle}>Mantenha-se Alerta</Text>
-              <Text style={styles.tipText}>
-                Sempre observe o ambiente ao seu redor e confie em seus instintos.
-              </Text>
-            </View>
-          </View>
-          
-          <View style={styles.tipCard}>
-            <Ionicons name="call" size={24} color={NexguardColors.primary} />
-            <View style={styles.tipContent}>
-              <Text style={styles.tipTitle}>Números de Emergência</Text>
-              <Text style={styles.tipText}>
-                190 - Polícia | 192 - SAMU | 193 - Bombeiros
-              </Text>
-            </View>
-          </View>
+          <AppCard
+            title="Mantenha-se Alerta"
+            description="Sempre observe o ambiente ao seu redor e confie em seus instintos."
+            showChevron={false}
+            iconName="shield-checkmark"
+            color={NexguardColors.primary}
+            onPress={() => {}}
+            urgent={false}
+          />
+          <AppCard
+            title="Números de Emergência"
+            description="190 - Polícia | 192 - SAMU | 193 - Bombeiros"
+            showChevron={false}
+            iconName="call"
+            color={NexguardColors.primary}
+            onPress={() => {}}
+            urgent={false}
+          />
         </View>
       </ScrollView>
     </ScreenContainer>
@@ -361,36 +358,5 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: NexguardColors.secondary,
     marginBottom: 16,
-  },
-  tipCard: {
-    backgroundColor: NexguardColors.white,
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 12,
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    shadowColor: NexguardColors.black,
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  tipContent: {
-    flex: 1,
-    marginLeft: 12,
-  },
-  tipTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: NexguardColors.secondary,
-    marginBottom: 4,
-  },
-  tipText: {
-    fontSize: 14,
-    color: NexguardColors.gray600,
-    lineHeight: 18,
-  },
+  }
 });

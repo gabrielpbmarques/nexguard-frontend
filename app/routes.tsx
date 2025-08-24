@@ -98,7 +98,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 0,
     paddingVertical: 16
   },
-  list: { paddingBottom: 20, paddingHorizontal: 12 },
+  list: { paddingBottom: 20, paddingHorizontal: 12, paddingTop: 6 },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 16 },
   infoCard: {
     backgroundColor: NexguardColors.white,
