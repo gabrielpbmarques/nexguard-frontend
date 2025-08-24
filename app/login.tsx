@@ -1,6 +1,5 @@
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import StatusBarBackground from '../components/StatusBarBackground';
 import React, { useRef, useState } from 'react';
 import {
   Alert,
@@ -14,6 +13,7 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import StatusBarBackground from '../components/StatusBarBackground';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
 import { LoadingSpinner } from '../components/ui/LoadingSpinner';
@@ -108,7 +108,7 @@ export default function LoginScreen() {
           </View>
           <Text style={styles.tagline}>PROTEÇÃO DE PRÓXIMO NÍVEL</Text>
           <Text style={styles.subtitle}>
-            Faça login para acessar o sistema de segurança
+            Faça login para acessar
           </Text>
         </View>
 

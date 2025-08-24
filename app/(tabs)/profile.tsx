@@ -1,4 +1,3 @@
-import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -8,71 +7,17 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TouchableOpacity,
   View,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { AppCard } from '../../components/ui/AppCard';
 import { ScreenContainer } from '../../components/ui/ScreenContainer';
 
 import { NexguardColors } from '../../constants/Colors';
 import { useAuth } from '../../contexts/AuthContext';
 
-interface ProfileOptionProps {
-  icon: keyof typeof Ionicons.glyphMap;
-  title: string;
-  subtitle?: string;
-  onPress: () => void;
-  showArrow?: boolean;
-  danger?: boolean;
-}
-
-const ProfileOption: React.FC<ProfileOptionProps> = ({
-  icon,
-  title,
-  subtitle,
-  onPress,
-  showArrow = true,
-  danger = false,
-}) => (
-  <TouchableOpacity
-    style={[styles.optionCard, danger && styles.dangerOption]}
-    onPress={() => {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-      onPress();
-    }}
-    activeOpacity={0.7}
-  >
-    <View style={styles.optionLeft}>
-      <View style={[styles.optionIcon, danger && styles.dangerIcon]}>
-        <Ionicons 
-          name={icon} 
-          size={20} 
-          color={danger ? NexguardColors.error : NexguardColors.primary} 
-        />
-      </View>
-      <View style={styles.optionContent}>
-        <Text style={[styles.optionTitle, danger && styles.dangerText]}>
-          {title}
-        </Text>
-        {subtitle && (
-          <Text style={styles.optionSubtitle}>{subtitle}</Text>
-        )}
-      </View>
-    </View>
-    {showArrow && (
-      <Ionicons 
-        name="chevron-forward" 
-        size={20} 
-        color={NexguardColors.gray400} 
-      />
-    )}
-  </TouchableOpacity>
-);
-
 export default function ProfileScreen() {
   const router = useRouter();
   const { user, logout } = useAuth();
-  const insets = useSafeAreaInsets();
 
   const handleLogout = () => {
     Alert.alert(
@@ -191,17 +136,17 @@ export default function ProfileScreen() {
             onPress={handleEditProfile}
           /> */}
           
-          <ProfileOption
-            icon="notifications-outline"
+          <AppCard
+            iconName="notifications-outline"
             title="Notificações"
-            subtitle="Configurar alertas e avisos"
+            description="Configurar alertas e avisos"
             onPress={handleNotifications}
           />
           
-          <ProfileOption
-            icon="phone-portrait-outline"
+          <AppCard
+            iconName="phone-portrait-outline"
             title="Gerenciamento de Dispositivo"
-            subtitle="Vincular ou desvincular dispositivo"
+            description="Vincular ou desvincular dispositivo"
             onPress={() => router.push('/device-management')}
           />
           
@@ -212,24 +157,24 @@ export default function ProfileScreen() {
             onPress={handleSecurity}
           /> */}
           
-          <ProfileOption
-            icon="people-outline"
+          <AppCard
+            iconName="people-outline"
             title="Tutores"
-            subtitle="Gerenciar tutores e convites"
+            description="Gerenciar tutores e convites"
             onPress={() => router.push('/tutors' as any)}
           />
           
-          <ProfileOption
-            icon="location-outline"
+          <AppCard
+            iconName="location-outline"
             title="Tutorados"
-            subtitle="Acompanhar localização dos tutorados"
+            description="Acompanhar localização dos tutorados"
             onPress={() => router.push('/tutorados' as any)}
           />
           
-          <ProfileOption
-            icon="settings-outline"
+          <AppCard
+            iconName="settings-outline"
             title="Configurações de Localização"
-            subtitle="Gerenciar compartilhamento de localização"
+            description="Gerenciar compartilhamento de localização"
             onPress={() => router.push('/location-settings' as any)}
           />
         </View>
@@ -245,22 +190,23 @@ export default function ProfileScreen() {
             onPress={handleHelp}
           /> */}
           
-          <ProfileOption
-            icon="information-circle-outline"
+          <AppCard
+            iconName="information-circle-outline"
             title="Sobre o App"
-            subtitle="Versão e informações"
+            description="Versão e informações"
             onPress={handleAbout}
           />
         </View>
 
         {/* Logout Section */}
         <View style={styles.section}>
-          <ProfileOption
-            icon="log-out-outline"
+          <AppCard
+            iconName="log-out-outline"
             title="Sair da Conta"
             onPress={handleLogout}
-            showArrow={false}
-            danger={true}
+            showChevron={false}
+            color={NexguardColors.error}
+            titleColor={NexguardColors.error}
           />
         </View>
       </ScrollView>
@@ -273,7 +219,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scrollContent: {
-    paddingHorizontal: 20,
+    paddingHorizontal: 12,
     paddingBottom: 80,
   },
   profileCard: {

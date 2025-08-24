@@ -1,14 +1,14 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { View, FlatList, RefreshControl, StyleSheet, Text } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import React, { useCallback, useEffect, useState } from 'react';
+import { FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { RouteCard } from '../components/route/RouteCard';
+import { LoadingSpinner } from '../components/ui/LoadingSpinner';
+import { ScreenContainer } from '../components/ui/ScreenContainer';
+import { NexguardColors } from '../constants/Colors';
 import { routesService } from '../services/RoutesService';
 import { Route } from '../types/api';
-import { NexguardColors } from '../constants/Colors';
-import { RouteCard } from '../components/route/RouteCard';
-import { ScreenContainer } from '../components/ui/ScreenContainer';
-import { LoadingSpinner } from '../components/ui/LoadingSpinner';
 
 export default function RoutesScreen() {
   const router = useRouter();
@@ -95,9 +95,10 @@ export default function RoutesScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: 16,
+    paddingHorizontal: 0,
+    paddingVertical: 16
   },
-  list: { paddingBottom: 20 },
+  list: { paddingBottom: 20, paddingHorizontal: 12 },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 16 },
   infoCard: {
     backgroundColor: NexguardColors.white,
@@ -109,6 +110,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 4,
     elevation: 3,
+    marginHorizontal: 12
   },
   infoHeader: {
     flexDirection: 'row',
@@ -131,6 +133,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 12,
+    paddingHorizontal: 12
   },
   countText: {
     fontSize: 14,

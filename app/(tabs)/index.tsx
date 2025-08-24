@@ -1,7 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import StatusBarBackground from '../../components/StatusBarBackground';
 import React, { useEffect, useState } from 'react';
 import {
   Alert,
@@ -13,97 +12,13 @@ import {
   View
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ScreenContainer } from '../../components/ui/ScreenContainer';
 import { DeviceRegistrationStatus } from '../../components/DeviceRegistrationStatus';
+import StatusBarBackground from '../../components/StatusBarBackground';
+import { AppCard } from '../../components/ui/AppCard';
+import { ScreenContainer } from '../../components/ui/ScreenContainer';
 import { NexguardColors } from '../../constants/Colors';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLocation } from '../../contexts/LocationContext';
-
-interface QuickActionProps {
-  title: string;
-  description: string;
-  icon: keyof typeof Ionicons.glyphMap;
-  color: string;
-  onPress: () => void;
-  urgent?: boolean;
-}
-
-interface LocationToggleProps {
-  title: string;
-  description: string;
-  icon: keyof typeof Ionicons.glyphMap;
-  color: string;
-  isEnabled: boolean;
-  onToggle: (value: boolean) => void;
-  isLoading?: boolean;
-}
-
-const QuickAction: React.FC<QuickActionProps> = ({
-  title,
-  description,
-  icon,
-  color,
-  onPress,
-  urgent = false,
-}) => (
-  <TouchableOpacity
-    style={[
-      styles.quickActionCard,
-      urgent && styles.urgentAction,
-    ]}
-    onPress={onPress}
-    activeOpacity={0.7}
-  >
-    <View style={[styles.actionIcon, { backgroundColor: `${color}20` }]}>
-      <Ionicons name={icon} size={32} color={color} />
-    </View>
-    <View style={styles.actionContent}>
-      <Text style={styles.actionTitle}>{title}</Text>
-      <Text style={styles.actionDescription}>{description}</Text>
-    </View>
-    {urgent && (
-      <View style={styles.urgentBadge}>
-        <Text style={styles.urgentText}>!</Text>
-      </View>
-    )}
-    <Ionicons 
-      name="chevron-forward" 
-      size={20} 
-      color={NexguardColors.gray400} 
-    />
-  </TouchableOpacity>
-);
-
-const LocationToggle: React.FC<LocationToggleProps> = ({
-  title,
-  description,
-  icon,
-  color,
-  isEnabled,
-  onToggle,
-  isLoading = false,
-}) => (
-  <View style={styles.quickActionCard}>
-    <View style={[styles.actionIcon, { backgroundColor: `${color}20` }]}>
-      <Ionicons name={icon} size={32} color={color} />
-    </View>
-    <View style={styles.actionContent}>
-      <Text style={styles.actionTitle}>{title}</Text>
-      <Text style={styles.actionDescription}>{description}</Text>
-    </View>
-    <Switch
-      value={isEnabled}
-      onValueChange={onToggle}
-      disabled={isLoading}
-      trackColor={{
-        false: NexguardColors.gray300,
-        true: `${NexguardColors.primary}40`,
-      }}
-      thumbColor={isEnabled ? NexguardColors.primary : NexguardColors.gray500}
-      ios_backgroundColor={NexguardColors.gray300}
-    />
-  </View>
-);
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -283,31 +198,41 @@ export default function HomeScreen() {
         {/* Quick Actions */}
         <View style={[styles.section, styles.firstSection]}>
           <Text style={styles.sectionTitle}>Ações Rápidas</Text>
-          
-          <LocationToggle
+
+          <AppCard
             title="Compartilhar Localização"
             description={isTracking ? "Localização sendo compartilhada" : "Compartilhar com tutores"}
-            icon="location-outline"
+            iconName="location-outline"
             color={isTracking ? NexguardColors.success : NexguardColors.gray600}
-            isEnabled={isTracking}
-            onToggle={handleLocationToggle}
-            isLoading={isLocationLoading}
+            showChevron={false}
+            right={
+              <Switch
+                value={isTracking}
+                onValueChange={handleLocationToggle}
+                disabled={isLocationLoading}
+                trackColor={{
+                  false: NexguardColors.gray300,
+                  true: `${NexguardColors.primary}40`,
+                }}
+                thumbColor={isTracking ? NexguardColors.primary : NexguardColors.gray500}
+                ios_backgroundColor={NexguardColors.gray300}
+              />
+            }
           />
-          
+
           {features
             .filter(feature => feature.isActive)
             .map((feature, index) => (
-              <QuickAction
+              <AppCard
                 key={index}
                 title={feature.title}
                 description={feature.description}
-                icon={feature.icon as keyof typeof Ionicons.glyphMap}
+                iconName={feature.icon as keyof typeof Ionicons.glyphMap}
                 color={feature.color}
                 onPress={feature.onPress}
                 urgent={feature.urgent}
               />
-            ))
-          }
+            ))}
         </View>
 
         {/* Safety Tips */}
@@ -353,7 +278,6 @@ const styles = StyleSheet.create({
     flex: 1,
     marginLeft: 16,
   },
-
   profileAvatar: {
     width: 40,
     height: 40,
@@ -404,7 +328,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-
   welcomeText: {
     fontSize: 24,
     fontWeight: 'bold',
@@ -427,27 +350,8 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingBottom: 120, // Espaço extra para evitar sobreposição com footer das tabs
   },
-  emergencySection: {
-    padding: 24,
-    alignItems: 'center',
-  },
-  emergencyButton: {
-    backgroundColor: NexguardColors.error,
-    paddingVertical: 16,
-    marginBottom: 8,
-  },
-  emergencyButtonText: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: NexguardColors.white,
-  },
-  emergencyDescription: {
-    fontSize: 12,
-    color: NexguardColors.gray600,
-    textAlign: 'center',
-  },
   section: {
-    paddingHorizontal: 24,
+    paddingHorizontal: 12,
   },
   firstSection: {
     paddingTop: 24,
@@ -457,64 +361,6 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: NexguardColors.secondary,
     marginBottom: 16,
-  },
-  quickActionCard: {
-    backgroundColor: NexguardColors.white,
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 12,
-    flexDirection: 'row',
-    alignItems: 'center',
-    shadowColor: NexguardColors.black,
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  urgentAction: {
-    borderLeftWidth: 4,
-    borderLeftColor: NexguardColors.error,
-  },
-  actionIcon: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 16,
-  },
-  actionContent: {
-    flex: 1,
-  },
-  actionTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: NexguardColors.secondary,
-    marginBottom: 4,
-  },
-  actionDescription: {
-    fontSize: 14,
-    color: NexguardColors.gray600,
-    lineHeight: 18,
-  },
-  urgentBadge: {
-    backgroundColor: NexguardColors.error,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 12,
-    marginRight: 8,
-  },
-  urgentText: {
-    fontSize: 10,
-    fontWeight: 'bold',
-    color: NexguardColors.white,
-    letterSpacing: 0.5,
-  },
-  actionArrow: {
-    marginLeft: 8,
   },
   tipCard: {
     backgroundColor: NexguardColors.white,

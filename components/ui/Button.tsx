@@ -78,7 +78,7 @@ export const Button: React.FC<ButtonProps> = ({
       outline: {
         backgroundColor: 'transparent',
         borderWidth: 1,
-        borderColor: disabled ? NexguardColors.gray400 : NexguardColors.secondary,
+        borderColor: disabled ? NexguardColors.gray400 : NexguardColors.primary,
       },
       ghost: {
         backgroundColor: 'transparent',
@@ -123,7 +123,7 @@ export const Button: React.FC<ButtonProps> = ({
         color: NexguardColors.white,
       },
       outline: {
-        color: disabled ? NexguardColors.gray400 : NexguardColors.secondary,
+        color: disabled ? NexguardColors.gray400 : NexguardColors.primary,
       },
       ghost: {
         color: disabled ? NexguardColors.gray400 : NexguardColors.primary,

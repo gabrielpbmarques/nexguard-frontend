@@ -20,6 +20,7 @@ import {
 } from 'react-native';
 
 import { ScreenContainer } from '../components/ui/ScreenContainer';
+import { AppCard } from '../components/ui/AppCard';
 import { NexguardColors } from '../constants/Colors';
 import { useNotifications } from '../contexts/NotificationContext';
 import { NotificationPermissionStatus } from '../services/NotificationService';
@@ -259,52 +260,52 @@ export default function NotificationSettingsScreen() {
         )}
         {/* Seção Principal */}
         <View style={styles.section}>
-          {/* Toggle Principal */}
-          <View style={styles.settingItem}>
-            <View style={styles.settingInfo}>
-              <Text style={styles.settingTitle}>Notificações de Push</Text>
-              <Text style={styles.settingDescription}>
-                {isNotificationsEnabled
-                  ? 'Você receberá notificações de alertas e atualizações'
-                  : 'Ative para receber alertas de segurança'
-                }
-              </Text>
-            </View>
-            <Switch
-              value={isNotificationsEnabled}
-              onValueChange={handleToggleNotifications}
-              trackColor={{
-                false: NexguardColors.gray500,
-                true: NexguardColors.primary + '80'
-              }}
-              thumbColor={isNotificationsEnabled ? NexguardColors.primary : NexguardColors.gray300}
-              disabled={isLoading || isToggling}
-            />
-          </View>
+          <AppCard
+            title="Notificações de Push"
+            description={isNotificationsEnabled
+              ? 'Você receberá notificações de alertas e atualizações'
+              : 'Ative para receber alertas de segurança'}
+            iconName="notifications-outline"
+            color={isNotificationsEnabled ? NexguardColors.success : NexguardColors.gray600}
+            showChevron={false}
+            right={
+              <Switch
+                value={isNotificationsEnabled}
+                onValueChange={handleToggleNotifications}
+                trackColor={{
+                  false: NexguardColors.gray500,
+                  true: NexguardColors.primary + '80'
+                }}
+                thumbColor={isNotificationsEnabled ? NexguardColors.primary : NexguardColors.gray300}
+                disabled={isLoading || isToggling}
+              />
+            }
+          />
         </View>
 
         {/* Seção de Tipos de Notificação */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Tipos de Notificação</Text>
 
-          <View style={styles.settingItem}>
-            <View style={styles.settingInfo}>
-              <Text style={styles.settingTitle}>Alertas em Tempo Real</Text>
-              <Text style={styles.settingDescription}>
-                Receba notificações imediatas sobre alertas de segurança na sua região
-              </Text>
-            </View>
-            <Switch
-              value={realTimeEnabled}
-              onValueChange={setRealTimeEnabled}
-              trackColor={{
-                false: NexguardColors.gray500,
-                true: NexguardColors.primary + '80'
-              }}
-              thumbColor={realTimeEnabled ? NexguardColors.primary : NexguardColors.gray300}
-              disabled={!isNotificationsEnabled || isLoading}
-            />
-          </View>
+          <AppCard
+            title="Alertas em Tempo Real"
+            description="Receba notificações imediatas sobre alertas de segurança na sua região"
+            iconName="flash-outline"
+            color={realTimeEnabled ? NexguardColors.primary : NexguardColors.gray600}
+            showChevron={false}
+            right={
+              <Switch
+                value={realTimeEnabled}
+                onValueChange={setRealTimeEnabled}
+                trackColor={{
+                  false: NexguardColors.gray500,
+                  true: NexguardColors.primary + '80'
+                }}
+                thumbColor={realTimeEnabled ? NexguardColors.primary : NexguardColors.gray300}
+                disabled={!isNotificationsEnabled || isLoading}
+              />
+            }
+          />
         </View>
 
         {/* Seção de Testes e Diagnósticos */}
@@ -367,41 +368,6 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: NexguardColors.text,
     marginBottom: 8,
-  },
-  sectionDescription: {
-    fontSize: 14,
-    color: NexguardColors.gray600,
-    marginBottom: 16,
-    lineHeight: 20,
-  },
-  settingItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 16,
-    paddingHorizontal: 20,
-    backgroundColor: NexguardColors.white,
-    borderRadius: 12,
-    marginBottom: 12,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 2,
-  },
-  settingInfo: {
-    flex: 1,
-    marginRight: 16,
-  },
-  settingTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: NexguardColors.text,
-    marginBottom: 4,
-  },
-  settingDescription: {
-    fontSize: 14,
-    color: NexguardColors.gray600,
-    lineHeight: 18,
   },
   statusContainer: {
     backgroundColor: NexguardColors.white,

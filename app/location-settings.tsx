@@ -12,6 +12,7 @@ import {
   View,
 } from 'react-native';
 
+import { AppCard } from '../components/ui/AppCard';
 import { ScreenContainer } from '../components/ui/ScreenContainer';
 import { NexguardColors } from '../constants/Colors';
 import { useLocation } from '../contexts/LocationContext';
@@ -181,28 +182,27 @@ export default function LocationSettingsScreen() {
 
         {/* Seção Principal */}
         <View style={styles.section}>
-          {/* Toggle Principal */}
-          <View style={styles.settingItem}>
-            <View style={styles.settingInfo}>
-              <Text style={styles.settingTitle}>Compartilhamento de Localização</Text>
-              <Text style={styles.settingDescription}>
-                {isTracking
-                  ? 'Compartilhando localização com tutores em tempo real'
-                  : 'Ative para compartilhar sua localização com tutores'
-                }
-              </Text>
-            </View>
-            <Switch
-              value={isTracking}
-              onValueChange={handleToggleTracking}
-              disabled={isLoading || !isInitialized}
-              trackColor={{
-                false: NexguardColors.gray500,
-                true: NexguardColors.primary + '80'
-              }}
-              thumbColor={isTracking ? NexguardColors.primary : NexguardColors.gray300}
-            />
-          </View>
+          <AppCard
+            title="Compartilhamento de Localização"
+            description={isTracking
+              ? 'Compartilhando localização com tutores em tempo real'
+              : 'Ative para compartilhar sua localização com tutores'}
+            iconName="location-outline"
+            color={isTracking ? NexguardColors.success : NexguardColors.gray600}
+            showChevron={false}
+            right={
+              <Switch
+                value={isTracking}
+                onValueChange={handleToggleTracking}
+                disabled={isLoading || !isInitialized}
+                trackColor={{
+                  false: NexguardColors.gray500,
+                  true: NexguardColors.primary + '80'
+                }}
+                thumbColor={isTracking ? NexguardColors.primary : NexguardColors.gray300}
+              />
+            }
+          />
         </View>
 
         {/* Configurações Avançadas */}
@@ -210,29 +210,30 @@ export default function LocationSettingsScreen() {
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>Configurações Avançadas</Text>
 
-            <View style={styles.settingItem}>
-              <View style={styles.settingInfo}>
-                <Text style={styles.settingTitle}>Localização em Segundo Plano</Text>
-                <Text style={styles.settingDescription}>
-                  Continuar compartilhando quando o app estiver fechado
-                </Text>
-              </View>
-              <TouchableOpacity
-                style={[
-                  styles.backgroundButton,
-                  backgroundEnabled && styles.backgroundButtonEnabled
-                ]}
-                onPress={handleEnableBackground}
-                disabled={isLoading}
-              >
-                <Text style={[
-                  styles.backgroundButtonText,
-                  backgroundEnabled && styles.backgroundButtonTextEnabled
-                ]}>
-                  {backgroundEnabled ? 'Ativo' : 'Ativar'}
-                </Text>
-              </TouchableOpacity>
-            </View>
+            <AppCard
+              title="Localização em Segundo Plano"
+              description="Continuar compartilhando quando o app estiver fechado"
+              iconName="time-outline"
+              color={backgroundEnabled ? NexguardColors.primary : NexguardColors.gray600}
+              showChevron={false}
+              right={
+                <TouchableOpacity
+                  style={[
+                    styles.backgroundButton,
+                    backgroundEnabled && styles.backgroundButtonEnabled
+                  ]}
+                  onPress={handleEnableBackground}
+                  disabled={isLoading}
+                >
+                  <Text style={[
+                    styles.backgroundButtonText,
+                    backgroundEnabled && styles.backgroundButtonTextEnabled
+                  ]}>
+                    {backgroundEnabled ? 'Ativo' : 'Ativar'}
+                  </Text>
+                </TouchableOpacity>
+              }
+            />
           </View>
         )}
 
@@ -302,7 +303,7 @@ export default function LocationSettingsScreen() {
 const styles = StyleSheet.create({
   content: {
     flex: 1,
-    padding: 16,
+    padding: 12,
   },
   statusContainer: {
     backgroundColor: NexguardColors.white,
@@ -373,34 +374,6 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: NexguardColors.text,
     marginBottom: 16,
-  },
-  settingItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: NexguardColors.white,
-    padding: 16,
-    borderRadius: 12,
-    marginBottom: 12,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 2,
-  },
-  settingInfo: {
-    flex: 1,
-    marginRight: 16,
-  },
-  settingTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: NexguardColors.text,
-    marginBottom: 4,
-  },
-  settingDescription: {
-    fontSize: 14,
-    color: NexguardColors.gray600,
   },
   backgroundButton: {
     paddingHorizontal: 16,

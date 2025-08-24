@@ -1,7 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import StatusBarBackground from '../components/StatusBarBackground';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   FlatList,
@@ -12,6 +11,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import StatusBarBackground from '../components/StatusBarBackground';
 import { Button } from '../components/ui/Button';
 import { LoadingSpinner } from '../components/ui/LoadingSpinner';
 import { ScreenContainer } from '../components/ui/ScreenContainer';
@@ -345,7 +345,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   listContent: {
-    padding: 16,
+    paddingHorizontal: 12,
+    paddingVertical: 16,
     paddingBottom: 100,
   },
   alertCard: {
