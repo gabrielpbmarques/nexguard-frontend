@@ -1,19 +1,13 @@
-import * as Haptics from 'expo-haptics';
-import { useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import React from 'react';
-import {
-  Alert,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
-import { AppCard } from '../../components/ui/AppCard';
-import { ScreenContainer } from '../../components/ui/ScreenContainer';
+import * as Haptics from "expo-haptics";
+import { useRouter } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import React from "react";
+import { Alert, ScrollView, StyleSheet, View } from "react-native";
+import { AppCard } from "../../components/ui/AppCard";
+import { ScreenContainer } from "../../components/ui/ScreenContainer";
 
-import { NexguardColors } from '../../constants/Colors';
-import { useAuth } from '../../contexts/AuthContext';
+import { NexguardColors } from "../../constants/Colors";
+import { useAuth } from "../../contexts/AuthContext";
 
 export default function ProfileScreen() {
   const router = useRouter();
@@ -21,13 +15,13 @@ export default function ProfileScreen() {
 
   const handleLogout = () => {
     Alert.alert(
-      'Confirmar Logout',
-      'Tem certeza que deseja sair da sua conta?',
+      "Confirmar Logout",
+      "Tem certeza que deseja sair da sua conta?",
       [
-        { text: 'Cancelar', style: 'cancel' },
+        { text: "Cancelar", style: "cancel" },
         {
-          text: 'Sair',
-          style: 'destructive',
+          text: "Sair",
+          style: "destructive",
           onPress: () => {
             Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
             logout();
@@ -37,49 +31,37 @@ export default function ProfileScreen() {
     );
   };
 
-  const handleEditProfile = () => {
-    Alert.alert('Em Desenvolvimento', 'Esta funcionalidade será implementada em breve.');
-  };
-
   const handleNotifications = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    router.push('/notification-settings');
-  };
-
-  const handleSecurity = () => {
-    Alert.alert('Em Desenvolvimento', 'Configurações de segurança serão implementadas em breve.');
-  };
-
-  const handleHelp = () => {
-    Alert.alert('Em Desenvolvimento', 'Central de ajuda será implementada em breve.');
+    router.push("/notification-settings");
   };
 
   const handleAbout = () => {
     Alert.alert(
-      'Sobre o Nexguard',
-      'Nexguard v1.0.0\nSegurança Inteligente\n\nDesenvolvido para proteger e conectar comunidades.',
-      [{ text: 'OK' }]
+      "Sobre o Nexguard",
+      "Nexguard v1.0.0\nSegurança Inteligente\n\nDesenvolvido para proteger e conectar comunidades.",
+      [{ text: "OK" }]
     );
   };
 
   const getRoleDisplayName = (role?: string) => {
     switch (role) {
-      case 'peregrino':
-        return 'Peregrino';
-      case 'forca_seguranca':
-        return 'Força de Segurança';
-      case 'estabelecimento':
-        return 'Estabelecimento';
-      case 'admin':
-        return 'Administrador';
+      case "peregrino":
+        return "Peregrino";
+      case "forca_seguranca":
+        return "Força de Segurança";
+      case "estabelecimento":
+        return "Estabelecimento";
+      case "admin":
+        return "Administrador";
       default:
-        return 'Usuário';
+        return "Usuário";
     }
   };
 
   const getUserInitials = (name?: string) => {
-    if (!name) return 'U';
-    const names = name.split(' ');
+    if (!name) return "U";
+    const names = name.split(" ");
     if (names.length >= 2) {
       return `${names[0][0]}${names[1][0]}`.toUpperCase();
     }
@@ -87,119 +69,62 @@ export default function ProfileScreen() {
   };
 
   return (
-    <ScreenContainer 
-      title="Perfil" 
+    <ScreenContainer
+      title="Perfil"
       onBackPress={() => router.back()}
       headerBackgroundColor={NexguardColors.secondary}
     >
       <StatusBar style="light" />
 
-      <ScrollView 
-        style={styles.content} 
+      <ScrollView
+        style={styles.content}
         contentContainerStyle={[styles.scrollContent]}
         showsVerticalScrollIndicator={false}
       >
-        {/* Profile Card */}
-        <View style={styles.profileCard}>
-          <View style={styles.avatarContainer}>
-            <View style={styles.avatar}>
-              <Text style={styles.avatarText}>
-                {getUserInitials(user?.name)}
-              </Text>
-            </View>
-            <View style={styles.statusIndicator} />
-          </View>
-          
-          <View style={styles.profileInfo}>
-            <Text style={styles.userName}>{user?.name || 'Usuário'}</Text>
-            <Text style={styles.userRole}>{getRoleDisplayName(user?.role)}</Text>
-            <Text style={styles.userEmail}>{user?.email}</Text>
-          </View>
-          
-          {/* <TouchableOpacity 
-            style={styles.editButton}
-            onPress={handleEditProfile}
-          >
-            <Ionicons name="pencil" size={16} color={NexguardColors.primary} />
-            <Text style={styles.editButtonText}>Editar</Text>
-          </TouchableOpacity> */}
-        </View>
-
         {/* Account Section */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Conta</Text>
-          
-          {/* <ProfileOption
-            icon="person-outline"
-            title="Informações Pessoais"
-            subtitle="Editar dados do perfil"
-            onPress={handleEditProfile}
-          /> */}
-          
           <AppCard
             iconName="notifications-outline"
             title="Notificações"
             description="Configurar alertas e avisos"
             onPress={handleNotifications}
           />
-          
+
           <AppCard
             iconName="phone-portrait-outline"
             title="Gerenciamento de Dispositivo"
             description="Vincular ou desvincular dispositivo"
-            onPress={() => router.push('/device-management')}
+            onPress={() => router.push("/device-management")}
           />
-          
-          {/* <ProfileOption
-            icon="shield-outline"
-            title="Segurança"
-            subtitle="Senha e autenticação"
-            onPress={handleSecurity}
-          /> */}
-          
+
           <AppCard
             iconName="people-outline"
             title="Tutores"
             description="Gerenciar tutores e convites"
-            onPress={() => router.push('/tutors' as any)}
+            onPress={() => router.push("/tutors" as any)}
           />
-          
+
           <AppCard
             iconName="location-outline"
             title="Tutorados"
             description="Acompanhar localização dos tutorados"
-            onPress={() => router.push('/tutorados' as any)}
+            onPress={() => router.push("/tutorados" as any)}
           />
-          
+
           <AppCard
             iconName="settings-outline"
             title="Configurações de Localização"
             description="Gerenciar compartilhamento de localização"
-            onPress={() => router.push('/location-settings' as any)}
+            onPress={() => router.push("/location-settings" as any)}
           />
-        </View>
 
-        {/* Support Section */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Suporte</Text>
-          
-          {/* <ProfileOption
-            icon="help-circle-outline"
-            title="Central de Ajuda"
-            subtitle="Dúvidas e tutoriais"
-            onPress={handleHelp}
-          /> */}
-          
           <AppCard
             iconName="information-circle-outline"
             title="Sobre o App"
             description="Versão e informações"
             onPress={handleAbout}
           />
-        </View>
 
-        {/* Logout Section */}
-        <View style={styles.section}>
           <AppCard
             iconName="log-out-outline"
             title="Sair da Conta"
@@ -233,10 +158,10 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 8,
     elevation: 4,
-    alignItems: 'center',
+    alignItems: "center",
   },
   avatarContainer: {
-    position: 'relative',
+    position: "relative",
     marginBottom: 16,
   },
   avatar: {
@@ -244,8 +169,8 @@ const styles = StyleSheet.create({
     height: 80,
     borderRadius: 40,
     backgroundColor: NexguardColors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     shadowColor: NexguardColors.black,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.2,
@@ -254,11 +179,11 @@ const styles = StyleSheet.create({
   },
   avatarText: {
     fontSize: 30,
-    fontWeight: 'bold',
+    fontWeight: "bold",
     color: NexguardColors.white,
   },
   statusIndicator: {
-    position: 'absolute',
+    position: "absolute",
     bottom: 4,
     right: 4,
     width: 20,
@@ -269,21 +194,21 @@ const styles = StyleSheet.create({
     borderColor: NexguardColors.white,
   },
   profileInfo: {
-    alignItems: 'center',
+    alignItems: "center",
     marginBottom: 20,
   },
   userName: {
     fontSize: 26,
-    fontWeight: 'bold',
+    fontWeight: "bold",
     color: NexguardColors.secondary,
     marginBottom: 4,
   },
   userRole: {
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: "600",
     color: NexguardColors.primary,
     marginBottom: 8,
-    textTransform: 'uppercase',
+    textTransform: "uppercase",
     letterSpacing: 0.5,
   },
   userEmail: {
@@ -291,8 +216,8 @@ const styles = StyleSheet.create({
     color: NexguardColors.gray600,
   },
   editButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     backgroundColor: `${NexguardColors.primary}15`,
     paddingHorizontal: 16,
     paddingVertical: 8,
@@ -301,15 +226,15 @@ const styles = StyleSheet.create({
   },
   editButtonText: {
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: "600",
     color: NexguardColors.primary,
   },
   section: {
-    marginBottom: 32,
+    marginVertical: 32,
   },
   sectionTitle: {
     fontSize: 20,
-    fontWeight: 'bold',
+    fontWeight: "bold",
     color: NexguardColors.secondary,
     marginBottom: 16,
     marginLeft: 4,
@@ -319,9 +244,9 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: 16,
     marginBottom: 8,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     shadowColor: NexguardColors.black,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05,
@@ -333,8 +258,8 @@ const styles = StyleSheet.create({
     borderColor: `${NexguardColors.error}20`,
   },
   optionLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     flex: 1,
   },
   optionIcon: {
@@ -342,8 +267,8 @@ const styles = StyleSheet.create({
     height: 40,
     borderRadius: 20,
     backgroundColor: `${NexguardColors.primary}15`,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     marginRight: 12,
   },
   dangerIcon: {
@@ -354,7 +279,7 @@ const styles = StyleSheet.create({
   },
   optionTitle: {
     fontSize: 18,
-    fontWeight: '600',
+    fontWeight: "600",
     color: NexguardColors.secondary,
     marginBottom: 2,
   },

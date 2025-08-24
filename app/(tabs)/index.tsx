@@ -197,8 +197,6 @@ export default function HomeScreen() {
 
         {/* Quick Actions */}
         <View style={[styles.section, styles.firstSection]}>
-          <Text style={styles.sectionTitle}>Ações Rápidas</Text>
-
           <AppCard
             title="Compartilhar Localização"
             description={isTracking ? "Localização sendo compartilhada" : "Compartilhar com tutores"}
