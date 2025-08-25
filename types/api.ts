@@ -420,3 +420,21 @@ export interface RouteCheckpoint {
 export interface RouteWithCheckpoints extends Route {
   checkpoints: RouteCheckpoint[];
 }
+
+export type PilgrimageStatus = 'active' | 'paused' | 'completed' | 'cancelled';
+
+export interface PilgrimageSummary {
+  id: string;
+  user_id: string;
+  route_id: string;
+  route_name: string;
+  started_at: string;
+  ended_at?: string;
+  status: PilgrimageStatus;
+  distance_total_m?: number;
+  time_total_s?: number;
+}
+
+export interface ListPilgrimagesResponse {
+  pilgrimages: PilgrimageSummary[];
+}

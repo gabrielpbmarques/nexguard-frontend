@@ -58,6 +58,10 @@ export default function HomeScreen() {
     router.push('/routes');
   };
 
+  const handleViewPilgrimArea = () => {
+    router.push('/pilgrim');
+  };
+
   const handleTutorados = () => {
     router.push('/tutorados' as any);
   };
@@ -138,11 +142,11 @@ export default function HomeScreen() {
       isActive: true,
     },
     {
-      title: "Rotas",
-      description: "Explore rotas oficiais e pontos de apoio",
-      icon: "map",
+      title: "Área do Peregrino",
+      description: "Recursos e rotas para sua jornada",
+      icon: "walk",
       color: NexguardColors.info,
-      onPress: handleViewRoutes,
+      onPress: handleViewPilgrimArea,
       isActive: true,
     },
     {

@@ -1,10 +1,11 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import MapView, { Polyline, PROVIDER_GOOGLE, Region } from 'react-native-maps';
+import MapView, { Marker, Polyline, PROVIDER_GOOGLE, Region } from 'react-native-maps';
 import { Button } from '../../components/ui/Button';
 import { ScreenContainer } from '../../components/ui/ScreenContainer';
 import { NexguardColors } from '../../constants/Colors';
+import { usePilgrimageSession } from '../../hooks/usePilgrimageSession';
 import { routesService } from '../../services/RoutesService';
 import { Route } from '../../types/api';
 
@@ -19,6 +20,7 @@ export default function RouteDetailScreen() {
   const [loadedFull, setLoadedFull] = useState(false);
   const mapRef = useRef<MapView | null>(null);
   const [profile, setProfile] = useState<'walk' | 'run' | 'bike'>('walk');
+  const session = usePilgrimageSession(shapeCoords);
 
   const load = useCallback(async () => {
     if (!id) return;
@@ -138,6 +140,12 @@ export default function RouteDetailScreen() {
     }
   }, [id, loadedFull]);
 
+  useEffect(() => {
+    if (!session.active || !session.current || !mapRef.current) return;
+    const { latitude, longitude } = session.current.coords;
+    mapRef.current.animateToRegion({ latitude, longitude, latitudeDelta: 0.01, longitudeDelta: 0.01 }, 500);
+  }, [session.active, session.current]);
+
   return (
     <ScreenContainer
       title={route?.name || 'Rota'}
@@ -158,7 +166,46 @@ export default function RouteDetailScreen() {
           {coordinates.length > 1 && (
             <Polyline coordinates={coordinates} strokeColor={NexguardColors.primary} strokeWidth={5} />
           )}
+          {session.active && session.current && (
+            <Marker
+              coordinate={{ latitude: session.current.coords.latitude, longitude: session.current.coords.longitude }}
+              title="Você"
+              pinColor={NexguardColors.secondary}
+            />
+          )}
         </MapView>
+      </View>
+
+      <View style={styles.actionBar}>
+        {!session.active ? (
+          <Button
+            title="Iniciar peregrinação"
+            onPress={session.start}
+            fullWidth
+            size="large"
+            variant="primary"
+            icon="walk"
+          />
+        ) : (
+          <View style={styles.sessionPanel}>
+            <View style={styles.sessionRow}>
+              <Text style={styles.sessionLabel}>Restante</Text>
+              <Text style={styles.sessionValue}>{(session.remainingMeters / 1000).toFixed(2)} km</Text>
+            </View>
+            {session.nearestDistance > 50 && (
+              <Text style={styles.offRoute}>Você está a {session.nearestDistance.toFixed(0)} m do ponto mais próximo da rota.</Text>
+            )}
+            <View style={styles.controlsRow}>
+              {!session.paused ? (
+                <Button size="small" title="Pausar" onPress={session.pause} variant="outline" style={styles.controlBtn} />
+              ) : (
+                <Button size="small" title="Retomar" onPress={session.resume} variant="secondary" style={styles.controlBtn} />
+              )}
+              <Button size="small" title="Alerta" onPress={() => router.push('/(tabs)/emergency')} variant="outline" style={styles.controlBtn} />
+              <Button size="small" title="Encerrar" onPress={session.end} variant="outline" style={styles.controlBtn} />
+            </View>
+          </View>
+        )}
       </View>
 
       <ScrollView style={styles.content} contentContainerStyle={styles.contentContainer}>
@@ -247,4 +294,12 @@ const styles = StyleSheet.create({
   downloadButton: { marginTop: 16 },
   profileRow: { marginTop: 12, flexDirection: 'row', gap: 8 },
   profileBtn: { flex: 1 },
+  actionBar: { marginHorizontal: 16, marginTop: 12 },
+  sessionPanel: { backgroundColor: NexguardColors.white, borderRadius: 12, padding: 12 },
+  sessionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  sessionLabel: { fontSize: 16, color: NexguardColors.gray700 },
+  sessionValue: { fontSize: 16, fontWeight: '700', color: NexguardColors.secondary },
+  offRoute: { marginTop: 8, color: NexguardColors.warning },
+  controlsRow: { marginTop: 12, flexDirection: 'row', gap: 8 },
+  controlBtn: { flex: 1 },
 });

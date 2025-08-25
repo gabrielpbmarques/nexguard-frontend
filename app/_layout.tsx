@@ -212,6 +212,24 @@ function AppContent() {
         />
 
         <Stack.Screen
+          name="pilgrim"
+          options={{
+            title: 'Área do Peregrino',
+            headerShown: false,
+            presentation: 'card',
+          }}
+        />
+
+        <Stack.Screen
+          name="pilgrimages"
+          options={{
+            title: 'Histórico de Peregrinações',
+            headerShown: false,
+            presentation: 'card',
+          }}
+        />
+
+        <Stack.Screen
           name="+not-found"
           options={{
             title: 'Página não encontrada',

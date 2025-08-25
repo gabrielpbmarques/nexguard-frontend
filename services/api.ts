@@ -28,7 +28,8 @@ import {
   TutoradosResponse,
   TutorsResponse,
   UpdateUserLocationDto,
-  ValidateTokenResponse
+  ValidateTokenResponse,
+  ListPilgrimagesResponse
 } from '../types/api';
 
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL || (
@@ -387,6 +388,11 @@ class ApiService {
     const qs = params.toString();
     const suffix = qs ? `?${qs}` : '';
     return this.get(`/routes/${routeId}/shape${suffix}`);
+  }
+
+  async getUserPilgrimages(): Promise<ListPilgrimagesResponse> {
+    const response = await this.get<ListPilgrimagesResponse>('/pilgrimages');
+    return (response as any).data || (response as any);
   }
 
   // Installations (new flow)

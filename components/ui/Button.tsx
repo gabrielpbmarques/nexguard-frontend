@@ -104,7 +104,7 @@ export const Button: React.FC<ButtonProps> = ({
     // Size styles
     const sizeStyles: Record<string, TextStyle> = {
       small: {
-        fontSize: 16,
+        fontSize: 14,
       },
       medium: {
         fontSize: 18,
