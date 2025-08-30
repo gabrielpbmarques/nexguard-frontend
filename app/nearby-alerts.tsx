@@ -4,8 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useState } from 'react';
 import {
   Alert,
-  RefreshControl,
-  ScrollView,
+  FlatList,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -26,6 +25,7 @@ export default function NearbyAlertsScreen() {
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [showMap, setShowMap] = useState(false);
+  const [visibleAlerts, setVisibleAlerts] = useState<NearbyAlert[]>([]);
   
   // Região padrão (Curitiba) - será atualizada com a localização do usuário
   const [mapRegion, setMapRegion] = useState({
@@ -57,6 +57,23 @@ export default function NearbyAlertsScreen() {
       setIsRefreshing(false);
     }
   };
+ 
+  const filterAlertsByRegion = (
+    region: { latitude: number; longitude: number; latitudeDelta: number; longitudeDelta: number },
+    items: NearbyAlert[]
+  ) => {
+    const padding = 1.2;
+    const latHalf = (region.latitudeDelta / 2) * padding;
+    const lngHalf = (region.longitudeDelta / 2) * padding;
+    const minLat = region.latitude - latHalf;
+    const maxLat = region.latitude + latHalf;
+    const minLng = region.longitude - lngHalf;
+    const maxLng = region.longitude + lngHalf;
+    const filtered = items.filter(
+      (a) => a.latitude >= minLat && a.latitude <= maxLat && a.longitude >= minLng && a.longitude <= maxLng
+    );
+    return filtered.slice(0, 200);
+  };
   
   const centerMapOnAlerts = (alertsData: NearbyAlert[]) => {
     if (alertsData.length === 0) return;
@@ -82,6 +99,14 @@ export default function NearbyAlertsScreen() {
       longitudeDelta: deltaLng,
     });
   };
+
+  useEffect(() => {
+    if (alerts.length === 0) {
+      setVisibleAlerts([]);
+      return;
+    }
+    setVisibleAlerts(filterAlertsByRegion(mapRegion, alerts));
+  }, [alerts, mapRegion]);
 
   const handleRefresh = () => {
     setIsRefreshing(true);
@@ -164,7 +189,7 @@ export default function NearbyAlertsScreen() {
   );
   
   const renderMapMarkers = () => {
-    return alerts.map((alert) => (
+    return visibleAlerts.map((alert) => (
       <Marker
         key={alert.id}
         coordinate={{
@@ -273,14 +298,8 @@ export default function NearbyAlertsScreen() {
                 rotateEnabled={true}
                 scrollEnabled={true}
                 zoomEnabled={true}
-                onMapReady={() => {
-                  console.log('✅ Google Maps carregado com sucesso');
-                }}
-                onLayout={() => {
-                  // Timeout para detectar se o mapa não carregou
-                  setTimeout(() => {
-                    console.log('🔍 Verificando se mapa carregou...');
-                  }, 5000);
+                onRegionChangeComplete={(region) => {
+                  setMapRegion(region);
                 }}
               >
                 {renderMapMarkers()}
@@ -299,17 +318,12 @@ export default function NearbyAlertsScreen() {
           )
         ) : (
           // List View
-          <ScrollView
+          <FlatList
             style={styles.listContainer}
-            refreshControl={
-              <RefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} />
-            }
-          >
-            {alerts.length > 0 ? (
-              <View style={styles.alertsList}>
-                {alerts.map(renderAlertCard)}
-              </View>
-            ) : (
+            data={alerts}
+            keyExtractor={(item) => String(item.id)}
+            renderItem={({ item }) => renderAlertCard(item)}
+            ListEmptyComponent={
               <View style={styles.emptyState}>
                 <View style={styles.emptyIconContainer}>
                   <Ionicons name="location-outline" size={64} color={NexguardColors.gray400} />
@@ -319,8 +333,15 @@ export default function NearbyAlertsScreen() {
                   Não há alertas registrados em um raio de 10km da sua localização atual.
                 </Text>
               </View>
-            )}
-          </ScrollView>
+            }
+            contentContainerStyle={alerts.length > 0 ? styles.alertsList : undefined}
+            refreshing={isRefreshing}
+            onRefresh={handleRefresh}
+            initialNumToRender={10}
+            maxToRenderPerBatch={10}
+            windowSize={5}
+            removeClippedSubviews
+          />
         )}
       </View>
     </ScreenContainer>
