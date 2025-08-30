@@ -32,7 +32,6 @@ export default function PilgrimAreaScreen() {
         <View style={styles.section}>
           <AppCard
             title="Rotas"
-            description="Explore rotas oficiais e pontos de apoio"
             iconName="map"
             color={NexguardColors.info}
             onPress={() => router.push('/routes')}
@@ -42,8 +41,7 @@ export default function PilgrimAreaScreen() {
 
         <View style={styles.section}>
           <AppCard
-            title="Histórico de Peregrinações"
-            description="Veja suas peregrinações e rotas percorridas"
+            title="Certificados de Peregrinações"
             iconName="time"
             color={NexguardColors.secondary}
             onPress={() => router.push('/pilgrimages')}

@@ -167,9 +167,9 @@ export default function HomeScreen() {
       {/* Header */}
       <View style={[styles.header, { paddingTop: insets.top + 16 }]}>
         <View style={styles.headerContent}>
-          <TouchableOpacity style={styles.profileButton} onPress={() => router.push('/(tabs)/profile')}>
-            <View style={styles.profileAvatar}>
-              <Text style={styles.profileInitial}>
+          <TouchableOpacity style={styles.settingsButton} onPress={() => router.push('/(tabs)/settings')}>
+            <View style={styles.settingsAvatar}>
+              <Text style={styles.settingsInitial}>
                 {user?.name?.charAt(0).toUpperCase() || 'U'}
               </Text>
             </View>
@@ -277,7 +277,7 @@ const styles = StyleSheet.create({
     flex: 1,
     marginLeft: 16,
   },
-  profileAvatar: {
+  settingsAvatar: {
     width: 40,
     height: 40,
     borderRadius: 20,
@@ -287,7 +287,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: NexguardColors.white,
   },
-  profileInitial: {
+  settingsInitial: {
     fontSize: 18,
     fontWeight: 'bold',
     color: NexguardColors.white,
@@ -319,7 +319,7 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 2,
   },
-  profileButton: {
+  settingsButton: {
     width: 40,
     height: 40,
     borderRadius: 20,

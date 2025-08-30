@@ -195,14 +195,7 @@ const EmergencyButton = () => {
           fontWeight: '800', 
           color: NexguardColors.white,
           letterSpacing: 0.5,
-        }}>190</Text>
-        <Text style={{ 
-          fontSize: 10, 
-          fontWeight: '700', 
-          color: NexguardColors.white, 
-          marginTop: 1,
-          letterSpacing: 1,
-        }}>EMERG</Text>
+        }}>SOS</Text>
       </TouchableOpacity>
     </View>
   );
@@ -275,10 +268,10 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-        name="profile"
+        name="settings"
         options={{
-          title: 'Perfil',
-          tabBarIcon: ({ color }) => <Ionicons name="person" size={24} color={color} />,
+          title: 'Configurações',
+          tabBarIcon: ({ color }) => <Ionicons name="settings" size={24} color={color} />,
         }}
       />
     </Tabs>
