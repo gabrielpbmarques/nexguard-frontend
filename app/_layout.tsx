@@ -160,6 +160,13 @@ function AppContent() {
             headerShown: false,
           }}
         />
+        <Stack.Screen
+          name="pilgrimages/[id]"
+          options={{
+            title: 'Certificado de Conclusão',
+            headerShown: false,
+          }}
+        />
 
         <Stack.Screen
           name="notification-settings"

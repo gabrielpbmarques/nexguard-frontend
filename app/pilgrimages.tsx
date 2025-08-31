@@ -6,6 +6,7 @@ import { ScreenContainer } from '../components/ui/ScreenContainer';
 import { NexguardColors } from '../constants/Colors';
 import { apiService } from '../services/api';
 import { ListPilgrimagesResponse, PilgrimageSummary } from '../types/api';
+import { AppCard } from '../components/ui/AppCard';
 
 export default function PilgrimagesListScreen() {
   const router = useRouter();
@@ -39,16 +40,35 @@ export default function PilgrimagesListScreen() {
 
   function renderItem({ item }: { item: PilgrimageSummary }) {
     return (
-      <TouchableOpacity style={styles.card} onPress={() => {}}>
-        <View style={styles.rowBetween}>
-          <Text style={styles.title}>{item.route_name}</Text>
-          <Text style={[styles.status, statusColor(item.status)]}>{labelStatus(item.status)}</Text>
+      <AppCard
+        mode="custom"
+        iconName="trail-sign"
+        color={NexguardColors.secondary}
+        style={{ padding: 16 }}
+        onPress={() => router.push(`/pilgrimages/${item.id}` as any)}
+        right={
+          <View style={styles.rightRow}>
+            <View style={[styles.badge, badgeColors(item.status)]}>
+              <Text style={[styles.badgeText, badgeTextColors(item.status)]}>{labelStatus(item.status)}</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color={NexguardColors.gray400} />
+          </View>
+        }
+      >
+        <View style={styles.cardContent}>
+          <Text style={styles.title} numberOfLines={1}>{item.route_name}</Text>
+          <View style={styles.metaRow}>
+            <View style={styles.metaItem}>
+              <Ionicons name="calendar-outline" size={14} color={NexguardColors.gray600} />
+              <Text style={styles.metaText}>{formatDate(item.started_at)}{item.ended_at ? ` • ${formatDate(item.ended_at)}` : ''}</Text>
+            </View>
+            <View style={styles.metaItem}>
+              <Ionicons name="walk-outline" size={14} color={NexguardColors.gray600} />
+              <Text style={styles.metaText}>{formatKm(item.distance_total_m)} • {formatTime(item.time_total_s)}</Text>
+            </View>
+          </View>
         </View>
-        <View style={[styles.rowBetween, { marginTop: 6 }]}>
-          <Text style={styles.meta}>{formatDate(item.started_at)}{item.ended_at ? ` • ${formatDate(item.ended_at)}` : ''}</Text>
-          <Text style={styles.meta}>{formatKm(item.distance_total_m)} • {formatTime(item.time_total_s)}</Text>
-        </View>
-      </TouchableOpacity>
+      </AppCard>
     );
   }
 
@@ -94,11 +114,19 @@ function labelStatus(s: PilgrimageSummary['status']) {
   }
 }
 
-function statusColor(s: PilgrimageSummary['status']) {
+function badgeColors(s: PilgrimageSummary['status']) {
+  if (s === 'completed') return { backgroundColor: '#E8F7EF' };
+  if (s === 'cancelled') return { backgroundColor: '#FFF4E5' };
+  if (s === 'active') return { backgroundColor: '#E7F0FF' };
+  if (s === 'paused') return { backgroundColor: '#F3F4F6' };
+  return { backgroundColor: '#F3F4F6' };
+}
+
+function badgeTextColors(s: PilgrimageSummary['status']) {
   if (s === 'completed') return { color: NexguardColors.success };
   if (s === 'cancelled') return { color: NexguardColors.warning };
   if (s === 'active') return { color: NexguardColors.info };
-  return { color: NexguardColors.gray600 };
+  return { color: NexguardColors.gray700 };
 }
 
 function formatDate(iso?: string) {
@@ -123,20 +151,14 @@ function formatTime(s?: number) {
 const styles = StyleSheet.create({
   loading: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 16 },
-  card: {
-    backgroundColor: NexguardColors.white,
-    borderRadius: 12,
-    padding: 12,
-    marginBottom: 12,
-    shadowColor: '#000',
-    shadowOpacity: 0.06,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 2 },
-  },
-  rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  title: { fontSize: 16, fontWeight: '600', color: NexguardColors.secondary },
-  status: { fontSize: 14, fontWeight: '600' },
-  meta: { fontSize: 14, color: NexguardColors.gray700 },
+  rightRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  cardContent: { flex: 1 },
+  title: { fontSize: 16, fontWeight: '700', color: NexguardColors.secondary, flex: 1, marginRight: 8 },
+  badge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
+  badgeText: { fontSize: 12, fontWeight: '600' },
+  metaRow: { marginTop: 8 },
+  metaItem: { flexDirection: 'row', alignItems: 'center', marginTop: 2 },
+  metaText: { marginLeft: 6, fontSize: 13, color: NexguardColors.gray700 },
   emptyState: { alignItems: 'center', padding: 40 },
   emptyIconContainer: {
     width: 100,

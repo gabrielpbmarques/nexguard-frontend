@@ -177,6 +177,17 @@ class RoutesService {
     } catch {}
     return getDecoded(polyline, bbox, points, simplified);
   }
+
+  async completeRoute(input: { routeId: string; distanceTotalM?: number; timeTotalS?: number; endedAt?: string }): Promise<boolean> {
+    const payload = {
+      route_id: input.routeId,
+      distance_total_m: input.distanceTotalM,
+      time_total_s: input.timeTotalS,
+      ended_at: input.endedAt,
+    };
+    const resp = await apiService.completePilgrimage(payload);
+    return Boolean((resp as ApiResponse<{ id: string }>).status === 200);
+  }
 }
 
 export const routesService = new RoutesService();

@@ -9,7 +9,8 @@ export default ({ config }) => ({
   userInterfaceStyle: "automatic",
   newArchEnabled: true,
   plugins: [
-    "expo-notifications"
+    "expo-notifications",
+    "expo-font"
   ],
   extra: {
     eas: {

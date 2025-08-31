@@ -21,9 +21,10 @@ interface Controls {
 }
 
 export function usePilgrimageSession(path: LatLng[]) {
-  const { startTracking, stopTracking, hasPermission, requestPermissions } = useLocation();
+  const { startTracking, stopTracking, hasPermission, requestPermissions, isTracking } = useLocation();
   const [state, setState] = useState<SessionState>({ active: false, paused: false, current: null, nearestIndex: -1, nearestDistance: 0, remainingMeters: 0 });
   const watchRef = useRef<Location.LocationSubscription | null>(null);
+  const startedGlobalRef = useRef<boolean>(false);
   const cumDist = useMemo(() => cumulativeDistances(path), [path]);
 
   const updateFromLocation = useCallback((loc: Location.LocationObject) => {
@@ -52,8 +53,13 @@ export function usePilgrimageSession(path: LatLng[]) {
       const granted = await requestPermissions();
       if (!granted) return false;
     }
-    const ok = await startTracking();
-    if (!ok) return false;
+    if (!isTracking) {
+      const ok = await startTracking();
+      if (!ok) return false;
+      startedGlobalRef.current = true;
+    } else {
+      startedGlobalRef.current = false;
+    }
     const curr = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
     updateFromLocation(curr);
     await startWatcher();
@@ -63,7 +69,7 @@ export function usePilgrimageSession(path: LatLng[]) {
     }
     setState(prev => ({ ...prev, active: true, paused: false }));
     return true;
-  }, [hasPermission, requestPermissions, startTracking, startWatcher, updateFromLocation, path]);
+  }, [hasPermission, requestPermissions, startTracking, startWatcher, updateFromLocation, path, isTracking]);
 
   const pause = useCallback(() => {
     if (!state.active || state.paused) return;
@@ -79,7 +85,9 @@ export function usePilgrimageSession(path: LatLng[]) {
 
   const end = useCallback(() => {
     stopWatcher();
-    stopTracking();
+    if (startedGlobalRef.current) {
+      stopTracking();
+    }
     setState({ active: false, paused: false, current: null, nearestIndex: -1, nearestDistance: 0, remainingMeters: 0 });
   }, [stopWatcher, stopTracking]);
 

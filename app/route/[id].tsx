@@ -112,6 +112,28 @@ export default function RouteDetailScreen() {
     setDownloading(false);
   }, [route]);
 
+  const handleEnd = useCallback(async () => {
+    if (!id) return;
+    try {
+      await routesService.completeRoute({ routeId: id as string, endedAt: new Date().toISOString() });
+    } catch {}
+    session.end();
+    router.back();
+  }, [id, router, session]);
+
+  const handleDevComplete = useCallback(async () => {
+    if (!id) return;
+    const distanceTotalM = Math.max(1, Math.round(distanceKm * 1000));
+    const timeTotalS = Math.max(1, Math.round(estimatedMinutes * 60));
+    try {
+      await routesService.completeRoute({
+        routeId: id as string,
+        distanceTotalM,
+        timeTotalS,
+      });
+    } catch {}
+  }, [id, distanceKm, estimatedMinutes]);
+
   useEffect(() => {
     if (!mapReady) return;
     if (bbox && mapRef.current) {
@@ -179,7 +201,7 @@ export default function RouteDetailScreen() {
       <View style={styles.actionBar}>
         {!session.active ? (
           <Button
-            title="Iniciar peregrinação"
+            title="Iniciar Rota"
             onPress={session.start}
             fullWidth
             size="large"
@@ -202,7 +224,7 @@ export default function RouteDetailScreen() {
                 <Button size="small" title="Retomar" onPress={session.resume} variant="secondary" style={styles.controlBtn} />
               )}
               <Button size="small" title="Alerta" onPress={() => router.push('/(tabs)/emergency')} variant="outline" style={styles.controlBtn} />
-              <Button size="small" title="Encerrar" onPress={session.end} variant="outline" style={styles.controlBtn} />
+              <Button size="small" title="Encerrar" onPress={handleEnd} variant="outline" style={styles.controlBtn} />
             </View>
           </View>
         )}
@@ -253,6 +275,17 @@ export default function RouteDetailScreen() {
             icon="download"
             style={styles.downloadButton}
           />
+          {__DEV__ && (
+            <Button
+              title="Criar conclusão de teste"
+              onPress={handleDevComplete}
+              fullWidth
+              size="large"
+              variant="secondary"
+              icon="checkmark-circle"
+              style={styles.downloadButton}
+            />
+          )}
         </View>
       </ScrollView>
     </ScreenContainer>

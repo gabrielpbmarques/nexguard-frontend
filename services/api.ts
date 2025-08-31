@@ -395,6 +395,15 @@ class ApiService {
     return (response as any).data || (response as any);
   }
 
+  async getPilgrimage(id: string): Promise<any> {
+    const response = await this.get<any>(`/pilgrimages/${id}`);
+    return (response as any).data || (response as any);
+  }
+
+  async completePilgrimage(input: { route_id: string; distance_total_m?: number; time_total_s?: number; ended_at?: string }): Promise<ApiResponse<{ id: string }>> {
+    return this.post('/pilgrimages/complete', input);
+  }
+
   // Installations (new flow)
   async installationsRegister(input: { stable_fingerprint: string; platform: 'ios'|'android'; appVersion: string }): Promise<ApiResponse<{ installationId: string }>> {
     return this.post('/installations/register', input);
