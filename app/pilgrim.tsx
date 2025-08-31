@@ -29,23 +29,25 @@ export default function PilgrimAreaScreen() {
           </Text>
         </View>
 
-        <View style={styles.section}>
+        <View style={styles.grid}>
           <AppCard
             title="Rotas"
             iconName="map"
             color={NexguardColors.info}
             onPress={() => router.push('/routes')}
-            urgent={false}
+            showChevron={false}
+            mode="square"
+            style={styles.gridItem}
           />
-        </View>
 
-        <View style={styles.section}>
           <AppCard
             title="Certificados de Peregrinações"
             iconName="time"
             color={NexguardColors.secondary}
             onPress={() => router.push('/pilgrimages')}
-            urgent={false}
+            showChevron={false}
+            mode="square"
+            style={styles.gridItem}
           />
         </View>
       </View>
@@ -58,8 +60,11 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 16,
   },
-  section: {
+  grid: {
     paddingHorizontal: 12,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
   },
   infoCard: {
     backgroundColor: NexguardColors.white,
@@ -72,6 +77,10 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 3,
     marginHorizontal: 12,
+  },
+  gridItem: {
+    width: '48%',
+    marginBottom: 12,
   },
   infoHeader: {
     flexDirection: 'row',

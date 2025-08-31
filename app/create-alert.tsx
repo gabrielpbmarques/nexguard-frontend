@@ -14,6 +14,7 @@ import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AlertTypeSelector } from "../components/AlertTypeSelector";
+import { AppCard } from "../components/ui/AppCard";
 import { Button } from "../components/ui/Button";
 import { FormContainer } from "../components/ui/FormContainer";
 import { Input } from "../components/ui/Input";
@@ -43,9 +44,7 @@ export default function CreateAlertScreen() {
 
   const [currentStep, setCurrentStep] = useState<Step>(1);
   const [loading, setLoading] = useState(false);
-  const [locationLoading, setLocationLoading] = useState(false);
 
-  // Form data
   const [selectedType, setSelectedType] = useState<AlertType | undefined>(
     undefined
   );
@@ -62,7 +61,6 @@ export default function CreateAlertScreen() {
     null
   );
 
-  // Multi-step form
   const {
     scrollViewRef: multiStepScrollViewRef,
     goToNextStep,
@@ -73,7 +71,6 @@ export default function CreateAlertScreen() {
     onStepChange: (step: number) => setCurrentStep(step as Step),
   });
 
-  // Input navigation (scroll helper)
   const {
     createInputRef,
     getReturnKeyType,
@@ -81,16 +78,20 @@ export default function CreateAlertScreen() {
     adjustScrollForStep,
   } = useInputNavigation();
 
-  // padding inferior dinâmico (fecha: footer+safe; abre: só safe)
   const bottomPad = useKeyboardPadding(insets.bottom + 16, insets.bottom);
 
   useEffect(() => {
     getCurrentLocation();
   }, []);
 
+  const handleSelectType = (type: AlertType) => {
+    setSelectedType(type);
+    goToNextStep();
+    setTimeout(() => adjustScrollForStep(), 120);
+  };
+
   const getCurrentLocation = async () => {
     try {
-      setLocationLoading(true);
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== "granted") {
         Alert.alert(
@@ -111,8 +112,6 @@ export default function CreateAlertScreen() {
         "Não foi possível obter sua localização. Tente novamente.",
         [{ text: "OK" }]
       );
-    } finally {
-      setLocationLoading(false);
     }
   };
 
@@ -168,7 +167,18 @@ export default function CreateAlertScreen() {
   };
 
   const toggleDetail = (key: keyof AlertDetails) => {
-    setAlertDetails((prev) => ({ ...prev, [key]: !prev[key] }));
+    setAlertDetails((prev) => {
+      const next = { ...prev, [key]: !prev[key] };
+      const wasAnySelected = Object.values(prev).some(Boolean);
+      const willAnySelected = Object.values(next).some(Boolean);
+      if (currentStep === 2 && !wasAnySelected && willAnySelected) {
+        setTimeout(() => {
+          goToNextStep();
+          setTimeout(() => adjustScrollForStep(), 120);
+        }, 0);
+      }
+      return next;
+    });
   };
 
   const renderStepIndicator = () => (
@@ -211,7 +221,7 @@ export default function CreateAlertScreen() {
       </Text>
       <AlertTypeSelector
         selectedType={selectedType}
-        onSelectType={setSelectedType}
+        onSelectType={handleSelectType}
       />
     </View>
   );
@@ -223,76 +233,65 @@ export default function CreateAlertScreen() {
         Marque as opções que se aplicam à situação:
       </Text>
 
-      <View style={styles.detailsContainer}>
-        {[
-          {
-            key: "hasLifeRisk" as const,
-            label: "Há risco de vida",
-            urgent: true,
-          },
-          {
-            key: "hasPeopleInDanger" as const,
-            label: "Pessoas em perigo",
-            urgent: true,
-          },
-          {
-            key: "isCriminalPresent" as const,
-            label: "Criminoso ainda presente",
-            urgent: true,
-          },
-          {
-            key: "hasWeapons" as const,
-            label: "Presença de armas",
-            urgent: true,
-          },
-          {
-            key: "needsAmbulance" as const,
-            label: "Necessita ambulância",
-            urgent: false,
-          },
-          {
-            key: "needsFireDepartment" as const,
-            label: "Necessita bombeiros",
-            urgent: false,
-          },
-        ].map(({ key, label, urgent }) => (
-          <TouchableOpacity
+      <View style={styles.detailsGrid}>
+        {(
+          [
+            {
+              key: "hasLifeRisk" as const,
+              label: "Há risco de vida",
+              urgent: true,
+              icon: "pulse" as const,
+              color: NexguardColors.error,
+            },
+            {
+              key: "hasPeopleInDanger" as const,
+              label: "Pessoas em perigo",
+              urgent: true,
+              icon: "people" as const,
+              color: NexguardColors.error,
+            },
+            {
+              key: "isCriminalPresent" as const,
+              label: "Criminoso presente",
+              urgent: true,
+              icon: "alert" as const,
+              color: NexguardColors.error,
+            },
+            {
+              key: "hasWeapons" as const,
+              label: "Presença de armas",
+              urgent: true,
+              icon: "bandage" as const,
+              color: NexguardColors.warning,
+            },
+            {
+              key: "needsAmbulance" as const,
+              label: "Necessita ambulância",
+              urgent: false,
+              icon: "medkit" as const,
+              color: NexguardColors.info,
+            },
+            {
+              key: "needsFireDepartment" as const,
+              label: "Necessita bombeiros",
+              urgent: false,
+              icon: "flame" as const,
+              color: NexguardColors.warning,
+            },
+          ]
+        ).map(({ key, label, urgent, icon, color }) => (
+          <AppCard
             key={key}
-            style={[
-              styles.detailOption,
-              alertDetails[key] && styles.detailOptionSelected,
-              urgent && alertDetails[key] && styles.detailOptionUrgent,
-            ]}
+            title={label}
+            iconName={icon}
+            color={color}
+            urgent={urgent && alertDetails[key]}
+            selected={alertDetails[key]}
             onPress={() => toggleDetail(key)}
-          >
-            <View style={styles.detailOptionContent}>
-              <Ionicons
-                name={alertDetails[key] ? "checkbox" : "square-outline"}
-                size={24}
-                color={
-                  alertDetails[key]
-                    ? urgent
-                      ? NexguardColors.error
-                      : NexguardColors.primary
-                    : NexguardColors.gray400
-                }
-              />
-              <Text
-                style={[
-                  styles.detailOptionText,
-                  alertDetails[key] && styles.detailOptionTextSelected,
-                  urgent && alertDetails[key] && styles.detailOptionTextUrgent,
-                ]}
-              >
-                {label}
-              </Text>
-            </View>
-            {urgent && (
-              <View style={styles.urgentBadge}>
-                <Text style={styles.urgentText}>URGENTE</Text>
-              </View>
-            )}
-          </TouchableOpacity>
+            showChevron={false}
+            mode="square"
+            style={styles.detailsGridItem}
+          />
         ))}
       </View>
     </View>
@@ -319,42 +318,6 @@ export default function CreateAlertScreen() {
         blurOnSubmit={false}
       />
 
-      <View style={styles.locationContainer}>
-        <View style={styles.locationHeader}>
-          <Ionicons name="location" size={20} color={NexguardColors.primary} />
-          <Text style={styles.locationTitle}>Localização</Text>
-        </View>
-
-        {locationLoading ? (
-          <View style={styles.locationLoading}>
-            <LoadingSpinner size="small" />
-            <Text style={styles.locationLoadingText}>
-              Obtendo localização...
-            </Text>
-          </View>
-        ) : location ? (
-          <View style={styles.locationInfo}>
-            <Text style={styles.locationText}>
-              Lat: {location.coords.latitude.toFixed(6)}
-            </Text>
-            <Text style={styles.locationText}>
-              Lng: {location.coords.longitude.toFixed(6)}
-            </Text>
-            <Text style={styles.locationAccuracy}>
-              Precisão: ±{Math.round(location.coords.accuracy || 0)}m
-            </Text>
-          </View>
-        ) : (
-          <TouchableOpacity
-            style={styles.locationRetry}
-            onPress={getCurrentLocation}
-          >
-            <Ionicons name="refresh" size={16} color={NexguardColors.primary} />
-            <Text style={styles.locationRetryText}>Tentar novamente</Text>
-          </TouchableOpacity>
-        )}
-      </View>
-
       <View style={styles.warningContainer}>
         <Ionicons name="warning" size={20} color={NexguardColors.warning} />
         <Text style={styles.warningText}>
@@ -375,20 +338,14 @@ export default function CreateAlertScreen() {
   }
 
   const footerComponent =
-    currentStep < 3 ? (
-      <Button
-        title="Continuar"
-        onPress={handleNext}
-        disabled={currentStep === 1 && !selectedType}
-      />
-    ) : (
+    currentStep === 3 ? (
       <Button
         title="Enviar Alerta"
         onPress={handleSubmit}
         variant="primary"
         disabled={!location || loading}
       />
-    );
+    ) : undefined;
 
   return (
     <FormContainer style={styles.container} footerComponent={footerComponent}>
@@ -497,6 +454,17 @@ const styles = StyleSheet.create({
   },
 
   detailsContainer: { gap: 12, paddingHorizontal: 12 },
+  detailsGrid: {
+    paddingHorizontal: 12,
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    gap: 0,
+  },
+  detailsGridItem: {
+    width: "48%",
+    marginBottom: 12,
+  },
   detailOption: {
     backgroundColor: NexguardColors.white,
     borderRadius: 12,
@@ -540,48 +508,8 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
 
-  descriptionInput: { marginBottom: 24 },
-
-  locationContainer: {
-    backgroundColor: NexguardColors.white,
-    borderRadius: 12,
-    padding: 16,
+  descriptionInput: {
     marginBottom: 24,
-  },
-  locationHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginBottom: 12,
-  },
-  locationTitle: {
-    fontSize: 18,
-    fontWeight: "600",
-    color: NexguardColors.secondary,
-    marginLeft: 8,
-  },
-  locationLoading: { flexDirection: "row", alignItems: "center" },
-  locationLoadingText: {
-    fontSize: 16,
-    color: NexguardColors.gray600,
-    marginLeft: 8,
-  },
-  locationInfo: { gap: 4 },
-  locationText: {
-    fontSize: 16,
-    color: NexguardColors.gray700,
-    fontFamily: Platform.OS === "ios" ? "Courier" : "monospace",
-  },
-  locationAccuracy: {
-    fontSize: 14,
-    color: NexguardColors.gray500,
-    marginTop: 4,
-  },
-  locationRetry: { flexDirection: "row", alignItems: "center" },
-  locationRetryText: {
-    fontSize: 16,
-    color: NexguardColors.primary,
-    marginLeft: 8,
-    fontWeight: "600",
   },
 
   warningContainer: {
@@ -594,7 +522,7 @@ const styles = StyleSheet.create({
     borderLeftColor: NexguardColors.warning,
   },
   warningText: {
-    fontSize: 16,
+    fontSize: 18,
     color: NexguardColors.warning,
     lineHeight: 20,
     marginLeft: 12,

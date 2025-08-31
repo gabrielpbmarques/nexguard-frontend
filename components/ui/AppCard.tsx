@@ -15,7 +15,7 @@ export type AppCardProps = {
   showChevron?: boolean;
   right?: ReactNode;
   footer?: ReactNode;
-  mode?: 'row' | 'selectable' | 'custom';
+  mode?: 'row' | 'selectable' | 'custom' | 'square';
   style?: ViewStyle | ViewStyle[];
   children?: ReactNode;
 };
@@ -38,46 +38,76 @@ export function AppCard({
 }: AppCardProps) {
   const Container: any = onPress ? TouchableOpacity : View;
 
+  const isSquare = mode === 'square';
+
   const content = (
     <>
-      {(iconName || mode !== 'custom') && (
-        <View style={[styles.iconContainer, { backgroundColor: `${color}20` }]}> 
-          {iconName && <Ionicons name={iconName} size={24} color={color} />}
-        </View>
+      {!isSquare && (
+        <>
+          {(iconName || mode !== 'custom') && (
+            <View style={[styles.iconContainer, { backgroundColor: `${color}20` }]}> 
+              {iconName && <Ionicons name={iconName} size={24} color={color} />}
+            </View>
+          )}
+          <View style={styles.content}>
+            {!!title && (
+              <Text style={[styles.title, selected && styles.titleSelected, !!titleColor && { color: titleColor }]}>{title}</Text>
+            )}
+            {!!description && (
+              <Text style={[styles.description, selected && styles.descriptionSelected]}>{description}</Text>
+            )}
+            {mode === 'custom' && children}
+          </View>
+          {!!urgent && (
+            <View style={styles.urgentBadge}>
+              <Text style={styles.urgentText}>!</Text>
+            </View>
+          )}
+          {right ? (
+            <View style={styles.right}>{right}</View>
+          ) : (
+            showChevron && (
+              <Ionicons name="chevron-forward" size={20} color={NexguardColors.gray400} />
+            )
+          )}
+        </>
       )}
 
-      <View style={styles.content}>
-        {!!title && (
-          <Text style={[styles.title, selected && styles.titleSelected, !!titleColor && { color: titleColor }]}>{title}</Text>
-        )}
-        {!!description && (
-          <Text style={[styles.description, selected && styles.descriptionSelected]}>{description}</Text>
-        )}
-        {mode === 'custom' && children}
-      </View>
-
-      {!!urgent && (
-        <View style={styles.urgentBadge}>
-          <Text style={styles.urgentText}>!</Text>
+      {isSquare && (
+        <View style={styles.squareInner}>
+          {!!iconName && (
+            <View style={[styles.squareIconWrapper, { backgroundColor: `${color}20` }]}> 
+              <Ionicons name={iconName} size={40} color={color} />
+            </View>
+          )}
+          {!!title && (
+            <Text style={[styles.squareTitle, !!titleColor && { color: titleColor }]} numberOfLines={2}>
+              {title}
+            </Text>
+          )}
+          {!!description && (
+            <Text style={styles.squareDescription} numberOfLines={2}>
+              {description}
+            </Text>
+          )}
         </View>
-      )}
-
-      {right ? (
-        <View style={styles.right}>{right}</View>
-      ) : (
-        showChevron && (
-          <Ionicons name="chevron-forward" size={20} color={NexguardColors.gray400} />
-        )
       )}
     </>
   );
 
   return (
-    <View style={[styles.card, urgent && styles.urgent, selected && styles.selected, mode === 'custom' && styles.customCard, Array.isArray(style) ? style : [style]]}>
+    <View style={[
+      styles.card,
+      selected && styles.selected,
+      mode === 'custom' && styles.customCard,
+      isSquare && styles.squareCard,
+      urgent && styles.urgent,
+      Array.isArray(style) ? style : [style]
+    ]}>
       <Container
         activeOpacity={onPress ? 0.7 : 1}
         onPress={onPress}
-        style={styles.row}
+        style={isSquare ? styles.squareContainer : styles.row}
       >
         {content}
       </Container>
@@ -105,6 +135,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
+  squareCard: {
+    borderRadius: 20,
+    padding: 12,
+  },
+  squareContainer: {
+    flexDirection: 'column',
+    alignItems: 'center',
+    justifyContent: 'center',
+    aspectRatio: 1,
+  },
   iconContainer: {
     width: 56,
     height: 56,
@@ -113,14 +153,34 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginRight: 12,
   },
+  squareIconWrapper: {
+    width: 64,
+    height: 64,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 10,
+  },
   content: {
     flex: 1,
+  },
+  squareInner: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: '100%',
   },
   title: {
     fontSize: 20,
     fontWeight: '600',
     color: NexguardColors.secondary,
     marginBottom: 4,
+  },
+  squareTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: NexguardColors.secondary,
+    textAlign: 'center',
   },
   titleSelected: {
     color: NexguardColors.primary,
@@ -130,12 +190,18 @@ const styles = StyleSheet.create({
     color: NexguardColors.gray600,
     lineHeight: 18,
   },
+  squareDescription: {
+    fontSize: 12,
+    color: NexguardColors.gray600,
+    textAlign: 'center',
+    marginTop: 6,
+  },
   descriptionSelected: {
     color: NexguardColors.gray700,
   },
   urgent: {
-    borderLeftWidth: 4,
-    borderLeftColor: NexguardColors.error,
+    borderWidth: 2,
+    borderColor: NexguardColors.error,
   },
   selected: {
     borderWidth: 2,

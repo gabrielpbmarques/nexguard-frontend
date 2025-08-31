@@ -1,13 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
 import React, { forwardRef, useState } from 'react';
 import {
-    StyleSheet,
-    Text,
-    TextInput,
-    TextStyle,
-    TouchableOpacity,
-    View,
-    ViewStyle,
+  StyleSheet,
+  Text,
+  TextInput,
+  TextStyle,
+  TouchableOpacity,
+  View,
+  ViewStyle,
 } from 'react-native';
 import { NexguardColors } from '../../constants/Colors';
 
@@ -91,7 +91,7 @@ export const Input = forwardRef<TextInput, InputProps>((
         ? NexguardColors.primary 
         : NexguardColors.gray300,
     paddingHorizontal: 12,
-    minHeight: multiline ? 80 : 60,
+    minHeight: multiline ? 140 : 60,
   });
 
   const getInputStyle = (): TextStyle => ({
@@ -99,7 +99,7 @@ export const Input = forwardRef<TextInput, InputProps>((
     fontSize: 18,
     color: NexguardColors.secondary,
     paddingVertical: multiline ? 12 : 0,
-    textAlignVertical: multiline ? 'top' : 'center',
+    textAlignVertical: 'top',
   });
 
   const getErrorStyle = (): TextStyle => ({

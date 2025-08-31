@@ -36,6 +36,11 @@ export default function SettingsScreen() {
     router.push("/notification-settings");
   };
 
+  const handleLocation = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    router.push("/location-settings");
+  };
+
   const handleAbout = () => {
     Alert.alert(
       "Sobre o Nexguard",
@@ -63,6 +68,12 @@ export default function SettingsScreen() {
             iconName="notifications-outline"
             title="Notificações"
             onPress={handleNotifications}
+          />
+
+          <AppCard
+            iconName="location-outline"
+            title="Localização"
+            onPress={handleLocation}
           />
 
           <AppCard

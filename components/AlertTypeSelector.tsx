@@ -83,18 +83,22 @@ export const AlertTypeSelector: React.FC<AlertTypeSelectorProps> = ({
         contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
       >
-        {alertTypeOptions.map((option) => (
-          <AppCard
-            key={option.type}
-            title={option.title}
-            iconName={option.icon}
-            color={option.color}
-            urgent={option.urgent}
-            selected={selectedType === option.type}
-            onPress={() => onSelectType(option.type)}
-            showChevron={false}
-          />
-        ))}
+        <View style={styles.grid}>
+          {alertTypeOptions.map((option) => (
+            <AppCard
+              key={option.type}
+              title={option.title}
+              iconName={option.icon}
+              color={option.color}
+              urgent={option.urgent}
+              selected={selectedType === option.type}
+              onPress={() => onSelectType(option.type)}
+              showChevron={false}
+              mode="square"
+              style={styles.gridItem}
+            />
+          ))}
+        </View>
       </ScrollView>
     </View>
   );
@@ -122,5 +126,14 @@ const styles = StyleSheet.create({
   listContent: {
     paddingHorizontal: 12,
     paddingBottom: 12,
+  },
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+  },
+  gridItem: {
+    width: '48%',
+    marginBottom: 12,
   },
 });

@@ -3,10 +3,8 @@ import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useState } from 'react';
 import {
-  Alert,
   ScrollView,
   StyleSheet,
-  Switch,
   Text,
   TouchableOpacity,
   View
@@ -64,38 +62,6 @@ export default function HomeScreen() {
 
   const handleTutorados = () => {
     router.push('/tutorados' as any);
-  };
-
-  const handleLocationToggle = async (value: boolean) => {
-    setIsLocationLoading(true);
-    try {
-      if (value) {
-        if (!hasPermission) {
-          const granted = await requestPermissions();
-          if (!granted) {
-            Alert.alert(
-              'Permissão Necessária',
-              'É necessário permitir o acesso à localização para compartilhar com seus tutores.',
-              [{ text: 'OK' }]
-            );
-            return;
-          }
-        }
-        
-        const success = await startTracking();
-        if (!success) {
-          Alert.alert(
-            'Erro',
-            'Não foi possível iniciar o monitoramento de localização. Verifique as permissões.',
-            [{ text: 'OK' }]
-          );
-        }
-      } else {
-        await stopTracking();
-      }
-    } finally {
-      setIsLocationLoading(false);
-    }
   };
 
   const formatTime = (date: Date) => {
@@ -201,39 +167,23 @@ export default function HomeScreen() {
 
         {/* Quick Actions */}
         <View style={[styles.section, styles.firstSection]}>
-          <AppCard
-            title="Compartilhar Localização"
-            description={isTracking ? "Localização sendo compartilhada" : "Compartilhar com tutores"}
-            iconName="location-outline"
-            color={isTracking ? NexguardColors.success : NexguardColors.gray600}
-            showChevron={false}
-            right={
-              <Switch
-                value={isTracking}
-                onValueChange={handleLocationToggle}
-                disabled={isLocationLoading}
-                trackColor={{
-                  false: NexguardColors.gray300,
-                  true: `${NexguardColors.primary}40`,
-                }}
-                thumbColor={isTracking ? NexguardColors.primary : NexguardColors.gray500}
-                ios_backgroundColor={NexguardColors.gray300}
-              />
-            }
-          />
-
-          {features
-            .filter(feature => feature.isActive)
-            .map((feature, index) => (
-              <AppCard
-                key={index}
-                title={feature.title}
-                iconName={feature.icon as keyof typeof Ionicons.glyphMap}
-                color={feature.color}
-                onPress={feature.onPress}
-                urgent={feature.urgent}
-              />
-            ))}
+          <View style={styles.grid}>
+            {features
+              .filter(feature => feature.isActive)
+              .map((feature, index) => (
+                <AppCard
+                  key={index}
+                  title={feature.title}
+                  iconName={feature.icon as keyof typeof Ionicons.glyphMap}
+                  color={feature.color}
+                  onPress={feature.onPress}
+                  urgent={feature.urgent}
+                  mode="square"
+                  showChevron={false}
+                  style={styles.gridItem}
+                />
+              ))}
+          </View>
         </View>
 
         {/* Safety Tips */}
@@ -354,6 +304,16 @@ const styles = StyleSheet.create({
   },
   firstSection: {
     paddingTop: 24,
+  },
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    marginTop: 12,
+  },
+  gridItem: {
+    width: '48%',
+    marginBottom: 12,
   },
   sectionTitle: {
     fontSize: 22,
