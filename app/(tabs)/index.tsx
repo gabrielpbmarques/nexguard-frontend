@@ -123,6 +123,14 @@ export default function HomeScreen() {
       onPress: handleTutorados,
       isActive: true,
     },
+    {
+      title: "Dicas de Segurança",
+      description: "Orientações para cidadãos e peregrinos",
+      icon: "shield-checkmark",
+      color: NexguardColors.primary,
+      onPress: () => router.push('/safety-tips'),
+      isActive: true,
+    },
   ];
 
   return (
@@ -186,28 +194,7 @@ export default function HomeScreen() {
           </View>
         </View>
 
-        {/* Safety Tips */}
-        <View style={{...styles.section, marginTop: 24}}>
-          <Text style={styles.sectionTitle}>Dicas de Segurança</Text>
-          <AppCard
-            title="Mantenha-se Alerta"
-            description="Sempre observe o ambiente ao seu redor e confie em seus instintos."
-            showChevron={false}
-            iconName="shield-checkmark"
-            color={NexguardColors.primary}
-            onPress={() => {}}
-            urgent={false}
-          />
-          <AppCard
-            title="Números de Emergência"
-            description="190 - Polícia | 192 - SAMU | 193 - Bombeiros"
-            showChevron={false}
-            iconName="call"
-            color={NexguardColors.primary}
-            onPress={() => {}}
-            urgent={false}
-          />
-        </View>
+        
       </ScrollView>
     </ScreenContainer>
   );

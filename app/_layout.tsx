@@ -211,6 +211,13 @@ function AppContent() {
           }}
         />
         <Stack.Screen
+          name="safety-tips"
+          options={{
+            headerShown: false,
+            presentation: 'card',
+          }}
+        />
+        <Stack.Screen
           name="device-management"
           options={{
             headerShown: false,

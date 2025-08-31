@@ -146,7 +146,7 @@ class LocationService {
 
     return {
       isMonitoring: this.isMonitoring,
-      hasPermissions: foreground.granted && background.granted,
+      hasPermissions: foreground.granted,
       backgroundActive,
     };
   }

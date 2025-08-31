@@ -306,7 +306,7 @@ export default function CreateAlertScreen() {
 
       <Input
         ref={createInputRef("description")}
-        label="Descrição da Situação"
+        label="Descrição da Situação (Opcional)"
         value={description}
         onChangeText={setDescription}
         placeholder="Ex: Assalto em andamento na esquina, dois indivíduos armados, vítima no chão..."

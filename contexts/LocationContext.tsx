@@ -96,14 +96,30 @@ export function LocationProvider({ children }: LocationProviderProps) {
         backgroundEnabled: backgroundEnabled === 'true',
       }));
 
-      // Restaurar monitoramento se estava ativo E usuário está autenticado
-      if (initialized && trackingEnabled === 'true' && isAuthenticated && user) {
-        await startTrackingInternal();
+      // Restaurar ou ativar automaticamente após autenticação
+      if (initialized && isAuthenticated && user) {
+        if (trackingEnabled === 'true') {
+          await startTrackingInternal();
+          if (backgroundEnabled === 'true') {
+            const bgOk = await locationService.enableBackgroundLocation();
+            if (bgOk) {
+              setState(prev => ({ ...prev, backgroundEnabled: true }));
+            }
+          }
+        } else {
+          const started = await startTrackingInternal();
+          if (started) {
+            const bgOk = await locationService.enableBackgroundLocation();
+            if (bgOk) {
+              await AsyncStorage.setItem(STORAGE_KEYS.TRACKING_ENABLED, 'true');
+              await AsyncStorage.setItem(STORAGE_KEYS.BACKGROUND_ENABLED, 'true');
+              setState(prev => ({ ...prev, isTracking: true, backgroundEnabled: true }));
+            }
+          }
+        }
       }
 
-      console.log('✅ LocationContext inicializado');
     } catch (error) {
-      console.error('❌ Erro ao inicializar LocationContext:', error);
       setState(prev => ({
         ...prev,
         error: 'Falha ao inicializar localização',
@@ -115,19 +131,16 @@ export function LocationProvider({ children }: LocationProviderProps) {
     try {
       // Obter status do LocationService
       const serviceStatus = await locationService.getServiceStatus();
-      console.log('🔍 Status do serviço ao voltar para foreground:', serviceStatus);
   
       // Se estava rastreando mas parou (por algum motivo), reinicia
       if (state.isTracking && !serviceStatus.isMonitoring) {
-        console.log('🔄 Reativando foreground tracking...');
         await locationService.startLocationMonitoring();
       }
   
       // Se background deveria estar ativo mas não está, reinicia
       const backgroundActive = await locationService.isBackgroundLocationActive();
       if (state.backgroundEnabled && !backgroundActive) {
-        console.log('🔄 Reativando background location...');
-        await locationService.startLocationMonitoring();
+        await locationService.enableBackgroundLocation();
       }
   
       // Atualiza o estado com o status real
@@ -139,7 +152,6 @@ export function LocationProvider({ children }: LocationProviderProps) {
         lastUpdate: new Date(),
       }));
     } catch (error) {
-      console.error('❌ Erro ao verificar status ao voltar para foreground:', error);
     }
   };
   
