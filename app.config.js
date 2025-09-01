@@ -10,7 +10,9 @@ export default ({ config }) => ({
   newArchEnabled: true,
   plugins: [
     "expo-notifications",
-    "expo-font"
+    "expo-font",
+    "expo-router",
+    "expo-secure-store"
   ],
   extra: {
     eas: {

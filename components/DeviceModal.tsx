@@ -15,7 +15,7 @@ interface DeviceModalProps {
   visible: boolean;
   deviceStatus: DeviceStatusResponse | null;
   isLoading: boolean;
-  onAction: (action: 'link' | 'reactivate' | 'cancel') => void;
+  onAction: (action: 'link' | 'reactivate' | 'cancel') => void | Promise<void>;
 }
 
 export const DeviceModal: React.FC<DeviceModalProps> = ({
@@ -24,11 +24,18 @@ export const DeviceModal: React.FC<DeviceModalProps> = ({
   isLoading,
   onAction,
 }) => {
+  const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
+  React.useEffect(() => {
+    if (visible) {
+      setErrorMessage(null);
+    }
+  }, [visible]);
   if (!deviceStatus || !deviceStatus.modal.show) {
     return null;
   }
 
   const getIconName = () => {
+    if (errorMessage) return 'alert-circle-outline';
     switch (deviceStatus.action) {
       case 'require_device_link':
         return 'phone-portrait-outline';
@@ -41,9 +48,19 @@ export const DeviceModal: React.FC<DeviceModalProps> = ({
     }
   };
 
-  const handlePrimaryAction = () => {
+  const handlePrimaryAction = async () => {
+    if (errorMessage) return onAction('cancel');
     const action = deviceStatus.action === 'require_device_reactivation' ? 'reactivate' : 'link';
-    onAction(action);
+    try {
+      await Promise.resolve(onAction(action));
+    } catch (e: any) {
+      const msg = (e?.message ?? String(e)) as string;
+      if (/dispositivo ativo/i.test(msg)) {
+        setErrorMessage('Você já possui um dispositivo ativo. Desvincule o dispositivo atual antes de registrar um novo.');
+      } else {
+        setErrorMessage('Não foi possível concluir a ação. Tente novamente ou gerencie seu dispositivo.');
+      }
+    }
   };
 
   const handleSecondaryAction = () => {
@@ -59,20 +76,23 @@ export const DeviceModal: React.FC<DeviceModalProps> = ({
     >
       <View style={styles.overlay}>
         <View style={styles.container}>
-          <View style={styles.iconContainer}>
+          <View style={[
+            styles.iconContainer,
+            errorMessage && styles.iconContainerError,
+          ]}>
             <Ionicons
               name={getIconName()}
               size={64}
-              color={NexguardColors.primary}
+              color={errorMessage ? NexguardColors.error : NexguardColors.primary}
             />
           </View>
 
           <Text style={styles.title}>
-            {deviceStatus.modal.title || 'Vincular Dispositivo'}
+            {errorMessage ? 'Não foi possível registrar o dispositivo' : (deviceStatus.modal.title || 'Vincular Dispositivo')}
           </Text>
 
           <Text style={styles.message}>
-            {deviceStatus.modal.message || 'Para sua segurança, precisamos vincular este dispositivo à sua conta.'}
+            {errorMessage || deviceStatus.modal.message || 'Para sua segurança, precisamos vincular este dispositivo à sua conta.'}
           </Text>
 
           <View style={styles.buttonContainer}>
@@ -85,12 +105,12 @@ export const DeviceModal: React.FC<DeviceModalProps> = ({
                 <ActivityIndicator size="small" color={NexguardColors.white} />
               ) : (
                 <Text style={styles.primaryButtonText}>
-                  {deviceStatus.modal.primaryButton || 'Vincular Dispositivo'}
+                  {errorMessage ? 'OK' : (deviceStatus.modal.primaryButton || 'Vincular Dispositivo')}
                 </Text>
               )}
             </TouchableOpacity>
 
-            {deviceStatus.modal.secondaryButton && (
+            {(!errorMessage && deviceStatus.modal.secondaryButton) && (
               <TouchableOpacity
                 style={styles.secondaryButton}
                 onPress={handleSecondaryAction}
@@ -141,6 +161,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 24,
   },
+  iconContainerError: {
+    backgroundColor: NexguardColors.errorLight,
+  },
   title: {
     fontSize: 24,
     fontWeight: 'bold',
@@ -153,7 +176,7 @@ const styles = StyleSheet.create({
     color: NexguardColors.gray600,
     textAlign: 'center',
     lineHeight: 24,
-    marginBottom: 32,
+    marginBottom: 12,
   },
   buttonContainer: {
     width: '100%',
