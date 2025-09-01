@@ -13,7 +13,7 @@ export function RouteCard({ route, onPress }: Props) {
   return (
     <AppCard
       title={route.name}
-      iconName="walk-outline"
+      iconName="hiking"
       color={NexguardColors.info}
       onPress={onPress}
       showChevron={false}

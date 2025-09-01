@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useState } from 'react';
@@ -16,20 +16,11 @@ import { AppCard } from '../../components/ui/AppCard';
 import { ScreenContainer } from '../../components/ui/ScreenContainer';
 import { NexguardColors } from '../../constants/Colors';
 import { useAuth } from '../../contexts/AuthContext';
-import { useLocation } from '../../contexts/LocationContext';
 
 export default function HomeScreen() {
   const router = useRouter();
   const { user } = useAuth();
-  const {
-    isTracking,
-    hasPermission,
-    startTracking,
-    stopTracking,
-    requestPermissions,
-  } = useLocation();
   const insets = useSafeAreaInsets();
-  const [isLocationLoading, setIsLocationLoading] = useState(false);
   const [currentTime, setCurrentTime] = useState(new Date());
 
   useEffect(() => {
@@ -81,11 +72,21 @@ export default function HomeScreen() {
     });
   };
 
-  const features = [
+  type Feature = {
+    title: string;
+    description: string;
+    icon: keyof typeof MaterialCommunityIcons.glyphMap;
+    color: string;
+    onPress: () => void;
+    urgent?: boolean;
+    isActive: boolean;
+  };
+
+  const features: Feature[] = [
     {
       title: "Criar Alerta",
       description: "Reportar uma situação suspeita ou crime",
-      icon: "warning",
+      icon: "alert",
       color: NexguardColors.error,
       onPress: handleCreateAlert,
       urgent: true,
@@ -94,7 +95,7 @@ export default function HomeScreen() {
     {
       title: "Ver Alertas",
       description: "Acompanhar alertas da sua região",
-      icon: "list",
+      icon: "format-list-bulleted",
       color: NexguardColors.info,
       onPress: handleViewAlerts,
       isActive: false,
@@ -102,7 +103,7 @@ export default function HomeScreen() {
     {
       title: "Alertas Próximos",
       description: "Visualizar alertas em um raio de 10km",
-      icon: "location",
+      icon: "map-marker",
       color: NexguardColors.warning,
       onPress: handleNearbyAlerts,
       isActive: true,
@@ -110,7 +111,7 @@ export default function HomeScreen() {
     {
       title: "Área do Peregrino",
       description: "Recursos e rotas para sua jornada",
-      icon: "walk",
+      icon: "hiking",
       color: NexguardColors.info,
       onPress: handleViewPilgrimArea,
       isActive: true,
@@ -118,7 +119,7 @@ export default function HomeScreen() {
     {
       title: "Tutorados",
       description: "Acompanhar localização dos tutorados",
-      icon: "people",
+      icon: "account-group",
       color: NexguardColors.primary,
       onPress: handleTutorados,
       isActive: true,
@@ -126,7 +127,7 @@ export default function HomeScreen() {
     {
       title: "Dicas de Segurança",
       description: "Orientações para cidadãos e peregrinos",
-      icon: "shield-checkmark",
+      icon: "shield-check",
       color: NexguardColors.primary,
       onPress: () => router.push('/safety-tips'),
       isActive: true,
@@ -182,7 +183,7 @@ export default function HomeScreen() {
                 <AppCard
                   key={index}
                   title={feature.title}
-                  iconName={feature.icon as keyof typeof Ionicons.glyphMap}
+                  iconName={feature.icon}
                   color={feature.color}
                   onPress={feature.onPress}
                   urgent={feature.urgent}

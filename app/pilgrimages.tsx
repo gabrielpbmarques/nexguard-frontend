@@ -42,7 +42,7 @@ export default function PilgrimagesListScreen() {
     return (
       <AppCard
         mode="custom"
-        iconName="trail-sign"
+        iconName="sign-direction"
         color={NexguardColors.secondary}
         style={{ padding: 16 }}
         onPress={() => router.push(`/pilgrimages/${item.id}` as any)}

@@ -138,7 +138,7 @@ export default function LocationSettingsScreen() {
             description={isTracking
               ? 'Compartilhando localização com tutores em tempo real'
               : 'Ative para compartilhar sua localização com tutores'}
-            iconName="location-outline"
+            iconName="map-marker-outline"
             color={isTracking ? NexguardColors.success : NexguardColors.gray600}
             showChevron={false}
             right={
@@ -157,7 +157,7 @@ export default function LocationSettingsScreen() {
           {isTracking &&( <AppCard
               title="Localização em Segundo Plano"
               description="Continuar compartilhando quando o app estiver fechado"
-              iconName="time-outline"
+              iconName="timer-outline"
               color={backgroundEnabled ? NexguardColors.primary : NexguardColors.gray600}
               showChevron={false}
               right={

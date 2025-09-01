@@ -1,7 +1,9 @@
 import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import 'react-native-get-random-values';
 import 'react-native-reanimated';
@@ -107,6 +109,17 @@ const errorStyles = StyleSheet.create({
 
 function AppContent() {
   const { deviceStatus, showDeviceModal, isRegisteringDevice, handleDeviceAction } = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    (async () => {
+      const pending = await AsyncStorage.getItem('@nexguard:pending_certificate_id');
+      if (pending) {
+        await AsyncStorage.removeItem('@nexguard:pending_certificate_id');
+        router.push(`/pilgrimages/${pending}`);
+      }
+    })();
+  }, [router]);
 
   return (
     <>
@@ -165,6 +178,7 @@ function AppContent() {
           options={{
             title: 'Certificado de Conclusão',
             headerShown: false,
+            presentation: 'modal',
           }}
         />
 

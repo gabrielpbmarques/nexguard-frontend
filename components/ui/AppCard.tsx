@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import React, { ReactNode } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View, ViewStyle } from 'react-native';
 import { NexguardColors } from '../../constants/Colors';
@@ -6,7 +6,7 @@ import { NexguardColors } from '../../constants/Colors';
 export type AppCardProps = {
   title?: string;
   description?: string;
-  iconName?: keyof typeof Ionicons.glyphMap;
+  iconName?: keyof typeof MaterialCommunityIcons.glyphMap;
   color?: string;
   titleColor?: string;
   onPress?: () => void;
@@ -46,7 +46,7 @@ export function AppCard({
         <>
           {(iconName || mode !== 'custom') && (
             <View style={[styles.iconContainer, { backgroundColor: `${color}20` }]}> 
-              {iconName && <Ionicons name={iconName} size={24} color={color} />}
+              {iconName && <MaterialCommunityIcons name={iconName} size={24} color={color} />}
             </View>
           )}
           <View style={styles.content}>
@@ -67,7 +67,7 @@ export function AppCard({
             <View style={styles.right}>{right}</View>
           ) : (
             showChevron && (
-              <Ionicons name="chevron-forward" size={20} color={NexguardColors.gray400} />
+              <MaterialCommunityIcons name="chevron-right" size={20} color={NexguardColors.gray400} />
             )
           )}
         </>
@@ -77,7 +77,7 @@ export function AppCard({
         <View style={styles.squareInner}>
           {!!iconName && (
             <View style={[styles.squareIconWrapper, { backgroundColor: `${color}20` }]}> 
-              <Ionicons name={iconName} size={40} color={color} />
+              <MaterialCommunityIcons name={iconName} size={40} color={color} />
             </View>
           )}
           {!!title && (

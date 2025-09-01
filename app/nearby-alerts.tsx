@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useState } from 'react';
@@ -127,13 +127,13 @@ export default function NearbyAlertsScreen() {
   };
 
   const getAlertTypeIcon = (type: string) => {
-    const iconMap: { [key: string]: keyof typeof Ionicons.glyphMap } = {
-      'crime-in-progress': 'warning',
+    const iconMap: { [key: string]: keyof typeof MaterialCommunityIcons.glyphMap } = {
+      'crime-in-progress': 'alert',
       'domestic-violence': 'home',
       'disturbance': 'volume-high',
-      'illegal-event': 'people',
+      'illegal-event': 'account-group',
       'school-security': 'school',
-      'past-crime': 'time',
+      'past-crime': 'timer',
       'unknown': 'help-circle',
     };
     return iconMap[type] || 'help-circle';

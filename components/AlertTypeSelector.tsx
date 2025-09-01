@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import React from 'react';
 import {
   ScrollView,
@@ -13,7 +13,7 @@ interface AlertTypeOption {
   type: AlertType;
   title: string;
   description: string;
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: keyof typeof MaterialCommunityIcons.glyphMap;
   color: string;
   urgent?: boolean;
 }
@@ -23,7 +23,7 @@ const alertTypeOptions: AlertTypeOption[] = [
     type: 'crime-in-progress',
     title: 'Crime em Andamento',
     description: 'Crime acontecendo agora',
-    icon: 'warning',
+    icon: 'alert',
     color: NexguardColors.error,
     urgent: true,
   },
@@ -53,14 +53,14 @@ const alertTypeOptions: AlertTypeOption[] = [
     type: 'illegal-event',
     title: 'Evento Ilegal',
     description: 'Atividade suspeita ou ilegal',
-    icon: 'ban',
+    icon: 'block-helper',
     color: NexguardColors.warning,
   },
   {
     type: 'past-crime',
     title: 'Crime Passado',
     description: 'Relatar crime que já aconteceu',
-    icon: 'time',
+    icon: 'timer',
     color: NexguardColors.gray600,
   },
 ];

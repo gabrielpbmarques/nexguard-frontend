@@ -1,10 +1,13 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import MapView, { Marker, Polyline, PROVIDER_GOOGLE, Region } from 'react-native-maps';
+import { CertificateModal } from '../../components/route/CertificateModal';
 import { Button } from '../../components/ui/Button';
 import { ScreenContainer } from '../../components/ui/ScreenContainer';
 import { NexguardColors } from '../../constants/Colors';
+import { useLocation } from '../../contexts/LocationContext';
 import { usePilgrimageSession } from '../../hooks/usePilgrimageSession';
 import { routesService } from '../../services/RoutesService';
 import { Route } from '../../types/api';
@@ -20,7 +23,18 @@ export default function RouteDetailScreen() {
   const [loadedFull, setLoadedFull] = useState(false);
   const mapRef = useRef<MapView | null>(null);
   const [profile, setProfile] = useState<'walk' | 'run' | 'bike'>('walk');
+  const [followUser, setFollowUser] = useState(false);
+  const [starting, setStarting] = useState(false);
+  const [awaitingFirstFix, setAwaitingFirstFix] = useState(false);
+  const [completed, setCompleted] = useState(false);
+  const [showCertificate, setShowCertificate] = useState(false);
+  const [certificateId, setCertificateId] = useState<string | null>(null);
   const session = usePilgrimageSession(shapeCoords);
+  const { hasPermission, requestPermissions, startTracking } = useLocation();
+
+  const presentCertificate = useCallback(() => {
+    setShowCertificate(true);
+  }, []);
 
   const load = useCallback(async () => {
     if (!id) return;
@@ -115,7 +129,11 @@ export default function RouteDetailScreen() {
   const handleEnd = useCallback(async () => {
     if (!id) return;
     try {
-      await routesService.completeRoute({ routeId: id as string, endedAt: new Date().toISOString() });
+      const cid = await routesService.completeRoute({ routeId: id as string, endedAt: new Date().toISOString() });
+      setCertificateId(cid || null);
+      if (cid) {
+        await AsyncStorage.setItem('@nexguard:pending_certificate_id', cid);
+      }
     } catch {}
     session.end();
     router.back();
@@ -126,13 +144,39 @@ export default function RouteDetailScreen() {
     const distanceTotalM = Math.max(1, Math.round(distanceKm * 1000));
     const timeTotalS = Math.max(1, Math.round(estimatedMinutes * 60));
     try {
-      await routesService.completeRoute({
-        routeId: id as string,
-        distanceTotalM,
-        timeTotalS,
-      });
+      const cid = await routesService.completeRoute({ routeId: id as string, distanceTotalM, timeTotalS });
+      setCertificateId(cid || null);
+      if (cid) {
+        await AsyncStorage.setItem('@nexguard:pending_certificate_id', cid);
+      }
     } catch {}
-  }, [id, distanceKm, estimatedMinutes]);
+    setCompleted(true);
+    session.end();
+    presentCertificate();
+  }, [id, distanceKm, estimatedMinutes, session, presentCertificate]);
+
+  const handleStart = useCallback(async () => {
+    if (starting) return;
+    setStarting(true);
+    try {
+      if (!hasPermission) {
+        const granted = await requestPermissions();
+        if (!granted) {
+          setStarting(false);
+          return;
+        }
+      }
+      await startTracking();
+      session.start();
+      setFollowUser(true);
+      setAwaitingFirstFix(true);
+      if (session.current && mapRef.current) {
+        const { latitude, longitude } = session.current.coords;
+        mapRef.current.animateToRegion({ latitude, longitude, latitudeDelta: 0.01, longitudeDelta: 0.01 }, 500);
+      }
+    } finally {
+    }
+  }, [starting, hasPermission, requestPermissions, startTracking, session]);
 
   useEffect(() => {
     if (!mapReady) return;
@@ -149,6 +193,35 @@ export default function RouteDetailScreen() {
       mapRef.current.fitToCoordinates(shapeCoords, { edgePadding: { top: 32, right: 32, bottom: 32, left: 32 }, animated: true });
     }
   }, [mapReady, bbox, shapeCoords]);
+
+  useEffect(() => {
+    if (session.current) {
+      setAwaitingFirstFix(false);
+      setStarting(false);
+    }
+  }, [session.current]);
+
+  useEffect(() => {
+    if (!id) return;
+    if (!session.active) return;
+    if (completed) return;
+    if (session.remainingMeters <= 25) {
+      setCompleted(true);
+      const distanceTotalM = Math.max(1, Math.round(distanceKm * 1000));
+      const timeTotalS = Math.max(1, Math.round(estimatedMinutes * 60));
+      (async () => {
+        try {
+          const cid = await routesService.completeRoute({ routeId: id as string, distanceTotalM, timeTotalS });
+          setCertificateId(cid || null);
+          if (cid) {
+            await AsyncStorage.setItem('@nexguard:pending_certificate_id', cid);
+          }
+        } catch {}
+        session.end();
+        presentCertificate();
+      })();
+    }
+  }, [id, session.active, session.remainingMeters, completed, distanceKm, estimatedMinutes, routesService, presentCertificate]);
 
   const handleRegionChangeComplete = useCallback(async (region: Region) => {
     if (!id) return;
@@ -182,6 +255,9 @@ export default function RouteDetailScreen() {
           style={styles.map}
           provider={PROVIDER_GOOGLE}
           initialRegion={initialRegion}
+          showsUserLocation
+          showsMyLocationButton
+          followsUserLocation={session.active || followUser}
           onMapReady={() => setMapReady(true)}
           onRegionChangeComplete={handleRegionChangeComplete}
         >
@@ -198,50 +274,107 @@ export default function RouteDetailScreen() {
         </MapView>
       </View>
 
-      <View style={styles.actionBar}>
-        {!session.active ? (
+      <CertificateModal
+        visible={showCertificate}
+        distanceKm={distanceKm}
+        estimatedMinutes={estimatedMinutes}
+        onClose={() => setShowCertificate(false)}
+        onViewCertificate={() => {
+          setShowCertificate(false);
+          if (certificateId) {
+            router.push(`/pilgrimages/${certificateId}`);
+          } else {
+            router.push('/pilgrimages');
+          }
+        }}
+      />
+
+      <ScrollView style={styles.content} contentContainerStyle={styles.contentContainer} pointerEvents={showCertificate ? 'none' : 'auto'}>
+        <View style={styles.actionBar}>
+          {!session.active || awaitingFirstFix ? (
+            <Button
+              title={starting || awaitingFirstFix ? "Iniciando..." : "Iniciar Rota"}
+              onPress={handleStart}
+              fullWidth
+              size="large"
+              variant="primary"
+              icon="hiking"
+              loading={starting || awaitingFirstFix}
+              disabled={starting || awaitingFirstFix}
+            />
+          ) : (
+            <View style={styles.sessionPanel}>
+              {awaitingFirstFix && (
+                <View style={styles.statusRow}>
+                  <ActivityIndicator size="small" color={NexguardColors.info} />
+                  <Text style={styles.statusText}>Localizando sua posição...</Text>
+                </View>
+              )}
+              <View style={styles.sessionChipsRow}>
+                <View style={[styles.chip, { backgroundColor: NexguardColors.primaryLight }] }>
+                  <Text style={[styles.chipLabel, { color: NexguardColors.gray700 }]}>Restante</Text>
+                  <Text style={[styles.chipValue, { color: NexguardColors.gray900 }]}>{(session.remainingMeters / 1000).toFixed(2)} km</Text>
+                </View>
+                <View style={[styles.chip, { backgroundColor: NexguardColors.secondaryLight }] }>
+                  <Text style={[styles.chipLabel, { color: NexguardColors.white }]}>Estimado</Text>
+                  <Text style={[styles.chipValue, { color: NexguardColors.white }]}>{estimatedMinutes > 0 ? formatTime(estimatedMinutes) : 'N/D'}</Text>
+                </View>
+              </View>
+              {session.nearestDistance > 50 && (
+                <Text style={styles.offRoute}>Você está a {session.nearestDistance.toFixed(0)} m do ponto mais próximo da rota.</Text>
+              )}
+              <View style={styles.controlsRow}>
+                {!session.paused ? (
+                  <Button size="small" title="Pausar" onPress={session.pause} variant="outline" style={styles.controlBtn} icon="pause" />
+                ) : (
+                  <Button size="small" title="Retomar" onPress={session.resume} variant="secondary" style={styles.controlBtn} icon="play" />
+                )}
+                <Button size="small" title="Alerta" onPress={() => router.push('/create-alert')} variant="primary" style={styles.controlBtn} icon="alert" />
+                <Button size="small" title="Encerrar" onPress={handleEnd} variant="outline" style={styles.controlBtn} icon="stop" />
+              </View>
+            </View>
+          )}
+        </View>
+
+        <View style={styles.infoPanel}>
+          <View style={styles.infoChipsRow}>
+            <View style={[styles.chip, { backgroundColor: NexguardColors.primaryLight }]}>
+              <Text style={[styles.chipLabel, { color: NexguardColors.gray700 }]}>Distância</Text>
+              <Text style={[styles.chipValue, { color: NexguardColors.gray900 }]}>
+                {distanceKm > 0 ? `${distanceKm.toFixed(1)} km` : 'N/D'}
+              </Text>
+            </View>
+            <View style={[styles.chip, { backgroundColor: NexguardColors.secondaryLight }]}>
+              <Text style={[styles.chipLabel, { color: NexguardColors.white }]}>Tempo Estimado</Text>
+              <Text style={[styles.chipValue, { color: NexguardColors.white }]}>
+                {estimatedMinutes > 0 ? formatTime(estimatedMinutes) : 'N/D'}
+              </Text>
+            </View>
+          </View>
           <Button
-            title="Iniciar Rota"
-            onPress={session.start}
+            title="Baixar para usar offline"
+            onPress={handleDownload}
+            loading={downloading}
             fullWidth
             size="large"
             variant="primary"
-            icon="walk"
+            icon="download"
+            style={styles.downloadButton}
           />
-        ) : (
-          <View style={styles.sessionPanel}>
-            <View style={styles.sessionRow}>
-              <Text style={styles.sessionLabel}>Restante</Text>
-              <Text style={styles.sessionValue}>{(session.remainingMeters / 1000).toFixed(2)} km</Text>
-            </View>
-            {session.nearestDistance > 50 && (
-              <Text style={styles.offRoute}>Você está a {session.nearestDistance.toFixed(0)} m do ponto mais próximo da rota.</Text>
-            )}
-            <View style={styles.controlsRow}>
-              {!session.paused ? (
-                <Button size="small" title="Pausar" onPress={session.pause} variant="outline" style={styles.controlBtn} />
-              ) : (
-                <Button size="small" title="Retomar" onPress={session.resume} variant="secondary" style={styles.controlBtn} />
-              )}
-              <Button size="small" title="Alerta" onPress={() => router.push('/(tabs)/emergency')} variant="outline" style={styles.controlBtn} />
-              <Button size="small" title="Encerrar" onPress={handleEnd} variant="outline" style={styles.controlBtn} />
-            </View>
-          </View>
-        )}
-      </View>
+          {__DEV__ && (
+            <Button
+              title="Criar conclusão de teste"
+              onPress={handleDevComplete}
+              fullWidth
+              size="large"
+              variant="secondary"
+              icon="check-circle"
+              style={styles.downloadButton}
+            />
+          )}
+        </View>
 
-      <ScrollView style={styles.content} contentContainerStyle={styles.contentContainer}>
         <View style={styles.card}>
-          <View style={styles.infoRow}>
-            <Text style={styles.infoLabel}>Distância</Text>
-            <Text style={styles.infoValue}>
-              {distanceKm > 0 ? `${distanceKm.toFixed(1)} km` : 'N/D'}
-            </Text>
-          </View>
-          <View style={[styles.infoRow, { marginTop: 12 }]}>
-            <Text style={styles.infoLabel}>Tempo estimado</Text>
-            <Text style={styles.infoValue}>{estimatedMinutes > 0 ? formatTime(estimatedMinutes) : 'N/D'}</Text>
-          </View>
           <View style={styles.profileRow}>
             <Button
               title="Caminhar"
@@ -265,27 +398,6 @@ export default function RouteDetailScreen() {
               style={styles.profileBtn}
             />
           </View>
-          <Button
-            title="Baixar para usar offline"
-            onPress={handleDownload}
-            loading={downloading}
-            fullWidth
-            size="large"
-            variant="primary"
-            icon="download"
-            style={styles.downloadButton}
-          />
-          {__DEV__ && (
-            <Button
-              title="Criar conclusão de teste"
-              onPress={handleDevComplete}
-              fullWidth
-              size="large"
-              variant="secondary"
-              icon="checkmark-circle"
-              style={styles.downloadButton}
-            />
-          )}
         </View>
       </ScrollView>
     </ScreenContainer>
@@ -328,11 +440,36 @@ const styles = StyleSheet.create({
   profileRow: { marginTop: 12, flexDirection: 'row', gap: 8 },
   profileBtn: { flex: 1 },
   actionBar: { marginHorizontal: 16, marginTop: 12 },
+  infoPanel: {
+    marginTop: 12,
+    backgroundColor: NexguardColors.white,
+    borderRadius: 12,
+    padding: 12,
+    elevation: 1,
+    shadowColor: '#000',
+    shadowOpacity: 0.06,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 2 },
+  },
+  infoChipsRow: { flexDirection: 'row', gap: 8 },
   sessionPanel: { backgroundColor: NexguardColors.white, borderRadius: 12, padding: 12 },
   sessionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  sessionChipsRow: { flexDirection: 'row', gap: 8 },
+  chip: { flex: 1, borderRadius: 10, paddingVertical: 10, paddingHorizontal: 12 },
+  chipLabel: { fontSize: 12, opacity: 0.8 },
+  chipValue: { fontSize: 16, fontWeight: '700' },
   sessionLabel: { fontSize: 16, color: NexguardColors.gray700 },
   sessionValue: { fontSize: 16, fontWeight: '700', color: NexguardColors.secondary },
   offRoute: { marginTop: 8, color: NexguardColors.warning },
   controlsRow: { marginTop: 12, flexDirection: 'row', gap: 8 },
   controlBtn: { flex: 1 },
+  statusRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 8, gap: 8 },
+  statusText: { fontSize: 14, color: NexguardColors.info },
+  certificateOverlay: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.4)', zIndex: 1000, elevation: 10 },
+  certificateCard: { width: '86%', borderRadius: 16, backgroundColor: NexguardColors.white, padding: 20, elevation: 3, shadowColor: '#000', shadowOpacity: 0.1, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } },
+  certificateTitle: { fontSize: 24, fontWeight: '800', color: NexguardColors.secondary, textAlign: 'center' },
+  certificateSubtitle: { fontSize: 16, color: NexguardColors.gray600, textAlign: 'center', marginTop: 4, marginBottom: 16 },
+  certificateRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 6 },
+  certificateLabel: { fontSize: 14, color: NexguardColors.gray700 },
+  certificateValue: { fontSize: 16, fontWeight: '700', color: NexguardColors.secondary },
 });

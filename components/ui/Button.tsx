@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import React from 'react';
 import {
   ActivityIndicator,
@@ -19,7 +19,7 @@ interface ButtonProps {
   style?: ViewStyle;
   textStyle?: TextStyle;
   fullWidth?: boolean;
-  icon?: keyof typeof Ionicons.glyphMap;
+  icon?: keyof typeof MaterialCommunityIcons.glyphMap;
   iconPosition?: 'left' | 'right';
 }
 
@@ -156,7 +156,7 @@ export const Button: React.FC<ButtonProps> = ({
     if (!icon || loading) return null;
     
     return (
-      <Ionicons
+      <MaterialCommunityIcons
         name={icon}
         size={size === 'small' ? 16 : size === 'large' ? 24 : 20}
         color={getIconColor()}

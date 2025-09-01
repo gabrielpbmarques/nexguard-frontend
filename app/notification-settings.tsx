@@ -234,7 +234,7 @@ export default function NotificationSettingsScreen() {
             description={isNotificationsEnabled
               ? 'Você receberá notificações de alertas e atualizações'
               : 'Ative para receber alertas de segurança'}
-            iconName="notifications-outline"
+            iconName="bell-outline"
             color={isNotificationsEnabled ? NexguardColors.success : NexguardColors.gray600}
             showChevron={false}
             right={

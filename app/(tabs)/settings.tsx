@@ -65,37 +65,37 @@ export default function SettingsScreen() {
         {/* Account Section */}
         <View style={styles.section}>
           <AppCard
-            iconName="notifications-outline"
+            iconName="bell-outline"
             title="Notificações"
             onPress={handleNotifications}
           />
 
           <AppCard
-            iconName="location-outline"
+            iconName="map-marker-outline"
             title="Localização"
             onPress={handleLocation}
           />
 
           <AppCard
-            iconName="people-outline"
+            iconName="account-group-outline"
             title="Tutores"
             onPress={() => router.push("/tutors" as any)}
           />
 
           <AppCard
-            iconName="location-outline"
+            iconName="map-marker-outline"
             title="Tutorados"
             onPress={() => router.push("/tutorados" as any)}
           />
 
           <AppCard
-            iconName="information-circle-outline"
+            iconName="information-outline"
             title="Sobre o App"
             onPress={handleAbout}
           />
 
           <AppCard
-            iconName="log-out-outline"
+            iconName="logout"
             title="Sair da Conta"
             onPress={handleLogout}
             showChevron={false}

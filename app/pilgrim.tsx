@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React from 'react';
@@ -21,7 +21,7 @@ export default function PilgrimAreaScreen() {
       <View style={styles.container}>
         <View style={styles.infoCard}>
           <View style={styles.infoHeader}>
-            <Ionicons name="walk" size={24} color={NexguardColors.info} />
+            <MaterialCommunityIcons name="hiking" size={24} color={NexguardColors.info} />
             <Text style={styles.infoTitle}>Recursos para sua jornada</Text>
           </View>
           <Text style={styles.infoDescription}>
@@ -41,8 +41,8 @@ export default function PilgrimAreaScreen() {
           />
 
           <AppCard
-            title="Certificados de Peregrinações"
-            iconName="time"
+            title="Certificados"
+            iconName="certificate"
             color={NexguardColors.secondary}
             onPress={() => router.push('/pilgrimages')}
             showChevron={false}

@@ -247,7 +247,7 @@ export default function CreateAlertScreen() {
               key: "hasPeopleInDanger" as const,
               label: "Pessoas em perigo",
               urgent: true,
-              icon: "people" as const,
+              icon: "account-group" as const,
               color: NexguardColors.error,
             },
             {
@@ -268,14 +268,14 @@ export default function CreateAlertScreen() {
               key: "needsAmbulance" as const,
               label: "Necessita ambulância",
               urgent: false,
-              icon: "medkit" as const,
+              icon: "ambulance" as const,
               color: NexguardColors.info,
             },
             {
               key: "needsFireDepartment" as const,
               label: "Necessita bombeiros",
               urgent: false,
-              icon: "flame" as const,
+              icon: "fire" as const,
               color: NexguardColors.warning,
             },
           ]
