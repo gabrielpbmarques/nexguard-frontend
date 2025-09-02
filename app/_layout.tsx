@@ -7,6 +7,7 @@ import { useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import 'react-native-get-random-values';
 import 'react-native-reanimated';
+import * as Notifications from 'expo-notifications';
 
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { MD3DarkTheme, MD3LightTheme, Provider as PaperProvider } from 'react-native-paper';
@@ -121,6 +122,33 @@ function AppContent() {
     })();
   }, [router]);
 
+  useEffect(() => {
+    let isHandling = false;
+    const handleResponse = (response: Notifications.NotificationResponse) => {
+      if (isHandling) return;
+      isHandling = true;
+      const data: any = response.notification.request.content.data || {};
+      const alertId = data.alertId || data.alert_id || data.alert?.id;
+      if (alertId) {
+        router.push(`/alert/${alertId}`);
+      }
+      setTimeout(() => {
+        isHandling = false;
+      }, 500);
+    };
+
+    const sub = Notifications.addNotificationResponseReceivedListener(handleResponse);
+
+    (async () => {
+      const last = await Notifications.getLastNotificationResponseAsync();
+      if (last) handleResponse(last);
+    })();
+
+    return () => {
+      sub.remove();
+    };
+  }, [router]);
+
   return (
     <>
       <Stack>
@@ -233,6 +261,22 @@ function AppContent() {
         />
         <Stack.Screen
           name="device-management"
+          options={{
+            headerShown: false,
+            presentation: 'card',
+          }}
+        />
+
+        <Stack.Screen
+          name="alert/[id]"
+          options={{
+            headerShown: false,
+            presentation: 'card',
+          }}
+        />
+
+        <Stack.Screen
+          name="tutorado-alerts/[id]"
           options={{
             headerShown: false,
             presentation: 'card',

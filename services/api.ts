@@ -349,6 +349,14 @@ class ApiService {
     return this.get<Alert[]>(endpoint);
   }
 
+  async getAlertById(id: string): Promise<ApiResponse<Alert>> {
+    return this.get<Alert>(`/alert/${id}`);
+  }
+
+  async getAlertsByTutorado(tutoradoId: string): Promise<ApiResponse<Alert[]>> {
+    return this.get<Alert[]>(`/alert/by-tutorado/${tutoradoId}`);
+  }
+
   async getNearbyAlerts(): Promise<ApiResponse<NearbyAlert[]>> {
     return this.get<NearbyAlert[]>('/alert/nearby');
   }

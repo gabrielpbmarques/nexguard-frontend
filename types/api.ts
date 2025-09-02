@@ -121,6 +121,7 @@ export interface CreateAlertDto {
 export interface Alert {
   id?: string;
   user_id: string;
+  user_name?: string;
   latitude: number;
   longitude: number;
   address?: string;

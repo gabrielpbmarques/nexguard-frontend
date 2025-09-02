@@ -102,6 +102,11 @@ export default function TutoradosScreen() {
     setIsMapModalVisible(true);
   };
 
+  const handleViewAlerts = (tutorado: TutoradoSummary) => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    router.push(`/tutorado-alerts/${tutorado.user.id}?name=${encodeURIComponent(tutorado.user.name)}`);
+  };
+
   const handleCloseMapModal = () => {
     setIsMapModalVisible(false);
     setSelectedTutorado(null);
@@ -223,6 +228,20 @@ export default function TutoradosScreen() {
               Precisão: {tutorado.lastLocation.accuracy ? `${Math.round(tutorado.lastLocation.accuracy)}m` : 'N/A'}
             </Text>
           )}
+        </View>
+
+        <View style={styles.cardActions}>
+          <TouchableOpacity
+            style={styles.alertsButton}
+            onPress={(e) => {
+              e.stopPropagation();
+              handleViewAlerts(tutorado);
+            }}
+            activeOpacity={0.7}
+          >
+            <Ionicons name="alert-circle" size={18} color={NexguardColors.white} />
+            <Text style={styles.alertsButtonText}>Ver Alertas</Text>
+          </TouchableOpacity>
         </View>
       </TouchableOpacity>
     );
@@ -604,5 +623,31 @@ const styles = StyleSheet.create({
   },
   buttonDisabled: {
     opacity: 0.5,
+  },
+  cardActions: {
+    marginTop: 12,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: NexguardColors.gray200,
+  },
+  alertsButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: NexguardColors.primary,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    borderRadius: 8,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  alertsButtonText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: NexguardColors.white,
+    marginLeft: 8,
   },
 });
