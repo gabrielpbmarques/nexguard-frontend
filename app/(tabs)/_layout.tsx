@@ -25,7 +25,7 @@ const useEmergencyCharge = () => {
   const MAX_CHARGE = 5;
   const DISCHARGE_DELAY = 1000; // 1 segundo para começar a descarregar
   const DISCHARGE_SPEED = 50; // velocidade de descarga mais suave
-  const EMERGENCY_NUMBER = '992596888'; // Número para testes - altere para '190' em produção
+  const EMERGENCY_NUMBER = '41992596888'; // Número para testes - altere para '190' em produção
   
   const startDischarge = () => {
     if (dischargeTimeout.current) {
