@@ -1,12 +1,13 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
-import { StatusBar } from 'expo-status-bar';
 import { ScreenContainer } from '../../components/ui';
 import { AppCard } from '../../components/ui/AppCard';
 import { LoadingSpinner } from '../../components/ui/LoadingSpinner';
+import { AlertTimeline } from '../../components/alert/AlertTimeline';
 import { NexguardColors } from '../../constants/Colors';
 import { apiService } from '../../services/api';
 import { Alert as AlertType } from '../../types/api';
@@ -109,24 +110,13 @@ export default function AlertDetailsScreen() {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        {/* Status Header Card */}
-        <View style={styles.statusCard}>
-          <View style={styles.statusHeader}>
-            <View style={[styles.statusIconContainer, { backgroundColor: `${statusColor}20` }]}>
-              <MaterialCommunityIcons 
-                name={statusIcon as any} 
-                size={28} 
-                color={statusColor} 
-              />
-            </View>
-            <View style={styles.statusInfo}>
-              <Text style={styles.statusTitle}>Status do Alerta</Text>
-              <View style={[styles.statusBadge, { backgroundColor: statusColor }]}>
-                <Text style={styles.statusText}>{data.status.replace('_', ' ').toUpperCase()}</Text>
-              </View>
-            </View>
-          </View>
-        </View>
+        {/* Timeline Component */}
+        <AlertTimeline 
+          alertId={data.id || ''}
+          currentStatus={data.status}
+          createdAt={data.created_at instanceof Date ? data.created_at.toISOString() : data.created_at || ''}
+          updatedAt={data.updated_at instanceof Date ? data.updated_at.toISOString() : data.updated_at}
+        />
 
         {/* Alert Information */}
         <AppCard
@@ -254,51 +244,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   
-  // Status Card
-  statusCard: {
-    backgroundColor: NexguardColors.white,
-    borderRadius: 16,
-    padding: 20,
-    marginBottom: 16,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 4,
-  },
-  statusHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  statusIconContainer: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 16,
-  },
-  statusInfo: {
-    flex: 1,
-  },
-  statusTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: NexguardColors.gray700,
-    marginBottom: 8,
-  },
-  statusBadge: {
-    alignSelf: 'flex-start',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 20,
-  },
-  statusText: {
-    color: NexguardColors.white,
-    fontSize: 12,
-    fontWeight: '700',
-    letterSpacing: 0.5,
-  },
   
   // Card Components
   infoCard: {

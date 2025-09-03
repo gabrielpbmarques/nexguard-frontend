@@ -1,13 +1,13 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
 import { useFonts } from 'expo-font';
+import * as Notifications from 'expo-notifications';
 import { Stack, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import 'react-native-get-random-values';
 import 'react-native-reanimated';
-import * as Notifications from 'expo-notifications';
 
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { MD3DarkTheme, MD3LightTheme, Provider as PaperProvider } from 'react-native-paper';
@@ -277,6 +277,14 @@ function AppContent() {
 
         <Stack.Screen
           name="tutorado-alerts/[id]"
+          options={{
+            headerShown: false,
+            presentation: 'card',
+          }}
+        />
+
+        <Stack.Screen
+          name="my-alerts"
           options={{
             headerShown: false,
             presentation: 'card',

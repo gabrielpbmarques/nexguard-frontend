@@ -55,6 +55,10 @@ export default function HomeScreen() {
     router.push('/tutorados' as any);
   };
 
+  const handleMyAlerts = () => {
+    router.push('/my-alerts');
+  };
+
   const formatTime = (date: Date) => {
     return date.toLocaleTimeString('pt-BR', {
       hour: '2-digit',
@@ -90,6 +94,14 @@ export default function HomeScreen() {
       color: NexguardColors.error,
       onPress: handleCreateAlert,
       urgent: true,
+      isActive: true,
+    },
+    {
+      title: "Meus Alertas",
+      description: "Acompanhar seus alertas criados",
+      icon: "clipboard-list",
+      color: NexguardColors.secondary,
+      onPress: handleMyAlerts,
       isActive: true,
     },
     {

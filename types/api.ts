@@ -136,7 +136,8 @@ export interface Alert {
   country?: string;
   alert_details?: AlertDetails;
   status: AlertStatus;
-  created_at?: Date;
+  created_at?: Date | string;
+  updated_at?: Date | string;
   resolved_at?: Date;
 }
 

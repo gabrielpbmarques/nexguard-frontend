@@ -9,13 +9,12 @@ import {
   Alert,
   ApiResponse,
   AuthResponse,
-  Route,
-  RouteWithCheckpoints,
   CheckDeviceStatusDto,
   CreateAlertDto,
   CreateUserDeviceDto,
   DeviceStatusResponse,
   ListAlertsDto,
+  ListPilgrimagesResponse,
   LoginDto,
   NearbyAlert,
   RegisterDeviceDto,
@@ -24,12 +23,13 @@ import {
   RegisterResponse,
   RemoveTutorDto,
   RespondTutorInviteDto,
+  Route,
+  RouteWithCheckpoints,
   SignUpDto,
   TutoradosResponse,
   TutorsResponse,
   UpdateUserLocationDto,
-  ValidateTokenResponse,
-  ListPilgrimagesResponse
+  ValidateTokenResponse
 } from '../types/api';
 
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL || (
@@ -359,6 +359,10 @@ class ApiService {
 
   async getNearbyAlerts(): Promise<ApiResponse<NearbyAlert[]>> {
     return this.get<NearbyAlert[]>('/alert/nearby');
+  }
+
+  async getMyAlerts(): Promise<ApiResponse<Alert[]>> {
+    return this.get<Alert[]>('/alert/user/my-alerts');
   }
 
   async updateUserLocation(locationData: UpdateUserLocationDto): Promise<ApiResponse> {
