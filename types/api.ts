@@ -106,6 +106,9 @@ export interface AlertDetails {
   life_in_danger?: boolean;
   people_in_danger?: boolean;
   criminal_is_present?: boolean;
+  has_weapons?: boolean;
+  needs_ambulance?: boolean;
+  needs_fire_department?: boolean;
   more_details?: string;
 }
 

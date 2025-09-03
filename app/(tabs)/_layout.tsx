@@ -21,6 +21,7 @@ const useEmergencyCharge = () => {
     console.log('Haptics disponível:', typeof Haptics.impactAsync === 'function');
   }, []);
   const [chargeLevel, setChargeLevel] = useState(0);
+  const [isLoading, setIsLoading] = useState(false);
   const chargeAnimation = useRef(new Animated.Value(0)).current;
   const dischargeTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dischargeInterval = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -101,6 +102,7 @@ const useEmergencyCharge = () => {
   };
   
   const handleEmergencyActivation = async () => {
+    setIsLoading(true);
     try {
       // Obter localização atual (usa cache se disponível)
       const location = await locationService.getCurrentLocation();
@@ -169,32 +171,64 @@ const useEmergencyCharge = () => {
           }
         ]
       );
+    } finally {
+      setIsLoading(false);
     }
   };
   
-  // Animação da borda
+  // Animação da borda e loading
   useEffect(() => {
-    Animated.timing(chargeAnimation, {
-      toValue: chargeLevel / MAX_CHARGE,
-      duration: 200,
-      useNativeDriver: false,
-    }).start();
-  }, [chargeLevel]);
+    if (isLoading) {
+      // Animação contínua de rotação para loading
+      Animated.loop(
+        Animated.timing(chargeAnimation, {
+          toValue: 1,
+          duration: 1000,
+          useNativeDriver: false,
+        })
+      ).start();
+    } else {
+      // Animação normal do charge
+      Animated.timing(chargeAnimation, {
+        toValue: chargeLevel / MAX_CHARGE,
+        duration: 200,
+        useNativeDriver: false,
+      }).start();
+    }
+  }, [chargeLevel, isLoading]);
   
   return {
     chargeLevel,
     handleCharge,
     chargeProgress: chargeLevel / MAX_CHARGE,
+    isLoading,
   };
 };
 
 const EmergencyButton = () => {
-  const { chargeLevel, handleCharge, chargeProgress } = useEmergencyCharge();
+  const { chargeLevel, handleCharge, chargeProgress, isLoading } = useEmergencyCharge();
+  const loadingAnimation = useRef(new Animated.Value(0)).current;
+  
+  // Animação de loading independente
+  useEffect(() => {
+    if (isLoading) {
+      Animated.loop(
+        Animated.timing(loadingAnimation, {
+          toValue: 1,
+          duration: 1000,
+          useNativeDriver: true,
+        })
+      ).start();
+    } else {
+      loadingAnimation.setValue(0);
+    }
+  }, [isLoading]);
   
   return (
     <View style={{ alignItems: 'center', justifyContent: 'center' }}>
       <TouchableOpacity
         onPress={handleCharge}
+        disabled={isLoading}
         style={{
           top: -15,
           justifyContent: 'center',
@@ -243,12 +277,40 @@ const EmergencyButton = () => {
           </Svg>
         )}
         
-        <Text style={{ 
-          fontSize: 20, 
-          fontWeight: '800', 
-          color: NexguardColors.white,
-          letterSpacing: 0.5,
-        }}>SOS</Text>
+        {isLoading ? (
+          <View style={{ alignItems: 'center', justifyContent: 'center' }}>
+            <Animated.View
+              style={{
+                width: 24,
+                height: 24,
+                borderRadius: 12,
+                borderWidth: 3,
+                borderColor: NexguardColors.white,
+                borderTopColor: 'transparent',
+                transform: [{
+                  rotate: loadingAnimation.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: ['0deg', '360deg']
+                  })
+                }]
+              }}
+            />
+            <Text style={{ 
+              fontSize: 10, 
+              fontWeight: '600', 
+              color: NexguardColors.white,
+              marginTop: 4,
+              letterSpacing: 0.3,
+            }}>Enviando...</Text>
+          </View>
+        ) : (
+          <Text style={{ 
+            fontSize: 20, 
+            fontWeight: '800', 
+            color: NexguardColors.white,
+            letterSpacing: 0.5,
+          }}>SOS</Text>
+        )}
       </TouchableOpacity>
     </View>
   );

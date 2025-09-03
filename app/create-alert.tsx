@@ -214,6 +214,9 @@ export default function CreateAlertScreen() {
           life_in_danger: alertDetails.hasLifeRisk,
           people_in_danger: alertDetails.hasPeopleInDanger,
           criminal_is_present: alertDetails.isCriminalPresent,
+          has_weapons: alertDetails.hasWeapons,
+          needs_ambulance: alertDetails.needsAmbulance,
+          needs_fire_department: alertDetails.needsFireDepartment,
           more_details: description.trim(),
         },
       };
@@ -233,14 +236,6 @@ export default function CreateAlertScreen() {
   const toggleDetail = (key: keyof AlertDetails) => {
     setAlertDetails((prev) => {
       const next = { ...prev, [key]: !prev[key] };
-      const wasAnySelected = Object.values(prev).some(Boolean);
-      const willAnySelected = Object.values(next).some(Boolean);
-      if (currentStep === 2 && !wasAnySelected && willAnySelected) {
-        setTimeout(() => {
-          goToNextStep();
-          setTimeout(() => adjustScrollForStep(), 120);
-        }, 0);
-      }
       return next;
     });
   };
@@ -402,12 +397,19 @@ export default function CreateAlertScreen() {
   }
 
   const footerComponent =
-    currentStep === 3 ? (
+    currentStep === 2 ? (
       <Button
-        title="Enviar Alerta"
+        title="Continuar"
+        onPress={handleNext}
+        variant="primary"
+      />
+    ) : currentStep === 3 ? (
+      <Button
+        title={loading ? "Enviando..." : "Enviar Alerta"}
         onPress={handleSubmit}
         variant="primary"
         disabled={loading}
+        loading={loading}
       />
     ) : undefined;
 
@@ -598,6 +600,11 @@ const styles = StyleSheet.create({
     backgroundColor: NexguardColors.white,
     borderTopWidth: 1,
     borderTopColor: NexguardColors.gray200,
+  },
+
+  stepButtonContainer: {
+    paddingHorizontal: 12,
+    paddingTop: 24,
   },
 
   loadingContainer: {

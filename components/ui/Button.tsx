@@ -186,7 +186,7 @@ export const Button: React.FC<ButtonProps> = ({
       {!loading && iconPosition === 'left' && renderIcon()}
       
       <Text style={[getTextStyle(), textStyle]}>
-        {loading ? 'Carregando...' : title}
+        {title}
       </Text>
       
       {!loading && iconPosition === 'right' && renderIcon()}
