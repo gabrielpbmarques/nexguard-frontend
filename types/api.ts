@@ -98,6 +98,7 @@ export type AlertType =
   | 'school-security'
   | 'crime-in-progress'
   | 'past-crime'
+  | 'urgente'
   | 'unknown';
 
 export interface AlertDetails {

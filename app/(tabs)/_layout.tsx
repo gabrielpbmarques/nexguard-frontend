@@ -8,6 +8,9 @@ import Svg, { Circle } from 'react-native-svg';
 import { HapticTab } from '@/components/HapticTab';
 import TabBarBackground from '@/components/ui/TabBarBackground';
 import { NexguardColors } from '@/constants/Colors';
+import { locationService } from '@/services/LocationService';
+import { apiService } from '@/services/api';
+import { CreateAlertDto } from '@/types/api';
 
 // Sistema de charge do botão de emergência
 const useEmergencyCharge = () => {
@@ -85,29 +88,7 @@ const useEmergencyCharge = () => {
         
         // Ativar emergência!
         setTimeout(() => {
-          Alert.alert(
-            '🆘 EMERGÊNCIA ATIVADA',
-            `Ligando para ${EMERGENCY_NUMBER}...`,
-            [
-              {
-                text: 'Cancelar',
-                style: 'cancel',
-                onPress: () => {
-                  // Não faz nada, apenas cancela
-                }
-              },
-              {
-                text: 'Ligar Agora',
-                style: 'destructive',
-                onPress: () => {
-                  Linking.openURL(`tel:${EMERGENCY_NUMBER}`).catch(() => {
-                    Alert.alert('Erro', 'Não foi possível fazer a ligação');
-                  });
-                }
-              }
-            ],
-            { cancelable: false }
-          );
+          handleEmergencyActivation();
           setChargeLevel(0);
         }, 100);
         return MAX_CHARGE;
@@ -117,6 +98,78 @@ const useEmergencyCharge = () => {
         return newLevel;
       }
     });
+  };
+  
+  const handleEmergencyActivation = async () => {
+    try {
+      // Obter localização atual (usa cache se disponível)
+      const location = await locationService.getCurrentLocation();
+      
+      // Criar alerta emergencial mesmo sem localização precisa
+      const alertData: CreateAlertDto = {
+        latitude: location?.coords.latitude || -15.7942, // Centro do Brasil como fallback
+        longitude: location?.coords.longitude || -47.8822,
+        alertDetails: {
+          type: 'urgente',
+          life_in_danger: true,
+          people_in_danger: true,
+          criminal_is_present: false,
+          more_details: location 
+            ? 'Alerta de emergência ativado via botão SOS'
+            : 'Alerta de emergência ativado via botão SOS (localização aproximada)'
+        }
+      };
+      
+      await apiService.createAlert(alertData);
+      
+      // Mostrar confirmação e opção de ligar
+      Alert.alert(
+        '🆘 EMERGÊNCIA ATIVADA',
+        'Alerta urgente enviado às autoridades!\n\nDeseja também ligar para emergência?',
+        [
+          {
+            text: 'Apenas Alerta',
+            style: 'cancel',
+            onPress: () => {
+              console.log('✅ Usuário optou por apenas enviar alerta');
+            }
+          },
+          {
+            text: 'Ligar Também',
+            style: 'destructive',
+            onPress: () => {
+              Linking.openURL(`tel:191`).catch(() => {
+                Alert.alert('Erro', 'Não foi possível fazer a ligação');
+              });
+            }
+          }
+        ]
+      );
+      
+    } catch (error) {
+      console.error('❌ Erro ao criar alerta emergencial:', error);
+      
+      // Em caso de erro na API, ainda oferece ligação direta
+      Alert.alert(
+        'Erro no Alerta',
+        'Não foi possível enviar o alerta. Deseja ligar diretamente para emergência?',
+        [
+          {
+            text: 'Cancelar',
+            style: 'cancel'
+          },
+          {
+            text: 'Ligar Agora',
+            style: 'destructive',
+            onPress: () => {
+              Linking.openURL(`tel:${EMERGENCY_NUMBER}`).catch(() => {
+                Alert.alert('Erro', 'Não foi possível fazer a ligação');
+              });
+            }
+          }
+        ]
+      );
+    }
   };
   
   // Animação da borda

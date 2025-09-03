@@ -45,6 +45,9 @@ class LocationService {
   private isMonitoring = false;
   private watchSubscription: Location.LocationSubscription | null = null;
   private lastUpdateTime = 0;
+  private cachedLocation: Location.LocationObject | null = null;
+  private lastLocationTime = 0;
+  private readonly CACHE_DURATION = 30000; // 30 segundos
 
   async initialize(): Promise<boolean> {
     const hasServices = await Location.hasServicesEnabledAsync();
@@ -101,9 +104,23 @@ class LocationService {
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== 'granted') return null;
 
-      return await Location.getCurrentPositionAsync({
+      // Verificar cache primeiro
+      const now = Date.now();
+      if (this.cachedLocation && (now - this.lastLocationTime) < this.CACHE_DURATION) {
+        console.log('📍 Usando localização em cache');
+        return this.cachedLocation;
+      }
+
+      console.log('📍 Obtendo nova localização');
+      const location = await Location.getCurrentPositionAsync({
         accuracy: Location.Accuracy.High,
       });
+      
+      // Atualizar cache
+      this.cachedLocation = location;
+      this.lastLocationTime = now;
+      
+      return location;
     } catch {
       return null;
     }
@@ -160,6 +177,10 @@ class LocationService {
   private async handleLocationUpdate(location: Location.LocationObject) {
     const now = Date.now();
     if (now - this.lastUpdateTime < LOCATION_UPDATE_INTERVAL) return;
+
+    // Atualizar cache sempre que receber nova localização
+    this.cachedLocation = location;
+    this.lastLocationTime = now;
 
     const isAuthenticated = await apiService.isAuthenticatedWithStorage();
     if (!isAuthenticated) return;

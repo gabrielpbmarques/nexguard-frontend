@@ -25,6 +25,7 @@ import { useInputNavigation } from "../hooks/useInputNavigation";
 import { useKeyboardPadding } from "../hooks/useKeyboardPadding";
 import { useMultiStepForm } from "../hooks/useMultiStepForm";
 import { apiService } from "../services/api";
+import { locationService } from "../services/LocationService";
 import { AlertType, CreateAlertDto } from "../types/api";
 
 type Step = 1 | 2 | 3;
@@ -92,19 +93,41 @@ export default function CreateAlertScreen() {
 
   const getCurrentLocation = async () => {
     try {
-      const { status } = await Location.requestForegroundPermissionsAsync();
-      if (status !== "granted") {
+      const currentLocation = await locationService.getCurrentLocation();
+      if (currentLocation) {
+        setLocation(currentLocation);
+      } else {
         Alert.alert(
-          "Permissão Necessária",
-          "É necessário permitir o acesso à localização para criar alertas precisos.",
-          [{ text: "OK" }]
+          "Erro de Localização",
+          "Não foi possível obter sua localização. Verifique se o GPS está ativado e as permissões foram concedidas.",
+          [
+            { 
+              text: "Tentar Novamente", 
+              onPress: () => getCurrentLocation() 
+            },
+            { 
+              text: "Continuar Sem GPS", 
+              style: "destructive",
+              onPress: () => {
+                Alert.alert(
+                  "Atenção",
+                  "Sem localização, o alerta será menos preciso. Deseja continuar?",
+                  [
+                    { text: "Cancelar", style: "cancel" },
+                    { 
+                      text: "Continuar", 
+                      onPress: () => setLocation({ 
+                        coords: { latitude: 0, longitude: 0, accuracy: 0, altitude: 0, altitudeAccuracy: 0, heading: 0, speed: 0 }, 
+                        timestamp: Date.now() 
+                      } as Location.LocationObject)
+                    }
+                  ]
+                );
+              }
+            }
+          ]
         );
-        return;
       }
-      const currentLocation = await Location.getCurrentPositionAsync({
-        accuracy: Location.Accuracy.High,
-      });
-      setLocation(currentLocation);
     } catch (error) {
       console.error("Erro ao obter localização:", error);
       Alert.alert(
@@ -132,35 +155,76 @@ export default function CreateAlertScreen() {
   };
 
   const handleSubmit = async () => {
-    if (!selectedType || !location || !user) {
+    if (!selectedType || !user) {
       Alert.alert("Erro", "Dados incompletos para criar o alerta.");
       return;
     }
+    
     try {
       setLoading(true);
+      
+      // Obter localização atual (pode usar cache)
+      let currentLocation = location;
+      if (!currentLocation) {
+        currentLocation = await locationService.getCurrentLocation();
+      }
+      
+      if (!currentLocation) {
+        Alert.alert(
+          "Localização Necessária",
+          "Não foi possível obter sua localização. O alerta será enviado sem coordenadas precisas.",
+          [
+            { text: "Cancelar", style: "cancel", onPress: () => setLoading(false) },
+            { 
+              text: "Enviar Assim Mesmo", 
+              style: "destructive",
+              onPress: () => {
+                // Usar coordenadas padrão (centro do Brasil)
+                currentLocation = {
+                  coords: { latitude: -15.7942, longitude: -47.8822, accuracy: 0, altitude: 0, altitudeAccuracy: 0, heading: 0, speed: 0 },
+                  timestamp: Date.now()
+                } as Location.LocationObject;
+                proceedWithAlert(currentLocation);
+              }
+            }
+          ]
+        );
+        return;
+      }
+      
+      await proceedWithAlert(currentLocation);
+      
+    } catch (error) {
+      console.error("Erro ao criar alerta:", error);
+      Alert.alert("Erro", "Não foi possível criar o alerta. Tente novamente.", [
+        { text: "OK" },
+      ]);
+      setLoading(false);
+    }
+  };
+  
+  const proceedWithAlert = async (currentLocation: Location.LocationObject) => {
+    try {
       const alertData: CreateAlertDto = {
-        latitude: location.coords.latitude,
-        longitude: location.coords.longitude,
+        latitude: currentLocation.coords.latitude,
+        longitude: currentLocation.coords.longitude,
         message: description.trim() || `Alerta de ${selectedType}`,
         alertDetails: {
-          type: selectedType,
+          type: selectedType!,
           life_in_danger: alertDetails.hasLifeRisk,
           people_in_danger: alertDetails.hasPeopleInDanger,
           criminal_is_present: alertDetails.isCriminalPresent,
           more_details: description.trim(),
         },
       };
+      
       await apiService.createAlert(alertData);
+      
       Alert.alert(
         "Alerta Criado!",
         "Seu alerta foi enviado com sucesso. As autoridades foram notificadas.",
         [{ text: "OK", onPress: () => router.replace("/(tabs)") }]
       );
-    } catch (error) {
-      console.error("Erro ao criar alerta:", error);
-      Alert.alert("Erro", "Não foi possível criar o alerta. Tente novamente.", [
-        { text: "OK" },
-      ]);
     } finally {
       setLoading(false);
     }
@@ -343,7 +407,7 @@ export default function CreateAlertScreen() {
         title="Enviar Alerta"
         onPress={handleSubmit}
         variant="primary"
-        disabled={!location || loading}
+        disabled={loading}
       />
     ) : undefined;
 
