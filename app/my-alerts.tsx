@@ -3,8 +3,8 @@ import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useState } from 'react';
 import { FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { AlertCard } from '../components/alert/AlertCard';
 import { ScreenContainer } from '../components/ui';
-import { AppCard } from '../components/ui/AppCard';
 import { LoadingSpinner } from '../components/ui/LoadingSpinner';
 import { NexguardColors } from '../constants/Colors';
 import { useAuth } from '../contexts/AuthContext';
@@ -41,43 +41,51 @@ export default function MyAlertsScreen() {
     };
   }, [user?.id]);
 
-  const getAlertTypeLabel = (type: string): string => {
-    const typeMap: Record<string, string> = {
+  const getAlertTypeLabel = (type: NonNullable<AlertType['alert_details']>['type'] | undefined): string => {
+    const map: Record<string, string> = {
       'crime-in-progress': 'Crime em Andamento',
       'domestic-violence': 'Violência Doméstica',
-      'disturbance': 'Perturbação da Ordem',
+      disturbance: 'Perturbação da Ordem',
       'school-security': 'Segurança Escolar',
       'illegal-event': 'Evento Ilegal',
       'past-crime': 'Crime Passado',
+      urgente: 'Urgente',
+      unknown: 'Alerta',
     };
-    
-    return typeMap[type] || 'Tipo não identificado';
+    return type ? map[type] || 'Alerta' : 'Alerta';
   };
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'aberto':
-        return NexguardColors.warning;
-      case 'em_atendimento':
-        return NexguardColors.info;
-      case 'encerrado':
-        return NexguardColors.success;
+  const getSeverity = (
+    type: NonNullable<AlertType['alert_details']>['type'] | undefined
+  ): 'critical' | 'high' | 'medium' | 'low' => {
+    switch (type) {
+      case 'urgente':
+        return 'critical';
+      case 'crime-in-progress':
+      case 'domestic-violence':
+        return 'high';
+      case 'illegal-event':
+      case 'school-security':
+      case 'disturbance':
+        return 'medium';
+      case 'past-crime':
       default:
-        return NexguardColors.gray500;
+        return 'low';
     }
   };
 
-  const getStatusIcon = (status: string) => {
-    switch (status) {
-      case 'aberto':
-        return 'alert-circle';
-      case 'em_atendimento':
-        return 'clock-outline';
-      case 'encerrado':
-        return 'check-circle';
-      default:
-        return 'help-circle';
-    }
+  const timeAgo = (d?: string | Date) => {
+    if (!d) return undefined;
+    const date = new Date(d);
+    const diffMs = Date.now() - date.getTime();
+    const s = Math.floor(diffMs / 1000);
+    if (s < 60) return `${s}s atrás`;
+    const m = Math.floor(s / 60);
+    if (m < 60) return `${m}m atrás`;
+    const h = Math.floor(m / 60);
+    if (h < 24) return `${h}h atrás`;
+    const days = Math.floor(h / 24);
+    return `${days}d atrás`;
   };
 
   const handleAlertPress = (alertId: string) => {
@@ -87,62 +95,26 @@ export default function MyAlertsScreen() {
   const filteredAlerts = alerts.filter(alert => alert.user_id === user?.id);
 
   const renderAlert = ({ item: alert }: { item: AlertType }) => {
-    const statusColor = getStatusColor(alert.status);
-    const statusIcon = getStatusIcon(alert.status);
-    const typeLabel = getAlertTypeLabel(alert.alert_details?.type || '');
+    const title = getAlertTypeLabel(alert.alert_details?.type);
+    const subtitle = alert.alert_details?.more_details || (
+      alert.status === 'encerrado' ? 'Encerrado' : alert.status === 'em_atendimento' ? 'Em atendimento' : 'Aberto'
+    );
+    const tags = [title];
+    const severity = getSeverity(alert.alert_details?.type);
 
     return (
-      <AppCard
-        mode="custom"
-        style={styles.alertCard}
+      <AlertCard
+        title={title}
+        subtitle={subtitle}
+        address={alert.address || undefined}
+        timeAgo={timeAgo(alert.created_at)}
+        tags={tags}
+        severity={severity}
+        role="citizen"
         onPress={() => handleAlertPress(alert.id || '')}
-      >
-        <View style={styles.alertHeader}>
-          <View style={[styles.statusIconContainer, { backgroundColor: `${statusColor}20` }]}>
-            <MaterialCommunityIcons 
-              name={statusIcon as any} 
-              size={24} 
-              color={statusColor} 
-            />
-          </View>
-          <View style={styles.alertInfo}>
-            <Text style={styles.alertType}>{typeLabel}</Text>
-            <View style={[styles.statusBadge, { backgroundColor: statusColor }]}>
-              <Text style={styles.statusText}>{alert.status.replace('_', ' ').toUpperCase()}</Text>
-            </View>
-          </View>
-          <MaterialCommunityIcons 
-            name="chevron-right" 
-            size={20} 
-            color={NexguardColors.gray400} 
-          />
-        </View>
-
-        <View style={styles.alertDetails}>
-          <View style={styles.detailRow}>
-            <MaterialCommunityIcons name="map-marker" size={16} color={NexguardColors.gray600} />
-            <Text style={styles.detailText} numberOfLines={1}>
-              {alert.address || 'Localização não informada'}
-            </Text>
-          </View>
-          
-          <View style={styles.detailRow}>
-            <MaterialCommunityIcons name="calendar" size={16} color={NexguardColors.gray600} />
-            <Text style={styles.detailText}>
-              {alert.created_at ? new Date(alert.created_at).toLocaleString('pt-BR') : 'Data não informada'}
-            </Text>
-          </View>
-
-          {alert.alert_details?.more_details && (
-            <View style={styles.detailRow}>
-              <MaterialCommunityIcons name="text" size={16} color={NexguardColors.gray600} />
-              <Text style={styles.detailText} numberOfLines={2}>
-                {alert.alert_details.more_details}
-              </Text>
-            </View>
-          )}
-        </View>
-      </AppCard>
+        onPrimaryAction={() => handleAlertPress(alert.id || '')}
+        testID={`my-alert-${alert.id}`}
+      />
     );
   };
 

@@ -361,6 +361,10 @@ class ApiService {
     return this.get<NearbyAlert[]>('/alert/nearby');
   }
 
+  async updateAlertStatus(alertId: string, status: 'em_atendimento' | 'encerrado'): Promise<ApiResponse> {
+    return this.patch(`/alert/${alertId}/status`, { status });
+  }
+
   async getMyAlerts(): Promise<ApiResponse<Alert[]>> {
     return this.get<Alert[]>('/alert/user/my-alerts');
   }

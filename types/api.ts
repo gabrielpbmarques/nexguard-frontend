@@ -139,6 +139,9 @@ export interface Alert {
   created_at?: Date | string;
   updated_at?: Date | string;
   resolved_at?: Date;
+  priority?: string;
+  protocol?: string;
+  viewer_role?: UserRole;
 }
 
 // Based on list-alerts.dto.ts
@@ -151,6 +154,8 @@ export interface ListAlertsDto {
   country?: string;
   latitude?: number;
   longitude?: number;
+  radius_km?: number;
+  exclude_my_alerts?: boolean;
 }
 
 // Nearby Alerts (anonymized for citizens)

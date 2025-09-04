@@ -22,6 +22,14 @@ export default function HomeScreen() {
   const { user } = useAuth();
   const insets = useSafeAreaInsets();
   const [currentTime, setCurrentTime] = useState(new Date());
+  const [mode, setMode] = useState<'citizen' | 'security'>('citizen');
+  useEffect(() => {
+    if (user?.role === 'security_force') {
+      setMode('security');
+    } else {
+      setMode('citizen');
+    }
+  }, [user?.role]);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -36,7 +44,7 @@ export default function HomeScreen() {
   };
 
   const handleViewAlerts = () => {
-    router.push('/alerts');
+    router.push('/security-alerts');
   };
 
   const handleNearbyAlerts = () => {
@@ -176,6 +184,22 @@ export default function HomeScreen() {
             </View>
           </View>
         </View>
+        {user?.role === 'security_force' && (
+          <View style={styles.topTabsContainer}>
+            <TouchableOpacity
+              style={[styles.topTab, mode === 'citizen' ? styles.topTabActive : styles.topTabInactive]}
+              onPress={() => setMode('citizen')}
+            >
+              <Text style={[styles.topTabText, mode === 'citizen' ? styles.topTabTextActive : styles.topTabTextInactive]}>Usuário comum</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.topTab, mode === 'security' ? styles.topTabActive : styles.topTabInactive]}
+              onPress={() => setMode('security')}
+            >
+              <Text style={[styles.topTabText, mode === 'security' ? styles.topTabTextActive : styles.topTabTextInactive]}>Força de segurança</Text>
+            </TouchableOpacity>
+          </View>
+        )}
       </View>
 
       <ScrollView 
@@ -187,25 +211,43 @@ export default function HomeScreen() {
         <DeviceRegistrationStatus />
 
         {/* Quick Actions */}
-        <View style={[styles.section, styles.firstSection]}>
-          <View style={styles.grid}>
-            {features
-              .filter(feature => feature.isActive)
-              .map((feature, index) => (
-                <AppCard
-                  key={index}
-                  title={feature.title}
-                  iconName={feature.icon}
-                  color={feature.color}
-                  onPress={feature.onPress}
-                  urgent={feature.urgent}
-                  mode="square"
-                  showChevron={false}
-                  style={styles.gridItem}
-                />
-              ))}
+        {mode === 'citizen' && (
+          <View style={[styles.section, styles.firstSection]}>
+            <View style={styles.grid}>
+              {features
+                .filter(feature => feature.isActive)
+                .map((feature, index) => (
+                  <AppCard
+                    key={index}
+                    title={feature.title}
+                    iconName={feature.icon}
+                    color={feature.color}
+                    onPress={feature.onPress}
+                    urgent={feature.urgent}
+                    mode="square"
+                    showChevron={false}
+                    style={styles.gridItem}
+                  />
+                ))}
+            </View>
           </View>
-        </View>
+        )}
+
+        {mode === 'security' && (
+          <View style={[styles.section, styles.firstSection]}>
+            <View style={styles.grid}>
+              <AppCard
+                title="Alertas de segurança"
+                iconName="shield-alert"
+                color={NexguardColors.warning}
+                onPress={() => router.push('/security-alerts')}
+                mode="square"
+                showChevron={false}
+                style={styles.gridItem}
+              />
+            </View>
+          </View>
+        )}
 
         
       </ScrollView>
@@ -218,6 +260,36 @@ const styles = StyleSheet.create({
     backgroundColor: NexguardColors.secondary,
     paddingHorizontal: 24,
     paddingBottom: 20,
+  },
+  topTabsContainer: {
+    flexDirection: 'row',
+    backgroundColor: NexguardColors.secondaryLight,
+    padding: 4,
+    borderRadius: 12,
+    marginTop: 12,
+  },
+  topTab: {
+    flex: 1,
+    paddingVertical: 10,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  topTabActive: {
+    backgroundColor: NexguardColors.white,
+  },
+  topTabInactive: {
+    backgroundColor: 'transparent',
+  },
+  topTabText: {
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  topTabTextActive: {
+    color: NexguardColors.secondary,
+  },
+  topTabTextInactive: {
+    color: NexguardColors.gray200,
   },
   headerContent: {
     flexDirection: 'row',

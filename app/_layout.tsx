@@ -290,6 +290,13 @@ function AppContent() {
             presentation: 'card',
           }}
         />
+        <Stack.Screen
+          name="security-alerts"
+          options={{
+            headerShown: false,
+            presentation: 'card',
+          }}
+        />
 
         <Stack.Screen
           name="pilgrim"
