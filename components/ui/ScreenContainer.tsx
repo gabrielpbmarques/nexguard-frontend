@@ -1,8 +1,8 @@
 import React from 'react';
-import { View, StyleSheet, ViewStyle } from 'react-native';
+import { StyleSheet, View, ViewStyle } from 'react-native';
+import { NexguardColors } from '../../constants/Colors';
 import { SafeContainer } from './SafeContainer';
 import { SafeHeader } from './SafeHeader';
-import { NexguardColors } from '../../constants/Colors';
 
 interface ScreenContainerProps {
   children: React.ReactNode;

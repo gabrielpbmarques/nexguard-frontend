@@ -1,6 +1,7 @@
+import * as Notifications from 'expo-notifications';
+import { router } from 'expo-router';
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { AppState, AppStateStatus } from 'react-native';
-import * as Notifications from 'expo-notifications';
 import {
   NotificationPermissionStatus,
   notificationService
@@ -296,12 +297,35 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
           try {
             callback(alertData);
           } catch (error) {
-            console.error('Erro ao executar callback de atualização de alerta:', error);
+            console.error('Erro ao processar atualização de status do alerta:', error);
           }
         });
       }
     });
 
+    return () => subscription.remove();
+  }, []);
+
+  useEffect(() => {
+    const subscription = Notifications.addNotificationResponseReceivedListener(response => {
+      const data = response.notification.request.content.data as any;
+      const alertId = data?.alertId ? String(data.alertId) : '';
+      if (alertId) {
+        router.push(`/alert/${alertId}`);
+        return;
+      }
+
+      const type = data?.type ? String(data.type) : '';
+      if (type === 'tutor_invite') {
+        router.push('/tutorados');
+        return;
+      }
+
+      if (type === 'tutor_invite_response') {
+        router.push('/tutors');
+        return;
+      }
+    });
     return () => subscription.remove();
   }, []);
 

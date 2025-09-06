@@ -25,7 +25,8 @@ export default ({ config }) => ({
     bundleIdentifier: "com.gabriel.butkus.nexguard-ios",
     googleServicesFile: "./GoogleService-Info.plist",
     entitlements: {
-      "aps-environment": "production"
+      "aps-environment": "production",
+      "com.apple.developer.usernotifications.critical-alerts": true
     },
     config: {
       googleMapsApiKey: process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY

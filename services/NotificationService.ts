@@ -116,6 +116,22 @@ class NotificationService {
           options: { opensAppToForeground: true },
         },
       ]);
+
+      await Notifications.setNotificationCategoryAsync('TUTOR_INVITE', [
+        {
+          identifier: 'OPEN',
+          buttonTitle: 'Ver',
+          options: { opensAppToForeground: true },
+        },
+      ]);
+
+      await Notifications.setNotificationCategoryAsync('TUTOR_INVITE_RESPONSE', [
+        {
+          identifier: 'OK',
+          buttonTitle: 'OK',
+          options: { opensAppToForeground: true },
+        },
+      ]);
     } catch (error) {}
   }
 

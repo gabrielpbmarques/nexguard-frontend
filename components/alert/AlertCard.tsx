@@ -1,17 +1,16 @@
 import { NexguardColors } from "@/constants/Colors"; // usa tua paleta enviada
 import { Ionicons } from "@expo/vector-icons";
-import { BlurView } from "expo-blur";
 import * as Haptics from "expo-haptics";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import React, { useMemo, useRef } from "react";
 import {
-    Animated,
-    Platform,
-    Pressable,
-    StyleSheet,
-    Text,
-    View,
+  Animated,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
 } from "react-native";
 
 type Severity = "critical" | "high" | "medium" | "low";
@@ -151,15 +150,12 @@ export function AlertCard({
     <Animated.View style={[styles.wrapper, { transform: [{ scale }] }]} testID={testID}>
       {/* Fundo com gradiente sutil para “papel premium” */}
       <LinearGradient
-        colors={[NexguardColors.gray100, NexguardColors.white]}
+        colors={[NexguardColors.white, NexguardColors.gray300]}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={styles.gradient}
       >
         <View style={styles.border} />
-        {/* brilho suave no canto */}
-        <BlurView intensity={15} tint="light" style={styles.blur} />
-
         {/* Header */}
         <View style={styles.headerRow}>
           <View style={styles.titleCol}>
@@ -311,7 +307,7 @@ const styles = StyleSheet.create({
     width: 160,
     height: 160,
     borderRadius: 80,
-    backgroundColor: "rgba(255,255,255,0.35)",
+    backgroundColor: NexguardColors.white,
     overflow: "hidden",
   },
 
