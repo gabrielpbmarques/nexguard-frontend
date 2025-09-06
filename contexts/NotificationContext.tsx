@@ -34,6 +34,7 @@ interface NotificationContextData {
   initializationError: string | null;
   
   onAlertStatusUpdate: (callback: (data: { alertId: string; newStatus: string; timestamp: string }) => void) => () => void;
+  onNewAlert: (callback: (data: { alertId?: string; payload?: any }) => void) => () => void;
 }
 
 const NotificationContext = createContext<NotificationContextData>({} as NotificationContextData);
@@ -60,6 +61,7 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
   const [userDisabledNotifications, setUserDisabledNotifications] = useState(false);
   const autoRegisterAttemptedRef = useRef(false);
   const alertStatusCallbacksRef = useRef<Array<(data: { alertId: string; newStatus: string; timestamp: string }) => void>>([]);
+  const newAlertCallbacksRef = useRef<Array<(data: { alertId?: string; payload?: any }) => void>>([]);
 
   const { user, isAuthenticated } = useAuth();
 
@@ -297,7 +299,20 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
           try {
             callback(alertData);
           } catch (error) {
-            console.error('Erro ao processar atualização de status do alerta:', error);
+            
+          }
+        });
+      }
+      if (data?.type === 'new_alert' || data?.type === 'alert_nearby') {
+        const payload = {
+          alertId: data.alertId ? String(data.alertId) : undefined,
+          payload: data?.alert || data,
+        };
+        newAlertCallbacksRef.current.forEach(callback => {
+          try {
+            callback(payload);
+          } catch (error) {
+            console.error('Error in new alert callback:', error);
           }
         });
       }
@@ -340,6 +355,16 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
     };
   }, []);
 
+  const onNewAlert = useCallback((callback: (data: { alertId?: string; payload?: any }) => void) => {
+    newAlertCallbacksRef.current.push(callback);
+    return () => {
+      const index = newAlertCallbacksRef.current.indexOf(callback);
+      if (index > -1) {
+        newAlertCallbacksRef.current.splice(index, 1);
+      }
+    };
+  }, []);
+
   const contextValue: NotificationContextData = {
     isRegistered,
     pushToken,
@@ -364,6 +389,7 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
     isInitialized,
     initializationError,
     onAlertStatusUpdate,
+    onNewAlert,
   };
 
   return (

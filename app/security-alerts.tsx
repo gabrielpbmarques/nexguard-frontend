@@ -1,13 +1,14 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { AlertCard } from '../components/alert/AlertCard';
 import { ScreenContainer } from '../components/ui';
 import { LoadingSpinner } from '../components/ui/LoadingSpinner';
 import { NexguardColors } from '../constants/Colors';
 import { useAuth } from '../contexts/AuthContext';
+import { useNotifications } from '../contexts/NotificationContext';
 import { locationService } from '../services/LocationService';
 import { apiService } from '../services/api';
 import { Alert, ListAlertsDto } from '../types/api';
@@ -15,6 +16,7 @@ import { Alert, ListAlertsDto } from '../types/api';
 export default function SecurityAlertsScreen() {
   const router = useRouter();
   const { user } = useAuth();
+  const { onAlertStatusUpdate, onNewAlert } = useNotifications();
 
   const [alerts, setAlerts] = useState<Alert[]>([]);
   const [loading, setLoading] = useState(true);
@@ -26,47 +28,83 @@ export default function SecurityAlertsScreen() {
     [user?.role]
   );
 
-  useEffect(() => {
+  const fetchAlerts = useCallback(async (silent = false) => {
     let mounted = true;
-    const loadAlerts = async () => {
-      try {
-        const location = await locationService.getCurrentLocation();
-        if (location) {
-          await apiService.updateUserLocation({
+    try {
+      if (!silent) {
+        setLoading(true);
+        setError(null);
+      }
+      const location = await locationService.getCurrentLocation();
+      if (location) {
+        await apiService.updateUserLocation({
+          latitude: location.coords.latitude,
+          longitude: location.coords.longitude,
+          accuracy: location.coords.accuracy ?? 0,
+          altitude: location.coords.altitude ?? 0,
+          altitudeAccuracy: location.coords.altitudeAccuracy ?? 0,
+          heading: location.coords.heading ?? 0,
+          speed: location.coords.speed ?? 0,
+        });
+      }
+
+      const filters: ListAlertsDto = location
+        ? {
             latitude: location.coords.latitude,
             longitude: location.coords.longitude,
-            accuracy: location.coords.accuracy ?? 0,
-            altitude: location.coords.altitude ?? 0,
-            altitudeAccuracy: location.coords.altitudeAccuracy ?? 0,
-            heading: location.coords.heading ?? 0,
-            speed: location.coords.speed ?? 0,
-          });
-        }
+            radius_km: 10,
+            exclude_my_alerts: true,
+          }
+        : ({ exclude_my_alerts: true } as any);
 
-        const filters: ListAlertsDto = location
-          ? {
-              latitude: location.coords.latitude,
-              longitude: location.coords.longitude,
-              radius_km: 10,
-              exclude_my_alerts: true,
-            }
-          : { exclude_my_alerts: true } as any;
-
-        const response = await apiService.getAlerts(filters);
-        const data = (response as any).data || (response as any) || [];
-        if (mounted) setAlerts(Array.isArray(data) ? data : []);
-      } catch (e: any) {
-        if (mounted) setError(e?.message || 'Erro ao carregar alertas próximos');
-      } finally {
-        if (mounted) setLoading(false);
-      }
-    };
-
-    loadAlerts();
+      const response = await apiService.getAlerts(filters);
+      const data = (response as any).data || (response as any) || [];
+      if (mounted) setAlerts(Array.isArray(data) ? data : []);
+    } catch (e: any) {
+      if (!silent) setError(e?.message || 'Erro ao carregar alertas próximos');
+    } finally {
+      if (!silent) setLoading(false);
+    }
     return () => {
       mounted = false;
     };
   }, []);
+
+  useEffect(() => {
+    let canceled = false;
+    (async () => {
+      if (!canceled) await fetchAlerts(false);
+    })();
+    return () => {
+      canceled = true;
+    };
+  }, [fetchAlerts]);
+
+  useFocusEffect(
+    useCallback(() => {
+      fetchAlerts(true);
+      return () => {};
+    }, [fetchAlerts])
+  );
+
+  useEffect(() => {
+    const unsubscribe = onAlertStatusUpdate(({ alertId, newStatus }) => {
+      const exists = alerts.some(a => a.id === alertId);
+      if (exists) {
+        setAlerts(prev => prev.map(a => (a.id === alertId ? { ...a, status: newStatus as any } : a)));
+      } else {
+        fetchAlerts(true);
+      }
+    });
+    return unsubscribe;
+  }, [onAlertStatusUpdate, alerts, fetchAlerts]);
+
+  useEffect(() => {
+    const unsubscribe = onNewAlert(() => {
+      fetchAlerts(true);
+    });
+    return unsubscribe;
+  }, [onNewAlert, fetchAlerts]);
 
   // Helpers de label/severidade/timeAgo agora ficam no próprio AlertCard
 
@@ -124,41 +162,7 @@ export default function SecurityAlertsScreen() {
       <TouchableOpacity 
         style={styles.refreshButton}
         onPress={() => {
-          setLoading(true);
-          setError(null);
-          (async () => {
-            try {
-              const location = await locationService.getCurrentLocation();
-              if (location) {
-                await apiService.updateUserLocation({
-                  latitude: location.coords.latitude,
-                  longitude: location.coords.longitude,
-                  accuracy: location.coords.accuracy ?? 0,
-                  altitude: location.coords.altitude ?? 0,
-                  altitudeAccuracy: location.coords.altitudeAccuracy ?? 0,
-                  heading: location.coords.heading ?? 0,
-                  speed: location.coords.speed ?? 0,
-                });
-              }
-
-              const filters: ListAlertsDto = location
-                ? {
-                    latitude: location.coords.latitude,
-                    longitude: location.coords.longitude,
-                    radius_km: 10,
-                    exclude_my_alerts: true,
-                  }
-                : { exclude_my_alerts: true } as any;
-
-              const response = await apiService.getAlerts(filters);
-              const data = (response as any).data || (response as any) || [];
-              setAlerts(Array.isArray(data) ? data : []);
-            } catch (e: any) {
-              setError(e?.message || 'Erro ao carregar alertas próximos');
-            } finally {
-              setLoading(false);
-            }
-          })();
+          fetchAlerts(false);
         }}
       >
         <MaterialCommunityIcons name="refresh" size={20} color={NexguardColors.white} />
