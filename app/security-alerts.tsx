@@ -22,6 +22,7 @@ export default function SecurityAlertsScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
   const isSecurityAuthorized = useMemo(
     () => user?.role === 'security_force_central' || user?.role === 'security_force' || user?.role === 'admin',
@@ -105,6 +106,12 @@ export default function SecurityAlertsScreen() {
     });
     return unsubscribe;
   }, [onNewAlert, fetchAlerts]);
+
+  const handleRefresh = useCallback(async () => {
+    setIsRefreshing(true);
+    await fetchAlerts(true);
+    setIsRefreshing(false);
+  }, [fetchAlerts]);
 
   // Helpers de label/severidade/timeAgo agora ficam no próprio AlertCard
 
@@ -217,6 +224,8 @@ export default function SecurityAlertsScreen() {
           contentContainerStyle={styles.listContent}
           showsVerticalScrollIndicator={false}
           ListEmptyComponent={renderEmptyState}
+          refreshing={isRefreshing}
+          onRefresh={handleRefresh}
         />
       </View>
     </ScreenContainer>

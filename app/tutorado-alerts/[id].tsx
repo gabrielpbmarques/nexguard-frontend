@@ -1,7 +1,7 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { AlertCard } from '../../components/alert/AlertCard';
 import { ScreenContainer } from '../../components/ui';
@@ -19,28 +19,41 @@ export default function TutoradoAlertsScreen() {
   const [alerts, setAlerts] = useState<AlertType[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  const fetchAlerts = useCallback(async () => {
+    try {
+      if (!tutoradoId) return;
+      const response = await apiService.getAlertsByTutorado(tutoradoId);
+      const alertsData = (response as any).data || (response as any) || [];
+      setAlerts(alertsData);
+    } catch (e: any) {
+      setError(e?.message || 'Erro ao carregar alertas');
+    }
+  }, [tutoradoId]);
 
   useEffect(() => {
     let mounted = true;
-    const loadAlerts = async () => {
+    const load = async () => {
       try {
         if (!tutoradoId) return;
-        
-        const response = await apiService.getAlertsByTutorado(tutoradoId);
-        const alertsData = (response as any).data || (response as any) || [];
-        
-        if (mounted) setAlerts(alertsData);
-      } catch (e: any) {
-        if (mounted) setError(e?.message || 'Erro ao carregar alertas');
+        setLoading(true);
+        await fetchAlerts();
       } finally {
         if (mounted) setLoading(false);
       }
     };
-    loadAlerts();
+    load();
     return () => {
       mounted = false;
     };
-  }, [tutoradoId]);
+  }, [tutoradoId, fetchAlerts]);
+
+  const handleRefresh = useCallback(async () => {
+    setIsRefreshing(true);
+    await fetchAlerts();
+    setIsRefreshing(false);
+  }, [fetchAlerts]);
 
   const getAlertTypeLabel = (type: NonNullable<AlertType['alert_details']>['type'] | undefined): string => {
     const map: Record<string, string> = {
@@ -210,6 +223,8 @@ export default function TutoradoAlertsScreen() {
           contentContainerStyle={styles.listContent}
           showsVerticalScrollIndicator={false}
           ListEmptyComponent={renderEmptyState}
+          refreshing={isRefreshing}
+          onRefresh={handleRefresh}
         />
       </View>
     </ScreenContainer>
