@@ -130,6 +130,13 @@ export function AlertCard({
     ? ctaLabelByStatus[status || "encerrado"]
     : "Ver detalhes";
 
+  const ctaColors = useMemo(() => {
+    if (!isSecurity || status === 'encerrado') return [NexguardColors.primary, NexguardColors.primary] as const;
+    if (status === 'aberto') return [NexguardColors.error, NexguardColors.warning] as const;
+    if (status === 'em_atendimento') return [NexguardColors.info, NexguardColors.info] as const;
+    return [NexguardColors.primary, NexguardColors.primary] as const;
+  }, [isSecurity, status]);
+
   const pressIn = () =>
     Animated.spring(scale, { toValue: 0.985, useNativeDriver: true, speed: 40 }).start();
   const pressOut = () =>
@@ -259,7 +266,7 @@ export function AlertCard({
               accessibilityLabel={ctaLabel}
             >
               <LinearGradient
-                colors={[NexguardColors.warning, NexguardColors.error]}
+                colors={ctaColors}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
                 style={[styles.primaryBtnGradient, { borderColor: NexguardColors.gray300 }]}
