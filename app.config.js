@@ -26,7 +26,6 @@ export default ({ config }) => ({
     googleServicesFile: "./GoogleService-Info.plist",
     entitlements: {
       "aps-environment": "production",
-      "com.apple.developer.usernotifications.critical-alerts": true
     },
     config: {
       googleMapsApiKey: process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY
