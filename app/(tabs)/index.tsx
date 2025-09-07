@@ -51,10 +51,6 @@ export default function HomeScreen() {
     router.push('/nearby-alerts');
   };
 
-  const handleViewRoutes = () => {
-    router.push('/routes');
-  };
-
   const handleViewPilgrimArea = () => {
     router.push('/pilgrim');
   };
@@ -126,7 +122,7 @@ export default function HomeScreen() {
       icon: "map-marker",
       color: NexguardColors.warning,
       onPress: handleNearbyAlerts,
-      isActive: true,
+      isActive: false,
     },
     {
       title: "Área do Peregrino",
