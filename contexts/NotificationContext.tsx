@@ -3,8 +3,8 @@ import { router } from 'expo-router';
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { AppState, AppStateStatus } from 'react-native';
 import {
-  NotificationPermissionStatus,
-  notificationService
+    NotificationPermissionStatus,
+    notificationService
 } from '../services/NotificationService';
 import { useAuth } from './AuthContext';
 
@@ -59,7 +59,10 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
   const [isInitialized, setIsInitialized] = useState(false);
   const [initializationError, setInitializationError] = useState<string | null>(null);
   const [userDisabledNotifications, setUserDisabledNotifications] = useState(false);
+  
   const autoRegisterAttemptedRef = useRef(false);
+  const syncIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const lastSyncAttemptRef = useRef(0);
   const alertStatusCallbacksRef = useRef<Array<(data: { alertId: string; newStatus: string; timestamp: string }) => void>>([]);
   const newAlertCallbacksRef = useRef<Array<(data: { alertId?: string; payload?: any }) => void>>([]);
 
@@ -199,9 +202,21 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
       return false;
     }
 
+    const now = Date.now();
+    const MIN_SYNC_INTERVAL = 30000;
+    
+    if (now - lastSyncAttemptRef.current < MIN_SYNC_INTERVAL) {
+      return false;
+    }
+
     setIsSyncing(true);
+    lastSyncAttemptRef.current = now;
+    
     try {
       const success = await notificationService.forceSyncWithBackend();
+      if (success) {
+        setBackendSynced(true);
+      }
       return success;
     } catch (error) {
       return false;
@@ -222,7 +237,7 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
     };
 
     initializeNotifications();
-  }, []);
+  }, [refreshStatus]);
 
   useEffect(() => {
     if (!notificationService.isInitialized) {
@@ -240,14 +255,12 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
 
   useEffect(() => {
     const handleAutoRegistration = async () => {
-      if (isRegistering) {
+      if (isRegistering || autoRegisterAttemptedRef.current || userDisabledNotifications) {
         return;
       }
-      if (autoRegisterAttemptedRef.current) {
-        return;
-      }
-      if (isAuthenticated && user && !userDisabledNotifications) {
-        const registrationStatus = await notificationService.getRegistrationStatus();
+      
+      if (isAuthenticated && user) {
+        const registrationStatus = notificationService.getRegistrationStatus();
         
         if (registrationStatus.pushToken && !registrationStatus.backendSynced) {
           autoRegisterAttemptedRef.current = true;
@@ -259,19 +272,27 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
     if (isInitialized) {
       handleAutoRegistration();
     }
-  }, [isAuthenticated, user, isRegistered, userDisabledNotifications, isInitialized, isRegistering, registerDevice]);
+  }, [isAuthenticated, user, isInitialized, isRegistering, userDisabledNotifications, forceSyncWithBackend]);
 
   useEffect(() => {
-    if (!isAuthenticated || !user || !isRegistered || backendSynced) {
-      return;
+    if (syncIntervalRef.current) {
+      clearInterval(syncIntervalRef.current);
+      syncIntervalRef.current = null;
     }
 
-    const syncInterval = setInterval(async () => {
-      await forceSyncWithBackend();
-    }, 5 * 60 * 1000);
+    if (isAuthenticated && user && isRegistered && !backendSynced) {
+      syncIntervalRef.current = setInterval(async () => {
+        await forceSyncWithBackend();
+      }, 10 * 60 * 1000);
+    }
 
-    return () => clearInterval(syncInterval);
-  }, [isAuthenticated, user, isRegistered, backendSynced]);
+    return () => {
+      if (syncIntervalRef.current) {
+        clearInterval(syncIntervalRef.current);
+        syncIntervalRef.current = null;
+      }
+    };
+  }, [isAuthenticated, user, isRegistered, backendSynced, forceSyncWithBackend]);
 
   useEffect(() => {
     const handleAppStateChange = (nextAppState: AppStateStatus) => {
@@ -282,7 +303,7 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
 
     const subscription = AppState.addEventListener('change', handleAppStateChange);
     return () => subscription?.remove();
-  }, [isAuthenticated, isRegistered, backendSynced]);
+  }, [isAuthenticated, isRegistered, backendSynced, forceSyncWithBackend]);
 
   useEffect(() => {
     const subscription = Notifications.addNotificationReceivedListener(notification => {

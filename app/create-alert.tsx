@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import * as Location from "expo-location";
 import { router } from "expo-router";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import {
   Alert,
   Platform,
@@ -39,6 +39,13 @@ interface AlertDetails {
   needsFireDepartment: boolean;
 }
 
+interface LocationState {
+  current: Location.LocationObject | null;
+  lastKnown: Location.LocationObject | null;
+  isLoading: boolean;
+  error: string | null;
+}
+
 export default function CreateAlertScreen() {
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
@@ -58,9 +65,12 @@ export default function CreateAlertScreen() {
     needsFireDepartment: false,
   });
   const [description, setDescription] = useState("");
-  const [location, setLocation] = useState<Location.LocationObject | null>(
-    null
-  );
+  const [locationState, setLocationState] = useState<LocationState>({
+    current: null,
+    lastKnown: null,
+    isLoading: false,
+    error: null,
+  });
 
   const {
     scrollViewRef: multiStepScrollViewRef,
@@ -81,61 +91,56 @@ export default function CreateAlertScreen() {
 
   const bottomPad = useKeyboardPadding(insets.bottom + 16, insets.bottom);
 
-  useEffect(() => {
-    getCurrentLocation();
+  const updateLocationState = useCallback((updates: Partial<LocationState>) => {
+    setLocationState(prev => ({ ...prev, ...updates }));
   }, []);
+
+  const getLocationWithFallback = useCallback(async (priority: 'emergency' | 'normal' = 'emergency'): Promise<Location.LocationObject | null> => {
+    updateLocationState({ isLoading: true, error: null });
+
+    try {
+      let location = await locationService.getCurrentLocation(priority);
+      
+      if (!location) {
+        location = await locationService.getLastKnownLocation();
+        if (location) {
+          console.log('📍 Usando última localização conhecida');
+        }
+      }
+
+      if (location) {
+        updateLocationState({ 
+          current: location, 
+          lastKnown: location, 
+          isLoading: false 
+        });
+        return location;
+      }
+
+      updateLocationState({ 
+        error: 'Localização não disponível',
+        isLoading: false 
+      });
+      return null;
+
+    } catch (error) {
+      console.error('Erro ao obter localização:', error);
+      updateLocationState({ 
+        error: 'Erro ao obter localização',
+        isLoading: false 
+      });
+      return null;
+    }
+  }, [updateLocationState]);
+
+  useEffect(() => {
+    getLocationWithFallback('normal');
+  }, [getLocationWithFallback]);
 
   const handleSelectType = (type: AlertType) => {
     setSelectedType(type);
     goToNextStep();
     setTimeout(() => adjustScrollForStep(), 120);
-  };
-
-  const getCurrentLocation = async () => {
-    try {
-      const currentLocation = await locationService.getCurrentLocation();
-      if (currentLocation) {
-        setLocation(currentLocation);
-      } else {
-        Alert.alert(
-          "Erro de Localização",
-          "Não foi possível obter sua localização. Verifique se o GPS está ativado e as permissões foram concedidas.",
-          [
-            { 
-              text: "Tentar Novamente", 
-              onPress: () => getCurrentLocation() 
-            },
-            { 
-              text: "Continuar Sem GPS", 
-              style: "destructive",
-              onPress: () => {
-                Alert.alert(
-                  "Atenção",
-                  "Sem localização, o alerta será menos preciso. Deseja continuar?",
-                  [
-                    { text: "Cancelar", style: "cancel" },
-                    { 
-                      text: "Continuar", 
-                      onPress: () => setLocation({ 
-                        coords: { latitude: 0, longitude: 0, accuracy: 0, altitude: 0, altitudeAccuracy: 0, heading: 0, speed: 0 }, 
-                        timestamp: Date.now() 
-                      } as Location.LocationObject)
-                    }
-                  ]
-                );
-              }
-            }
-          ]
-        );
-      }
-    } catch (error) {
-      console.error("Erro ao obter localização:", error);
-      Alert.alert(
-        "Erro de Localização",
-        "Não foi possível obter sua localização. Tente novamente.",
-        [{ text: "OK" }]
-      );
-    }
   };
 
   const handleNext = () => {
@@ -154,6 +159,25 @@ export default function CreateAlertScreen() {
     else router.back();
   };
 
+  const getBestAvailableLocation = useCallback(async (): Promise<Location.LocationObject | null> => {
+    if (locationState.current) {
+      const age = Date.now() - locationState.current.timestamp;
+      if (age < 300000) {
+        return locationState.current;
+      }
+    }
+
+    if (locationState.lastKnown) {
+      const age = Date.now() - locationState.lastKnown.timestamp;
+      if (age < 600000) {
+        console.log('📍 Usando localização em cache');
+        return locationState.lastKnown;
+      }
+    }
+
+    return await getLocationWithFallback('emergency');
+  }, [locationState, getLocationWithFallback]);
+
   const handleSubmit = async () => {
     if (!selectedType || !user) {
       Alert.alert("Erro", "Dados incompletos para criar o alerta.");
@@ -163,29 +187,18 @@ export default function CreateAlertScreen() {
     try {
       setLoading(true);
       
-      // Obter localização atual (pode usar cache)
-      let currentLocation = location;
-      if (!currentLocation) {
-        currentLocation = await locationService.getCurrentLocation();
-      }
+      const currentLocation = await getBestAvailableLocation();
       
       if (!currentLocation) {
         Alert.alert(
-          "Localização Necessária",
-          "Não foi possível obter sua localização. O alerta será enviado sem coordenadas precisas.",
+          "Continuar sem GPS?",
+          "Não foi possível obter sua localização precisa. O alerta será enviado com localização aproximada.",
           [
             { text: "Cancelar", style: "cancel", onPress: () => setLoading(false) },
             { 
-              text: "Enviar Assim Mesmo", 
-              style: "destructive",
-              onPress: () => {
-                // Usar coordenadas padrão (centro do Brasil)
-                currentLocation = {
-                  coords: { latitude: -15.7942, longitude: -47.8822, accuracy: 0, altitude: 0, altitudeAccuracy: 0, heading: 0, speed: 0 },
-                  timestamp: Date.now()
-                } as Location.LocationObject;
-                proceedWithAlert(currentLocation);
-              }
+              text: "Enviar Alerta", 
+              style: "default",
+              onPress: () => proceedWithAlert(null)
             }
           ]
         );
@@ -203,11 +216,11 @@ export default function CreateAlertScreen() {
     }
   };
   
-  const proceedWithAlert = async (currentLocation: Location.LocationObject) => {
+  const proceedWithAlert = async (currentLocation: Location.LocationObject | null) => {
     try {
       const alertData: CreateAlertDto = {
-        latitude: currentLocation.coords.latitude,
-        longitude: currentLocation.coords.longitude,
+        latitude: currentLocation?.coords.latitude || -15.7942,
+        longitude: currentLocation?.coords.longitude || -47.8822,
         message: description.trim() || `Alerta de ${selectedType}`,
         alertDetails: {
           type: selectedType!,
@@ -238,6 +251,52 @@ export default function CreateAlertScreen() {
       const next = { ...prev, [key]: !prev[key] };
       return next;
     });
+  };
+
+  const renderLocationStatus = () => {
+    if (locationState.isLoading) {
+      return (
+        <View style={styles.locationStatus}>
+          <Ionicons name="location" size={16} color={NexguardColors.warning} />
+          <Text style={styles.locationText}>Obtendo localização...</Text>
+        </View>
+      );
+    }
+
+    if (locationState.current) {
+      const age = Date.now() - locationState.current.timestamp;
+      const isRecent = age < 60000;
+      return (
+        <View style={styles.locationStatus}>
+          <Ionicons 
+            name="location" 
+            size={16} 
+            color={isRecent ? NexguardColors.success : NexguardColors.warning} 
+          />
+          <Text style={[styles.locationText, { color: isRecent ? NexguardColors.success : NexguardColors.warning }]}>
+            {isRecent ? 'Localização atual' : 'Localização aproximada'}
+          </Text>
+        </View>
+      );
+    }
+
+    if (locationState.lastKnown) {
+      return (
+        <View style={styles.locationStatus}>
+          <Ionicons name="location-outline" size={16} color={NexguardColors.warning} />
+          <Text style={styles.locationText}>Localização aproximada disponível</Text>
+        </View>
+      );
+    }
+
+    return (
+      <View style={styles.locationStatus}>
+        <Ionicons name="navigate" size={16} color={NexguardColors.error} />
+        <Text style={[styles.locationText, { color: NexguardColors.error }]}>
+          GPS indisponível
+        </Text>
+      </View>
+    );
   };
 
   const renderStepIndicator = () => (
@@ -363,6 +422,8 @@ export default function CreateAlertScreen() {
         Descreva a situação com detalhes que possam ajudar as autoridades:
       </Text>
 
+      {renderLocationStatus()}
+
       <Input
         ref={createInputRef("description")}
         label="Descrição da Situação (Opcional)"
@@ -372,8 +433,8 @@ export default function CreateAlertScreen() {
         multiline
         numberOfLines={4}
         style={styles.descriptionInput}
-        returnKeyType={getReturnKeyType(undefined)} // não navega pra outro campo
-        onSubmitEditing={() => {}} // evita fechar teclado com “Done”
+        returnKeyType={getReturnKeyType(undefined)}
+        onSubmitEditing={() => {}}
         blurOnSubmit={false}
       />
 
@@ -517,6 +578,22 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     marginBottom: 24,
     marginHorizontal: 12,
+  },
+
+  locationStatus: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: NexguardColors.gray100,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 8,
+    marginBottom: 16,
+  },
+  locationText: {
+    fontSize: 14,
+    color: NexguardColors.gray600,
+    marginLeft: 8,
+    fontWeight: '500',
   },
 
   detailsContainer: { gap: 12, paddingHorizontal: 12 },

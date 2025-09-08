@@ -4,7 +4,7 @@
  */
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import React, { createContext, ReactNode, useContext, useEffect, useState } from 'react';
+import React, { createContext, ReactNode, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { AppState, AppStateStatus } from 'react-native';
 import { locationService } from '../services/LocationService';
 import { useAuth } from './AuthContext';
@@ -17,7 +17,6 @@ interface LocationContextData {
   error: string | null;
   lastUpdate: Date | null;
   
-  // Actions
   startTracking: () => Promise<boolean>;
   stopTracking: () => Promise<void>;
   enableBackground: () => Promise<boolean>;
@@ -47,131 +46,120 @@ export function LocationProvider({ children }: LocationProviderProps) {
     lastUpdate: null as Date | null,
   });
 
-  // Inicializar contexto apenas quando autenticado
-  useEffect(() => {
-    if (isAuthenticated && user) {
-      initializeLocationContext();
-    } else {
-      // Se não está autenticado, parar monitoramento
-      handleLogout();
-    }
-  }, [isAuthenticated, user]);
+  const initializationRef = useRef(false);
+  const appStateRef = useRef(AppState.currentState);
 
-  // Monitorar mudanças no estado do app
-  useEffect(() => {
-    const handleAppStateChange = (nextAppState: AppStateStatus) => {
-      if (nextAppState === 'active') {
-        // App voltou para primeiro plano
-        handleAppBecameActive();
-      } else if (nextAppState === 'background') {
-        // App foi para segundo plano
-        handleAppWentToBackground();
-      }
-    };
+  const updateState = useCallback((updates: Partial<typeof state>) => {
+    setState(prev => ({ ...prev, ...updates }));
+  }, []);
 
-    const subscription = AppState.addEventListener('change', handleAppStateChange);
-    return () => subscription?.remove();
-  }, [state.isTracking]);
+  const initializeLocationContext = useCallback(async () => {
+    if (initializationRef.current) return;
+    initializationRef.current = true;
 
-  const initializeLocationContext = async () => {
     try {
-      // Verificar configurações salvas
       const [trackingEnabled, backgroundEnabled] = await Promise.all([
         AsyncStorage.getItem(STORAGE_KEYS.TRACKING_ENABLED),
         AsyncStorage.getItem(STORAGE_KEYS.BACKGROUND_ENABLED),
       ]);
 
-      // Inicializar serviço com timeout
       const initialized = await Promise.race([
         locationService.initialize(),
         new Promise<boolean>((_, reject) => 
-          setTimeout(() => reject(new Error('Location initialization timeout')), 5000)
+          setTimeout(() => reject(new Error('Location initialization timeout')), 10000)
         )
       ]);
       
-      setState(prev => ({
-        ...prev,
+      updateState({
         isInitialized: initialized,
         hasPermission: initialized,
         backgroundEnabled: backgroundEnabled === 'true',
-      }));
+      });
 
-      // Restaurar ou ativar automaticamente após autenticação
       if (initialized && isAuthenticated && user) {
         if (trackingEnabled === 'true') {
           await startTrackingInternal();
           if (backgroundEnabled === 'true') {
             const bgOk = await locationService.enableBackgroundLocation();
             if (bgOk) {
-              setState(prev => ({ ...prev, backgroundEnabled: true }));
-            }
-          }
-        } else {
-          const started = await startTrackingInternal();
-          if (started) {
-            const bgOk = await locationService.enableBackgroundLocation();
-            if (bgOk) {
-              await AsyncStorage.setItem(STORAGE_KEYS.TRACKING_ENABLED, 'true');
-              await AsyncStorage.setItem(STORAGE_KEYS.BACKGROUND_ENABLED, 'true');
-              setState(prev => ({ ...prev, isTracking: true, backgroundEnabled: true }));
+              updateState({ backgroundEnabled: true });
             }
           }
         }
       }
 
     } catch (error) {
-      setState(prev => ({
-        ...prev,
+      updateState({
         error: 'Falha ao inicializar localização',
-      }));
+        isInitialized: true,
+      });
+    } finally {
+      initializationRef.current = false;
     }
-  };
+  }, [isAuthenticated, user, updateState]);
 
-  const handleAppBecameActive = async () => {
+  useEffect(() => {
+    if (isAuthenticated && user && !state.isInitialized) {
+      initializeLocationContext();
+    } else if (!isAuthenticated && state.isTracking) {
+      handleLogout();
+    }
+  }, [isAuthenticated, user, state.isInitialized, state.isTracking]);
+
+  useEffect(() => {
+    const handleAppStateChange = (nextAppState: AppStateStatus) => {
+      const currentState = appStateRef.current;
+      appStateRef.current = nextAppState;
+
+      if (currentState === 'background' && nextAppState === 'active') {
+        handleAppBecameActive();
+      } else if (nextAppState === 'background') {
+        handleAppWentToBackground();
+      }
+    };
+
+    const subscription = AppState.addEventListener('change', handleAppStateChange);
+    return () => subscription?.remove();
+  }, []);
+
+  const handleAppBecameActive = useCallback(async () => {
+    if (!state.isTracking) return;
+
     try {
-      // Obter status do LocationService
       const serviceStatus = await locationService.getServiceStatus();
-  
-      // Se estava rastreando mas parou (por algum motivo), reinicia
+      
       if (state.isTracking && !serviceStatus.isMonitoring) {
         await locationService.startLocationMonitoring();
       }
-  
-      // Se background deveria estar ativo mas não está, reinicia
+      
       const backgroundActive = await locationService.isBackgroundLocationActive();
       if (state.backgroundEnabled && !backgroundActive) {
         await locationService.enableBackgroundLocation();
       }
-  
-      // Atualiza o estado com o status real
-      setState((prev) => ({
-        ...prev,
+      
+      updateState({
         isTracking: serviceStatus.isMonitoring,
         backgroundEnabled: backgroundActive,
         hasPermission: serviceStatus.hasPermissions,
         lastUpdate: new Date(),
-      }));
+      });
     } catch (error) {
+      console.error('Erro ao verificar status:', error);
     }
-  };
-  
+  }, [state.isTracking, state.backgroundEnabled, updateState]);
 
-  const handleAppWentToBackground = () => {
-    // Atualizar timestamp da última atualização
-    setState(prev => ({
-      ...prev,
+  const handleAppWentToBackground = useCallback(() => {
+    updateState({
       lastUpdate: new Date(),
-    }));
-  };
+    });
+  }, [updateState]);
 
-  const startTrackingInternal = async (): Promise<boolean> => {
-    // Verificar se usuário está autenticado antes de iniciar
+  const startTrackingInternal = useCallback(async (): Promise<boolean> => {
     if (!isAuthenticated || !user) {
       console.warn('⚠️ Tentativa de iniciar monitoramento sem autenticação');
-      setState(prev => ({
-        ...prev,
+      updateState({
         error: 'Usuário não autenticado',
-      }));
+      });
       return false;
     }
 
@@ -180,37 +168,33 @@ export function LocationProvider({ children }: LocationProviderProps) {
       
       if (success) {
         await AsyncStorage.setItem(STORAGE_KEYS.TRACKING_ENABLED, 'true');
-        setState(prev => ({
-          ...prev,
+        updateState({
           isTracking: true,
           error: null,
           lastUpdate: new Date(),
-        }));
+        });
         console.log('✅ Monitoramento iniciado via contexto');
       }
       
       return success;
     } catch (error) {
       console.error('❌ Erro ao iniciar monitoramento:', error);
-      setState(prev => ({
-        ...prev,
+      updateState({
         error: 'Falha ao iniciar monitoramento',
-      }));
+      });
       return false;
     }
-  };
+  }, [isAuthenticated, user, updateState]);
 
-  const startTracking = async (): Promise<boolean> => {
-    // Verificar autenticação antes de qualquer coisa
+  const startTracking = useCallback(async (): Promise<boolean> => {
     if (!isAuthenticated || !user) {
-      setState(prev => ({
-        ...prev,
+      updateState({
         error: 'Faça login para ativar o monitoramento de localização',
-      }));
+      });
       return false;
     }
 
-    setState(prev => ({ ...prev, error: null }));
+    updateState({ error: null });
     
     if (!state.hasPermission) {
       const granted = await requestPermissions();
@@ -220,54 +204,50 @@ export function LocationProvider({ children }: LocationProviderProps) {
     }
     
     return await startTrackingInternal();
-  };
+  }, [isAuthenticated, user, state.hasPermission, updateState, startTrackingInternal]);
 
-  const handleLogout = async (): Promise<void> => {
+  const handleLogout = useCallback(async (): Promise<void> => {
     try {
       console.log('🔐 Parando monitoramento devido ao logout');
       await locationService.stopLocationMonitoring();
       await AsyncStorage.setItem(STORAGE_KEYS.TRACKING_ENABLED, 'false');
       
-      setState(prev => ({
-        ...prev,
+      updateState({
         isTracking: false,
         error: null,
-      }));
+      });
     } catch (error) {
       console.error('❌ Erro ao parar monitoramento no logout:', error);
     }
-  };
+  }, [updateState]);
 
-  const stopTracking = async (): Promise<void> => {
+  const stopTracking = useCallback(async (): Promise<void> => {
     try {
       await locationService.stopLocationMonitoring();
       await AsyncStorage.setItem(STORAGE_KEYS.TRACKING_ENABLED, 'false');
       
-      setState(prev => ({
-        ...prev,
+      updateState({
         isTracking: false,
         error: null,
-      }));
+      });
       
       console.log('⏹️ Monitoramento parado via contexto');
     } catch (error) {
       console.error('❌ Erro ao parar monitoramento:', error);
-      setState(prev => ({
-        ...prev,
+      updateState({
         error: 'Erro ao parar monitoramento',
-      }));
+      });
     }
-  };
+  }, [updateState]);
 
-  const enableBackground = async (): Promise<boolean> => {
+  const enableBackground = useCallback(async (): Promise<boolean> => {
     try {
       const success = await locationService.enableBackgroundLocation();
       if (success) {
-        setState((prev) => ({
-          ...prev,
+        updateState({
           backgroundEnabled: true,
           error: null,
-        }));
+        });
         await AsyncStorage.setItem(STORAGE_KEYS.BACKGROUND_ENABLED, 'true');
       }
       return success;
@@ -275,31 +255,29 @@ export function LocationProvider({ children }: LocationProviderProps) {
       console.error('❌ Erro ao habilitar background:', error);
       return false;
     }
-  };
+  }, [updateState]);
 
-  const requestPermissions = async (): Promise<boolean> => {
+  const requestPermissions = useCallback(async (): Promise<boolean> => {
     try {
       const initialized = await locationService.initialize();
-      setState(prev => ({
-        ...prev,
+      updateState({
         hasPermission: initialized,
         isInitialized: initialized,
         error: initialized ? null : 'Permissões negadas',
-      }));
+      });
       return initialized;
     } catch (error) {
-      setState(prev => ({
-        ...prev,
+      updateState({
         hasPermission: false,
         error: 'Erro ao solicitar permissões',
-      }));
+      });
       return false;
     }
-  };
+  }, [updateState]);
 
-  const clearError = () => {
-    setState(prev => ({ ...prev, error: null }));
-  };
+  const clearError = useCallback(() => {
+    updateState({ error: null });
+  }, [updateState]);
 
   const contextValue: LocationContextData = {
     ...state,

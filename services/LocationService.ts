@@ -5,9 +5,19 @@ import { UpdateUserLocationDto } from '../types/api';
 import { apiService } from './api';
 
 const LOCATION_TASK_NAME = 'background-location-task';
-const LOCATION_UPDATE_INTERVAL = 30000; // 30 segundos
+const LOCATION_UPDATE_INTERVAL = 30000;
 
-// Task que roda quando o app está fechado
+interface LocationAccuracyStrategy {
+  accuracy: Location.Accuracy;
+  timeout: number;
+}
+
+interface CachedLocation {
+  location: Location.LocationObject;
+  timestamp: number;
+  accuracy: number;
+}
+
 TaskManager.defineTask(LOCATION_TASK_NAME, async ({ data, error }: any) => {
   if (error) {
     console.error('❌ Erro no background task:', error);
@@ -45,9 +55,28 @@ class LocationService {
   private isMonitoring = false;
   private watchSubscription: Location.LocationSubscription | null = null;
   private lastUpdateTime = 0;
-  private cachedLocation: Location.LocationObject | null = null;
-  private lastLocationTime = 0;
-  private readonly CACHE_DURATION = 30000; // 30 segundos
+  private cachedLocations: Map<string, CachedLocation> = new Map();
+  private pendingRequests: Map<string, Promise<Location.LocationObject | null>> = new Map();
+  private readonly CACHE_DURATIONS = {
+    emergency: 10000,
+    normal: 60000,
+    background: 300000
+  };
+
+  private readonly ACCURACY_STRATEGIES: Record<string, LocationAccuracyStrategy> = {
+    emergency: {
+      accuracy: Location.Accuracy.High,
+      timeout: 8000,
+    },
+    normal: {
+      accuracy: Location.Accuracy.Balanced,
+      timeout: 12000,
+    },
+    background: {
+      accuracy: Location.Accuracy.Low,
+      timeout: 15000,
+    }
+  };
 
   async initialize(): Promise<boolean> {
     const hasServices = await Location.hasServicesEnabledAsync();
@@ -63,12 +92,11 @@ class LocationService {
     const ok = await this.initialize();
     if (!ok) return false;
   
-    // Foreground
     this.watchSubscription = await Location.watchPositionAsync(
       {
-        accuracy: Location.Accuracy.High,
+        accuracy: Location.Accuracy.Balanced,
         timeInterval: LOCATION_UPDATE_INTERVAL,
-        distanceInterval: 10,
+        distanceInterval: 15,
       },
       this.handleLocationUpdate.bind(this)
     );
@@ -76,7 +104,6 @@ class LocationService {
     this.isMonitoring = true;
     return true;
   }
-  
 
   async stopLocationMonitoring(): Promise<void> {
     if (this.watchSubscription) {
@@ -96,7 +123,7 @@ class LocationService {
     return this.isMonitoring;
   }
 
-  async getCurrentLocation(): Promise<Location.LocationObject | null> {
+  async getCurrentLocation(priority: 'emergency' | 'normal' | 'background' = 'normal'): Promise<Location.LocationObject | null> {
     try {
       const isAuthenticated = await apiService.isAuthenticatedWithStorage();
       if (!isAuthenticated) return null;
@@ -104,30 +131,89 @@ class LocationService {
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== 'granted') return null;
 
-      // Verificar cache primeiro
-      const now = Date.now();
-      if (this.cachedLocation && (now - this.lastLocationTime) < this.CACHE_DURATION) {
-        console.log('📍 Usando localização em cache');
-        return this.cachedLocation;
+      const cacheKey = `current_${priority}`;
+      const cached = this.getCachedLocation(cacheKey, priority);
+      if (cached) {
+        console.log(`📍 Usando localização em cache (${priority})`);
+        return cached;
       }
 
-      console.log('📍 Obtendo nova localização');
-      const location = await Location.getCurrentPositionAsync({
-        accuracy: Location.Accuracy.High,
-      });
-      
-      // Atualizar cache
-      this.cachedLocation = location;
-      this.lastLocationTime = now;
-      
-      return location;
+      if (this.pendingRequests.has(cacheKey)) {
+        console.log(`📍 Aguardando requisição em andamento (${priority})`);
+        return await this.pendingRequests.get(cacheKey)!;
+      }
+
+      const strategy = this.ACCURACY_STRATEGIES[priority];
+      const locationPromise = this.fetchLocationWithStrategy(strategy);
+      this.pendingRequests.set(cacheKey, locationPromise);
+
+      try {
+        const location = await locationPromise;
+        if (location) {
+          this.setCachedLocation(cacheKey, location, priority);
+        }
+        return location;
+      } finally {
+        this.pendingRequests.delete(cacheKey);
+      }
     } catch {
       return null;
     }
   }
-  
+
+  private async fetchLocationWithStrategy(strategy: LocationAccuracyStrategy): Promise<Location.LocationObject | null> {
+    const timeoutPromise = new Promise<null>((resolve) => {
+      setTimeout(() => resolve(null), strategy.timeout);
+    });
+
+    const locationPromise = Location.getCurrentPositionAsync({
+      accuracy: strategy.accuracy,
+    });
+
+    console.log(`📍 Obtendo nova localização (accuracy: ${strategy.accuracy})`);
+    return await Promise.race([locationPromise, timeoutPromise]);
+  }
+
+  private getCachedLocation(key: string, priority: 'emergency' | 'normal' | 'background'): Location.LocationObject | null {
+    const cached = this.cachedLocations.get(key);
+    if (!cached) return null;
+
+    const now = Date.now();
+    const maxAge = this.CACHE_DURATIONS[priority];
+    
+    if (now - cached.timestamp > maxAge) {
+      this.cachedLocations.delete(key);
+      return null;
+    }
+
+    return cached.location;
+  }
+
+  private setCachedLocation(key: string, location: Location.LocationObject, priority: 'emergency' | 'normal' | 'background'): void {
+    this.cachedLocations.set(key, {
+      location,
+      timestamp: Date.now(),
+      accuracy: location.coords.accuracy || 0
+    });
+
+    setTimeout(() => {
+      this.cachedLocations.delete(key);
+    }, this.CACHE_DURATIONS[priority] + 5000);
+  }
+
+  async getLastKnownLocation(): Promise<Location.LocationObject | null> {
+    try {
+      const lastLocation = await Location.getLastKnownPositionAsync({
+        maxAge: 300000,
+        requiredAccuracy: 1000
+      });
+      return lastLocation;
+    } catch {
+      return null;
+    }
+  }
+
   async enableBackgroundLocation(): Promise<boolean> {
-    // Pede permissões de background
     const { status } = await Location.requestBackgroundPermissionsAsync();
     if (status !== 'granted') {
       console.log('⚠️ Permissão background negada');
@@ -137,9 +223,9 @@ class LocationService {
     const isRunning = await Location.hasStartedLocationUpdatesAsync(LOCATION_TASK_NAME);
     if (!isRunning) {
       await Location.startLocationUpdatesAsync(LOCATION_TASK_NAME, {
-        accuracy: Location.Accuracy.High,
+        accuracy: Location.Accuracy.Balanced,
         timeInterval: LOCATION_UPDATE_INTERVAL,
-        distanceInterval: Platform.OS === 'ios' ? 50 : 10,
+        distanceInterval: Platform.OS === 'ios' ? 50 : 20,
         showsBackgroundLocationIndicator: Platform.OS === 'ios',
         foregroundService: {
           notificationTitle: 'Nexguard - Monitoramento Ativo',
@@ -178,9 +264,8 @@ class LocationService {
     const now = Date.now();
     if (now - this.lastUpdateTime < LOCATION_UPDATE_INTERVAL) return;
 
-    // Atualizar cache sempre que receber nova localização
-    this.cachedLocation = location;
-    this.lastLocationTime = now;
+    this.setCachedLocation('current_normal', location, 'normal');
+    this.setCachedLocation('current_background', location, 'background');
 
     const isAuthenticated = await apiService.isAuthenticatedWithStorage();
     if (!isAuthenticated) return;
@@ -201,6 +286,11 @@ class LocationService {
     } catch (err) {
       console.error('❌ Erro no foreground update:', err);
     }
+  }
+
+  clearCache(): void {
+    this.cachedLocations.clear();
+    this.pendingRequests.clear();
   }
 }
 
