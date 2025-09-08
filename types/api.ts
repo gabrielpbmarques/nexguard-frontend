@@ -43,7 +43,6 @@ export interface SignUpDto {
   state: string;
   number: string;
   country: string;
-  userType: UserType;
 }
 
 // Based on verify-email.dto.ts

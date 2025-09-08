@@ -27,6 +27,7 @@ export default function LocationSettingsScreen() {
     startTracking,
     stopTracking,
     enableBackground,
+    disableBackground,
     requestPermissions,
   } = useLocation();
 
@@ -64,62 +65,72 @@ export default function LocationSettingsScreen() {
     }
   };
 
-  const handleEnableBackground = async () => {
-    if (backgroundEnabled) {
-      Alert.alert(
-        '✅ Localização em Segundo Plano Ativa',
-        'A localização em segundo plano já está habilitada. Seus tutores podem acompanhar sua localização mesmo quando o app estiver fechado.',
-        [{ text: 'OK' }]
-      );
-      return;
-    }
-
-    Alert.alert(
-      '🔄 Habilitar Localização em Segundo Plano',
-      'Isso permitirá que seus tutores acompanhem sua localização mesmo quando o app estiver fechado. Recomendado para maior segurança.\n\nSe a permissão for negada, você será direcionado para as configurações do sistema.',
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        { 
-          text: 'Continuar', 
-          onPress: async () => {
-            setIsLoading(true);
-            try {
-              const success = await enableBackground();
-              
-              if (!success) {
-                // Mostrar guia para configurações do sistema
-                setTimeout(() => {
-                  Alert.alert(
-                    '⚙️ Configuração Manual Necessária',
-                    'Para habilitar a localização em segundo plano, você precisa:\n\n1. Ir em Configurações do iPhone\n2. Localizar "Nexguard" na lista de apps\n3. Tocar em "Localização"\n4. Selecionar "Sempre"\n\nIsso garantirá que seus tutores possam te localizar em emergências.',
-                    [
-                      { text: 'Entendi', style: 'cancel' },
-                      {
-                        text: 'Abrir Configurações',
-                        onPress: () => {
-                          // Tentar abrir as configurações do app
-                          import('expo-linking').then(({ default: Linking }) => {
-                            Linking.openSettings().catch(() => {
-                              Alert.alert(
-                                'Erro',
-                                'Não foi possível abrir as configurações automaticamente. Por favor, abra manualmente: Configurações > Nexguard > Localização > Sempre',
-                                [{ text: 'OK' }]
-                              );
-                            });
-                          });
-                        }
-                      }
-                    ]
-                  );
-                }, 500);
-              }
-            } finally {
-              setIsLoading(false);
-            }
-          }
+  const handleToggleBackground = async () => {
+    setIsLoading(true);
+    try {
+      if (backgroundEnabled) {
+        // Desativar localização em segundo plano
+        const success = await disableBackground();
+        if (success) {
+          Alert.alert(
+            '🔄 Localização em Segundo Plano Desativada',
+            'A localização em segundo plano foi desativada. Seus tutores só poderão acompanhar sua localização quando o app estiver aberto.',
+            [{ text: 'OK' }]
+          );
+        } else {
+          Alert.alert(
+            'Erro',
+            'Não foi possível desativar a localização em segundo plano. Tente novamente.',
+            [{ text: 'OK' }]
+          );
         }
-      ]
-    );
+      } else {
+        // Ativar localização em segundo plano
+        Alert.alert(
+          '🔄 Habilitar Localização em Segundo Plano',
+          'Isso permitirá que seus tutores acompanhem sua localização mesmo quando o app estiver fechado. Recomendado para maior segurança.\n\nSe a permissão for negada, você será direcionado para as configurações do sistema.',
+          [
+            { text: 'Cancelar', style: 'cancel' },
+            { 
+              text: 'Continuar', 
+              onPress: async () => {
+                const success = await enableBackground();
+                
+                if (!success) {
+                  // Mostrar guia para configurações do sistema
+                  setTimeout(() => {
+                    Alert.alert(
+                      '⚙️ Configuração Manual Necessária',
+                      'Para habilitar a localização em segundo plano, você precisa:\n\n1. Ir em Configurações do iPhone\n2. Localizar "Nexguard" na lista de apps\n3. Tocar em "Localização"\n4. Selecionar "Sempre"\n\nIsso garantirá que seus tutores possam te localizar em emergências.',
+                      [
+                        { text: 'Entendi', style: 'cancel' },
+                        {
+                          text: 'Abrir Configurações',
+                          onPress: () => {
+                            // Tentar abrir as configurações do app
+                            import('expo-linking').then(({ default: Linking }) => {
+                              Linking.openSettings().catch(() => {
+                                Alert.alert(
+                                  'Erro',
+                                  'Não foi possível abrir as configurações automaticamente. Por favor, abra manualmente: Configurações > Nexguard > Localização > Sempre',
+                                  [{ text: 'OK' }]
+                                );
+                              });
+                            });
+                          }
+                        }
+                      ]
+                    );
+                  }, 500);
+                }
+              }
+            }
+          ]
+        );
+      }
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -163,7 +174,7 @@ export default function LocationSettingsScreen() {
               right={
                 <Switch
                   value={backgroundEnabled}
-                  onValueChange={handleEnableBackground}
+                  onValueChange={handleToggleBackground}
                   disabled={isLoading || !isInitialized}
                   trackColor={{
                     false: NexguardColors.gray500,

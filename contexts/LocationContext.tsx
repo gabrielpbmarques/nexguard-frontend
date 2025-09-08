@@ -20,6 +20,7 @@ interface LocationContextData {
   startTracking: () => Promise<boolean>;
   stopTracking: () => Promise<void>;
   enableBackground: () => Promise<boolean>;
+  disableBackground: () => Promise<boolean>;
   requestPermissions: () => Promise<boolean>;
   clearError: () => void;
 }
@@ -257,6 +258,23 @@ export function LocationProvider({ children }: LocationProviderProps) {
     }
   }, [updateState]);
 
+  const disableBackground = useCallback(async (): Promise<boolean> => {
+    try {
+      const success = await locationService.disableBackgroundLocation();
+      if (success) {
+        updateState({
+          backgroundEnabled: false,
+          error: null,
+        });
+        await AsyncStorage.setItem(STORAGE_KEYS.BACKGROUND_ENABLED, 'false');
+      }
+      return success;
+    } catch (error) {
+      console.error('❌ Erro ao desabilitar background:', error);
+      return false;
+    }
+  }, [updateState]);
+
   const requestPermissions = useCallback(async (): Promise<boolean> => {
     try {
       const initialized = await locationService.initialize();
@@ -284,6 +302,7 @@ export function LocationProvider({ children }: LocationProviderProps) {
     startTracking,
     stopTracking,
     enableBackground,
+    disableBackground,
     requestPermissions,
     clearError,
   };

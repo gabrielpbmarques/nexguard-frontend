@@ -238,6 +238,20 @@ class LocationService {
     return true;
   }
 
+  async disableBackgroundLocation(): Promise<boolean> {
+    try {
+      const isRunning = await Location.hasStartedLocationUpdatesAsync(LOCATION_TASK_NAME);
+      if (isRunning) {
+        await Location.stopLocationUpdatesAsync(LOCATION_TASK_NAME);
+        console.log('✅ Background location desabilitado');
+      }
+      return true;
+    } catch (error) {
+      console.error('❌ Erro ao desabilitar background location:', error);
+      return false;
+    }
+  }
+
   async getServiceStatus(): Promise<{
     isMonitoring: boolean;
     hasPermissions: boolean;

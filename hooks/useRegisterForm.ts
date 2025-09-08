@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { apiService } from '../services/api';
-import { SignUpDto, UserType } from '../types/api';
+import { SignUpDto } from '../types/api';
 
 import Toast from 'react-native-toast-message';
 
@@ -45,7 +45,6 @@ export const useRegisterForm = () => {
     state: '',
     number: '',
     country: 'Brasil',
-    userType: UserType.CITIZEN,
   });
 
   const [errors, setErrors] = useState<Partial<SignUpDto>>({});
