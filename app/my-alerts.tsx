@@ -57,6 +57,7 @@ export default function MyAlertsScreen() {
   const getAlertTypeLabel = (type: NonNullable<AlertType['alert_details']>['type'] | undefined): string => {
     const map: Record<string, string> = {
       'crime-in-progress': 'Crime em Andamento',
+      'traffic-accident': 'Acidente de Trânsito',
       'domestic-violence': 'Violência Doméstica',
       disturbance: 'Perturbação da Ordem',
       'school-security': 'Segurança Escolar',
@@ -76,6 +77,7 @@ export default function MyAlertsScreen() {
         return 'critical';
       case 'crime-in-progress':
       case 'domestic-violence':
+      case 'traffic-accident':
         return 'high';
       case 'illegal-event':
       case 'school-security':
@@ -89,8 +91,9 @@ export default function MyAlertsScreen() {
 
   const timeAgo = (d?: string | Date) => {
     if (!d) return undefined;
+    const timezoneOffset = new Date().getTimezoneOffset();
     const date = new Date(d);
-    const diffMs = Date.now() - date.getTime();
+    const diffMs = Date.now() - date.getTime() + timezoneOffset * 60 * 1000;
     const s = Math.floor(diffMs / 1000);
     if (s < 60) return `${s}s atrás`;
     const m = Math.floor(s / 60);
@@ -109,19 +112,13 @@ export default function MyAlertsScreen() {
 
   const renderAlert = ({ item: alert }: { item: AlertType }) => {
     const title = getAlertTypeLabel(alert.alert_details?.type);
-    const subtitle = alert.alert_details?.more_details || (
-      alert.status === 'encerrado' ? 'Encerrado' : alert.status === 'em_atendimento' ? 'Em atendimento' : 'Aberto'
-    );
-    const tags = [title];
     const severity = getSeverity(alert.alert_details?.type);
 
     return (
       <AlertCard
         title={title}
-        subtitle={subtitle}
         address={alert.address || undefined}
         timeAgo={timeAgo(alert.created_at)}
-        tags={tags}
         severity={severity}
         role="citizen"
         onPress={() => handleAlertPress(alert.id || '')}

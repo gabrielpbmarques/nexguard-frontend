@@ -96,6 +96,7 @@ export type AlertType =
   | 'illegal-event'
   | 'school-security'
   | 'crime-in-progress'
+  | 'traffic-accident'
   | 'past-crime'
   | 'urgente'
   | 'unknown';
@@ -105,6 +106,7 @@ export interface AlertDetails {
   life_in_danger?: boolean;
   people_in_danger?: boolean;
   criminal_is_present?: boolean;
+  serious_injury?: boolean;
   has_weapons?: boolean;
   needs_ambulance?: boolean;
   needs_fire_department?: boolean;

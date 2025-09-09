@@ -22,11 +22,13 @@ import { Alert, AlertStatus, AlertType } from '../types/api';
 
 const alertTypeLabels: Record<AlertType, string> = {
   'crime-in-progress': 'Crime em Andamento',
+  'traffic-accident': 'Acidente de Trânsito',
   'domestic-violence': 'Violência Doméstica',
   'disturbance': 'Perturbação da Ordem',
   'school-security': 'Segurança Escolar',
   'illegal-event': 'Evento Ilegal',
   'past-crime': 'Crime Passado',
+  'urgente': 'Urgente',
   unknown: ''
 };
 
@@ -44,11 +46,13 @@ const alertStatusColors: Record<AlertStatus, string> = {
 
 const alertTypeIcons: Record<AlertType, keyof typeof Ionicons.glyphMap> = {
   'crime-in-progress': 'warning',
+  'traffic-accident': 'car',
   'domestic-violence': 'home',
   'disturbance': 'volume-high',
   'school-security': 'school',
   'illegal-event': 'ban',
   'past-crime': 'time',
+  'urgente': 'alert',
   unknown: 'link'
 };
 

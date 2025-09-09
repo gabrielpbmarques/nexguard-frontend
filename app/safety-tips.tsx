@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useRef, useState } from 'react';
-import { ImageBackground, ScrollView, StyleSheet, Text, View, TouchableOpacity } from 'react-native';
+import { ImageBackground, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 import { LinearGradient } from 'expo-linear-gradient';
 import { ScreenContainer } from '../components/ui/ScreenContainer';
@@ -108,7 +108,7 @@ export default function SafetyTipsScreen() {
               <View onLayout={(e) => registerAnchor('emergency', e.nativeEvent.layout.y)}>
                 <Text style={styles.sectionTitle}>Em emergências</Text>
               <View style={styles.list}>
-                <Text style={styles.listItem}>• 190 Polícia • 192 SAMU • 193 Bombeiros.</Text>
+                <Text style={styles.listItem}>• 191 Polícia Rodoviária Federal • 190 Polícia Militar • 192 SAMU • 193 Bombeiros.</Text>
                 <Text style={styles.listItem}>• Procure um ponto seguro antes de acionar ajuda.</Text>
                 <Text style={styles.listItem}>• Mantenha a calma e descreva sua localização com clareza.</Text>
               </View>
@@ -118,9 +118,6 @@ export default function SafetyTipsScreen() {
             </View>
           </ScrollView>
         </ImageBackground>
-      </View>
-      <View style={styles.emergencyBar}>
-        <Text style={styles.emergencyText}>190 Polícia • 192 SAMU • 193 Bombeiros</Text>
       </View>
     </ScreenContainer>
   );

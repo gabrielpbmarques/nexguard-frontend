@@ -1,16 +1,46 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { BlurView } from 'expo-blur';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, StyleSheet, Text, View } from 'react-native';
 import MapView, { Marker, Polyline, PROVIDER_GOOGLE, Region } from 'react-native-maps';
 import { CertificateModal } from '../../components/route/CertificateModal';
 import { Button } from '../../components/ui/Button';
 import { ScreenContainer } from '../../components/ui/ScreenContainer';
 import { NexguardColors } from '../../constants/Colors';
-import { useLocation } from '../../contexts/LocationContext';
-import { usePilgrimageSession } from '../../hooks/usePilgrimageSession';
+import { usePilgrimage } from '../../contexts/PilgrimageContext';
 import { routesService } from '../../services/RoutesService';
+import { locationService } from '../../services/LocationService';
 import { Route } from '../../types/api';
+
+function GlassBox({
+  children,
+  style,
+  tint = 'dark' as 'light' | 'dark',
+  intensity = Platform.OS === 'ios' ? 30 : 20,
+  padding = 10,
+  border = true,
+}: {
+  children: React.ReactNode;
+  style?: any;
+  tint?: 'light' | 'dark';
+  intensity?: number;
+  padding?: number;
+  border?: boolean;
+}) {
+  return (
+    <View style={[styles.glassContainer, border && styles.glassBorder, style]}>
+      <BlurView intensity={intensity} tint={tint} style={StyleSheet.absoluteFill} />
+      <View
+        style={[
+          StyleSheet.absoluteFill,
+          tint === 'dark' ? styles.glassShadeDark : styles.glassShadeLight,
+        ]}
+      />
+      <View style={{ padding }}>{children}</View>
+    </View>
+  );
+}
 
 export default function RouteDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -22,19 +52,21 @@ export default function RouteDetailScreen() {
   const [mapReady, setMapReady] = useState(false);
   const [loadedFull, setLoadedFull] = useState(false);
   const mapRef = useRef<MapView | null>(null);
-  const [profile, setProfile] = useState<'walk' | 'run' | 'bike'>('walk');
+  const didInitialFit = useRef(false);
+
+  const [profile] = useState<'walk' | 'run' | 'bike'>('walk');
   const [followUser, setFollowUser] = useState(false);
+
   const [starting, setStarting] = useState(false);
   const [awaitingFirstFix, setAwaitingFirstFix] = useState(false);
   const [completed, setCompleted] = useState(false);
+
   const [showCertificate, setShowCertificate] = useState(false);
   const [certificateId, setCertificateId] = useState<string | null>(null);
-  const session = usePilgrimageSession(shapeCoords);
-  const { hasPermission, requestPermissions, startTracking } = useLocation();
 
-  const presentCertificate = useCallback(() => {
-    setShowCertificate(true);
-  }, []);
+  const pilgrimage = usePilgrimage();
+
+  const presentCertificate = useCallback(() => setShowCertificate(true), []);
 
   const load = useCallback(async () => {
     if (!id) return;
@@ -100,11 +132,7 @@ export default function RouteDetailScreen() {
     return computedDistanceKm;
   }, [route?.distance, computedDistanceKm]);
 
-  const speedKmH = useMemo(() => {
-    if (profile === 'walk') return 4.5;
-    if (profile === 'run') return 9;
-    return 15;
-  }, [profile]);
+  const speedKmH = useMemo(() => (profile === 'walk' ? 4.5 : profile === 'run' ? 9 : 15), [profile]);
 
   const estimatedMinutes = useMemo(() => {
     if (!distanceKm || !speedKmH) return 0;
@@ -131,55 +159,32 @@ export default function RouteDetailScreen() {
     try {
       const cid = await routesService.completeRoute({ routeId: id as string, endedAt: new Date().toISOString() });
       setCertificateId(cid || null);
-      if (cid) {
-        await AsyncStorage.setItem('@nexguard:pending_certificate_id', cid);
-      }
-    } catch {}
-    session.end();
-    router.back();
-  }, [id, router, session]);
-
-  const handleDevComplete = useCallback(async () => {
-    if (!id) return;
-    const distanceTotalM = Math.max(1, Math.round(distanceKm * 1000));
-    const timeTotalS = Math.max(1, Math.round(estimatedMinutes * 60));
-    try {
-      const cid = await routesService.completeRoute({ routeId: id as string, distanceTotalM, timeTotalS });
-      setCertificateId(cid || null);
-      if (cid) {
-        await AsyncStorage.setItem('@nexguard:pending_certificate_id', cid);
-      }
     } catch {}
     setCompleted(true);
-    session.end();
+    pilgrimage.end();
     presentCertificate();
-  }, [id, distanceKm, estimatedMinutes, session, presentCertificate]);
+  }, [id, pilgrimage, presentCertificate]);
 
   const handleStart = useCallback(async () => {
     if (starting) return;
     setStarting(true);
     try {
-      if (!hasPermission) {
-        const granted = await requestPermissions();
-        if (!granted) {
-          setStarting(false);
-          return;
-        }
+      const ok = await pilgrimage.start({ routeId: id as string, routeName: route?.name || 'Rota', path: shapeCoords });
+      if (!ok) {
+        setStarting(false);
+        return;
       }
-      await startTracking();
-      session.start();
       setFollowUser(true);
       setAwaitingFirstFix(true);
-      if (session.current && mapRef.current) {
-        const { latitude, longitude } = session.current.coords;
+      if (pilgrimage.current && mapRef.current) {
+        const { latitude, longitude } = pilgrimage.current.coords;
         mapRef.current.animateToRegion({ latitude, longitude, latitudeDelta: 0.01, longitudeDelta: 0.01 }, 500);
       }
-    } finally {
-    }
-  }, [starting, hasPermission, requestPermissions, startTracking, session]);
+    } finally {}
+  }, [starting, pilgrimage, id, route?.name, shapeCoords]);
 
   useEffect(() => {
-    if (!mapReady) return;
+    if (!mapReady || didInitialFit.current) return;
     if (bbox && mapRef.current) {
       const [minLng, minLat, maxLng, maxLat] = bbox;
       mapRef.current.fitToCoordinates(
@@ -189,23 +194,28 @@ export default function RouteDetailScreen() {
         ],
         { edgePadding: { top: 32, right: 32, bottom: 32, left: 32 }, animated: true }
       );
+      didInitialFit.current = true;
     } else if (shapeCoords.length > 1 && mapRef.current) {
-      mapRef.current.fitToCoordinates(shapeCoords, { edgePadding: { top: 32, right: 32, bottom: 32, left: 32 }, animated: true });
+      mapRef.current.fitToCoordinates(shapeCoords, {
+        edgePadding: { top: 32, right: 32, bottom: 32, left: 32 },
+        animated: true,
+      });
+      didInitialFit.current = true;
     }
   }, [mapReady, bbox, shapeCoords]);
 
   useEffect(() => {
-    if (session.current) {
+    if (pilgrimage.current) {
       setAwaitingFirstFix(false);
       setStarting(false);
     }
-  }, [session.current]);
+  }, [pilgrimage.current]);
 
   useEffect(() => {
     if (!id) return;
-    if (!session.active) return;
+    if (!pilgrimage.active) return;
     if (completed) return;
-    if (session.remainingMeters <= 25) {
+    if (pilgrimage.remainingMeters <= 25) {
       setCompleted(true);
       const distanceTotalM = Math.max(1, Math.round(distanceKm * 1000));
       const timeTotalS = Math.max(1, Math.round(estimatedMinutes * 60));
@@ -217,29 +227,45 @@ export default function RouteDetailScreen() {
             await AsyncStorage.setItem('@nexguard:pending_certificate_id', cid);
           }
         } catch {}
-        session.end();
+        pilgrimage.end();
         presentCertificate();
       })();
     }
-  }, [id, session.active, session.remainingMeters, completed, distanceKm, estimatedMinutes, routesService, presentCertificate]);
+  }, [id, pilgrimage.active, pilgrimage.remainingMeters, completed, distanceKm, estimatedMinutes, routesService, presentCertificate, pilgrimage]);
 
-  const handleRegionChangeComplete = useCallback(async (region: Region) => {
-    if (!id) return;
-    if (loadedFull) return;
-    if (region.latitudeDelta < 0.05) {
-      const { coordinates } = await routesService.getRouteShape(id as string, true);
-      if (coordinates.length) {
-        setShapeCoords(coordinates);
-        setLoadedFull(true);
+  const handleRegionChangeComplete = useCallback(
+    async (region: Region) => {
+      if (!id) return;
+      if (loadedFull) return;
+      if (region.latitudeDelta < 0.05) {
+        const { coordinates } = await routesService.getRouteShape(id as string, true);
+        if (coordinates.length) {
+          setShapeCoords(coordinates);
+          setLoadedFull(true);
+        }
       }
-    }
-  }, [id, loadedFull]);
+    },
+    [id, loadedFull]
+  );
 
   useEffect(() => {
-    if (!session.active || !session.current || !mapRef.current) return;
-    const { latitude, longitude } = session.current.coords;
-    mapRef.current.animateToRegion({ latitude, longitude, latitudeDelta: 0.01, longitudeDelta: 0.01 }, 500);
-  }, [session.active, session.current]);
+    if (!followUser || !mapRef.current) return;
+    if (pilgrimage.current) {
+      const { latitude, longitude } = pilgrimage.current.coords;
+      mapRef.current.animateToRegion({ latitude, longitude, latitudeDelta: 0.01, longitudeDelta: 0.01 }, 500);
+      return;
+    }
+    (async () => {
+      const last = await locationService.getLastKnownLocation();
+      const loc = last || (await locationService.getCurrentLocation('normal'));
+      if (loc && mapRef.current) {
+        const { latitude, longitude } = loc.coords;
+        mapRef.current.animateToRegion({ latitude, longitude, latitudeDelta: 0.01, longitudeDelta: 0.01 }, 500);
+      }
+    })();
+  }, [followUser, pilgrimage.current]);
+
+  const isIdle = !pilgrimage.active || awaitingFirstFix;
 
   return (
     <ScreenContainer
@@ -247,33 +273,155 @@ export default function RouteDetailScreen() {
       onBackPress={() => router.back()}
       headerBackgroundColor={NexguardColors.secondary}
       backgroundColor={NexguardColors.background}
-      contentStyle={styles.screenContent}
     >
+      {/* MAP CARD */}
       <View style={styles.mapWrapper}>
+        <View style={styles.mapTopGradient} />
         <MapView
           ref={mapRef}
           style={styles.map}
           provider={PROVIDER_GOOGLE}
           initialRegion={initialRegion}
           showsUserLocation
-          showsMyLocationButton
-          followsUserLocation={session.active || followUser}
+          followsUserLocation={followUser}
           onMapReady={() => setMapReady(true)}
           onRegionChangeComplete={handleRegionChangeComplete}
         >
           {coordinates.length > 1 && (
             <Polyline coordinates={coordinates} strokeColor={NexguardColors.primary} strokeWidth={5} />
           )}
-          {session.active && session.current && (
+          {pilgrimage.active && pilgrimage.current && (
             <Marker
-              coordinate={{ latitude: session.current.coords.latitude, longitude: session.current.coords.longitude }}
+              coordinate={{ latitude: pilgrimage.current.coords.latitude, longitude: pilgrimage.current.coords.longitude }}
               title="Você"
               pinColor={NexguardColors.secondary}
             />
           )}
         </MapView>
+
+        {/* KPIs no topo (glass) */}
+        <View style={styles.overlayTopRow}>
+          <GlassBox style={styles.pillGlass} tint="dark" intensity={28} padding={10}>
+            <Text style={styles.pillLabel}>Distância</Text>
+            <Text style={styles.pillValue}>
+              {distanceKm > 0 ? `${distanceKm.toFixed(1)} km` : 'N/D'}
+            </Text>
+          </GlassBox>
+
+          <GlassBox style={styles.pillGlass} tint="dark" intensity={28} padding={10}>
+            <Text style={styles.pillLabel}>Tempo estimado</Text>
+            <Text style={styles.pillValue}>
+              {estimatedMinutes > 0 ? formatTime(estimatedMinutes) : 'N/D'}
+            </Text>
+          </GlassBox>
+        </View>
+
+        {/* Status (glass) */}
+        {pilgrimage.active && (
+          <GlassBox style={styles.overlayStatusBar} tint="dark" intensity={24} padding={10}>
+            {awaitingFirstFix ? (
+              <View style={styles.statusRow}>
+                <ActivityIndicator size="small" color={NexguardColors.info} />
+                <Text style={styles.statusText}>Localizando sua posição...</Text>
+              </View>
+            ) : (
+              <>
+                {pilgrimage.nearestDistance > 50 && (
+                  <Text style={styles.offRoute}>
+                    Fora da rota • {(pilgrimage.nearestDistance / 1000).toFixed(1)} km do trecho mais próximo
+                  </Text>
+                )}
+              </>
+            )}
+          </GlassBox>
+        )}
+
+        {/* TOOLBAR FLUTUANTE (início/controles + download quadrado) */}
+        <GlassBox style={styles.fabBar} tint="light" intensity={20} padding={10}>
+          {isIdle ? (
+            <View style={styles.startRow}>
+              <Button
+                title={starting || awaitingFirstFix ? 'Iniciando...' : 'Iniciar rota'}
+                onPress={handleStart}
+                fullWidth
+                size="large"
+                variant="secondary"
+                icon="hiking"
+                loading={starting || awaitingFirstFix}
+                disabled={starting || awaitingFirstFix}
+                style={styles.startBtn}
+              />
+              <Button
+                title=""
+                onPress={handleDownload}
+                loading={downloading}
+                size="small"
+                variant="secondary"
+                icon="download"
+                style={styles.iconSquare}
+              />
+            </View>
+          ) : (
+            <View style={styles.controlsStack}>
+              {/* Linha de cima: Pausar/Retomar e Parar */}
+              <View style={styles.controlsRow}>
+                {!pilgrimage.paused ? (
+                  <Button
+                    size="small"
+                    title="Pausar"
+                    onPress={pilgrimage.pause}
+                    variant="outlineSecondary"
+                    style={styles.controlBtn}
+                    icon="pause"
+                  />
+                ) : (
+                  <Button
+                    size="small"
+                    title="Retomar"
+                    onPress={pilgrimage.resume}
+                    variant="outlineSecondary"
+                    style={styles.controlBtn}
+                    icon="play"
+                  />
+                )}
+                <Button
+                  size="small"
+                  title="Parar"
+                  onPress={handleEnd}
+                  variant="outlineSecondary"
+                  style={styles.controlBtn}
+                  icon="stop"
+                />
+              </View>
+
+              {/* Linha de baixo: ALERTA (destaque vermelho, full-width) */}
+              <Button
+                size="large"
+                title="ALERTA"
+                onPress={() => router.push('/create-alert')}
+                variant="secondary" // mantém ícone/texto brancos
+                icon="alert"
+                fullWidth
+                style={styles.alertBtn}
+                textStyle={styles.alertText}
+              />
+            </View>
+          )}
+        </GlassBox>
+
+        {/* Seguir posição (glass) */}
+        <GlassBox style={styles.followToggleRow} tint="dark" intensity={22} padding={0}>
+          <Button
+            size="small"
+            variant={followUser ? 'primary' : 'secondary'}
+            title={followUser ? 'Seguindo você' : 'Seguir posição'}
+            icon={followUser ? 'crosshairs-gps' : 'crosshairs'}
+            onPress={() => setFollowUser((v) => !v)}
+          />
+        </GlassBox>
       </View>
 
+      {/* CERTIFICADO */}
       <CertificateModal
         visible={showCertificate}
         distanceKm={distanceKm}
@@ -288,128 +436,18 @@ export default function RouteDetailScreen() {
           }
         }}
       />
-
-      <ScrollView style={styles.content} contentContainerStyle={styles.contentContainer} pointerEvents={showCertificate ? 'none' : 'auto'}>
-        <View style={styles.actionBar}>
-          {!session.active || awaitingFirstFix ? (
-            <Button
-              title={starting || awaitingFirstFix ? "Iniciando..." : "Iniciar Rota"}
-              onPress={handleStart}
-              fullWidth
-              size="large"
-              variant="primary"
-              icon="hiking"
-              loading={starting || awaitingFirstFix}
-              disabled={starting || awaitingFirstFix}
-            />
-          ) : (
-            <View style={styles.sessionPanel}>
-              {awaitingFirstFix && (
-                <View style={styles.statusRow}>
-                  <ActivityIndicator size="small" color={NexguardColors.info} />
-                  <Text style={styles.statusText}>Localizando sua posição...</Text>
-                </View>
-              )}
-              <View style={styles.sessionChipsRow}>
-                <View style={[styles.chip, { backgroundColor: NexguardColors.primaryLight }] }>
-                  <Text style={[styles.chipLabel, { color: NexguardColors.gray700 }]}>Restante</Text>
-                  <Text style={[styles.chipValue, { color: NexguardColors.gray900 }]}>{(session.remainingMeters / 1000).toFixed(2)} km</Text>
-                </View>
-                <View style={[styles.chip, { backgroundColor: NexguardColors.secondaryLight }] }>
-                  <Text style={[styles.chipLabel, { color: NexguardColors.white }]}>Estimado</Text>
-                  <Text style={[styles.chipValue, { color: NexguardColors.white }]}>{estimatedMinutes > 0 ? formatTime(estimatedMinutes) : 'N/D'}</Text>
-                </View>
-              </View>
-              {session.nearestDistance > 50 && (
-                <Text style={styles.offRoute}>Você está a {session.nearestDistance.toFixed(0)} m do ponto mais próximo da rota.</Text>
-              )}
-              <View style={styles.controlsRow}>
-                {!session.paused ? (
-                  <Button size="small" title="Pausar" onPress={session.pause} variant="outline" style={styles.controlBtn} icon="pause" />
-                ) : (
-                  <Button size="small" title="Retomar" onPress={session.resume} variant="secondary" style={styles.controlBtn} icon="play" />
-                )}
-                <Button size="small" title="Alerta" onPress={() => router.push('/create-alert')} variant="primary" style={styles.controlBtn} icon="alert" />
-                <Button size="small" title="Encerrar" onPress={handleEnd} variant="outline" style={styles.controlBtn} icon="stop" />
-              </View>
-            </View>
-          )}
-        </View>
-
-        <View style={styles.infoPanel}>
-          <View style={styles.infoChipsRow}>
-            <View style={[styles.chip, { backgroundColor: NexguardColors.primaryLight }]}>
-              <Text style={[styles.chipLabel, { color: NexguardColors.gray700 }]}>Distância</Text>
-              <Text style={[styles.chipValue, { color: NexguardColors.gray900 }]}>
-                {distanceKm > 0 ? `${distanceKm.toFixed(1)} km` : 'N/D'}
-              </Text>
-            </View>
-            <View style={[styles.chip, { backgroundColor: NexguardColors.secondaryLight }]}>
-              <Text style={[styles.chipLabel, { color: NexguardColors.white }]}>Tempo Estimado</Text>
-              <Text style={[styles.chipValue, { color: NexguardColors.white }]}>
-                {estimatedMinutes > 0 ? formatTime(estimatedMinutes) : 'N/D'}
-              </Text>
-            </View>
-          </View>
-          <Button
-            title="Baixar para usar offline"
-            onPress={handleDownload}
-            loading={downloading}
-            fullWidth
-            size="large"
-            variant="primary"
-            icon="download"
-            style={styles.downloadButton}
-          />
-          {__DEV__ && (
-            <Button
-              title="Criar conclusão de teste"
-              onPress={handleDevComplete}
-              fullWidth
-              size="large"
-              variant="secondary"
-              icon="check-circle"
-              style={styles.downloadButton}
-            />
-          )}
-        </View>
-
-        <View style={styles.card}>
-          <View style={styles.profileRow}>
-            <Button
-              title="Caminhar"
-              onPress={() => setProfile('walk')}
-              variant={profile === 'walk' ? 'primary' : 'outline'}
-              size="small"
-              style={styles.profileBtn}
-            />
-            <Button
-              title="Correr"
-              onPress={() => setProfile('run')}
-              variant={profile === 'run' ? 'primary' : 'outline'}
-              size="small"
-              style={styles.profileBtn}
-            />
-            <Button
-              title="Bicicleta"
-              onPress={() => setProfile('bike')}
-              variant={profile === 'bike' ? 'primary' : 'outline'}
-              size="small"
-              style={styles.profileBtn}
-            />
-          </View>
-        </View>
-      </ScrollView>
     </ScreenContainer>
   );
 }
 
+const CARD_RADIUS = 16;
+
 const styles = StyleSheet.create({
-  screenContent: { paddingBottom: 24 },
+  // MAP WRAPPER
   mapWrapper: {
     marginHorizontal: 16,
     marginTop: 16,
-    borderRadius: 16,
+    borderRadius: CARD_RADIUS,
     overflow: 'hidden',
     backgroundColor: NexguardColors.white,
     elevation: 2,
@@ -417,59 +455,99 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.08,
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 2 },
+    position: 'relative',
+    height: '100%',
   },
-  map: { width: '100%', height: 380 },
-  content: { flex: 1 },
-  contentContainer: { padding: 16, paddingBottom: 40 },
-  description: { marginTop: 8, fontSize: 16, color: NexguardColors.gray700, lineHeight: 20 },
-  card: {
-    marginTop: 16,
-    borderRadius: 12,
-    backgroundColor: NexguardColors.white,
-    padding: 16,
-    elevation: 1,
-    shadowColor: '#000',
-    shadowOpacity: 0.06,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 2 },
+  map: { width: '100%', height: '100%' },
+
+  mapTopGradient: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 12,
+    backgroundColor: 'rgba(0,0,0,0.04)',
+    zIndex: 1,
   },
-  infoRow: { marginTop: 4, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  infoLabel: { fontSize: 16, color: NexguardColors.gray700 },
-  infoValue: { fontSize: 16, fontWeight: '600', color: NexguardColors.secondary },
-  downloadButton: { marginTop: 16 },
-  profileRow: { marginTop: 12, flexDirection: 'row', gap: 8 },
-  profileBtn: { flex: 1 },
-  actionBar: { marginHorizontal: 16, marginTop: 12 },
-  infoPanel: {
-    marginTop: 12,
-    backgroundColor: NexguardColors.white,
-    borderRadius: 12,
-    padding: 12,
-    elevation: 1,
-    shadowColor: '#000',
-    shadowOpacity: 0.06,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 2 },
+
+  glassContainer: { borderRadius: 12, overflow: 'hidden' },
+  glassBorder: { borderWidth: 1, borderColor: 'rgba(255,255,255,0.35)' },
+  glassShadeDark: { backgroundColor: 'rgba(15, 23, 42, 0.35)' },
+  glassShadeLight: { backgroundColor: 'rgba(255, 255, 255, 0.28)' },
+
+  // OVERLAYS
+  overlayTopRow: {
+    position: 'absolute',
+    top: 12,
+    left: 12,
+    right: 12,
+    flexDirection: 'row',
+    gap: 8,
+    zIndex: 2,
   },
-  infoChipsRow: { flexDirection: 'row', gap: 8 },
-  sessionPanel: { backgroundColor: NexguardColors.white, borderRadius: 12, padding: 12 },
-  sessionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  sessionChipsRow: { flexDirection: 'row', gap: 8 },
-  chip: { flex: 1, borderRadius: 10, paddingVertical: 10, paddingHorizontal: 12 },
-  chipLabel: { fontSize: 12, opacity: 0.8 },
-  chipValue: { fontSize: 16, fontWeight: '700' },
-  sessionLabel: { fontSize: 16, color: NexguardColors.gray700 },
-  sessionValue: { fontSize: 16, fontWeight: '700', color: NexguardColors.secondary },
-  offRoute: { marginTop: 8, color: NexguardColors.warning },
-  controlsRow: { marginTop: 12, flexDirection: 'row', gap: 8 },
+  pillGlass: { flex: 1 },
+  pillLabel: { fontSize: 11, color: NexguardColors.white, opacity: 0.92 },
+  pillValue: { marginTop: 2, fontSize: 15, fontWeight: '700', color: NexguardColors.white },
+
+  overlayStatusBar: {
+    position: 'absolute',
+    left: 12,
+    right: 12,
+    bottom: 148, // deu espaço extra pro ALERTA full-width
+    zIndex: 2,
+    borderRadius: 10,
+  },
+  statusRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  statusText: { fontSize: 13, color: NexguardColors.white },
+  offRoute: { fontSize: 13, color: NexguardColors.warning, fontWeight: '700' },
+
+  // FAB / TOOLBAR
+  fabBar: {
+    position: 'absolute',
+    left: 12,
+    right: 12,
+    bottom: 12,
+    zIndex: 3,
+    borderRadius: CARD_RADIUS,
+  },
+  startRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  startBtn: { flex: 1 },
+  iconSquare: {
+    width: 56,
+    height: 56,
+    padding: 0,
+    margin: 0,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  controlsStack: { gap: 10 },
+  controlsRow: { flexDirection: 'row', gap: 8 },
   controlBtn: { flex: 1 },
-  statusRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 8, gap: 8 },
-  statusText: { fontSize: 14, color: NexguardColors.info },
-  certificateOverlay: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.4)', zIndex: 1000, elevation: 10 },
-  certificateCard: { width: '86%', borderRadius: 16, backgroundColor: NexguardColors.white, padding: 20, elevation: 3, shadowColor: '#000', shadowOpacity: 0.1, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } },
-  certificateTitle: { fontSize: 24, fontWeight: '800', color: NexguardColors.secondary, textAlign: 'center' },
-  certificateSubtitle: { fontSize: 16, color: NexguardColors.gray600, textAlign: 'center', marginTop: 4, marginBottom: 16 },
-  certificateRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 6 },
-  certificateLabel: { fontSize: 14, color: NexguardColors.gray700 },
-  certificateValue: { fontSize: 16, fontWeight: '700', color: NexguardColors.secondary },
+
+  // ALERTA destacado
+  alertBtn: {
+    backgroundColor: NexguardColors.error, // vermelho do tema
+    borderColor: NexguardColors.error,
+    // opcional: leve sombra pra “flutuar” mais
+    shadowColor: '#000',
+    shadowOpacity: 0.12,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 3 },
+  },
+  alertText: {
+    // garante legibilidade caso seu tema mude
+    color: NexguardColors.white,
+    letterSpacing: 0.5,
+    fontWeight: '800',
+  },
+
+  // Toggle seguir posição
+  followToggleRow: {
+    position: 'absolute',
+    right: 12,
+    top: 24 + 48,
+    zIndex: 2,
+    borderRadius: 12,
+  },
 });

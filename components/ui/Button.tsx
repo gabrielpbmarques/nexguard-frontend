@@ -12,7 +12,7 @@ import { NexguardColors } from '../../constants/Colors';
 interface ButtonProps {
   title: string;
   onPress: () => void;
-  variant?: 'primary' | 'secondary' | 'outline' | 'ghost';
+  variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'outlineSecondary';
   size?: 'small' | 'medium' | 'large';
   disabled?: boolean;
   loading?: boolean;
@@ -84,6 +84,11 @@ export const Button: React.FC<ButtonProps> = ({
         backgroundColor: 'transparent',
         borderWidth: 0,
       },
+      outlineSecondary: {
+        backgroundColor: 'transparent',
+        borderWidth: 1,
+        borderColor: disabled ? NexguardColors.gray400 : NexguardColors.secondary,
+      },
     };
 
     return {
@@ -128,6 +133,9 @@ export const Button: React.FC<ButtonProps> = ({
       ghost: {
         color: disabled ? NexguardColors.gray400 : NexguardColors.primary,
       },
+      outlineSecondary: {
+        color: disabled ? NexguardColors.gray400 : NexguardColors.secondary,
+      },
     };
 
     return {
@@ -144,8 +152,10 @@ export const Button: React.FC<ButtonProps> = ({
       case 'secondary':
         return NexguardColors.white;
       case 'outline':
-        return NexguardColors.secondary;
+        return NexguardColors.primary;
       case 'ghost':
+        return NexguardColors.secondary;
+      case 'outlineSecondary':
         return NexguardColors.secondary;
       default:
         return NexguardColors.white;
@@ -155,14 +165,16 @@ export const Button: React.FC<ButtonProps> = ({
   const renderIcon = () => {
     if (!icon || loading) return null;
     
+    const hasText = title && title.trim().length > 0;
+    
     return (
       <MaterialCommunityIcons
         name={icon}
         size={size === 'small' ? 16 : size === 'large' ? 24 : 20}
         color={getIconColor()}
         style={{
-          marginRight: iconPosition === 'left' ? 8 : 0,
-          marginLeft: iconPosition === 'right' ? 8 : 0,
+          marginRight: iconPosition === 'left' && hasText ? 8 : 0,
+          marginLeft: iconPosition === 'right' && hasText ? 8 : 0,
         }}
       />
     );
@@ -179,15 +191,17 @@ export const Button: React.FC<ButtonProps> = ({
         <ActivityIndicator
           size="small"
           color={variant === 'primary' ? NexguardColors.white : NexguardColors.primary}
-          style={{ marginRight: 8 }}
+          style={{ marginRight: iconPosition === 'left' && title && title.trim().length > 0 ? 8 : 0 }}
         />
       )}
       
       {!loading && iconPosition === 'left' && renderIcon()}
       
-      <Text style={[getTextStyle(), textStyle]}>
-        {title}
-      </Text>
+      {title && title.trim().length > 0 && (
+        <Text style={[getTextStyle(), textStyle]}>
+          {title}
+        </Text>
+      )}
       
       {!loading && iconPosition === 'right' && renderIcon()}
     </TouchableOpacity>

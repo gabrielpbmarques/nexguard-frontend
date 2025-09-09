@@ -28,6 +28,14 @@ const alertTypeOptions: AlertTypeOption[] = [
     urgent: true,
   },
   {
+    type: 'traffic-accident',
+    title: 'Acidente de Trânsito',
+    description: 'Acidente de trânsito',
+    icon: 'car',
+    color: NexguardColors.error,
+    urgent: true,
+  },
+  {
     type: 'domestic-violence',
     title: 'Violência Doméstica',
     description: 'Agressão em ambiente familiar',

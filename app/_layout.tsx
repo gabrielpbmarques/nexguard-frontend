@@ -17,6 +17,7 @@ import { AuthProvider, useAuth } from '../contexts/AuthContext';
 import { DialogProvider } from '../contexts/DialogContext';
 import { LocationProvider } from '../contexts/LocationContext';
 import { NotificationProvider } from '../contexts/NotificationContext';
+import { PilgrimageProvider } from '../contexts/PilgrimageContext';
 
 const NexguardNavTheme = {
   ...DefaultTheme,
@@ -184,6 +185,7 @@ function AppContent() {
           name="(tabs)"
           options={{
             headerShown: false,
+            presentation: 'card',
           }}
         />
 
@@ -317,6 +319,23 @@ function AppContent() {
         />
 
         <Stack.Screen
+          name="terms-of-use"
+          options={{
+            title: 'Termos de Uso',
+            headerShown: false,
+            presentation: 'card',
+          }}
+        />
+        <Stack.Screen
+          name="privacy-policy"
+          options={{
+            title: 'Política de Privacidade',
+            headerShown: false,
+            presentation: 'card',
+          }}
+        />
+
+        <Stack.Screen
           name="+not-found"
           options={{
             title: 'Página não encontrada',
@@ -348,16 +367,18 @@ export default function RootLayout() {
   return (
     <AuthProvider>
       <LocationProvider>
-        <NotificationProvider>
-          <ThemeProvider value={colorScheme === 'dark' ? NexguardNavDarkTheme : NexguardNavTheme}>
-            <PaperProvider theme={colorScheme === 'dark' ? NexguardPaperDarkTheme : NexguardPaperTheme}>
-              <DialogProvider>
-                <AppContent />
-                <StatusBar style="auto" />
-              </DialogProvider>
-            </PaperProvider>
-          </ThemeProvider>
-        </NotificationProvider>
+        <PilgrimageProvider>
+          <NotificationProvider>
+            <ThemeProvider value={colorScheme === 'dark' ? NexguardNavDarkTheme : NexguardNavTheme}>
+              <PaperProvider theme={colorScheme === 'dark' ? NexguardPaperDarkTheme : NexguardPaperTheme}>
+                <DialogProvider>
+                  <AppContent />
+                  <StatusBar style="auto" />
+                </DialogProvider>
+              </PaperProvider>
+            </ThemeProvider>
+          </NotificationProvider>
+        </PilgrimageProvider>
       </LocationProvider>
     </AuthProvider>
   );

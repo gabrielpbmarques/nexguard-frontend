@@ -116,6 +116,7 @@ export default function NearbyAlertsScreen() {
   const getAlertTypeDisplayName = (type: string) => {
     const typeMap: { [key: string]: string } = {
       'crime-in-progress': 'Crime em Andamento',
+      'traffic-accident': 'Acidente de Trânsito',
       'domestic-violence': 'Violência Doméstica',
       'disturbance': 'Perturbação da Ordem',
       'illegal-event': 'Evento Ilegal',
@@ -129,6 +130,7 @@ export default function NearbyAlertsScreen() {
   const getAlertTypeIcon = (type: string) => {
     const iconMap: { [key: string]: keyof typeof MaterialCommunityIcons.glyphMap } = {
       'crime-in-progress': 'alert',
+      'traffic-accident': 'car',
       'domestic-violence': 'home',
       'disturbance': 'volume-high',
       'illegal-event': 'account-group',

@@ -45,6 +45,7 @@ const sevMap = {
 const TYPE_LABELS: Record<string, string> = {
   "crime-in-progress": "Crime em Andamento",
   "domestic-violence": "Violência Doméstica",
+  "traffic-accident": "Acidente de Trânsito",
   disturbance: "Perturbação da Ordem",
   "school-security": "Segurança Escolar",
   "illegal-event": "Evento Ilegal",
@@ -70,6 +71,7 @@ function getSeverityByType(t?: string): Severity {
       return "critical";
     case "crime-in-progress":
     case "domestic-violence":
+    case "traffic-accident":
       return "high";
     case "illegal-event":
     case "school-security":
@@ -83,8 +85,9 @@ function getSeverityByType(t?: string): Severity {
 
 function timeAgoFrom(value?: string | Date) {
   if (!value) return undefined;
+  const timezoneOffset = new Date().getTimezoneOffset();
   const d = new Date(value);
-  const diffMs = Date.now() - +d;
+  const diffMs = Date.now() - +d + timezoneOffset * 60 * 1000;
   const s = Math.floor(diffMs / 1000);
   if (s < 60) return `${s}s atrás`;
   const m = Math.floor(s / 60);

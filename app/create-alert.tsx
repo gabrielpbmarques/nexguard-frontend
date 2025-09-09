@@ -33,6 +33,7 @@ type Step = 1 | 2 | 3;
 interface AlertDetails {
   hasLifeRisk: boolean;
   hasPeopleInDanger: boolean;
+  seriousInjury: boolean;
   isCriminalPresent: boolean;
   hasWeapons: boolean;
   needsAmbulance: boolean;
@@ -59,6 +60,7 @@ export default function CreateAlertScreen() {
   const [alertDetails, setAlertDetails] = useState<AlertDetails>({
     hasLifeRisk: false,
     hasPeopleInDanger: false,
+    seriousInjury: false,
     isCriminalPresent: false,
     hasWeapons: false,
     needsAmbulance: false,
@@ -226,6 +228,7 @@ export default function CreateAlertScreen() {
           type: selectedType!,
           life_in_danger: alertDetails.hasLifeRisk,
           people_in_danger: alertDetails.hasPeopleInDanger,
+          serious_injury: alertDetails.seriousInjury,
           criminal_is_present: alertDetails.isCriminalPresent,
           has_weapons: alertDetails.hasWeapons,
           needs_ambulance: alertDetails.needsAmbulance,
@@ -366,6 +369,13 @@ export default function CreateAlertScreen() {
               label: "Pessoas em perigo",
               urgent: true,
               icon: "account-group-outline" as const,
+              color: NexguardColors.error,
+            },
+            {
+              key: "seriousInjury" as const,
+              label: "Vítima em estado grave",
+              urgent: true,
+              icon: "skull" as const,
               color: NexguardColors.error,
             },
             {

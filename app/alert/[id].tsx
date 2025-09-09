@@ -4,10 +4,10 @@ import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
+import { AlertTimeline } from '../../components/alert/AlertTimeline';
 import { ScreenContainer } from '../../components/ui';
 import { AppCard } from '../../components/ui/AppCard';
 import { LoadingSpinner } from '../../components/ui/LoadingSpinner';
-import { AlertTimeline } from '../../components/alert/AlertTimeline';
 import { NexguardColors } from '../../constants/Colors';
 import { apiService } from '../../services/api';
 import { Alert as AlertType } from '../../types/api';
@@ -81,11 +81,13 @@ export default function AlertDetailsScreen() {
   const getAlertTypeLabel = (type: string): string => {
     const typeMap: Record<string, string> = {
       'crime-in-progress': 'Crime em Andamento',
+      'traffic-accident': 'Acidente de Trânsito',
       'domestic-violence': 'Violência Doméstica',
       'disturbance': 'Perturbação da Ordem',
       'school-security': 'Segurança Escolar',
       'illegal-event': 'Evento Ilegal',
       'past-crime': 'Crime Passado',
+      'urgente': 'Urgente',
     };
     
     return typeMap[type] || 'Tipo não identificado';
