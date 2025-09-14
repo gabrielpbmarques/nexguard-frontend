@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   View,
   ViewStyle,
+  StyleProp,
 } from 'react-native';
 import { NexguardColors } from '../../constants/Colors';
 
@@ -26,8 +27,8 @@ interface InputProps {
   leftIcon?: keyof typeof Ionicons.glyphMap;
   rightIcon?: keyof typeof Ionicons.glyphMap;
   onRightIconPress?: () => void;
-  style?: ViewStyle;
-  inputStyle?: TextStyle;
+  style?: StyleProp<ViewStyle>;
+  inputStyle?: StyleProp<TextStyle>;
   required?: boolean;
   maxLength?: number;
   // Navigation props
@@ -59,6 +60,7 @@ export const Input = forwardRef<TextInput, InputProps>((
     returnKeyType = 'default',
     onSubmitEditing,
     blurOnSubmit = true,
+    onFocus,
   },
   ref
 ) => {
@@ -152,7 +154,7 @@ export const Input = forwardRef<TextInput, InputProps>((
           returnKeyType={returnKeyType}
           onSubmitEditing={onSubmitEditing}
           blurOnSubmit={blurOnSubmit}
-          onFocus={() => setIsFocused(true)}
+          onFocus={(e) => { setIsFocused(true); onFocus?.(e); }}
           onBlur={() => setIsFocused(false)}
         />
         

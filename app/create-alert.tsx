@@ -89,9 +89,10 @@ export default function CreateAlertScreen() {
     getReturnKeyType,
     setScrollViewRef,
     adjustScrollForStep,
+    adjustScrollForInput,
   } = useInputNavigation();
 
-  const bottomPad = useKeyboardPadding(insets.bottom + 16, insets.bottom);
+  const bottomPad = useKeyboardPadding(insets.bottom + 16, insets.bottom + 240);
 
   const updateLocationState = useCallback((updates: Partial<LocationState>) => {
     setLocationState(prev => ({ ...prev, ...updates }));
@@ -442,10 +443,11 @@ export default function CreateAlertScreen() {
         placeholder="Ex: Assalto em andamento na esquina, dois indivíduos armados, vítima no chão..."
         multiline
         numberOfLines={4}
-        style={styles.descriptionInput}
+        style={[styles.descriptionInput]}
         returnKeyType={getReturnKeyType(undefined)}
         onSubmitEditing={() => {}}
         blurOnSubmit={false}
+        onFocus={() => adjustScrollForInput('description', 320)}
       />
 
       <View style={styles.warningContainer}>
@@ -485,7 +487,7 @@ export default function CreateAlertScreen() {
     ) : undefined;
 
   return (
-    <FormContainer style={styles.container} footerComponent={footerComponent}>
+    <FormContainer style={styles.container} footerComponent={footerComponent} useKeyboardAvoiding={false}>
       <View style={styles.header}>
         <TouchableOpacity style={styles.backButton} onPress={handleBack}>
           <Ionicons name="arrow-back" size={24} color={NexguardColors.white} />
@@ -502,12 +504,14 @@ export default function CreateAlertScreen() {
           setScrollViewRef(ref);
         }}
         enableOnAndroid
-        extraHeight={60}
-        extraScrollHeight={40}
+        extraHeight={120}
+        extraScrollHeight={220}
         keyboardOpeningTime={0}
         enableResetScrollToCoords={false}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
+        enableAutomaticScroll
+        automaticallyAdjustKeyboardInsets
         contentContainerStyle={{ paddingBottom: bottomPad }}
         showsVerticalScrollIndicator={false}
         style={styles.content}

@@ -32,7 +32,7 @@ export const useInputNavigation = () => {
   }, []);
 
   // Ajustar o scroll para garantir que o input esteja visível
-  const adjustScrollForInput = useCallback((fieldName: string) => {
+  const adjustScrollForInput = useCallback((fieldName: string, extraOffset: number = 150) => {
     const inputRef = inputRefs.current[fieldName];
     if (inputRef?.current && scrollViewRef.current) {
       // Pequeno atraso para garantir que o teclado esteja visível
@@ -43,7 +43,7 @@ export const useInputNavigation = () => {
           // considerando o teclado e o footer
           scrollViewRef.current?.scrollResponderScrollNativeHandleToKeyboard(
             node,
-            150, // Espaço extra abaixo do campo para evitar que fique coberto pelo footer
+            extraOffset,
             true
           );
         }

@@ -14,6 +14,9 @@ interface FormContainerProps {
   style?: ViewStyle;
   contentStyle?: ViewStyle;
   footerStyle?: ViewStyle;
+  useKeyboardAvoiding?: boolean;
+  keyboardVerticalOffset?: number;
+  behavior?: 'padding' | 'height' | 'position';
 }
 
 export const FormContainer: React.FC<FormContainerProps> = ({
@@ -22,19 +25,42 @@ export const FormContainer: React.FC<FormContainerProps> = ({
   style,
   contentStyle,
   footerStyle,
+  useKeyboardAvoiding = true,
+  keyboardVerticalOffset,
+  behavior,
 }) => {
   const insets = useSafeAreaInsets();
+
+  if (!useKeyboardAvoiding) {
+    return (
+      <View style={[styles.container, style]}>
+        <View style={[styles.content, contentStyle]}>
+          {children}
+        </View>
+        {footerComponent && (
+          <View 
+            style={[
+              styles.footer, 
+              footerStyle,
+              { paddingBottom: insets.bottom }
+            ]}
+          >
+            {footerComponent}
+          </View>
+        )}
+      </View>
+    );
+  }
 
   return (
     <KeyboardAvoidingView
       style={[styles.container, style]}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
+      behavior={behavior ?? (Platform.OS === 'ios' ? 'padding' : 'height')}
+      keyboardVerticalOffset={keyboardVerticalOffset ?? (Platform.OS === 'ios' ? 0 : 20)}
     >
       <View style={[styles.content, contentStyle]}>
         {children}
       </View>
-      
       {footerComponent && (
         <View 
           style={[
