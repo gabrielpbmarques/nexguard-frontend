@@ -1,17 +1,52 @@
 import * as Haptics from "expo-haptics";
 import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import React from "react";
-import { Alert, ScrollView, StyleSheet, View } from "react-native";
+import React, { useEffect, useState } from "react";
+import { Alert, ScrollView, StyleSheet, Switch, View } from "react-native";
 import { AppCard } from "../../components/ui/AppCard";
 import { ScreenContainer } from "../../components/ui/ScreenContainer";
 
 import { NexguardColors } from "../../constants/Colors";
 import { useAuth } from "../../contexts/AuthContext";
+import { useNotifications } from "../../contexts/NotificationContext";
+import { NotificationPermissionStatus } from "../../services/NotificationService";
+import { useLocation } from "../../contexts/LocationContext";
 
 export default function SettingsScreen() {
   const router = useRouter();
   const { logout } = useAuth();
+  const {
+    isRegistered,
+    pushToken,
+    isInitialized: notificationsInitialized,
+    isRequestingPermissions,
+    isRegistering,
+    isUnregistering,
+    isSendingTest,
+    requestPermissions,
+    registerDevice,
+    unregisterDevice,
+  } = useNotifications();
+
+  const {
+    isTracking,
+    isInitialized: locationInitialized,
+    hasPermission,
+    backgroundEnabled,
+    startTracking,
+    stopTracking,
+    enableBackground,
+    disableBackground,
+    requestPermissions: requestLocationPermissions,
+  } = useLocation();
+
+  const [isNotificationsEnabled, setIsNotificationsEnabled] = useState(false);
+  const [isTogglingNotifications, setIsTogglingNotifications] = useState(false);
+  const [isLocationLoading, setIsLocationLoading] = useState(false);
+
+  useEffect(() => {
+    setIsNotificationsEnabled(isRegistered && !!pushToken);
+  }, [isRegistered, pushToken]);
 
   const handleLogout = () => {
     Alert.alert(
@@ -41,6 +76,192 @@ export default function SettingsScreen() {
     router.push("/location-settings");
   };
 
+  const handleToggleNotifications = async () => {
+    if (isTogglingNotifications) return;
+    setIsTogglingNotifications(true);
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+
+    if (isNotificationsEnabled) {
+      Alert.alert(
+        "Desativar Notificações?",
+        "Você não receberá mais alertas de segurança e atualizações importantes.",
+        [
+          { text: "Cancelar", style: "cancel", onPress: () => setIsTogglingNotifications(false) },
+          {
+            text: "Desativar",
+            style: "destructive",
+            onPress: async () => {
+              try {
+                await unregisterDevice();
+                Alert.alert(
+                  "Notificações Desativadas",
+                  "Você não receberá mais notificações push.",
+                  [{ text: "OK" }]
+                );
+              } catch (error) {
+                Alert.alert(
+                  "Erro",
+                  "Não foi possível desativar as notificações. Tente novamente.",
+                  [{ text: "OK" }]
+                );
+              } finally {
+                setIsTogglingNotifications(false);
+              }
+            },
+          },
+        ]
+      );
+    } else {
+      try {
+        const permissionResult = await requestPermissions();
+        if (permissionResult === NotificationPermissionStatus.GRANTED) {
+          try {
+            const success = await registerDevice();
+            if (success) {
+              Alert.alert(
+                "Notificações Ativadas",
+                "Você receberá alertas de segurança e atualizações importantes.",
+                [{ text: "OK" }]
+              );
+            } else {
+              Alert.alert(
+                "Erro no Registro",
+                "Não foi possível completar o registro. Verifique sua conexão.",
+                [{ text: "OK" }]
+              );
+            }
+          } catch (error: any) {
+            const message = error?.message || "Não foi possível completar o registro. Verifique sua conexão.";
+            Alert.alert("Erro no Registro", message, [{ text: "OK" }]);
+          } finally {
+            setIsTogglingNotifications(false);
+          }
+        } else {
+          Alert.alert(
+            "Permissão Necessária",
+            "É necessário permitir notificações para receber alertas de segurança.",
+            [
+              { text: "Cancelar", style: "cancel" },
+              {
+                text: "Abrir Configurações",
+                onPress: () => {
+                  import("expo-linking").then(({ default: Linking }) => {
+                    Linking.openSettings().catch(() => {
+                      Alert.alert(
+                        "Erro",
+                        "Não foi possível abrir as configurações automaticamente. Por favor, abra manualmente: Configurações > Nexguard > Notificações",
+                        [{ text: "OK" }]
+                      );
+                    });
+                  });
+                },
+              },
+            ]
+          );
+          setIsTogglingNotifications(false);
+        }
+      } catch (error: any) {
+        const message = error?.message || "Não foi possível ativar as notificações. Tente novamente.";
+        Alert.alert("Erro", message, [{ text: "OK" }]);
+        setIsTogglingNotifications(false);
+      }
+    }
+  };
+
+  const handleToggleTracking = async () => {
+    setIsLocationLoading(true);
+    try {
+      if (isTracking) {
+        await stopTracking();
+      } else {
+        if (!hasPermission) {
+          const granted = await requestLocationPermissions();
+          if (!granted) {
+            Alert.alert(
+              "Permissão Necessária",
+              "É necessário permitir o acesso à localização para compartilhar com seus tutores.",
+              [{ text: "OK" }]
+            );
+            return;
+          }
+        }
+        const success = await startTracking();
+        if (!success) {
+          Alert.alert(
+            "Erro",
+            "Não foi possível iniciar o monitoramento de localização. Verifique as permissões.",
+            [{ text: "OK" }]
+          );
+        }
+      }
+    } finally {
+      setIsLocationLoading(false);
+    }
+  };
+
+  const handleToggleBackground = async () => {
+    setIsLocationLoading(true);
+    try {
+      if (backgroundEnabled) {
+        const success = await disableBackground();
+        if (success) {
+          Alert.alert(
+            "🔄 Localização em Segundo Plano Desativada",
+            "A localização em segundo plano foi desativada. Seus tutores só poderão acompanhar sua localização quando o app estiver aberto.",
+            [{ text: "OK" }]
+          );
+        } else {
+          Alert.alert(
+            "Erro",
+            "Não foi possível desativar a localização em segundo plano. Tente novamente.",
+            [{ text: "OK" }]
+          );
+        }
+      } else {
+        Alert.alert(
+          "🔄 Habilitar Localização em Segundo Plano",
+          "Isso permitirá que seus tutores acompanhem sua localização mesmo quando o app estiver fechado. Recomendado para maior segurança.\n\nSe a permissão for negada, você será direcionado para as configurações do sistema.",
+          [
+            { text: "Cancelar", style: "cancel" },
+            {
+              text: "Continuar",
+              onPress: async () => {
+                const success = await enableBackground();
+                if (!success) {
+                  setTimeout(() => {
+                    Alert.alert(
+                      "⚙️ Configuração Manual Necessária",
+                      "Para habilitar a localização em segundo plano, você precisa:\n\n1. Ir em Configurações do iPhone\n2. Localizar \"Nexguard\" na lista de apps\n3. Tocar em \"Localização\"\n4. Selecionar \"Sempre\"\n\nIsso garantirá que seus tutores possam te localizar em emergências.",
+                      [
+                        { text: "Entendi", style: "cancel" },
+                        {
+                          text: "Abrir Configurações",
+                          onPress: () => {
+                            import("expo-linking").then(({ default: Linking }) => {
+                              Linking.openSettings().catch(() => {
+                                Alert.alert(
+                                  "Erro",
+                                  "Não foi possível abrir as configurações automaticamente. Por favor, abra manualmente: Configurações > Nexguard > Localização > Sempre",
+                                  [{ text: "OK" }]
+                                );
+                              });
+                            });
+                          },
+                        },
+                      ]
+                    );
+                  }, 500);
+                }
+              },
+            },
+          ]
+        );
+      }
+    } finally {
+      setIsLocationLoading(false);
+    }
+  };
+
   const handleAbout = () => {
     Alert.alert(
       "Sobre o Nexguard",
@@ -66,15 +287,63 @@ export default function SettingsScreen() {
         <View style={styles.section}>
           <AppCard
             iconName="bell-outline"
-            title="Notificações"
+            title="Notificações de Push"
+            description={isNotificationsEnabled ? "Você receberá notificações de alertas e atualizações" : "Ative para receber alertas de segurança"}
+            color={isNotificationsEnabled ? NexguardColors.success : NexguardColors.gray600}
             onPress={handleNotifications}
+            right={
+              <Switch
+                value={isNotificationsEnabled}
+                onValueChange={handleToggleNotifications}
+                trackColor={{ false: NexguardColors.gray500, true: NexguardColors.primary + "80" }}
+                thumbColor={isNotificationsEnabled ? NexguardColors.primary : NexguardColors.gray300}
+                disabled={
+                  isTogglingNotifications ||
+                  !notificationsInitialized ||
+                  isRequestingPermissions ||
+                  isRegistering ||
+                  isUnregistering ||
+                  isSendingTest
+                }
+              />
+            }
           />
 
           <AppCard
             iconName="map-marker-outline"
-            title="Localização"
+            title="Compartilhamento de Localização"
+            description={isTracking ? "Compartilhando localização com tutores em tempo real" : "Ative para compartilhar sua localização com tutores"}
+            color={isTracking ? NexguardColors.success : NexguardColors.gray600}
             onPress={handleLocation}
+            right={
+              <Switch
+                value={isTracking}
+                onValueChange={handleToggleTracking}
+                disabled={isLocationLoading || !locationInitialized}
+                trackColor={{ false: NexguardColors.gray500, true: NexguardColors.primary + "80" }}
+                thumbColor={isTracking ? NexguardColors.primary : NexguardColors.gray300}
+              />
+            }
           />
+
+          {isTracking && (
+            <AppCard
+              iconName="timer-outline"
+              title="Localização em Segundo Plano"
+              description="Continuar compartilhando quando o app estiver fechado"
+              color={backgroundEnabled ? NexguardColors.primary : NexguardColors.gray600}
+              onPress={handleLocation}
+              right={
+                <Switch
+                  value={backgroundEnabled}
+                  onValueChange={handleToggleBackground}
+                  disabled={isLocationLoading || !locationInitialized}
+                  trackColor={{ false: NexguardColors.gray500, true: NexguardColors.primary + "80" }}
+                  thumbColor={backgroundEnabled ? NexguardColors.primary : NexguardColors.gray300}
+                />
+              }
+            />
+          )}
 
           <AppCard
             iconName="information-outline"
@@ -108,3 +377,4 @@ const styles = StyleSheet.create({
     marginVertical: 32,
   },
 });
+
