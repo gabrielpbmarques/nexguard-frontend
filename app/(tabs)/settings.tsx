@@ -77,18 +77,6 @@ export default function SettingsScreen() {
           />
 
           <AppCard
-            iconName="account-group-outline"
-            title="Tutores"
-            onPress={() => router.push("/tutors" as any)}
-          />
-
-          <AppCard
-            iconName="map-marker-outline"
-            title="Tutorados"
-            onPress={() => router.push("/tutorados" as any)}
-          />
-
-          <AppCard
             iconName="information-outline"
             title="Sobre o App"
             onPress={handleAbout}

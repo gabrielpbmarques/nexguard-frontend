@@ -59,6 +59,10 @@ export default function HomeScreen() {
     router.push('/tutorados' as any);
   };
 
+  const handleTutors = () => {
+    router.push('/tutors' as any);
+  };
+
   const handleMyAlerts = () => {
     router.push('/my-alerts');
   };
@@ -138,6 +142,14 @@ export default function HomeScreen() {
       icon: "account-group",
       color: NexguardColors.primary,
       onPress: handleTutorados,
+      isActive: true,
+    },
+    {
+      title: "Tutores",
+      description: "Visualizar tutores",
+      icon: "security-network",
+      color: NexguardColors.primary,
+      onPress: handleTutors,
       isActive: true,
     },
     {
