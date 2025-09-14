@@ -41,6 +41,7 @@ export default ({ config }) => ({
     },
     infoPlist: {
       ...config.ios?.infoPlist,
+      NSCameraUsageDescription: "Este app precisa acessar a câmera para utilizar a lanterna e o modo SOS.",
       NSAppTransportSecurity: {
         NSAllowsArbitraryLoads: true,
         NSExceptionDomains: {
@@ -63,6 +64,7 @@ export default ({ config }) => ({
     ...config.android,
     package: "com.gabriel.butkus.nexguard",
     permissions: [
+      "CAMERA",
       "ACCESS_COARSE_LOCATION",
       "ACCESS_FINE_LOCATION",
       "ACCESS_BACKGROUND_LOCATION",

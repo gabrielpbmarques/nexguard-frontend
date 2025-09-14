@@ -145,7 +145,7 @@ function AppContent() {
   }, [router]);
 
   const isInTabs = segments.includes('(tabs)');
-  const shouldShowEmergency = isAuthenticated && !isInTabs && !EXCLUDED_ROUTES.has(pathname || '');
+  const shouldShowEmergency = isAuthenticated && !isInTabs && !EXCLUDED_ROUTES.has(pathname || '') && false; // temporarily deactivate floating emergency button
 
   return (
     <>
