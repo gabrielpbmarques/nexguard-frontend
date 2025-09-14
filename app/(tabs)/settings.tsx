@@ -221,7 +221,7 @@ export default function SettingsScreen() {
         }
       } else {
         Alert.alert(
-          "🔄 Habilitar Localização em Segundo Plano",
+          "Habilitar Localização em Segundo Plano",
           "Isso permitirá que seus tutores acompanhem sua localização mesmo quando o app estiver fechado. Recomendado para maior segurança.\n\nSe a permissão for negada, você será direcionado para as configurações do sistema.",
           [
             { text: "Cancelar", style: "cancel" },

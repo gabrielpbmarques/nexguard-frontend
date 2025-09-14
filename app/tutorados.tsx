@@ -14,7 +14,6 @@ import {
   View,
 } from 'react-native';
 
-import { useLocation } from '@/contexts/LocationContext';
 import { LoadingSpinner } from '../components/ui/LoadingSpinner';
 import { MapModal } from '../components/ui/MapModal';
 import { ScreenContainer } from '../components/ui/ScreenContainer';
@@ -28,7 +27,6 @@ import {
 
 export default function TutoradosScreen() {
   const router = useRouter();
-  const { isTracking } = useLocation();
   const [tutoradosData, setTutoradosData] = useState<TutoradosResponse | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
