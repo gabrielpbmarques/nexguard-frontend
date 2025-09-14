@@ -2,15 +2,17 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
 import { useFonts } from 'expo-font';
 import * as Notifications from 'expo-notifications';
-import { Stack, useRouter } from 'expo-router';
+import { Stack, usePathname, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import 'react-native-get-random-values';
 import 'react-native-reanimated';
 
+import EmergencyButton from '@/components/ui/EmergencyButton';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { MD3DarkTheme, MD3LightTheme, Provider as PaperProvider } from 'react-native-paper';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DeviceModal } from '../components/DeviceModal';
 import { NexguardColors } from '../constants/Colors';
 import { AuthProvider, useAuth } from '../contexts/AuthContext';
@@ -31,6 +33,8 @@ const NexguardNavTheme = {
     notification: NexguardColors.primary,
   },
 };
+
+const EXCLUDED_ROUTES = new Set(['/login', '/register', '/terms-of-use', '/privacy-policy']);
 
 const NexguardNavDarkTheme = {
   ...DarkTheme,
@@ -69,19 +73,6 @@ const NexguardPaperDarkTheme = {
   },
 };
 
-// Error Fallback Component
-function ErrorFallback({ error }: { error: Error }) {
-  return (
-    <View style={errorStyles.container}>
-      <Text style={errorStyles.title}>Oops! Algo deu errado</Text>
-      <Text style={errorStyles.message}>
-        O aplicativo encontrou um erro inesperado. Por favor, reinicie o app.
-      </Text>
-      <Text style={errorStyles.error}>{error.message}</Text>
-    </View>
-  );
-}
-
 const errorStyles = StyleSheet.create({
   container: {
     flex: 1,
@@ -110,8 +101,11 @@ const errorStyles = StyleSheet.create({
 });
 
 function AppContent() {
-  const { deviceStatus, showDeviceModal, isRegisteringDevice, handleDeviceAction } = useAuth();
+  const { deviceStatus, showDeviceModal, isRegisteringDevice, handleDeviceAction, isAuthenticated } = useAuth();
   const router = useRouter();
+  const segments = useSegments();
+  const insets = useSafeAreaInsets();
+  const pathname = usePathname();
 
   useEffect(() => {
     (async () => {
@@ -149,6 +143,9 @@ function AppContent() {
       sub.remove();
     };
   }, [router]);
+
+  const isInTabs = segments.includes('(tabs)');
+  const shouldShowEmergency = isAuthenticated && !isInTabs && !EXCLUDED_ROUTES.has(pathname || '');
 
   return (
     <>
@@ -335,6 +332,13 @@ function AppContent() {
         isLoading={isRegisteringDevice}
         onAction={handleDeviceAction}
       />
+
+      {shouldShowEmergency && (
+        <EmergencyButton
+          variant="floating"
+          containerStyle={{ position: 'absolute', bottom: insets.bottom + 24, right: 16, zIndex: 1000 }}
+        />
+      )}
     </>
   );
 }
