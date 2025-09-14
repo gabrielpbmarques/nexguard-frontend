@@ -8,9 +8,9 @@ import { ScreenContainer } from "../../components/ui/ScreenContainer";
 
 import { NexguardColors } from "../../constants/Colors";
 import { useAuth } from "../../contexts/AuthContext";
+import { useLocation } from "../../contexts/LocationContext";
 import { useNotifications } from "../../contexts/NotificationContext";
 import { NotificationPermissionStatus } from "../../services/NotificationService";
-import { useLocation } from "../../contexts/LocationContext";
 
 export default function SettingsScreen() {
   const router = useRouter();
@@ -64,16 +64,6 @@ export default function SettingsScreen() {
         },
       ]
     );
-  };
-
-  const handleNotifications = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    router.push("/notification-settings");
-  };
-
-  const handleLocation = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    router.push("/location-settings");
   };
 
   const handleToggleNotifications = async () => {
@@ -290,7 +280,6 @@ export default function SettingsScreen() {
             title="Notificações de Push"
             description={isNotificationsEnabled ? "Você receberá notificações de alertas e atualizações" : "Ative para receber alertas de segurança"}
             color={isNotificationsEnabled ? NexguardColors.success : NexguardColors.gray600}
-            onPress={handleNotifications}
             right={
               <Switch
                 value={isNotificationsEnabled}
@@ -314,7 +303,6 @@ export default function SettingsScreen() {
             title="Compartilhamento de Localização"
             description={isTracking ? "Compartilhando localização com tutores em tempo real" : "Ative para compartilhar sua localização com tutores"}
             color={isTracking ? NexguardColors.success : NexguardColors.gray600}
-            onPress={handleLocation}
             right={
               <Switch
                 value={isTracking}
@@ -332,7 +320,6 @@ export default function SettingsScreen() {
               title="Localização em Segundo Plano"
               description="Continuar compartilhando quando o app estiver fechado"
               color={backgroundEnabled ? NexguardColors.primary : NexguardColors.gray600}
-              onPress={handleLocation}
               right={
                 <Switch
                   value={backgroundEnabled}

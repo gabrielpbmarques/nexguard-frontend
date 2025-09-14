@@ -211,14 +211,6 @@ function AppContent() {
             presentation: 'modal',
           }}
         />
-
-        <Stack.Screen
-          name="notification-settings"
-          options={{
-            headerShown: false,
-            presentation: 'card',
-          }}
-        />
         <Stack.Screen
           name="tutorados"
           options={{
@@ -228,13 +220,6 @@ function AppContent() {
         />
         <Stack.Screen
           name="tutors"
-          options={{
-            headerShown: false,
-            presentation: 'card',
-          }}
-        />
-        <Stack.Screen
-          name="location-settings"
           options={{
             headerShown: false,
             presentation: 'card',
