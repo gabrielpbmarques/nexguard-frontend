@@ -72,6 +72,8 @@ export default function QuickActionsPanel({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
 
+  // Não é mais necessário garantir câmera fora do open; quando abrir, já preparamos a sessão.
+
   useEffect(() => {
     return () => {
       if (strobeRef.current) clearInterval(strobeRef.current);
@@ -338,7 +340,7 @@ export default function QuickActionsPanel({
         </View>
       </BlurView>
 
-      {!!CameraViewComp && (
+      {!!CameraViewComp && isOpen && (
         <View
           style={{
             position: "absolute",
