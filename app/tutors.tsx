@@ -118,7 +118,7 @@ export default function TutorsScreen() {
         { text: 'Cancelar', style: 'cancel' },
         {
           text: 'Remover',
-          style: 'destructive',
+          style: 'default',
           onPress: async () => {
             try {
               setRemovingTutorId(tutorId);

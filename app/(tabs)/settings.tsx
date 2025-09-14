@@ -56,7 +56,7 @@ export default function SettingsScreen() {
         { text: "Cancelar", style: "cancel" },
         {
           text: "Sair",
-          style: "destructive",
+          style: "default",
           onPress: () => {
             Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
             logout();
@@ -80,7 +80,7 @@ export default function SettingsScreen() {
           { text: "Cancelar", style: "cancel", onPress: () => setIsTogglingNotifications(false) },
           {
             text: "Desativar",
-            style: "destructive",
+            style: "default",
             onPress: async () => {
               try {
                 await unregisterDevice();

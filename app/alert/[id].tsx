@@ -1,4 +1,3 @@
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -127,7 +126,6 @@ export default function AlertDetailsScreen() {
           showChevron={false}
         >
           <View style={styles.cardHeader}>
-            <MaterialCommunityIcons name="information" size={24} color={NexguardColors.primary} />
             <Text style={styles.cardTitle}>Informações do Alerta</Text>
           </View>
           
@@ -158,7 +156,6 @@ export default function AlertDetailsScreen() {
           showChevron={false}
         >
           <View style={styles.cardHeader}>
-            <MaterialCommunityIcons name="map-marker" size={24} color={NexguardColors.error} />
             <Text style={styles.cardTitle}>Localização</Text>
           </View>
           
@@ -203,7 +200,6 @@ export default function AlertDetailsScreen() {
             showChevron={false}
           >
             <View style={styles.cardHeader}>
-              <MaterialCommunityIcons name="text" size={24} color={NexguardColors.secondary} />
               <Text style={styles.cardTitle}>Descrição Detalhada</Text>
             </View>
             
@@ -268,7 +264,7 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '700',
     color: NexguardColors.secondary,
-    marginLeft: 12,
+    // marginLeft: 12,
   },
   
   // Info Grid

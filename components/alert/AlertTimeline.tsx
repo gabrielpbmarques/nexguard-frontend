@@ -1,7 +1,6 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, StyleSheet, Animated } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Animated, StyleSheet, Text, View } from 'react-native';
 import { NexguardColors } from '../../constants/Colors';
 import { useNotifications } from '../../contexts/NotificationContext';
 
@@ -71,6 +70,13 @@ export function AlertTimeline({ alertId, currentStatus, createdAt, updatedAt, on
       setAnimatedStatus(newStatus);
     }, 200);
   };
+
+  const colorsByStatus = {
+    aberto: NexguardColors.warning,
+    em_atendimento: NexguardColors.info,
+    encerrado: NexguardColors.primary,
+  }
+
   const getTimelineSteps = (): TimelineStep[] => {
     const baseSteps: Omit<TimelineStep, 'status' | 'timestamp'>[] = [
       {
@@ -132,9 +138,9 @@ export function AlertTimeline({ alertId, currentStatus, createdAt, updatedAt, on
   const getStepColor = (status: TimelineStep['status']) => {
     switch (status) {
       case 'completed':
-        return NexguardColors.success;
-      case 'current':
         return NexguardColors.primary;
+      case 'current':
+        return colorsByStatus[currentStatus];
       case 'pending':
         return NexguardColors.gray300;
     }
@@ -145,7 +151,7 @@ export function AlertTimeline({ alertId, currentStatus, createdAt, updatedAt, on
       case 'completed':
         return `${NexguardColors.success}15`;
       case 'current':
-        return `${NexguardColors.primary}15`;
+        return `${colorsByStatus[currentStatus]}15`;
       case 'pending':
         return NexguardColors.gray100;
     }
@@ -172,8 +178,7 @@ export function AlertTimeline({ alertId, currentStatus, createdAt, updatedAt, on
       ]}
     >
       <View style={styles.header}>
-        <MaterialCommunityIcons name="timeline" size={24} color={NexguardColors.primary} />
-        <Text style={styles.title}>Progresso do Alerta</Text>
+        <Text style={styles.title}>Status</Text>
       </View>
 
       <View style={styles.timeline}>
@@ -183,9 +188,9 @@ export function AlertTimeline({ alertId, currentStatus, createdAt, updatedAt, on
           const stepBgColor = getStepBackgroundColor(step.status);
 
           return (
-            <View key={step.id} style={styles.stepContainer}>
+            <View key={step.id} style={[styles.stepContainer, isLast && styles.stepContainerLast]}>
               <View style={styles.stepLeft}>
-                <View style={[styles.stepIcon, { backgroundColor: stepBgColor }]}>
+                <View style={[styles.stepIcon, { backgroundColor: stepBgColor }]}> 
                   <MaterialCommunityIcons
                     name={step.icon}
                     size={20}
@@ -244,8 +249,8 @@ export function AlertTimeline({ alertId, currentStatus, createdAt, updatedAt, on
 
                 {step.status === 'current' && (
                   <View style={styles.currentIndicator}>
-                    <View style={styles.pulseAnimation} />
-                    <Text style={styles.currentText}>Em andamento</Text>
+                    <View style={{...styles.pulseAnimation, backgroundColor: colorsByStatus[currentStatus], shadowColor: colorsByStatus[currentStatus]}} />
+                    <Text style={{...styles.currentText, color: colorsByStatus[currentStatus]}}>Em andamento</Text>
                   </View>
                 )}
               </View>
@@ -278,7 +283,6 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '700',
     color: NexguardColors.secondary,
-    marginLeft: 12,
   },
   timeline: {
     paddingLeft: 8,
@@ -286,6 +290,9 @@ const styles = StyleSheet.create({
   stepContainer: {
     flexDirection: 'row',
     marginBottom: 24,
+  },
+  stepContainerLast: {
+    marginBottom: 0,
   },
   stepLeft: {
     alignItems: 'center',
@@ -346,9 +353,7 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: NexguardColors.primary,
     marginRight: 8,
-    shadowColor: NexguardColors.primary,
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.6,
     shadowRadius: 4,
@@ -357,7 +362,6 @@ const styles = StyleSheet.create({
   currentText: {
     fontSize: 12,
     fontWeight: '600',
-    color: NexguardColors.primary,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },

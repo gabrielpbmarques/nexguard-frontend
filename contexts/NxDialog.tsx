@@ -45,6 +45,7 @@ export function NxDialog({
   icon,
   glass = true,
 }: NxDialogProps) {
+  console.log(variant)
   const palette = getPalette(variant, destructive);
 
   const chosenIcon =
