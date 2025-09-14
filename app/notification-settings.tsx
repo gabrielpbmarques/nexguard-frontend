@@ -252,29 +252,6 @@ export default function NotificationSettingsScreen() {
           />
         </View>
 
-        {/* Seção de Tipos de Notificação */}
-        <View style={styles.section}>
-          <AppCard
-            title="Alertas em Tempo Real"
-            description="Receba notificações imediatas sobre alertas de segurança na sua região"
-            iconName="flash-outline"
-            color={realTimeEnabled ? NexguardColors.primary : NexguardColors.gray600}
-            showChevron={false}
-            right={
-              <Switch
-                value={realTimeEnabled}
-                onValueChange={setRealTimeEnabled}
-                trackColor={{
-                  false: NexguardColors.gray500,
-                  true: NexguardColors.primary + '80'
-                }}
-                thumbColor={realTimeEnabled ? NexguardColors.primary : NexguardColors.gray300}
-                disabled={!isNotificationsEnabled || isLoading}
-              />
-            }
-          />
-        </View>
-
         {/* Seção de Testes e Diagnósticos */}
         <View style={styles.section}>
           {/* Botão de Teste */}

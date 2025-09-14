@@ -1,18 +1,20 @@
 import { Ionicons } from '@expo/vector-icons';
+import { BlurView } from 'expo-blur';
 import * as Linking from 'expo-linking';
 import React from 'react';
 import {
-    Alert,
-    Dimensions,
-    Modal,
-    Platform,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  Alert,
+  Modal,
+  Platform,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 import { NexguardColors } from '../../constants/Colors';
+import { Button } from './Button';
+import { SafeContainer } from './SafeContainer';
 
 interface MapModalProps {
   visible: boolean;
@@ -24,8 +26,6 @@ interface MapModalProps {
   accuracy?: number;
   updatedAt?: string;
 }
-
-const { width, height } = Dimensions.get('window');
 
 const openInNativeMaps = async (latitude: number, longitude: number, label: string) => {
   const location = `${latitude},${longitude}`;
@@ -61,7 +61,6 @@ const openInNativeMaps = async (latitude: number, longitude: number, label: stri
   try {
     await Linking.openURL(url);
   } catch (error) {
-    console.error('Erro ao abrir mapa:', error);
     Alert.alert(
       'Erro',
       'Não foi possível abrir o aplicativo de mapas. Verifique se você tem um app de mapas instalado.',
@@ -69,6 +68,35 @@ const openInNativeMaps = async (latitude: number, longitude: number, label: stri
     );
   }
 };
+
+function GlassBox({
+  children,
+  style,
+  tint = 'dark' as 'light' | 'dark',
+  intensity = Platform.OS === 'ios' ? 30 : 20,
+  padding = 10,
+  border = true,
+}: {
+  children: React.ReactNode;
+  style?: any;
+  tint?: 'light' | 'dark';
+  intensity?: number;
+  padding?: number;
+  border?: boolean;
+}) {
+  return (
+    <View style={[styles.glassContainer, border && styles.glassBorder, style]}>
+      <BlurView intensity={intensity} tint={tint} style={StyleSheet.absoluteFill} />
+      <View
+        style={[
+          StyleSheet.absoluteFill,
+          tint === 'dark' ? styles.glassShadeDark : styles.glassShadeLight,
+        ]}
+      />
+      <View style={{ padding }}>{children}</View>
+    </View>
+  );
+}
 
 export const MapModal: React.FC<MapModalProps> = ({
   visible,
@@ -95,28 +123,9 @@ export const MapModal: React.FC<MapModalProps> = ({
       onRequestClose={onClose}
     >
       <View style={styles.container}>
-        {/* Header */}
-        <View style={styles.header}>
-          <TouchableOpacity
-            style={styles.closeButton}
-            onPress={onClose}
-            activeOpacity={0.7}
-          >
-            <Ionicons name="close" size={24} color={NexguardColors.white} />
-          </TouchableOpacity>
-          
-          <View style={styles.headerContent}>
-            <Text style={styles.headerTitle}>{title}</Text>
-            {subtitle && (
-              <Text style={styles.headerSubtitle}>{subtitle}</Text>
-            )}
-          </View>
-          
-          <View style={styles.headerRight} />
-        </View>
-
-        {/* Map */}
-        <View style={styles.mapContainer}>
+        <SafeContainer style={{ flex: 1 }} backgroundColor={NexguardColors.background}>
+          <View style={styles.mapWrapper}>
+          <View style={styles.mapTopGradient} />
           <MapView
             provider={PROVIDER_GOOGLE}
             style={styles.map}
@@ -136,51 +145,43 @@ export const MapModal: React.FC<MapModalProps> = ({
               pinColor={NexguardColors.primary}
             />
           </MapView>
-        </View>
 
-        {/* Info Footer */}
-        <View style={styles.footer}>
-          <View style={styles.infoRow}>
-            <View style={styles.infoItem}>
-              <Ionicons name="location" size={16} color={NexguardColors.primary} />
-              <Text style={styles.infoLabel}>Coordenadas</Text>
-            </View>
-            <Text style={styles.infoValue}>
-              {latitude.toFixed(6)}, {longitude.toFixed(6)}
-            </Text>
-          </View>
+          
 
-          {accuracy && (
-            <View style={styles.infoRow}>
-              <View style={styles.infoItem}>
-                <Ionicons name="radio" size={16} color={NexguardColors.warning} />
-                <Text style={styles.infoLabel}>Precisão</Text>
+          <GlassBox style={styles.fabBar} tint="light" intensity={20} padding={10}>
+            <View style={styles.fabContent}>
+              <View style={styles.infoRow}>
+                {typeof accuracy === 'number' && (
+                  <View style={styles.infoItem}>
+                    <Ionicons name="radio" size={14} color={NexguardColors.secondary} />
+                    <Text style={styles.infoText}>{Math.round(accuracy)} m</Text>
+                  </View>
+                )}
+                {!!updatedAt && (
+                  <View style={styles.infoItem}>
+                    <Ionicons name="time" size={14} color={NexguardColors.secondary} />
+                    <Text style={styles.infoText} numberOfLines={1}>
+                      {new Date(updatedAt).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' } as any)}
+                    </Text>
+                  </View>
+                )}
               </View>
-              <Text style={styles.infoValue}>{Math.round(accuracy)}m</Text>
+              <Button
+                title="Abrir no mapa"
+                onPress={() => openInNativeMaps(latitude, longitude, title)}
+                fullWidth
+                size="large"
+                variant="secondary"
+                icon="map"
+              />
             </View>
-          )}
+          </GlassBox>
 
-          {updatedAt && (
-            <View style={styles.infoRow}>
-              <View style={styles.infoItem}>
-                <Ionicons name="time" size={16} color={NexguardColors.gray500} />
-                <Text style={styles.infoLabel}>Atualizado</Text>
-              </View>
-              <Text style={styles.infoValue}>
-                {new Date(updatedAt).toLocaleString('pt-BR')}
-              </Text>
-            </View>
-          )}
-
-          <TouchableOpacity
-            style={styles.actionButton}
-            onPress={() => openInNativeMaps(latitude, longitude, title)}
-            activeOpacity={0.8}
-          >
-            <Ionicons name="navigate" size={20} color={NexguardColors.white} />
-            <Text style={styles.actionButtonText}>Abrir no Mapa</Text>
+          <TouchableOpacity style={styles.closeFab} onPress={onClose} activeOpacity={0.8}>
+            <Ionicons name="close" size={22} color={NexguardColors.white} />
           </TouchableOpacity>
-        </View>
+          </View>
+        </SafeContainer>
       </View>
     </Modal>
   );
@@ -191,103 +192,61 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: NexguardColors.background,
   },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: NexguardColors.secondary,
-    paddingTop: 50, // Safe area
-    paddingBottom: 16,
-    paddingHorizontal: 20,
-    elevation: 4,
+  mapWrapper: {
+    marginHorizontal: 16,
+    marginTop: 16,
+    borderRadius: 16,
+    overflow: 'hidden',
+    backgroundColor: NexguardColors.white,
+    elevation: 2,
     shadowColor: '#000',
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
+    position: 'relative',
+    flex: 1,
   },
-  closeButton: {
+  map: { width: '100%', height: '100%' },
+  mapTopGradient: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 12,
+    backgroundColor: 'rgba(0,0,0,0.04)',
+    zIndex: 1,
+  },
+  glassContainer: { borderRadius: 12, overflow: 'hidden' },
+  glassBorder: { borderWidth: 1, borderColor: 'rgba(255,255,255,0.35)' },
+  glassShadeDark: { backgroundColor: 'rgba(15, 23, 42, 0.35)' },
+  glassShadeLight: { backgroundColor: 'rgba(255, 255, 255, 0.28)' },
+  fabContent: { gap: 10 },
+  infoRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 4,
+  },
+  infoItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  infoText: { fontSize: 16, color: NexguardColors.secondary, opacity: 0.98 },
+  fabBar: {
+    position: 'absolute',
+    left: 12,
+    right: 12,
+    bottom: 12,
+    zIndex: 3,
+    borderRadius: 16,
+  },
+  closeFab: {
+    position: 'absolute',
+    top: 16,
+    right: 16,
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: 'rgba(255, 255, 255, 0.2)',
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  headerContent: {
-    flex: 1,
-    alignItems: 'center',
-    marginHorizontal: 16,
-  },
-  headerTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: NexguardColors.white,
-    textAlign: 'center',
-  },
-  headerSubtitle: {
-    fontSize: 16,
-    color: NexguardColors.gray300,
-    textAlign: 'center',
-    marginTop: 2,
-  },
-  headerRight: {
-    width: 40,
-  },
-  mapContainer: {
-    flex: 1,
-  },
-  map: {
-    width: '100%',
-    height: '100%',
-  },
-  footer: {
-    backgroundColor: NexguardColors.white,
-    paddingHorizontal: 20,
-    paddingVertical: 20,
-    paddingBottom: 40, // Safe area bottom
-    borderTopWidth: 1,
-    borderTopColor: NexguardColors.gray200,
-  },
-  infoRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 12,
-  },
-  infoItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  infoLabel: {
-    fontSize: 16,
-    color: NexguardColors.gray600,
-    marginLeft: 8,
-    fontWeight: '500',
-  },
-  infoValue: {
-    fontSize: 16,
-    color: NexguardColors.gray800,
-    fontWeight: '600',
-  },
-  actionButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: NexguardColors.primary,
-    paddingVertical: 14,
-    paddingHorizontal: 24,
-    borderRadius: 12,
-    marginTop: 8,
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 4,
-  },
-  actionButtonText: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: NexguardColors.white,
-    marginLeft: 8,
+    backgroundColor: 'rgba(0,0,0,0.4)',
+    zIndex: 4,
   },
 });
