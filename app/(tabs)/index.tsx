@@ -1,28 +1,118 @@
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  PanResponder,
   ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
-  View
+  View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DeviceRegistrationStatus } from '../../components/DeviceRegistrationStatus';
 import StatusBarBackground from '../../components/StatusBarBackground';
 import { AppCard } from '../../components/ui/AppCard';
+import { useQuickActions } from '../../components/ui/QuickActionsContext';
 import { ScreenContainer } from '../../components/ui/ScreenContainer';
 import { NexguardColors } from '../../constants/Colors';
 import { useAuth } from '../../contexts/AuthContext';
+
+type Mode = 'citizen' | 'security';
+
+const HomeHeaderInner: React.FC<{
+  user: any;
+  insets: { top: number };
+  mode: Mode;
+  setMode: (m: Mode) => void;
+  currentTime: Date;
+  formatDate: (d: Date) => string;
+  formatTime: (d: Date) => string;
+}> = ({ user, insets, mode, setMode, currentTime, formatDate, formatTime }) => {
+  const { open } = useQuickActions();
+  const hasTriggered = useRef(false);
+  const panResponder = useMemo(
+    () =>
+      PanResponder.create({
+        onMoveShouldSetPanResponder: (_, g) =>
+          Math.abs(g.dy) > 10 && Math.abs(g.dy) > Math.abs(g.dx) * 1.2,
+        onMoveShouldSetPanResponderCapture: (_, g) =>
+          Math.abs(g.dy) > 10 && Math.abs(g.dy) > Math.abs(g.dx) * 1.2,
+        onPanResponderMove: (_, g) => {
+          if (!hasTriggered.current && g.dy > 24) {
+            hasTriggered.current = true;
+            try { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); } catch {}
+            open();
+          }
+        },
+        onPanResponderRelease: () => {
+          hasTriggered.current = false;
+        },
+        onPanResponderTerminate: () => {
+          hasTriggered.current = false;
+        },
+      }),
+    [open]
+  );
+
+  return (
+    <View style={[styles.header, { paddingTop: insets.top + 16 }]}> 
+      <View style={styles.headerContent}>
+        <TouchableOpacity style={styles.settingsButton} onPress={() => { /* navegação para settings */ }}>
+          <View style={styles.settingsAvatar}>
+            <Text style={styles.settingsInitial}>
+              {user?.name?.charAt(0).toUpperCase() || 'U'}
+            </Text>
+          </View>
+        </TouchableOpacity>
+        
+        <View style={styles.userInfoContainer}>
+          <Text style={styles.welcomeText}>
+            Olá, <Text style={styles.userName}>{user?.name?.split(' ')[0] || 'Usuário'}</Text>
+          </Text>
+          <View style={styles.dateContainer}>
+            <Ionicons name="calendar-outline" size={16} color={NexguardColors.gray300} />
+            <Text style={styles.dateText}>{formatDate(currentTime)}</Text>
+          </View>
+          <View style={styles.timeContainer}>
+            <View style={styles.liveIndicator} />
+            <Text style={styles.timeText}>{formatTime(currentTime)}</Text>
+          </View>
+        </View>
+      </View>
+      {/* Grabber visual e área de gesto absoluta no rodapé do header */}
+      <View style={styles.homeGrabberWrap}>
+        <View style={styles.homeGrabber} />
+      </View>
+      <View style={styles.homeGestureArea} {...panResponder.panHandlers} pointerEvents="box-only" />
+      {user?.role === 'security_force' && (
+        <View style={styles.topTabsContainer}>
+          <TouchableOpacity
+            style={[styles.topTab, mode === 'citizen' ? styles.topTabActive : styles.topTabInactive]}
+            onPress={() => setMode('citizen')}
+          >
+            <Text style={[styles.topTabText, mode === 'citizen' ? styles.topTabTextActive : styles.topTabTextInactive]}>Usuário comum</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.topTab, mode === 'security' ? styles.topTabActive : styles.topTabInactive]}
+            onPress={() => setMode('security')}
+          >
+            <Text style={[styles.topTabText, mode === 'security' ? styles.topTabTextActive : styles.topTabTextInactive]}>Força de segurança</Text>
+          </TouchableOpacity>
+        </View>
+      )}
+    </View>
+  );
+};
 
 export default function HomeScreen() {
   const router = useRouter();
   const { user } = useAuth();
   const insets = useSafeAreaInsets();
   const [currentTime, setCurrentTime] = useState(new Date());
-  const [mode, setMode] = useState<'citizen' | 'security'>('citizen');
+  const [mode, setMode] = useState<Mode>('citizen');
   useEffect(() => {
     if (user?.role === 'security_force') {
       setMode('security');
@@ -167,48 +257,16 @@ export default function HomeScreen() {
       <StatusBar style="light" />
       <StatusBarBackground backgroundColor={NexguardColors.secondary} />
       
-      {/* Header */}
-      <View style={[styles.header, { paddingTop: insets.top + 16 }]}>
-        <View style={styles.headerContent}>
-          <TouchableOpacity style={styles.settingsButton} onPress={() => router.push('/(tabs)/settings')}>
-            <View style={styles.settingsAvatar}>
-              <Text style={styles.settingsInitial}>
-                {user?.name?.charAt(0).toUpperCase() || 'U'}
-              </Text>
-            </View>
-          </TouchableOpacity>
-          
-          <View style={styles.userInfoContainer}>
-            <Text style={styles.welcomeText}>
-              Olá, <Text style={styles.userName}>{user?.name?.split(' ')[0] || 'Usuário'}</Text>
-            </Text>
-            <View style={styles.dateContainer}>
-              <Ionicons name="calendar-outline" size={16} color={NexguardColors.gray300} />
-              <Text style={styles.dateText}>{formatDate(currentTime)}</Text>
-            </View>
-            <View style={styles.timeContainer}>
-              <View style={styles.liveIndicator} />
-              <Text style={styles.timeText}>{formatTime(currentTime)}</Text>
-            </View>
-          </View>
-        </View>
-        {user?.role === 'security_force' && (
-          <View style={styles.topTabsContainer}>
-            <TouchableOpacity
-              style={[styles.topTab, mode === 'citizen' ? styles.topTabActive : styles.topTabInactive]}
-              onPress={() => setMode('citizen')}
-            >
-              <Text style={[styles.topTabText, mode === 'citizen' ? styles.topTabTextActive : styles.topTabTextInactive]}>Usuário comum</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.topTab, mode === 'security' ? styles.topTabActive : styles.topTabInactive]}
-              onPress={() => setMode('security')}
-            >
-              <Text style={[styles.topTabText, mode === 'security' ? styles.topTabTextActive : styles.topTabTextInactive]}>Força de segurança</Text>
-            </TouchableOpacity>
-          </View>
-        )}
-      </View>
+      {/* Header dentro do provider para ter acesso ao contexto */}
+      <HomeHeaderInner
+        user={user}
+        insets={insets}
+        mode={mode}
+        setMode={setMode}
+        currentTime={currentTime}
+        formatDate={formatDate}
+        formatTime={formatTime}
+      />
 
       <ScrollView 
         style={styles.content} 
@@ -268,6 +326,7 @@ const styles = StyleSheet.create({
     backgroundColor: NexguardColors.secondary,
     paddingHorizontal: 24,
     paddingBottom: 20,
+    position: 'relative',
   },
   topTabsContainer: {
     flexDirection: 'row',
@@ -302,6 +361,33 @@ const styles = StyleSheet.create({
   headerContent: {
     flexDirection: 'row',
     alignItems: 'center',
+  },
+  homeGrabberWrap: {
+    alignItems: 'center',
+    marginTop: 12,
+  },
+  homeGrabber: {
+    width: 42,
+    height: 5,
+    borderRadius: 3,
+    backgroundColor: 'rgba(255,255,255,0.35)',
+  },
+  homeGestureArea: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: 56,
+    zIndex: 3,
+  },
+  quickActionsButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: NexguardColors.secondaryLight,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: 12,
   },
   userInfoContainer: {
     flex: 1,
