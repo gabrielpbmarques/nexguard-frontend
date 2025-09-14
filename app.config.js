@@ -8,6 +8,15 @@ export default ({ config }) => ({
   scheme: "nexguardfrontend",
   userInterfaceStyle: "automatic",
   newArchEnabled: true,
+  runtimeVersion: {
+    policy: "appVersion"
+  },
+  updates: {
+    url: "https://u.expo.dev/79bf0ff8-821f-49b6-be1b-e5507ff6537f",
+    enabled: true,
+    checkOnLaunch: "ALWAYS",
+    fallbackToCacheTimeout: 0
+  },
   plugins: [
     "expo-notifications",
     "expo-font",
