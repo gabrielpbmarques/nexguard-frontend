@@ -148,7 +148,7 @@ export default function CreateAlertScreen() {
 
   const handleNext = () => {
     if (currentStep === 1 && !selectedType) {
-      Alert.alert("Atenção", "Selecione o tipo de alerta para continuar.");
+      Alert.alert("Atenção", "Selecione o tipo de alerta para continuar.", [{ text: "OK" }], { type: 'warning' });
       return;
     }
     if (currentStep < 3) {
@@ -183,7 +183,7 @@ export default function CreateAlertScreen() {
 
   const handleSubmit = async () => {
     if (!selectedType || !user) {
-      Alert.alert("Erro", "Dados incompletos para criar o alerta.");
+      Alert.alert("Erro", "Dados incompletos para criar o alerta.", [{ text: "OK" }], { type: 'error' });
       return;
     }
     
@@ -203,7 +203,8 @@ export default function CreateAlertScreen() {
               style: "default",
               onPress: () => proceedWithAlert(null)
             }
-          ]
+          ],
+          { type: 'warning' }
         );
         return;
       }
@@ -214,7 +215,7 @@ export default function CreateAlertScreen() {
       console.error("Erro ao criar alerta:", error);
       Alert.alert("Erro", "Não foi possível criar o alerta. Tente novamente.", [
         { text: "OK" },
-      ]);
+      ], { type: 'error' });
       setLoading(false);
     }
   };
@@ -243,7 +244,8 @@ export default function CreateAlertScreen() {
       Alert.alert(
         "Alerta Criado!",
         "Seu alerta foi enviado com sucesso. As autoridades foram notificadas.",
-        [{ text: "OK", onPress: () => router.replace("/(tabs)") }]
+        [{ text: "OK", onPress: () => router.replace("/(tabs)") }],
+        { cancelable: false, type: 'success' }
       );
     } finally {
       setLoading(false);

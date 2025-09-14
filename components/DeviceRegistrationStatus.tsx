@@ -27,7 +27,8 @@ export const DeviceRegistrationStatus: React.FC<DeviceRegistrationStatusProps> =
         Alert.alert(
           'Sucesso!',
           'Dispositivo registrado com sucesso.',
-          [{ text: 'OK' }]
+          [{ text: 'OK' }],
+          { type: 'success' }
         );
       }
     } catch (error: any) {
@@ -36,7 +37,8 @@ export const DeviceRegistrationStatus: React.FC<DeviceRegistrationStatusProps> =
       Alert.alert(
         'Erro no Registro',
         error.message || 'Ocorreu um erro ao registrar o dispositivo. Tente novamente.',
-        [{ text: 'OK' }]
+        [{ text: 'OK' }],
+        { type: 'error' }
       );
     }
   };

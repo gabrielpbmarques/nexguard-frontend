@@ -46,7 +46,7 @@ export default function TutoradosScreen() {
       setTutoradosData(data);
     } catch (error) {
       console.error('Error loading tutorados:', error);
-      Alert.alert('Erro', 'Não foi possível carregar os tutorados');
+      Alert.alert('Erro', 'Não foi possível carregar os tutorados', [{ text: 'OK' }], { type: 'error' });
     } finally {
       setIsLoading(false);
       setIsRefreshing(false);
@@ -78,12 +78,12 @@ export default function TutoradosScreen() {
         // Mostrar feedback de sucesso após atualizar
         const actionText = action === 'accept' ? 'aceito' : 'rejeitado';
         const emoji = action === 'accept' ? '✅' : '❌';
-        Alert.alert(`${emoji} Sucesso`, `Convite ${actionText}! A lista foi atualizada.`);
+        Alert.alert(`${emoji} Sucesso`, `Convite ${actionText}! A lista foi atualizada.`, [{ text: 'OK' }], { type: 'success' });
       } catch (error: any) {
-        Alert.alert('Erro', error.message || 'Erro ao responder convite');
+        Alert.alert('Erro', error.message || 'Erro ao responder convite', [{ text: 'OK' }], { type: 'error' });
       }
     } catch (error) {
-      Alert.alert('Erro', 'Erro ao responder convite');
+      Alert.alert('Erro', 'Erro ao responder convite', [{ text: 'OK' }], { type: 'error' });
     } finally {
       setRespondingInviteId(null);
     }
@@ -91,7 +91,7 @@ export default function TutoradosScreen() {
 
   const handleViewLocation = (tutorado: TutoradoSummary) => {
     if (!tutorado.lastLocation) {
-      Alert.alert('Localização Indisponível', 'Este tutorado não compartilhou sua localização recentemente.');
+      Alert.alert('Localização Indisponível', 'Este tutorado não compartilhou sua localização recentemente.', [{ text: 'OK' }], { type: 'warning' });
       return;
     }
 
@@ -329,7 +329,8 @@ export default function TutoradosScreen() {
                 Alert.alert(
                   'Como ser um tutor?',
                   'Para ser adicionado como tutor, alguém precisa te convidar através do email. Peça para a pessoa ir em "Tutores" > "Adicionar Tutor" e inserir seu email.',
-                  [{ text: 'Entendi', style: 'default' }]
+                  [{ text: 'Entendi', style: 'default' }],
+                  { type: 'default' }
                 );
               }}
             >

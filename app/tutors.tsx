@@ -55,7 +55,7 @@ export default function TutorsScreen() {
       setTutorsData(data);
     } catch (error) {
       console.error('Error loading tutors:', error);
-      Alert.alert('Erro', 'Não foi possível carregar os tutores');
+      Alert.alert('Erro', 'Não foi possível carregar os tutores', [{ text: 'OK' }], { type: 'error' });
     } finally {
       setIsLoading(false);
       setIsRefreshing(false);
@@ -74,7 +74,7 @@ export default function TutorsScreen() {
 
   const handleAddTutor = async () => {
     if (!newTutorPhone.trim()) {
-      Alert.alert('Atenção', 'Digite o telefone do tutor');
+      Alert.alert('Atenção', 'Digite o telefone do tutor', [{ text: 'OK' }], { type: 'warning' });
       return;
     }
 
@@ -99,12 +99,12 @@ export default function TutorsScreen() {
         await refreshListWithFeedback();
         
         // Mostrar feedback de sucesso após atualizar
-        Alert.alert('✅ Sucesso', 'Convite enviado! A lista de tutores foi atualizada.');
+        Alert.alert('✅ Sucesso', 'Convite enviado! A lista de tutores foi atualizada.', [{ text: 'OK' }], { type: 'success' });
       } catch (error: any) {
-        Alert.alert('Erro', error.message || 'Erro ao enviar convite');
+        Alert.alert('Erro', error.message || 'Erro ao enviar convite', [{ text: 'OK' }], { type: 'error' });
       }
     } catch (error: any) {
-      Alert.alert('Erro', error.message || 'Erro ao enviar convite');
+      Alert.alert('Erro', error.message || 'Erro ao enviar convite', [{ text: 'OK' }], { type: 'error' });
     } finally {
       setIsAddingTutor(false);
     }
@@ -132,18 +132,19 @@ export default function TutorsScreen() {
                 await refreshListWithFeedback();
                 
                 // Mostrar feedback de sucesso após atualizar
-                Alert.alert('🗑️ Sucesso', `${tutorName} foi removido da sua lista de tutores.`);
+                Alert.alert('🗑️ Sucesso', `${tutorName} foi removido da sua lista de tutores.`, [{ text: 'OK' }], { type: 'success' });
               } catch (error: any) {
-                Alert.alert('Erro', error.message || 'Erro ao remover tutor');
+                Alert.alert('Erro', error.message || 'Erro ao remover tutor', [{ text: 'OK' }], { type: 'error' });
               }
             } catch (error) {
-              Alert.alert('Erro', 'Erro ao remover tutor');
+              Alert.alert('Erro', 'Erro ao remover tutor', [{ text: 'OK' }], { type: 'error' });
             } finally {
               setRemovingTutorId(null);
             }
           }
         }
-      ]
+      ],
+      { type: 'warning' }
     );
   };
 
@@ -334,7 +335,8 @@ export default function TutorsScreen() {
                   Alert.alert(
                     'Como funciona?',
                     'Tutores são pessoas de confiança que recebem notificações automáticas quando você cria um alerta. Eles podem acompanhar sua localização e status de segurança em tempo real.',
-                    [{ text: 'Entendi', style: 'default' }]
+                    [{ text: 'Entendi', style: 'default' }],
+                    { type: 'default' }
                   );
                 }}
               >

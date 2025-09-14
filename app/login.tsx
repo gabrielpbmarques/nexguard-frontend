@@ -61,7 +61,8 @@ export default function LoginScreen() {
       Alert.alert(
         'Erro no Login',
         error.message || 'Ocorreu um erro ao fazer login. Tente novamente.',
-        [{ text: 'OK' }]
+        [{ text: 'OK' }],
+        { type: 'error' }
       );
     } finally {
       setIsLoading(false);
@@ -72,7 +73,8 @@ export default function LoginScreen() {
     Alert.alert(
       'Recuperar Senha',
       'Funcionalidade em desenvolvimento. Entre em contato com o suporte.',
-      [{ text: 'OK' }]
+      [{ text: 'OK' }],
+      { type: 'default' }
     );
   };
 

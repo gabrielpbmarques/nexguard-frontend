@@ -126,7 +126,7 @@ const useEmergencyCharge = () => {
       
       // Mostrar confirmação e opção de ligar
       Alert.alert(
-        '🆘 EMERGÊNCIA ATIVADA',
+        'EMERGÊNCIA ATIVADA',
         'Alerta urgente enviado às autoridades!\n\nDeseja também ligar para emergência?',
         [
           {
@@ -141,11 +141,12 @@ const useEmergencyCharge = () => {
             style: 'destructive',
             onPress: () => {
               Linking.openURL(`tel:191`).catch(() => {
-                Alert.alert('Erro', 'Não foi possível fazer a ligação');
+                Alert.alert('Erro', 'Não foi possível fazer a ligação', [{ text: 'OK' }], { type: 'error' });
               });
             }
           }
-        ]
+        ],
+        { type: 'emergency' }
       );
       
     } catch (error) {
@@ -165,11 +166,12 @@ const useEmergencyCharge = () => {
             style: 'destructive',
             onPress: () => {
               Linking.openURL(`tel:${EMERGENCY_NUMBER}`).catch(() => {
-                Alert.alert('Erro', 'Não foi possível fazer a ligação');
+                Alert.alert('Erro', 'Não foi possível fazer a ligação', [{ text: 'OK' }], { type: 'error' });
               });
             }
           }
-        ]
+        ],
+        { type: 'error' }
       );
     } finally {
       setIsLoading(false);

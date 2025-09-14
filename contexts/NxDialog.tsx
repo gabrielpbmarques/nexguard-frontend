@@ -6,7 +6,7 @@ import * as React from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { Button, Dialog, Portal, Text } from 'react-native-paper';
 
-type NxDialogVariant = 'default' | 'success' | 'warning' | 'error';
+type NxDialogVariant = 'default' | 'success' | 'warning' | 'error' | 'emergency';
 
 type NxDialogProps = {
   visible: boolean;
@@ -35,7 +35,7 @@ export function NxDialog({
   message,
   children,
   confirmText = 'OK',
-  cancelText = 'Cancelar',
+  cancelText,
   onConfirm,
   onCancel,
   loading = false,
@@ -51,6 +51,7 @@ export function NxDialog({
     icon ??
     (variant === 'success' ? 'checkmark-circle-outline' :
      variant === 'warning' ? 'warning-outline' :
+     variant === 'emergency' ? 'alert-circle-outline' :
      variant === 'error'   ? 'close-circle-outline'  :
      'information-circle-outline');
 
@@ -94,16 +95,18 @@ export function NxDialog({
 
         {/* Ações custom: espaçadas e responsivas */}
         <View style={styles.actionsRow}>
-          <Button
-            mode="text"
-            onPress={onCancel}
-            disabled={loading}
-            textColor={NexguardColors.gray300}
-            style={styles.actionBtn}
-            contentStyle={styles.actionBtnContent}
-          >
-            {cancelText}
-          </Button>
+          {cancelText ? (
+            <Button
+              mode="text"
+              onPress={onCancel}
+              disabled={loading}
+              textColor={NexguardColors.gray300}
+              style={styles.actionBtn}
+              contentStyle={styles.actionBtnContent}
+            >
+              {cancelText}
+            </Button>
+          ) : null}
 
           <Button
             mode="contained"
@@ -162,6 +165,15 @@ function getPalette(variant: NxDialogVariant, destructive: boolean) {
     };
   }
   if (variant === 'error') {
+    return {
+      ...base,
+      icon: NexguardColors.error,
+      iconBg: addAlpha(NexguardColors.error, 0.12),
+      iconBorder: addAlpha(NexguardColors.error, 0.33),
+      ctaBg: NexguardColors.error,
+    };
+  }
+  if (variant === 'emergency') {
     return {
       ...base,
       icon: NexguardColors.error,

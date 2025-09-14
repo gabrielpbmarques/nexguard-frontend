@@ -65,7 +65,12 @@ export function usePilgrimageSession(path: LatLng[]) {
     await startWatcher();
     const nearStart = nearestPointOnPath({ latitude: curr.coords.latitude, longitude: curr.coords.longitude }, path);
     if (nearStart.distanceMeters > 50) {
-      Alert.alert('Atenção', `Você está a ${nearStart.distanceMeters.toFixed(0)} metros do ponto mais próximo da rota. Siga até lá para iniciar corretamente.`);
+      Alert.alert(
+        'Atenção',
+        `Você está a ${nearStart.distanceMeters.toFixed(0)} metros do ponto mais próximo da rota. Siga até lá para iniciar corretamente.`,
+        [{ text: 'OK' }],
+        { type: 'warning' }
+      );
     }
     setState(prev => ({ ...prev, active: true, paused: false }));
     return true;

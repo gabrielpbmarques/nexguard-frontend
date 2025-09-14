@@ -87,21 +87,24 @@ export default function DeviceManagementScreen() {
                       router.replace('/');
                     }
                   }
-                ]
+                ],
+                { type: 'success' }
               );
             } catch (error) {
               console.error('Erro ao desvincular dispositivo:', error);
               Alert.alert(
                 'Erro',
                 'Não foi possível desvincular o dispositivo. Tente novamente.',
-                [{ text: 'OK' }]
+                [{ text: 'OK' }],
+                { type: 'error' }
               );
             } finally {
               setIsUnlinking(false);
             }
           }
         }
-      ]
+      ],
+      { type: 'warning' }
     );
   };
 
@@ -115,9 +118,9 @@ export default function DeviceManagementScreen() {
       setIsLinking(true);
       await deviceService.registerDevice();
       await loadDeviceInfo();
-      Alert.alert('Dispositivo Vinculado', 'Seu dispositivo foi vinculado com sucesso.');
+      Alert.alert('Dispositivo Vinculado', 'Seu dispositivo foi vinculado com sucesso.', [{ text: 'OK' }], { type: 'success' });
     } catch (error) {
-      Alert.alert('Erro', 'Não foi possível vincular o dispositivo. Tente novamente.');
+      Alert.alert('Erro', 'Não foi possível vincular o dispositivo. Tente novamente.', [{ text: 'OK' }], { type: 'error' });
     } finally {
       setIsLinking(false);
     }

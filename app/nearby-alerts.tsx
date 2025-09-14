@@ -51,7 +51,7 @@ export default function NearbyAlertsScreen() {
       }
     } catch (error) {
       console.error('Error loading nearby alerts:', error);
-      Alert.alert('Erro', 'Não foi possível carregar os alertas próximos');
+      Alert.alert('Erro', 'Não foi possível carregar os alertas próximos', [{ text: 'OK' }], { type: 'error' });
     } finally {
       setIsLoading(false);
       setIsRefreshing(false);

@@ -182,7 +182,8 @@ export default function AlertsScreen() {
       RNAlert.alert(
         'Erro ao Carregar Alertas',
         error.message || 'Não foi possível carregar os alertas.',
-        [{ text: 'OK' }]
+        [{ text: 'OK' }],
+        { type: 'error' }
       );
     } finally {
       setIsLoading(false);
@@ -199,7 +200,8 @@ export default function AlertsScreen() {
     RNAlert.alert(
       'Detalhes do Alerta',
       `ID: ${alert.id}\nStatus: ${alertStatusLabels[alert.status]}\nTipo: ${alert.alert_details?.type ? alertTypeLabels[alert.alert_details.type] : 'N/A'}`,
-      [{ text: 'OK' }]
+      [{ text: 'OK' }],
+      { type: 'default' }
     );
   };
 

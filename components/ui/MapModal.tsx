@@ -64,7 +64,8 @@ const openInNativeMaps = async (latitude: number, longitude: number, label: stri
     Alert.alert(
       'Erro',
       'Não foi possível abrir o aplicativo de mapas. Verifique se você tem um app de mapas instalado.',
-      [{ text: 'OK' }]
+      [{ text: 'OK' }],
+      { type: 'error' }
     );
   }
 };

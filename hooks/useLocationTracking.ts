@@ -132,13 +132,15 @@ export function useLocationTracking(): LocationTrackingState & LocationTrackingC
         Alert.alert(
           'Localização em Segundo Plano',
           'Agora seus tutores poderão acompanhar sua localização mesmo quando o app estiver fechado.',
-          [{ text: 'OK' }]
+          [{ text: 'OK' }],
+          { type: 'success' }
         );
       } else {
         Alert.alert(
           'Permissão Necessária',
           'Para compartilhar sua localização com tutores quando o app estiver fechado, é necessário permitir o acesso à localização em segundo plano.',
-          [{ text: 'OK' }]
+          [{ text: 'OK' }],
+          { type: 'warning' }
         );
       }
 

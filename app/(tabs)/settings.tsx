@@ -62,7 +62,8 @@ export default function SettingsScreen() {
             logout();
           },
         },
-      ]
+      ],
+      { type: 'warning' }
     );
   };
 
@@ -86,20 +87,23 @@ export default function SettingsScreen() {
                 Alert.alert(
                   "Notificações Desativadas",
                   "Você não receberá mais notificações push.",
-                  [{ text: "OK" }]
+                  [{ text: "OK" }],
+                  { type: 'success' }
                 );
               } catch (error) {
                 Alert.alert(
                   "Erro",
                   "Não foi possível desativar as notificações. Tente novamente.",
-                  [{ text: "OK" }]
+                  [{ text: "OK" }],
+                  { type: 'error' }
                 );
               } finally {
                 setIsTogglingNotifications(false);
               }
             },
           },
-        ]
+        ],
+        { type: 'warning' }
       );
     } else {
       try {
@@ -111,18 +115,20 @@ export default function SettingsScreen() {
               Alert.alert(
                 "Notificações Ativadas",
                 "Você receberá alertas de segurança e atualizações importantes.",
-                [{ text: "OK" }]
+                [{ text: "OK" }],
+                { type: 'success' }
               );
             } else {
               Alert.alert(
                 "Erro no Registro",
                 "Não foi possível completar o registro. Verifique sua conexão.",
-                [{ text: "OK" }]
+                [{ text: "OK" }],
+                { type: 'error' }
               );
             }
           } catch (error: any) {
             const message = error?.message || "Não foi possível completar o registro. Verifique sua conexão.";
-            Alert.alert("Erro no Registro", message, [{ text: "OK" }]);
+            Alert.alert("Erro no Registro", message, [{ text: "OK" }], { type: 'error' });
           } finally {
             setIsTogglingNotifications(false);
           }
@@ -140,19 +146,21 @@ export default function SettingsScreen() {
                       Alert.alert(
                         "Erro",
                         "Não foi possível abrir as configurações automaticamente. Por favor, abra manualmente: Configurações > Nexguard > Notificações",
-                        [{ text: "OK" }]
+                        [{ text: "OK" }],
+                        { type: 'error' }
                       );
                     });
                   });
                 },
               },
-            ]
+            ],
+            { type: 'warning' }
           );
           setIsTogglingNotifications(false);
         }
       } catch (error: any) {
         const message = error?.message || "Não foi possível ativar as notificações. Tente novamente.";
-        Alert.alert("Erro", message, [{ text: "OK" }]);
+        Alert.alert("Erro", message, [{ text: "OK" }], { type: 'error' });
         setIsTogglingNotifications(false);
       }
     }
@@ -170,7 +178,8 @@ export default function SettingsScreen() {
             Alert.alert(
               "Permissão Necessária",
               "É necessário permitir o acesso à localização para compartilhar com seus tutores.",
-              [{ text: "OK" }]
+              [{ text: "OK" }],
+              { type: 'warning' }
             );
             return;
           }
@@ -180,7 +189,8 @@ export default function SettingsScreen() {
           Alert.alert(
             "Erro",
             "Não foi possível iniciar o monitoramento de localização. Verifique as permissões.",
-            [{ text: "OK" }]
+            [{ text: "OK" }],
+            { type: 'error' }
           );
         }
       }
@@ -198,13 +208,15 @@ export default function SettingsScreen() {
           Alert.alert(
             "🔄 Localização em Segundo Plano Desativada",
             "A localização em segundo plano foi desativada. Seus tutores só poderão acompanhar sua localização quando o app estiver aberto.",
-            [{ text: "OK" }]
+            [{ text: "OK" }],
+            { type: 'success' }
           );
         } else {
           Alert.alert(
             "Erro",
             "Não foi possível desativar a localização em segundo plano. Tente novamente.",
-            [{ text: "OK" }]
+            [{ text: "OK" }],
+            { type: 'error' }
           );
         }
       } else {
@@ -232,20 +244,21 @@ export default function SettingsScreen() {
                                 Alert.alert(
                                   "Erro",
                                   "Não foi possível abrir as configurações automaticamente. Por favor, abra manualmente: Configurações > Nexguard > Localização > Sempre",
-                                  [{ text: "OK" }]
+                                  [{ text: "OK" }],
+                                  { type: 'error' }
                                 );
                               });
                             });
                           },
                         },
                       ]
-                    );
+                    , { type: 'warning' });
                   }, 500);
                 }
               },
             },
           ]
-        );
+        , { type: 'default' });
       }
     } finally {
       setIsLocationLoading(false);
@@ -256,7 +269,8 @@ export default function SettingsScreen() {
     Alert.alert(
       "Sobre o Nexguard",
       "Nexguard v1.0.0\nSegurança Inteligente\n\nDesenvolvido para proteger e conectar comunidades.",
-      [{ text: "OK" }]
+      [{ text: "OK" }],
+      { type: 'default' }
     );
   };
 
