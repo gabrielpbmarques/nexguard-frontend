@@ -224,7 +224,7 @@ export default function HomeScreen() {
       icon: "hiking",
       color: NexguardColors.info,
       onPress: handleViewPilgrimArea,
-      isActive: true,
+      isActive: false,
     },
     {
       title: "Tutorados",
