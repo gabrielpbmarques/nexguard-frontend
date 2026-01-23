@@ -192,7 +192,7 @@ export default function HomeScreen() {
       color: NexguardColors.error,
       onPress: handleCreateAlert,
       urgent: true,
-      isActive: true,
+      isActive: false,
     },
     {
       title: "Meus Alertas",
@@ -200,7 +200,7 @@ export default function HomeScreen() {
       icon: "clipboard-list",
       color: NexguardColors.secondary,
       onPress: handleMyAlerts,
-      isActive: true,
+      isActive: false,
     },
     {
       title: "Ver Alertas",
@@ -248,7 +248,7 @@ export default function HomeScreen() {
       icon: "shield-check",
       color: NexguardColors.primary,
       onPress: () => router.push('/safety-tips'),
-      isActive: true,
+      isActive: false,
     },
   ];
 
