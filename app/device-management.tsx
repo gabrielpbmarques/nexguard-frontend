@@ -48,7 +48,7 @@ export default function DeviceManagementScreen() {
       setIsLoading(true);
       const info = await deviceService.getDeviceInfo();
       setDeviceInfo(info);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Erro ao carregar informações do dispositivo:', error);
     } finally {
       setIsLoading(false);
@@ -90,7 +90,7 @@ export default function DeviceManagementScreen() {
                 ],
                 { type: 'success' }
               );
-            } catch (error) {
+            } catch (error: any) {
               console.error('Erro ao desvincular dispositivo:', error);
               Alert.alert(
                 'Erro',
@@ -119,7 +119,7 @@ export default function DeviceManagementScreen() {
       await deviceService.registerDevice();
       await loadDeviceInfo();
       Alert.alert('Dispositivo Vinculado', 'Seu dispositivo foi vinculado com sucesso.', [{ text: 'OK' }], { type: 'success' });
-    } catch (error) {
+    } catch (error: any) {
       Alert.alert('Erro', 'Não foi possível vincular o dispositivo. Tente novamente.', [{ text: 'OK' }], { type: 'error' });
     } finally {
       setIsLinking(false);

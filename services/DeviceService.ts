@@ -287,7 +287,7 @@ class DeviceService {
       await AsyncStorage.setItem(this.STORAGE_KEYS.DEVICE_REGISTERED, 'true');
 
       this.setState({ isRegistered: true, isLoading: false });
-    } catch (error) {
+    } catch (error: any) {
       this.setState({ isLoading: false });
       throw error;
     }
@@ -310,7 +310,7 @@ class DeviceService {
       ]);
 
       this.setState({ fingerprint: null, isRegistered: false, isLoading: false });
-    } catch (error) {
+    } catch (error: any) {
       this.setState({ isLoading: false });
       throw error;
     }

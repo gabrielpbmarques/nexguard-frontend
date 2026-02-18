@@ -93,7 +93,7 @@ export function useLocationWithCache(options: UseLocationOptions = {}): UseLocat
       });
       return null;
 
-    } catch (error) {
+    } catch (error: any) {
       console.error('Hook: Erro ao obter localização:', error);
       updateState({ 
         error: 'Erro ao obter localização',

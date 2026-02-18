@@ -39,7 +39,7 @@ class DebounceManager {
             } else {
               resolve(result);
             }
-          } catch (error) {
+          } catch (error: any) {
             reject(error);
           }
         };
@@ -84,7 +84,7 @@ class DebounceManager {
             } else {
               resolve(result);
             }
-          } catch (error) {
+          } catch (error: any) {
             reject(error);
           }
         };

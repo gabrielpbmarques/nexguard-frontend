@@ -75,7 +75,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         apiService.setAuthToken(storedToken);
         await deviceService.ensureInstallationId();
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error loading stored auth:', error);
       await clearStoredAuth();
     } finally {
@@ -89,7 +89,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         AsyncStorage.setItem(STORAGE_KEYS.TOKEN, authToken),
         AsyncStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(userData)),
       ]);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error storing auth:', error);
       throw new Error('Falha ao salvar dados de autenticação');
     }
@@ -101,7 +101,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         AsyncStorage.removeItem(STORAGE_KEYS.TOKEN),
         AsyncStorage.removeItem(STORAGE_KEYS.USER),
       ]);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error clearing stored auth:', error);
     }
   };
@@ -237,7 +237,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         // Continue with logout process even if API call fails
       }
       
-    } catch (error) {
+    } catch (error: any) {
       console.error('Logout error:', error);
       // Even if logout fails, clear local data
       setToken(null);

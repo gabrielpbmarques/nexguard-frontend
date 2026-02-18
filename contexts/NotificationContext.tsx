@@ -84,7 +84,7 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
       setPushToken(registrationStatus.pushToken);
       setBackendSynced(registrationStatus.backendSynced);
 
-    } catch (error) {
+    } catch (error: any) {
       setInitializationError(error instanceof Error ? error.message : 'Erro desconhecido');
     }
   }, []);
@@ -105,7 +105,7 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
         setPermissions(NotificationPermissionStatus.DENIED);
         return NotificationPermissionStatus.DENIED;
       }
-    } catch (error) {
+    } catch (error: any) {
       setPermissions(NotificationPermissionStatus.DENIED);
       return NotificationPermissionStatus.DENIED;
     } finally {
@@ -156,7 +156,7 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
       await notificationService.unregisterFromPushNotifications();
       setUserDisabledNotifications(true);
       await refreshStatus();
-    } catch (error) {
+    } catch (error: any) {
       // Erro silencioso
     } finally {
       setIsUnregistering(false);
@@ -175,7 +175,7 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
         body: 'Suas notificações estão funcionando corretamente!',
         data: { test: true }
       });
-    } catch (error) {
+    } catch (error: any) {
       // Erro silencioso
     } finally {
       setIsSendingTest(false);
@@ -190,7 +190,7 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
     try {
       setIsClearingBadge(true);
       await notificationService.clearBadge();
-    } catch (error) {
+    } catch (error: any) {
       // Erro silencioso
     } finally {
       setIsClearingBadge(false);
@@ -218,7 +218,7 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
         setBackendSynced(true);
       }
       return success;
-    } catch (error) {
+    } catch (error: any) {
       return false;
     } finally {
       setIsSyncing(false);
@@ -230,7 +230,7 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
       try {
         setIsInitialized(true);
         await refreshStatus();
-      } catch (error) {
+      } catch (error: any) {
         setInitializationError(error instanceof Error ? error.message : 'Erro na inicialização');
         setIsInitialized(true);
       }
@@ -319,7 +319,7 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
         alertStatusCallbacksRef.current.forEach(callback => {
           try {
             callback(alertData);
-          } catch (error) {
+          } catch (error: any) {
             
           }
         });
@@ -332,7 +332,7 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
         newAlertCallbacksRef.current.forEach(callback => {
           try {
             callback(payload);
-          } catch (error) {
+          } catch (error: any) {
             console.error('Error in new alert callback:', error);
           }
         });

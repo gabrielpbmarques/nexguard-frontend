@@ -4,14 +4,14 @@ import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useState } from 'react';
 import {
-  ActivityIndicator,
-  Alert,
-  RefreshControl,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
+    ActivityIndicator,
+    Alert,
+    RefreshControl,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
 } from 'react-native';
 
 import { LoadingSpinner } from '../components/ui/LoadingSpinner';
@@ -20,9 +20,9 @@ import { ScreenContainer } from '../components/ui/ScreenContainer';
 import { NexguardColors } from '../constants/Colors';
 import { apiService } from '../services/api';
 import {
-  ReceivedInvite,
-  TutoradosResponse,
-  TutoradoSummary,
+    ReceivedInvite,
+    TutoradosResponse,
+    TutoradoSummary,
 } from '../types/api';
 
 export default function TutoradosScreen() {
@@ -42,7 +42,7 @@ export default function TutoradosScreen() {
     try {
       const data = await apiService.getTutorados();
       setTutoradosData(data);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error loading tutorados:', error);
       Alert.alert('Erro', 'Não foi possível carregar os tutorados', [{ text: 'OK' }], { type: 'error' });
     } finally {
@@ -80,7 +80,7 @@ export default function TutoradosScreen() {
       } catch (error: any) {
         Alert.alert('Erro', error.message || 'Erro ao responder convite', [{ text: 'OK' }], { type: 'error' });
       }
-    } catch (error) {
+    } catch (error: any) {
       Alert.alert('Erro', 'Erro ao responder convite', [{ text: 'OK' }], { type: 'error' });
     } finally {
       setRespondingInviteId(null);

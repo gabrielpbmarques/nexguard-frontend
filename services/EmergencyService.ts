@@ -1,7 +1,7 @@
+import { CreateAlertDto } from '@/types/api';
 import { Alert, Linking } from 'react-native';
 import { locationService } from './LocationService';
 import { apiService } from './api';
-import { CreateAlertDto } from '@/types/api';
 
 class EmergencyService {
   async triggerEmergency(): Promise<void> {
@@ -37,7 +37,7 @@ class EmergencyService {
         ],
         { type: 'emergency' }
       );
-    } catch (error) {
+    } catch (error: any) {
       Alert.alert(
         'Erro no Alerta',
         'Não foi possível enviar o alerta. Deseja ligar diretamente para emergência?',

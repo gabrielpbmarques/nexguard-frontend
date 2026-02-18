@@ -3,12 +3,12 @@ import * as Location from "expo-location";
 import { router } from "expo-router";
 import React, { useCallback, useEffect, useState } from "react";
 import {
-  Alert,
-  Platform,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
+    Alert,
+    Platform,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
 } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -126,7 +126,7 @@ export default function CreateAlertScreen() {
       });
       return null;
 
-    } catch (error) {
+    } catch (error: any) {
       console.error('Erro ao obter localização:', error);
       updateLocationState({ 
         error: 'Erro ao obter localização',
@@ -211,7 +211,7 @@ export default function CreateAlertScreen() {
       
       await proceedWithAlert(currentLocation);
       
-    } catch (error) {
+    } catch (error: any) {
       console.error("Erro ao criar alerta:", error);
       Alert.alert("Erro", "Não foi possível criar o alerta. Tente novamente.", [
         { text: "OK" },

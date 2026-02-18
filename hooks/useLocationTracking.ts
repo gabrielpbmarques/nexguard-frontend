@@ -3,7 +3,7 @@
  * Controla o estado do LocationService e fornece interface para componentes
  */
 
-import { useState, useEffect, useCallback } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Alert, AppState, AppStateStatus } from 'react-native';
 import { locationService } from '../services/LocationService';
 
@@ -59,7 +59,7 @@ export function useLocationTracking(): LocationTrackingState & LocationTrackingC
         hasPermission: initialized,
         error: initialized ? null : 'Falha ao inicializar serviço de localização',
       }));
-    } catch (error) {
+    } catch (error: any) {
       setState(prev => ({
         ...prev,
         error: 'Erro ao inicializar localização',
@@ -92,7 +92,7 @@ export function useLocationTracking(): LocationTrackingState & LocationTrackingC
       }
 
       return success;
-    } catch (error) {
+    } catch (error: any) {
       const errorMessage = 'Erro ao iniciar monitoramento de localização';
       setState(prev => ({
         ...prev,
@@ -113,7 +113,7 @@ export function useLocationTracking(): LocationTrackingState & LocationTrackingC
         error: null,
       }));
       console.log('⏹️ Monitoramento de localização parado');
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Erro ao parar monitoramento:', error);
     }
   }, []);
@@ -145,7 +145,7 @@ export function useLocationTracking(): LocationTrackingState & LocationTrackingC
       }
 
       return success;
-    } catch (error) {
+    } catch (error: any) {
       const errorMessage = 'Erro ao habilitar localização em segundo plano';
       setState(prev => ({
         ...prev,
@@ -167,7 +167,7 @@ export function useLocationTracking(): LocationTrackingState & LocationTrackingC
         error: initialized ? null : 'Permissões de localização negadas',
       }));
       return initialized;
-    } catch (error) {
+    } catch (error: any) {
       setState(prev => ({
         ...prev,
         hasPermission: false,
@@ -181,7 +181,7 @@ export function useLocationTracking(): LocationTrackingState & LocationTrackingC
     try {
       const location = await locationService.getCurrentLocation();
       return location;
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Erro ao obter localização atual:', error);
       return null;
     }

@@ -246,7 +246,7 @@ class LocationService {
         console.log('✅ Background location desabilitado');
       }
       return true;
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Erro ao desabilitar background location:', error);
       return false;
     }

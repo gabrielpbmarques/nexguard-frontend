@@ -5,31 +5,31 @@
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
-  AddTutorDto,
-  Alert,
-  ApiResponse,
-  AuthResponse,
-  CheckDeviceStatusDto,
-  CreateAlertDto,
-  CreateUserDeviceDto,
-  DeviceStatusResponse,
-  ListAlertsDto,
-  ListPilgrimagesResponse,
-  LoginDto,
-  NearbyAlert,
-  RegisterDeviceDto,
-  RegisterDeviceResponse,
-  RegisterEstablishmentDto,
-  RegisterResponse,
-  RemoveTutorDto,
-  RespondTutorInviteDto,
-  Route,
-  RouteWithCheckpoints,
-  SignUpDto,
-  TutoradosResponse,
-  TutorsResponse,
-  UpdateUserLocationDto,
-  ValidateTokenResponse
+    AddTutorDto,
+    Alert,
+    ApiResponse,
+    AuthResponse,
+    CheckDeviceStatusDto,
+    CreateAlertDto,
+    CreateUserDeviceDto,
+    DeviceStatusResponse,
+    ListAlertsDto,
+    ListPilgrimagesResponse,
+    LoginDto,
+    NearbyAlert,
+    RegisterDeviceDto,
+    RegisterDeviceResponse,
+    RegisterEstablishmentDto,
+    RegisterResponse,
+    RemoveTutorDto,
+    RespondTutorInviteDto,
+    Route,
+    RouteWithCheckpoints,
+    SignUpDto,
+    TutoradosResponse,
+    TutorsResponse,
+    UpdateUserLocationDto,
+    ValidateTokenResponse
 } from '../types/api';
 
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL || (
@@ -107,11 +107,11 @@ class ApiService {
         }
         
         return true;
-      } catch (error) {
+      } catch (error: any) {
         await this.clearAuthData();
         return false;
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Erro ao validar autenticação:', error);
       return false;
     }
@@ -124,7 +124,7 @@ class ApiService {
         AsyncStorage.removeItem(STORAGE_KEYS.USER),
       ]);
       this.token = null;
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Erro ao limpar dados de autenticação:', error);
     }
   }
@@ -194,7 +194,7 @@ class ApiService {
       }
 
       return data;
-    } catch (error) {
+    } catch (error: any) {
       if (__DEV__) {
         console.error('❌ API Request Error:', error);
         console.error('URL:', url);

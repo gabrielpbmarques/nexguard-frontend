@@ -132,7 +132,7 @@ class NotificationService {
           options: { opensAppToForeground: true },
         },
       ]);
-    } catch (error) {}
+    } catch (error: any) {}
   }
 
   async requestPermissions() {
@@ -143,7 +143,7 @@ class NotificationService {
         canAskAgain,
         status,
       };
-    } catch (error) {
+    } catch (error: any) {
       return {
         granted: false,
         canAskAgain: true,
@@ -160,7 +160,7 @@ class NotificationService {
         canAskAgain,
         status,
       };
-    } catch (error) {
+    } catch (error: any) {
       return {
         granted: false,
         canAskAgain: true,
@@ -207,7 +207,7 @@ class NotificationService {
       });
 
       return pushToken;
-    } catch (error) {
+    } catch (error: any) {
       this.setState({ isLoading: false });
       throw error;
     }
@@ -264,7 +264,7 @@ class NotificationService {
 
       await deviceService.updatePushToken(pushToken, 'expo');
       return true;
-    } catch (error) {
+    } catch (error: any) {
       return false;
     }
   }
@@ -285,7 +285,7 @@ class NotificationService {
         backendSynced: false,
         isLoading: false,
       });
-    } catch (error) {
+    } catch (error: any) {
       this.setState({ isLoading: false });
       throw error;
     }
@@ -316,7 +316,7 @@ class NotificationService {
         },
         trigger: null,
       });
-    } catch (error) {
+    } catch (error: any) {
       throw error;
     }
   }
@@ -324,7 +324,7 @@ class NotificationService {
   async clearBadge() {
     try {
       await Notifications.setBadgeCountAsync(0);
-    } catch (error) {}
+    } catch (error: any) {}
   }
 
   getRegistrationStatus() {

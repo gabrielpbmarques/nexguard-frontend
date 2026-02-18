@@ -4,12 +4,12 @@ import * as Linking from "expo-linking";
 import { useRouter } from 'expo-router';
 import React from "react";
 import {
-  Alert,
-  Modal,
-  Platform,
-  StyleSheet,
-  Text,
-  View
+    Alert,
+    Modal,
+    Platform,
+    StyleSheet,
+    Text,
+    View
 } from "react-native";
 import MapView, { Marker, PROVIDER_GOOGLE } from "react-native-maps";
 import { NexguardColors } from "../../constants/Colors";
@@ -65,7 +65,7 @@ const openInNativeMaps = async (
 
   try {
     await Linking.openURL(url);
-  } catch (error) {
+  } catch (error: any) {
     Alert.alert(
       "Erro",
       "Não foi possível abrir o aplicativo de mapas. Verifique se você tem um app de mapas instalado.",

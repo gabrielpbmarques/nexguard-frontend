@@ -89,7 +89,7 @@ export function LocationProvider({ children }: LocationProviderProps) {
         }
       }
 
-    } catch (error) {
+    } catch (error: any) {
       updateState({
         error: 'Falha ao inicializar localização',
         isInitialized: true,
@@ -144,7 +144,7 @@ export function LocationProvider({ children }: LocationProviderProps) {
         hasPermission: serviceStatus.hasPermissions,
         lastUpdate: new Date(),
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Erro ao verificar status:', error);
     }
   }, [state.isTracking, state.backgroundEnabled, updateState]);
@@ -178,7 +178,7 @@ export function LocationProvider({ children }: LocationProviderProps) {
       }
       
       return success;
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Erro ao iniciar monitoramento:', error);
       updateState({
         error: 'Falha ao iniciar monitoramento',
@@ -217,7 +217,7 @@ export function LocationProvider({ children }: LocationProviderProps) {
         isTracking: false,
         error: null,
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Erro ao parar monitoramento no logout:', error);
     }
   }, [updateState]);
@@ -233,7 +233,7 @@ export function LocationProvider({ children }: LocationProviderProps) {
       });
       
       console.log('⏹️ Monitoramento parado via contexto');
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Erro ao parar monitoramento:', error);
       updateState({
         error: 'Erro ao parar monitoramento',
@@ -252,7 +252,7 @@ export function LocationProvider({ children }: LocationProviderProps) {
         await AsyncStorage.setItem(STORAGE_KEYS.BACKGROUND_ENABLED, 'true');
       }
       return success;
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Erro ao habilitar background:', error);
       return false;
     }
@@ -269,7 +269,7 @@ export function LocationProvider({ children }: LocationProviderProps) {
         await AsyncStorage.setItem(STORAGE_KEYS.BACKGROUND_ENABLED, 'false');
       }
       return success;
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Erro ao desabilitar background:', error);
       return false;
     }
@@ -284,7 +284,7 @@ export function LocationProvider({ children }: LocationProviderProps) {
         error: initialized ? null : 'Permissões negadas',
       });
       return initialized;
-    } catch (error) {
+    } catch (error: any) {
       updateState({
         hasPermission: false,
         error: 'Erro ao solicitar permissões',

@@ -4,17 +4,17 @@ import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  ActivityIndicator,
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
-  RefreshControl,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
+    ActivityIndicator,
+    Alert,
+    KeyboardAvoidingView,
+    Platform,
+    RefreshControl,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View,
 } from 'react-native';
 
 import { Button } from '../components/ui/Button';
@@ -24,10 +24,10 @@ import { ScreenContainer } from '../components/ui/ScreenContainer';
 import { NexguardColors } from '../constants/Colors';
 import { apiService } from '../services/api';
 import {
-  AddTutorDto,
-  PendingInvite,
-  TutorsResponse,
-  TutorSummary
+    AddTutorDto,
+    PendingInvite,
+    TutorsResponse,
+    TutorSummary
 } from '../types/api';
 
 export default function TutorsScreen() {
@@ -53,7 +53,7 @@ export default function TutorsScreen() {
     try {
       const data = await apiService.getTutors();
       setTutorsData(data);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error loading tutors:', error);
       Alert.alert('Erro', 'Não foi possível carregar os tutores', [{ text: 'OK' }], { type: 'error' });
     } finally {
@@ -136,7 +136,7 @@ export default function TutorsScreen() {
               } catch (error: any) {
                 Alert.alert('Erro', error.message || 'Erro ao remover tutor', [{ text: 'OK' }], { type: 'error' });
               }
-            } catch (error) {
+            } catch (error: any) {
               Alert.alert('Erro', 'Erro ao remover tutor', [{ text: 'OK' }], { type: 'error' });
             } finally {
               setRemovingTutorId(null);

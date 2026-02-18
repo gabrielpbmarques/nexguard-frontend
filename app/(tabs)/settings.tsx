@@ -90,7 +90,7 @@ export default function SettingsScreen() {
                   [{ text: "OK" }],
                   { type: 'success' }
                 );
-              } catch (error) {
+              } catch (error: any) {
                 Alert.alert(
                   "Erro",
                   "Não foi possível desativar as notificações. Tente novamente.",

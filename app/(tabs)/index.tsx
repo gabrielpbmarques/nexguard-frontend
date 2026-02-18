@@ -212,11 +212,11 @@ export default function HomeScreen() {
     },
     {
       title: "Alertas Próximos",
-      description: "Visualizar alertas em um raio de 10km",
+      description: "Visualizar alertas em um raio de 2km",
       icon: "map-marker",
       color: NexguardColors.warning,
       onPress: handleNearbyAlerts,
-      isActive: false,
+      isActive: true,
     },
     {
       title: "Área do Peregrino",

@@ -10,7 +10,7 @@ import { NexguardColors } from '../constants/Colors';
 export default function SafetyTipsScreen() {
   const router = useRouter();
   const scrollRef = useRef<ScrollView>(null);
-  const [anchors, setAnchors] = useState<{[k: string]: number}>({});
+  const [anchors, setAnchors] = useState<{ [k: string]: number }>({});
   const registerAnchor = (key: string, y: number) => setAnchors(prev => ({ ...prev, [key]: y }));
   const goTo = (key: string) => {
     const y = anchors[key] ?? 0;
@@ -39,79 +39,74 @@ export default function SafetyTipsScreen() {
           />
           <ScrollView ref={scrollRef} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
             <View style={styles.panel}>
-              <Text style={styles.title}>Segurança na Peregrinação</Text>
+              <Text style={styles.title}>Segurança no dia a dia</Text>
               <Text style={styles.lead}>
-                Estas orientações são voltadas a quem percorre rotas a pé, em vias com tráfego de veículos
-                e riscos de atropelamento. Priorize a sua visibilidade, escolha trajetos seguros e mantenha
-                contato com pessoas de confiança.
+                Estas orientações são voltadas a qualquer cidadão que esteja em ambiente público, seja a pé ou em vias com tráfego de veículos.
+                Priorize a sua visibilidade, escolha trajetos seguros e mantenha contato com pessoas de confiança.
               </Text>
 
               <View style={styles.indexRow}>
                 <TouchableOpacity onPress={() => goTo('before')} style={styles.indexTag}><Text style={styles.indexTagText}>Antes de sair</Text></TouchableOpacity>
-                <TouchableOpacity onPress={() => goTo('during')} style={styles.indexTag}><Text style={styles.indexTagText}>Durante</Text></TouchableOpacity>
-                <TouchableOpacity onPress={() => goTo('risk')} style={styles.indexTag}><Text style={styles.indexTagText}>Trechos de risco</Text></TouchableOpacity>
-                <TouchableOpacity onPress={() => goTo('comms')} style={styles.indexTag}><Text style={styles.indexTagText}>Comunicação</Text></TouchableOpacity>
+                <TouchableOpacity onPress={() => goTo('during')} style={styles.indexTag}><Text style={styles.indexTagText}>Ao pedestre</Text></TouchableOpacity>
+                <TouchableOpacity onPress={() => goTo('risk')} style={styles.indexTag}><Text style={styles.indexTagText}>Ao motorista</Text></TouchableOpacity>
+                <TouchableOpacity onPress={() => goTo('comms')} style={styles.indexTag}><Text style={styles.indexTagText}>Ao ciclista</Text></TouchableOpacity>
                 <TouchableOpacity onPress={() => goTo('emergency')} style={styles.indexTag}><Text style={styles.indexTagText}>Emergências</Text></TouchableOpacity>
-              </View>
-
-              <View style={styles.calloutWarning}>
-                <Text style={styles.calloutTitle}>Atenção imediata</Text>
-                <Text style={styles.calloutText}>• Use roupas claras e itens refletivos para ser visto.</Text>
-                <Text style={styles.calloutText}>• Ande sempre nas áreas demarcadas e sinalizadas.</Text>
               </View>
 
               <View style={styles.divider} />
 
               <View onLayout={(e) => registerAnchor('before', e.nativeEvent.layout.y)}>
                 <Text style={styles.sectionTitle}>Antes de sair</Text>
-              <Text style={styles.paragraph}>
-                Planeje o trecho do dia, verifique o clima e informe seu percurso para alguém de confiança.
-                Leve água, documento, telefone carregado e itens de identificação.
-              </Text>
-              <View style={styles.list}>
-                <Text style={styles.listItem}>• Defina pontos de descanso e hidratação no caminho.</Text>
-                <Text style={styles.listItem}>• Prefira sair em horários de boa visibilidade.</Text>
-                <Text style={styles.listItem}>• Se possível, caminhe acompanhado.</Text>
-              </View>
+                <View style={styles.list}>
+                  <Text style={styles.listItem}>• Informe pessoas de confiança sobre seu trajeto e horário previsto.</Text>
+                  <Text style={styles.listItem}>• Planeje rotas que passem por áreas movimentadas e bem iluminadas, evitando atalhos por locais isolados.</Text>
+                  <Text style={styles.listItem}>• Verifique as condições climáticas e, se possível, escolha horários de boa visibilidade.</Text>
+                </View>
               </View>
 
               <View onLayout={(e) => registerAnchor('during', e.nativeEvent.layout.y)}>
-                <Text style={styles.sectionTitle}>Durante a caminhada</Text>
-              <View style={styles.list}>
-                <Text style={styles.listItem}>• Use roupas claras para facilitar a visibilidade.</Text>
-                <Text style={styles.listItem}>• Utilize colete ou fitas refletivas ao amanhecer/anoitecer.</Text>
-                <Text style={styles.listItem}>• Ande sempre nas áreas demarcadas para evitar acidentes.</Text>
-                <Text style={styles.listItem}>• Mantenha-se no sentido contrário aos veículos quando não houver calçada.</Text>
-                <Text style={styles.listItem}>• Evite fones de ouvido e distrações que reduzam sua atenção.</Text>
-                <Text style={styles.listItem}>• Respeite semáforos, faixas e sinalizações.</Text>
-              </View>
+                <Text style={styles.sectionTitle}>Ao pedestre</Text>
+                <View style={styles.list}>
+                  <Text style={styles.listItem}>• Evite caminhar sozinho em áreas desabitadas ou com pouca iluminação.</Text>
+                  <Text style={styles.listItem}>• Mantenha objetos de valor, como celular, jóias e dinheiro, em local seguro e visível.</Text>
+                  <Text style={styles.listItem}>• Ande sempre nas áreas demarcadas para evitar acidentes.</Text>
+                  <Text style={styles.listItem}>• Mantenha-se no sentido contrário aos veículos quando não houver calçada.</Text>
+                  <Text style={styles.listItem}>• Evite fones de ouvido e distrações que reduzam sua atenção.</Text>
+                  <Text style={styles.listItem}>• Respeite semáforos, faixas e sinalizações.</Text>
+                </View>
               </View>
 
               <View onLayout={(e) => registerAnchor('risk', e.nativeEvent.layout.y)}>
-                <Text style={styles.sectionTitle}>Trechos de risco</Text>
-              <View style={styles.list}>
-                <Text style={styles.listItem}>• Pontes, curvas cegas e acostamentos estreitos exigem atenção redobrada.</Text>
-                <Text style={styles.listItem}>• Em chuva ou neblina, redobre a visibilidade e considere aguardar melhorar.</Text>
-                <Text style={styles.listItem}>• Evite atravessar pistas em locais sem visibilidade ou sem sinalização.</Text>
-              </View>
+                <Text style={styles.sectionTitle}>Ao motorista</Text>
+                <View style={styles.list}>
+                  <Text style={styles.listItem}>• Esteja atento à sinalização e às condições do tráfego.</Text>
+                  <Text style={styles.listItem}>• Mantenha-se à direita, para evitar acidentes e retardamento do tráfego.</Text>
+                  <Text style={styles.listItem}>• Evite manobras repentinas e acelerações bruscas.</Text>
+                  <Text style={styles.listItem}>• Evite o uso do celular enquanto dirige.</Text>
+                  <Text style={styles.listItem}>• Pontes, curvas cegas e acostamentos estreitos e locais com alta movimentação de pedestres e ciclistas exigem atenção redobrada.</Text>
+                  <Text style={styles.listItem}>• Em chuva ou neblina, redobre a visibilidade e considere aguardar melhorar.</Text>
+                </View>
               </View>
 
               <View onLayout={(e) => registerAnchor('comms', e.nativeEvent.layout.y)}>
-                <Text style={styles.sectionTitle}>Comunicação e ajuda</Text>
-              <View style={styles.list}>
-                <Text style={styles.listItem}>• Mantenha o compartilhamento de localização ativo no aplicativo.</Text>
-                <Text style={styles.listItem}>• Avise tutores e pessoas de confiança sobre mudanças de rota.</Text>
-                <Text style={styles.listItem}>• Em situações suspeitas, busque locais movimentados e iluminados.</Text>
-              </View>
+                <Text style={styles.sectionTitle}>Ao ciclista</Text>
+                <View style={styles.list}>
+                  <Text style={styles.listItem}>• Use roupas claras para facilitar a visibilidade.</Text>
+                  <Text style={styles.listItem}>• Utilize a ciclovia onde disponível. Do contrário, use o acostamento.</Text>
+                  <Text style={styles.listItem}>• Utilize colete ou fitas refletivas ao amanhecer/anoitecer.</Text>
+                  <Text style={styles.listItem}>• Mantenha o compartilhamento de localização ativo no aplicativo.</Text>
+                  <Text style={styles.listItem}>• Avise tutores e pessoas de confiança sobre mudanças de rota.</Text>
+                  <Text style={styles.listItem}>• Em situações suspeitas, busque locais movimentados e iluminados.</Text>
+                </View>
               </View>
 
               <View onLayout={(e) => registerAnchor('emergency', e.nativeEvent.layout.y)}>
                 <Text style={styles.sectionTitle}>Em emergências</Text>
-              <View style={styles.list}>
-                <Text style={styles.listItem}>• 191 Polícia Rodoviária Federal • 190 Polícia Militar • 192 SAMU • 193 Bombeiros.</Text>
-                <Text style={styles.listItem}>• Procure um ponto seguro antes de acionar ajuda.</Text>
-                <Text style={styles.listItem}>• Mantenha a calma e descreva sua localização com clareza.</Text>
-              </View>
+                <View style={styles.list}>
+                  <Text style={styles.listItem}>• 191 Polícia Rodoviária Federal • 190 Polícia Militar • 192 SAMU • 193 Bombeiros.</Text>
+                  <Text style={styles.listItem}>• Procure um ponto seguro antes de acionar ajuda.</Text>
+                  <Text style={styles.listItem}>• Mantenha a calma e descreva sua localização com clareza.</Text>
+                </View>
               </View>
 
               <View style={styles.footerSpace} />

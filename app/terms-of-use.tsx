@@ -2,10 +2,10 @@ import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React from 'react';
 import {
-    ScrollView,
-    StyleSheet,
-    Text,
-    View,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
 } from 'react-native';
 
 import { ScreenContainer } from '../components/ui/ScreenContainer';
@@ -40,7 +40,7 @@ export default function TermsOfUseScreen() {
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>1.2. Descrição do Serviço</Text>
           <Text style={styles.paragraph}>
-            O Nexguard é um aplicativo de segurança pessoal que permite o monitoramento de localização em tempo real e o envio/recebimento de alertas de emergência para tutores autorizados.
+            O Nexguard é um aplicativo de segurança pessoal que permite o monitoramento de localização em tempo real e o envio/recebimento de alertas de emergência de tutorados e tutores autorizados.
           </Text>
         </View>
 

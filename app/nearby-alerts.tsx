@@ -3,12 +3,12 @@ import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useState } from 'react';
 import {
-  Alert,
-  FlatList,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View
+    Alert,
+    FlatList,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View
 } from 'react-native';
 import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 
@@ -49,7 +49,7 @@ export default function NearbyAlertsScreen() {
       if (alertsData.length > 0) {
         centerMapOnAlerts(alertsData);
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error loading nearby alerts:', error);
       Alert.alert('Erro', 'Não foi possível carregar os alertas próximos', [{ text: 'OK' }], { type: 'error' });
     } finally {
@@ -163,22 +163,11 @@ export default function NearbyAlertsScreen() {
     return statusMap[status] || status;
   };
 
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleString('pt-BR', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-  };
-
   const renderAlertCard = (alert: NearbyAlert) => (
     <AppCard
       key={alert.id}
       title={getAlertTypeDisplayName(alert.type)}
-      description={formatDate(alert.created_at)}
+      description={alert.created_at}
       iconName={getAlertTypeIcon(alert.type)}
       color={getStatusColor(alert.status)}
       right={
@@ -199,7 +188,7 @@ export default function NearbyAlertsScreen() {
           longitude: alert.longitude,
         }}
         title={getAlertTypeDisplayName(alert.type)}
-        description={`Status: ${getStatusDisplayName(alert.status)} | ${formatDate(alert.created_at)}`}
+        description={`Status: ${getStatusDisplayName(alert.status)} | ${alert.created_at}`}
         pinColor={getStatusColor(alert.status)}
       />
     ));
@@ -231,7 +220,7 @@ export default function NearbyAlertsScreen() {
         <View style={styles.infoCard}>
           <View style={styles.infoHeader}>
             <Ionicons name="information-circle" size={24} color={NexguardColors.info} />
-            <Text style={styles.infoTitle}>Alertas em um raio de 10km</Text>
+            <Text style={styles.infoTitle}>Alertas em um raio de 2km</Text>
           </View>
           <Text style={styles.infoDescription}>
             Aqui você pode visualizar alertas criados por outros usuários próximos à sua localização. 
@@ -314,7 +303,7 @@ export default function NearbyAlertsScreen() {
               </View>
               <Text style={styles.emptyTitle}>Nenhum alerta para exibir</Text>
               <Text style={styles.emptyDescription}>
-                Não há alertas registrados em um raio de 10km da sua localização atual.
+                Não há alertas registrados em um raio de 2km da sua localização atual.
               </Text>
             </View>
           )
@@ -332,7 +321,7 @@ export default function NearbyAlertsScreen() {
                 </View>
                 <Text style={styles.emptyTitle}>Nenhum alerta próximo</Text>
                 <Text style={styles.emptyDescription}>
-                  Não há alertas registrados em um raio de 10km da sua localização atual.
+                  Não há alertas registrados em um raio de 2km da sua localização atual.
                 </Text>
               </View>
             }

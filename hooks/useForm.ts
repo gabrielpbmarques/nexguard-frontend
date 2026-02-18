@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useCallback, useState } from 'react';
 
 interface UseFormOptions<T> {
   initialValues: T;
@@ -75,7 +75,7 @@ export function useForm<T extends Record<string, any>>({
       if (onSubmit) {
         await onSubmit(values);
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Form submission error:', error);
       throw error;
     } finally {
