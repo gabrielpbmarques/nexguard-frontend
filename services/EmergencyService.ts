@@ -17,7 +17,8 @@ class EmergencyService {
           people_in_danger: true,
           criminal_is_present: false,
           more_details: location ? 'Alerta de emergência ativado' : 'Alerta de emergência ativado (localização aproximada)'
-        }
+        },
+        reporterType: 'victim',
       };
       await apiService.createAlert(alertData);
       Alert.alert(
@@ -29,7 +30,7 @@ class EmergencyService {
             text: 'Ligar Também',
             style: 'destructive',
             onPress: () => {
-              Linking.openURL('tel:191').catch(() => {
+              Linking.openURL('tel:190').catch(() => {
                 Alert.alert('Erro', 'Não foi possível fazer a ligação', [{ text: 'OK' }], { type: 'error' });
               });
             }

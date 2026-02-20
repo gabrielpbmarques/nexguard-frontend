@@ -3,16 +3,18 @@ import * as Location from "expo-location";
 import { router } from "expo-router";
 import React, { useCallback, useEffect, useState } from "react";
 import {
-    Alert,
-    Platform,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  Alert,
+  Linking,
+  Platform,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { alertDetailsList } from "@/constants/AlertDetails";
 import { AlertTypeSelector } from "../components/AlertTypeSelector";
 import { AppCard } from "../components/ui/AppCard";
 import { Button } from "../components/ui/Button";
@@ -26,7 +28,7 @@ import { useKeyboardPadding } from "../hooks/useKeyboardPadding";
 import { useMultiStepForm } from "../hooks/useMultiStepForm";
 import { apiService } from "../services/api";
 import { locationService } from "../services/LocationService";
-import { AlertType, CreateAlertDto } from "../types/api";
+import { AlertType, CreateAlertDto, ReporterType } from "../types/api";
 
 type Step = 1 | 2 | 3;
 
@@ -57,6 +59,7 @@ export default function CreateAlertScreen() {
   const [selectedType, setSelectedType] = useState<AlertType | undefined>(
     undefined
   );
+  const [reporterType, setReporterType] = useState<ReporterType>("victim");
   const [alertDetails, setAlertDetails] = useState<AlertDetails>({
     hasLifeRisk: false,
     hasPeopleInDanger: false,
@@ -103,7 +106,7 @@ export default function CreateAlertScreen() {
 
     try {
       let location = await locationService.getCurrentLocation(priority);
-      
+
       if (!location) {
         location = await locationService.getLastKnownLocation();
         if (location) {
@@ -112,25 +115,25 @@ export default function CreateAlertScreen() {
       }
 
       if (location) {
-        updateLocationState({ 
-          current: location, 
-          lastKnown: location, 
-          isLoading: false 
+        updateLocationState({
+          current: location,
+          lastKnown: location,
+          isLoading: false
         });
         return location;
       }
 
-      updateLocationState({ 
+      updateLocationState({
         error: 'Localização não disponível',
-        isLoading: false 
+        isLoading: false
       });
       return null;
 
     } catch (error: any) {
       console.error('Erro ao obter localização:', error);
-      updateLocationState({ 
+      updateLocationState({
         error: 'Erro ao obter localização',
-        isLoading: false 
+        isLoading: false
       });
       return null;
     }
@@ -186,20 +189,20 @@ export default function CreateAlertScreen() {
       Alert.alert("Erro", "Dados incompletos para criar o alerta.", [{ text: "OK" }], { type: 'error' });
       return;
     }
-    
+
     try {
       setLoading(true);
-      
+
       const currentLocation = await getBestAvailableLocation();
-      
+
       if (!currentLocation) {
         Alert.alert(
           "Continuar sem GPS?",
           "Não foi possível obter sua localização precisa. O alerta será enviado com localização aproximada.",
           [
             { text: "Cancelar", style: "cancel", onPress: () => setLoading(false) },
-            { 
-              text: "Enviar Alerta", 
+            {
+              text: "Enviar Alerta",
               style: "default",
               onPress: () => proceedWithAlert(null)
             }
@@ -208,9 +211,9 @@ export default function CreateAlertScreen() {
         );
         return;
       }
-      
+
       await proceedWithAlert(currentLocation);
-      
+
     } catch (error: any) {
       console.error("Erro ao criar alerta:", error);
       Alert.alert("Erro", "Não foi possível criar o alerta. Tente novamente.", [
@@ -219,13 +222,14 @@ export default function CreateAlertScreen() {
       setLoading(false);
     }
   };
-  
+
   const proceedWithAlert = async (currentLocation: Location.LocationObject | null) => {
     try {
       const alertData: CreateAlertDto = {
         latitude: currentLocation?.coords.latitude || -15.7942,
         longitude: currentLocation?.coords.longitude || -47.8822,
         message: description.trim() || `Alerta de ${selectedType}`,
+        reporterType,
         alertDetails: {
           type: selectedType!,
           life_in_danger: alertDetails.hasLifeRisk,
@@ -238,14 +242,25 @@ export default function CreateAlertScreen() {
           more_details: description.trim(),
         },
       };
-      
+
       await apiService.createAlert(alertData);
-      
+
       Alert.alert(
-        "Alerta Criado!",
-        "Seu alerta foi enviado com sucesso. As autoridades foram notificadas.",
-        [{ text: "OK", onPress: () => router.replace("/(tabs)") }],
-        { cancelable: false, type: 'success' }
+        'ALERTA CRIADO',
+        'Alerta criado com sucesso. Deseja também ligar para 190?',
+        [
+          { text: 'Apenas Alerta', style: 'cancel', onPress: () => router.replace("/(tabs)") },
+          {
+            text: 'Ligar Também',
+            style: 'destructive',
+            onPress: () => {
+              Linking.openURL('tel:190').catch(() => {
+                Alert.alert('Erro', 'Não foi possível fazer a ligação', [{ text: 'OK', onPress: () => router.replace("/(tabs)") }], { type: 'error' });
+              });
+            }
+          }
+        ],
+        { type: 'emergency' }
       );
     } finally {
       setLoading(false);
@@ -258,6 +273,33 @@ export default function CreateAlertScreen() {
       return next;
     });
   };
+
+  const renderReporterTypeSelector = () => (
+    <View style={styles.reporterTypeContainer}>
+      <Text style={styles.reporterTypeLabel}>Você é:</Text>
+      <View style={styles.reporterTypeOptions}>
+        {(['victim', 'witness'] as ReporterType[]).map((type) => (
+          <TouchableOpacity
+            key={type}
+            style={[
+              styles.reporterTypeOption,
+              reporterType === type && styles.reporterTypeOptionSelected,
+            ]}
+            onPress={() => setReporterType(type)}
+          >
+            <Text
+              style={[
+                styles.reporterTypeOptionText,
+                reporterType === type && styles.reporterTypeOptionTextSelected,
+              ]}
+            >
+              {type === 'victim' ? 'Vítima' : 'Testemunha'}
+            </Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+    </View>
+  );
 
   const renderLocationStatus = () => {
     if (locationState.isLoading) {
@@ -274,10 +316,10 @@ export default function CreateAlertScreen() {
       const isRecent = age < 60000;
       return (
         <View style={styles.locationStatus}>
-          <Ionicons 
-            name="location" 
-            size={16} 
-            color={isRecent ? NexguardColors.success : NexguardColors.warning} 
+          <Ionicons
+            name="location"
+            size={16}
+            color={isRecent ? NexguardColors.success : NexguardColors.warning}
           />
           <Text style={[styles.locationText, { color: isRecent ? NexguardColors.success : NexguardColors.warning }]}>
             {isRecent ? 'Localização atual' : 'Localização aproximada'}
@@ -358,59 +400,7 @@ export default function CreateAlertScreen() {
       </Text>
 
       <View style={styles.detailsGrid}>
-        {(
-          [
-            {
-              key: "hasLifeRisk" as const,
-              label: "Há risco de vida",
-              urgent: true,
-              icon: "heart-pulse" as const,
-              color: NexguardColors.error,
-            },
-            {
-              key: "hasPeopleInDanger" as const,
-              label: "Pessoas em perigo",
-              urgent: true,
-              icon: "account-group-outline" as const,
-              color: NexguardColors.error,
-            },
-            {
-              key: "seriousInjury" as const,
-              label: "Vítima em estado grave",
-              urgent: true,
-              icon: "skull" as const,
-              color: NexguardColors.error,
-            },
-            {
-              key: "isCriminalPresent" as const,
-              label: "Criminoso presente",
-              urgent: true,
-              icon: "account-alert" as const,
-              color: NexguardColors.error,
-            },
-            {
-              key: "hasWeapons" as const,
-              label: "Presença de armas",
-              urgent: true,
-              icon: "pistol" as const,
-              color: NexguardColors.warning,
-            },
-            {
-              key: "needsAmbulance" as const,
-              label: "Necessita ambulância",
-              urgent: false,
-              icon: "ambulance" as const,
-              color: NexguardColors.info,
-            },
-            {
-              key: "needsFireDepartment" as const,
-              label: "Necessita bombeiros",
-              urgent: false,
-              icon: "fire-truck" as const,
-              color: NexguardColors.warning,
-            },
-          ]
-        ).map(({ key, label, urgent, icon, color }) => (
+        {(alertDetailsList).map(({ key, label, urgent, icon, color }) => (
           <AppCard
             key={key}
             title={label}
@@ -429,13 +419,13 @@ export default function CreateAlertScreen() {
   );
 
   const renderStep3 = () => (
-    <View style={{...styles.stepContent, paddingHorizontal: 12}}>
+    <View style={{ ...styles.stepContent, paddingHorizontal: 12 }}>
       <Text style={styles.stepTitle}>Descrição do Alerta</Text>
       <Text style={styles.stepDescription}>
         Descreva a situação com detalhes que possam ajudar as autoridades:
       </Text>
 
-      {renderLocationStatus()}
+      {renderReporterTypeSelector()}
 
       <Input
         ref={createInputRef("description")}
@@ -447,10 +437,12 @@ export default function CreateAlertScreen() {
         numberOfLines={4}
         style={[styles.descriptionInput]}
         returnKeyType={getReturnKeyType(undefined)}
-        onSubmitEditing={() => {}}
+        onSubmitEditing={() => { }}
         blurOnSubmit={false}
         onFocus={() => adjustScrollForInput('description', 320)}
       />
+
+      {renderLocationStatus()}
 
       <View style={styles.warningContainer}>
         <Ionicons name="warning" size={20} color={NexguardColors.warning} />
@@ -596,6 +588,43 @@ const styles = StyleSheet.create({
     marginHorizontal: 12,
   },
 
+  reporterTypeContainer: {
+    marginBottom: 24,
+    paddingHorizontal: 12,
+  },
+  reporterTypeLabel: {
+    fontSize: 16,
+    color: NexguardColors.gray600,
+    marginBottom: 8,
+  },
+  reporterTypeOptions: {
+    flexDirection: "row",
+    gap: 12,
+  },
+  reporterTypeOption: {
+    flex: 1,
+    backgroundColor: NexguardColors.white,
+    borderRadius: 12,
+    paddingVertical: 12,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 2,
+    borderColor: NexguardColors.gray200,
+  },
+  reporterTypeOptionSelected: {
+    borderColor: NexguardColors.primary,
+    backgroundColor: NexguardColors.primaryLight,
+  },
+  reporterTypeOptionText: {
+    fontSize: 16,
+    color: NexguardColors.gray700,
+    fontWeight: "500",
+  },
+  reporterTypeOptionTextSelected: {
+    color: NexguardColors.secondary,
+    fontWeight: "600",
+  },
+
   locationStatus: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -679,6 +708,7 @@ const styles = StyleSheet.create({
     padding: 16,
     borderLeftWidth: 4,
     borderLeftColor: NexguardColors.warning,
+    display: 'none',
   },
   warningText: {
     fontSize: 18,

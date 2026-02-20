@@ -6,6 +6,7 @@
 // User Types (based on user.model.ts)
 export type UserRole = 'citizen' | 'security_force' | 'admin' | 'establishment' | 'security_force_central';
 export type UserStatus = 'pending' | 'active' | 'inactive';
+export type ReporterType = 'victim' | 'witness';
 
 // For compatibility with SignUpDto
 export enum UserType {
@@ -120,6 +121,7 @@ export interface CreateAlertDto {
   status?: AlertStatus;
   alertDetails: AlertDetails;
   message?: string;
+  reporterType: ReporterType;
 }
 
 // Based on alert.model.ts
