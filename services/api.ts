@@ -509,6 +509,15 @@ class ApiService {
   async healthCheck(): Promise<ApiResponse> {
     return this.get('/health');
   }
+
+  // Subscription
+  async getSubscriptionStatus(): Promise<ApiResponse<{ subscription_status: string }>> {
+    return this.get<{ subscription_status: string }>('/subscription/status');
+  }
+
+  async getNearbyAlertsCount(): Promise<ApiResponse<{ count: number }>> {
+    return this.get<{ count: number }>('/alert/nearby/count');
+  }
 }
 
 export const apiService = new ApiService();

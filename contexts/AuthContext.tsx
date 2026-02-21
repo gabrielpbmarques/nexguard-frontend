@@ -1,17 +1,19 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
-import React, { createContext, ReactNode, useContext, useEffect, useState } from 'react';
+import React, { createContext, ReactNode, useContext, useEffect, useRef, useState } from 'react';
+import { AppState, AppStateStatus } from 'react-native';
 import { apiService } from '../services/api';
 import { deviceService } from '../services/DeviceService';
 import { locationService } from '../services/LocationService';
-import notificationService from '../services/NotificationService';
-import { User } from '../types/api';
+import { notificationService } from '../services/NotificationService';
+import { SubscriptionStatus, User } from '../types/api';
 
 interface AuthContextData {
   user: User | null;
   token: string | null;
   isLoading: boolean;
   isAuthenticated: boolean;
+  hasActiveSubscription: boolean;
   deviceStatus: any;
   showDeviceModal: boolean;
   isRegisteringDevice: boolean;
@@ -19,6 +21,7 @@ interface AuthContextData {
   logout: () => Promise<void>;
   handleDeviceAction: (action: 'link' | 'reactivate' | 'cancel') => Promise<void>;
   updateUser: (userData: Partial<User>) => void;
+  refreshSubscription: () => Promise<void>;
   isValidSession: () => boolean;
 }
 
@@ -44,6 +47,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [isRegisteringDevice, setIsRegisteringDevice] = useState(false);
 
   const isAuthenticated = !!user && !!token;
+  const hasActiveSubscription = user?.subscription_status === 'active';
+  const appState = useRef(AppState.currentState);
 
   // Load stored authentication data on app start
   useEffect(() => {
@@ -263,6 +268,36 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     }
   };
 
+  const refreshSubscription = async () => {
+    if (!token || !user) return;
+    try {
+      const response = await apiService.getSubscriptionStatus();
+      const status = response.data?.subscription_status;
+      if (status && status !== user.subscription_status) {
+        updateUser({ subscription_status: status as SubscriptionStatus });
+      }
+    } catch (error) {
+      console.warn('Erro ao atualizar status da assinatura:', error);
+    }
+  };
+
+  // Refresh subscription status when app returns to foreground (e.g. after payment)
+  useEffect(() => {
+    const handleAppStateChange = (nextAppState: AppStateStatus) => {
+      if (
+        appState.current.match(/inactive|background/) &&
+        nextAppState === 'active' &&
+        isAuthenticated
+      ) {
+        refreshSubscription();
+      }
+      appState.current = nextAppState;
+    };
+
+    const subscription = AppState.addEventListener('change', handleAppStateChange);
+    return () => subscription.remove();
+  }, [isAuthenticated, token, user]);
+
   const isValidSession = (): boolean => {
     return !!(token && user && isAuthenticated);
   };
@@ -272,6 +307,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     token,
     isLoading,
     isAuthenticated,
+    hasActiveSubscription,
     deviceStatus,
     showDeviceModal,
     isRegisteringDevice,
@@ -279,6 +315,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     logout,
     handleDeviceAction,
     updateUser,
+    refreshSubscription,
     isValidSession,
   };
 

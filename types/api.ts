@@ -6,6 +6,7 @@
 // User Types (based on user.model.ts)
 export type UserRole = 'citizen' | 'security_force' | 'admin' | 'establishment' | 'security_force_central';
 export type UserStatus = 'pending' | 'active' | 'inactive';
+export type SubscriptionStatus = 'active' | 'inactive';
 export type ReporterType = 'victim' | 'witness';
 
 // For compatibility with SignUpDto
@@ -64,6 +65,7 @@ export interface User {
   role: UserRole;
   phone: string;
   status: boolean;
+  subscription_status?: SubscriptionStatus;
   has_to_create_device?: boolean;
   created_at: Date;
   updated_at: Date;

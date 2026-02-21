@@ -15,17 +15,23 @@ import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 import { AppCard } from '@/components/ui/AppCard';
 import { LoadingSpinner } from '../components/ui/LoadingSpinner';
 import { ScreenContainer } from '../components/ui/ScreenContainer';
+import { SubscriptionPaywall } from '../components/ui/SubscriptionPaywall';
 import { NexguardColors } from '../constants/Colors';
+import { useAuth } from '../contexts/AuthContext';
 import { apiService } from '../services/api';
 import { NearbyAlert } from '../types/api';
 
+const PAYMENT_LINK_URL = process.env.EXPO_PUBLIC_STRIPE_PAYMENT_LINK_URL || '';
+
 export default function NearbyAlertsScreen() {
   const router = useRouter();
+  const { user, hasActiveSubscription } = useAuth();
   const [alerts, setAlerts] = useState<NearbyAlert[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [showMap, setShowMap] = useState(false);
   const [visibleAlerts, setVisibleAlerts] = useState<NearbyAlert[]>([]);
+  const [nearbyCount, setNearbyCount] = useState(0);
   
   // Região padrão (Curitiba) - será atualizada com a localização do usuário
   const [mapRegion, setMapRegion] = useState({
@@ -36,8 +42,23 @@ export default function NearbyAlertsScreen() {
   });
 
   useEffect(() => {
-    loadNearbyAlerts();
-  }, []);
+    if (hasActiveSubscription || user?.role !== 'citizen') {
+      loadNearbyAlerts();
+    } else {
+      loadNearbyCount();
+    }
+  }, [hasActiveSubscription]);
+
+  const loadNearbyCount = async () => {
+    try {
+      const response = await apiService.getNearbyAlertsCount();
+      setNearbyCount(response.data?.count ?? 0);
+    } catch (error: any) {
+      console.warn('Error loading nearby count:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const loadNearbyAlerts = async () => {
     try {
@@ -203,6 +224,35 @@ export default function NearbyAlertsScreen() {
       >
         <StatusBar style="light" />
         <LoadingSpinner />
+      </ScreenContainer>
+    );
+  }
+
+  // Show paywall for non-subscriber citizens
+  if (user?.role === 'citizen' && !hasActiveSubscription) {
+    const paymentUrl = PAYMENT_LINK_URL
+      ? `${PAYMENT_LINK_URL}?client_reference_id=${user.id}`
+      : '';
+
+    return (
+      <ScreenContainer
+        title="Alertas Próximos"
+        onBackPress={() => router.back()}
+        headerBackgroundColor={NexguardColors.secondary}
+      >
+        <StatusBar style="light" />
+        <SubscriptionPaywall
+          title="Alertas Próximos"
+          highlight={
+            nearbyCount > 0
+              ? `${nearbyCount} ocorrência${nearbyCount !== 1 ? 's' : ''} na sua região (5km)`
+              : 'Nenhuma ocorrência detectada na sua região'
+          }
+          highlightIcon="map-marker-radius"
+          description="Assine o Nexguard Premium para visualizar todos os detalhes dos alertas próximos à sua localização em tempo real."
+          paymentUrl={paymentUrl}
+          ctaLabel="Assinar e desbloquear"
+        />
       </ScreenContainer>
     );
   }

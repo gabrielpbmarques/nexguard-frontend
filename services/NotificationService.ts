@@ -44,7 +44,7 @@ class NotificationService {
     isInitialized: true, // Changed from false to true
   };
 
-  private listeners: Array<(state: NotificationState) => void> = [];
+  private listeners: ((state: NotificationState) => void)[] = [];
   private readonly STORAGE_KEYS = {
     PUSH_TOKEN: '@nexguard:push_token',
     REGISTRATION_STATUS: '@nexguard:registration_status',
@@ -352,6 +352,4 @@ class NotificationService {
   }
 }
 
-// Export singleton instance
 export const notificationService = new NotificationService();
-export default notificationService;
