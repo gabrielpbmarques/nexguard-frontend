@@ -109,7 +109,7 @@ export default function PrivacyPolicyScreen() {
           </Text>
           <Text style={styles.paragraph}>
             Para exercer seus direitos, entre em contato pelo e-mail{' '}
-            <Text style={styles.email}>privacidade@nexguard.com.br</Text>.
+            <Text style={styles.email}>privacidade@nexguard.app</Text>.
           </Text>
         </View>
 
@@ -125,7 +125,7 @@ export default function PrivacyPolicyScreen() {
           <Text style={styles.contactText}>
             Para dúvidas sobre esta política ou exercer seus direitos:
           </Text>
-          <Text style={styles.email}>privacidade@nexguard.com.br</Text>
+          <Text style={styles.email}>privacidade@nexguard.app</Text>
         </View>
       </ScrollView>
     </ScreenContainer>
