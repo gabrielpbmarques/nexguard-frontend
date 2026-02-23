@@ -2,10 +2,10 @@ import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React from 'react';
 import {
-    ScrollView,
-    StyleSheet,
-    Text,
-    View,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
 } from 'react-native';
 
 import { ScreenContainer } from '../components/ui/ScreenContainer';
@@ -27,7 +27,7 @@ export default function PrivacyPolicyScreen() {
       <StatusBar style="dark" />
       
       <ScrollView style={styles.scrollView} contentContainerStyle={styles.content}>
-        <Text style={styles.title}>Política de Privacidade - Nexguard</Text>
+        <Text style={styles.title}>Política de Privacidade</Text>
         <Text style={styles.lastUpdated}>Última atualização: 03 de agosto de 2025</Text>
 
         <View style={styles.section}>
@@ -121,7 +121,7 @@ export default function PrivacyPolicyScreen() {
         </View>
 
         <View style={styles.contactSection}>
-          <Text style={styles.contactTitle}>📧 Contato para Privacidade</Text>
+          <Text style={styles.contactTitle}>Contato para Privacidade</Text>
           <Text style={styles.contactText}>
             Para dúvidas sobre esta política ou exercer seus direitos:
           </Text>

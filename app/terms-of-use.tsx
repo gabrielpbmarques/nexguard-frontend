@@ -27,7 +27,7 @@ export default function TermsOfUseScreen() {
       <StatusBar style="dark" />
       
       <ScrollView style={styles.scrollView} contentContainerStyle={styles.content}>
-        <Text style={styles.title}>Termos de Uso - Nexguard</Text>
+        <Text style={styles.title}>Termos de Uso</Text>
         <Text style={styles.lastUpdated}>Última atualização: 03 de agosto de 2025</Text>
 
         <View style={styles.section}>
@@ -40,7 +40,7 @@ export default function TermsOfUseScreen() {
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>1.2. Descrição do Serviço</Text>
           <Text style={styles.paragraph}>
-            O Nexguard é um aplicativo de segurança pessoal que permite o monitoramento de localização em tempo real e o envio/recebimento de alertas de emergência de tutorados e tutores autorizados.
+            O Nexguard é um aplicativo de segurança pessoal que permite o monitoramento de localização em tempo real e o envio/recebimento de alertas de emergência para tutores autorizados.
           </Text>
         </View>
 
