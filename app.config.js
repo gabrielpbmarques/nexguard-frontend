@@ -4,7 +4,7 @@ export default ({ config }) => ({
   slug: "nexguard",
   version: "1.0.0",
   orientation: "portrait",
-  icon: "./assets/images/app_icon.png",
+  icon: "./assets/images/main_icon.png",
   scheme: "nexguardfrontend",
   userInterfaceStyle: "automatic",
   newArchEnabled: true,
@@ -74,7 +74,7 @@ export default ({ config }) => ({
       "POST_NOTIFICATIONS"
     ],
     adaptiveIcon: {
-      foregroundImage: "./assets/images/app_icon.png",
+      foregroundImage: "./assets/images/logo_no_background.png",
       backgroundColor: "#1A2332"
     },
     config: {
