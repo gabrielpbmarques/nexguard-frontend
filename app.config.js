@@ -30,7 +30,7 @@ export default ({ config }) => ({
   },
   ios: {
     ...config.ios,
-    supportsTablet: true,
+    supportsTablet: false,
     bundleIdentifier: "com.gabriel.butkus.nexguard-ios",
     googleServicesFile: "./GoogleService-Info.plist",
     entitlements: {
