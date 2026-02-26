@@ -4,39 +4,50 @@
  */
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Platform } from 'react-native';
 import {
-    AddTutorDto,
-    Alert,
-    ApiResponse,
-    AuthResponse,
-    CheckDeviceStatusDto,
-    CreateAlertDto,
-    CreateUserDeviceDto,
-    DeviceStatusResponse,
-    ListAlertsDto,
-    ListPilgrimagesResponse,
-    LoginDto,
-    NearbyAlert,
-    RegisterDeviceDto,
-    RegisterDeviceResponse,
-    RegisterEstablishmentDto,
-    RegisterResponse,
-    RemoveTutorDto,
-    RespondTutorInviteDto,
-    Route,
-    RouteWithCheckpoints,
-    SignUpDto,
-    TutoradosResponse,
-    TutorsResponse,
-    UpdateUserLocationDto,
-    ValidateTokenResponse
+  AddTutorDto,
+  Alert,
+  ApiResponse,
+  AuthResponse,
+  CheckDeviceStatusDto,
+  CreateAlertDto,
+  CreateUserDeviceDto,
+  DeviceStatusResponse,
+  ListAlertsDto,
+  ListPilgrimagesResponse,
+  LoginDto,
+  NearbyAlert,
+  RegisterDeviceDto,
+  RegisterDeviceResponse,
+  RegisterEstablishmentDto,
+  RegisterResponse,
+  RemoveTutorDto,
+  RespondTutorInviteDto,
+  Route,
+  RouteWithCheckpoints,
+  SignUpDto,
+  TutoradosResponse,
+  TutorsResponse,
+  UpdateUserLocationDto,
+  ValidateTokenResponse
 } from '../types/api';
 
-const API_BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL || (
-  __DEV__ 
-    ? 'http://localhost:3000/api' 
-    : 'https://your-production-api.com/api' 
-);
+function getApiBaseUrl(): string {
+  const envUrl = process.env.EXPO_PUBLIC_API_BASE_URL;
+  if (envUrl) {
+    // Replace localhost with 10.0.2.2 for Android emulator
+    if (__DEV__ && Platform.OS === 'android') {
+      return envUrl.replace('localhost', '10.0.2.2');
+    }
+    return envUrl;
+  }
+  return __DEV__ 
+    ? 'http://localhost:4000/api' 
+    : 'https://your-production-api.com/api';
+}
+
+const API_BASE_URL = getApiBaseUrl();
 
 const STORAGE_KEYS = {
   TOKEN: '@nexguard:token',
