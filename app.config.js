@@ -23,11 +23,11 @@ export default ({ config }) => ({
     "expo-router",
     "expo-secure-store",
     [
-      "@config-plugins/react-native-ble-plx",
+      "react-native-ble-plx",
       {
-        "isBackgroundEnabled": "true",
+        "isBackgroundEnabled": true,
         "modes": ["central", "peripheral"],
-        "bluetoothAlwaysAllowPermission": "We need Bluetooth access to connect to your devices."
+        "bluetoothAlwaysUsagePermission": "We need Bluetooth access to connect to your devices."
       }
     ]
   ],
