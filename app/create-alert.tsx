@@ -15,6 +15,7 @@ import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { alertDetailsList } from "@/constants/AlertDetails";
+import { useMesh } from "@/contexts/MeshContext";
 import { AlertTypeSelector } from "../components/AlertTypeSelector";
 import { AppCard } from "../components/ui/AppCard";
 import { Button } from "../components/ui/Button";
@@ -26,7 +27,6 @@ import { useAuth } from "../contexts/AuthContext";
 import { useInputNavigation } from "../hooks/useInputNavigation";
 import { useKeyboardPadding } from "../hooks/useKeyboardPadding";
 import { useMultiStepForm } from "../hooks/useMultiStepForm";
-import { apiService } from "../services/api";
 import { locationService } from "../services/LocationService";
 import { AlertType, CreateAlertDto, ReporterType } from "../types/api";
 
@@ -52,6 +52,7 @@ interface LocationState {
 export default function CreateAlertScreen() {
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
+  const { sendAlert } = useMesh();
 
   const [currentStep, setCurrentStep] = useState<Step>(1);
   const [loading, setLoading] = useState(false);
@@ -243,7 +244,7 @@ export default function CreateAlertScreen() {
         },
       };
 
-      await apiService.createAlert(alertData);
+      await sendAlert(alertData);
 
       Alert.alert(
         'ALERTA CRIADO',

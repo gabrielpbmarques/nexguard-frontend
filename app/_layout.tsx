@@ -16,6 +16,7 @@ import "react-native-reanimated";
 import { QuickActionsPanel } from "@/components/ui";
 import EmergencyButton from "@/components/ui/EmergencyButton";
 import { QuickActionsProvider } from "@/components/ui/QuickActionsContext";
+import { MeshProvider } from "@/contexts/MeshContext";
 import { useColorScheme } from "@/hooks/useColorScheme";
 import {
   MD3DarkTheme,
@@ -401,27 +402,29 @@ export default function RootLayout() {
       <LocationProvider>
         <PilgrimageProvider>
           <NotificationProvider>
-            <ThemeProvider
-              value={
-                colorScheme === "dark" ? NexguardNavDarkTheme : NexguardNavTheme
-              }
-            >
-              <PaperProvider
-                theme={
-                  colorScheme === "dark"
-                    ? NexguardPaperDarkTheme
-                    : NexguardPaperTheme
+            <MeshProvider>
+              <ThemeProvider
+                value={
+                  colorScheme === "dark" ? NexguardNavDarkTheme : NexguardNavTheme
                 }
               >
-                <DialogProvider>
-                  <QuickActionsProvider value={controller}>
-                    <AppContent />
-                    <StatusBar style="auto" />
-                    <QuickActionsPanel isOpen={isQuickOpen} onOpenChange={setIsQuickOpen} />
-                  </QuickActionsProvider>
-                </DialogProvider>
-              </PaperProvider>
-            </ThemeProvider>
+                <PaperProvider
+                  theme={
+                    colorScheme === "dark"
+                      ? NexguardPaperDarkTheme
+                      : NexguardPaperTheme
+                  }
+                >
+                  <DialogProvider>
+                    <QuickActionsProvider value={controller}>
+                      <AppContent />
+                      <StatusBar style="auto" />
+                      <QuickActionsPanel isOpen={isQuickOpen} onOpenChange={setIsQuickOpen} />
+                    </QuickActionsProvider>
+                  </DialogProvider>
+                </PaperProvider>
+              </ThemeProvider>
+            </MeshProvider>
           </NotificationProvider>
         </PilgrimageProvider>
       </LocationProvider>

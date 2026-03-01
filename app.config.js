@@ -21,7 +21,15 @@ export default ({ config }) => ({
     "expo-notifications",
     "expo-font",
     "expo-router",
-    "expo-secure-store"
+    "expo-secure-store",
+    [
+      "@config-plugins/react-native-ble-plx",
+      {
+        "isBackgroundEnabled": "true",
+        "modes": ["central", "peripheral"],
+        "bluetoothAlwaysAllowPermission": "We need Bluetooth access to connect to your devices."
+      }
+    ]
   ],
   extra: {
     eas: {
@@ -57,7 +65,9 @@ export default ({ config }) => ({
         "Precisamos da sua localização em segundo plano para garantir sua segurança em tempo real.",
       NSLocationAlwaysAndWhenInUseUsageDescription:
         "Este app precisa acessar sua localização continuamente para monitoramento de segurança e alertas de emergência.",
-      UIBackgroundModes: ["location", "remote-notification"]
+      UIBackgroundModes: ["location", "remote-notification", "bluetooth-central", "bluetooth-peripheral"],
+      NSBluetoothAlwaysUsageDescription: "We need Bluetooth access to connect to your devices.",
+      NSBluetoothPeripheralUsageDescription: "We need Bluetooth access to connect to your devices.",
     }
   },
   android: {
@@ -71,7 +81,12 @@ export default ({ config }) => ({
       "FOREGROUND_SERVICE",
       "FOREGROUND_SERVICE_LOCATION",
       "WAKE_LOCK",
-      "POST_NOTIFICATIONS"
+      "POST_NOTIFICATIONS",
+      "BLUETOOTH",
+      "BLUETOOTH_ADMIN",
+      "BLUETOOTH_SCAN",
+      "BLUETOOTH_CONNECT",
+      "BLUETOOTH_ADVERTISE"
     ],
     adaptiveIcon: {
       foregroundImage: "./assets/images/logo_no_background.png",

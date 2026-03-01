@@ -124,6 +124,7 @@ export interface CreateAlertDto {
   alertDetails: AlertDetails;
   message?: string;
   reporterType: ReporterType;
+  userId?: string;
 }
 
 // Based on alert.model.ts
