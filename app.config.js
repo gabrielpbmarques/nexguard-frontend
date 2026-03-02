@@ -29,7 +29,8 @@ export default ({ config }) => ({
         "modes": ["central", "peripheral"],
         "bluetoothAlwaysUsagePermission": "We need Bluetooth access to connect to your devices."
       }
-    ]
+    ],
+    "./plugins/withCoreLibraryDesugaring"
   ],
   extra: {
     eas: {
