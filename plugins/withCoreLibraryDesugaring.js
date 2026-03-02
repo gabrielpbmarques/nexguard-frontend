@@ -29,7 +29,7 @@ function withCoreLibraryDesugaring(config) {
     if (!buildGradle.includes("desugar_jdk_libs")) {
       buildGradle = buildGradle.replace(
         /(dependencies\s*\{)/,
-        `$1\n    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'`
+        `$1\n    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'`
       );
     }
 
