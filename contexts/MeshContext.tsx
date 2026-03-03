@@ -2,14 +2,12 @@
 import apiService from '@/services/api';
 import { CreateAlertDto } from '@/types/api';
 import NetInfo from '@react-native-community/netinfo';
-import { Bridgefy, BridgefyEvents, BridgefyOperationMode, BridgefyPropagationProfile, BridgefyTransmissionModeType } from 'bridgefy-react-native';
+import { Bridgefy, BridgefyOperationMode, BridgefyPropagationProfile, BridgefyTransmissionModeType } from 'bridgefy-react-native';
 import React, { createContext, ReactNode, useContext, useEffect, useState } from 'react';
-import { EmitterSubscription, NativeEventEmitter, NativeModules } from 'react-native';
-import { useAuth } from './AuthContext';
 
 interface MeshContextData {
-    userId: string | null;
     sendAlert: (alertData: CreateAlertDto) => Promise<void>;
+    setupBridgefy: (userId: string) => Promise<void>;
 }
 
 interface MeshProviderProps {
@@ -19,7 +17,6 @@ interface MeshProviderProps {
 const MeshContext = createContext<MeshContextData>({} as MeshContextData);
 
 export const MeshProvider: React.FC<MeshProviderProps> = ({ children }) => {
-    const { user } = useAuth();
     const [hasInternet, setHasInternet] = useState(false);
     const bridgefy = new Bridgefy();
 
@@ -28,66 +25,60 @@ export const MeshProvider: React.FC<MeshProviderProps> = ({ children }) => {
             setHasInternet(state.isConnected?.valueOf()!);
         });
 
-        const subscriptions: EmitterSubscription[] = [];
-        const eventEmitter = new NativeEventEmitter(
-            NativeModules.BridgefyReactNative
-        );
-
-        bridgefy
-            .initialize(process.env.EXPO_PUBLIC_BRIDGEFY_API_KEY || '', false, BridgefyOperationMode.HYBRID)
-            .then(() => bridgefy.start(
-                user?.id || 'anonymous',
-                BridgefyPropagationProfile.STANDARD
-            ))
-            .catch((error) => {
-                console.error(error);
-            });
-
-        subscriptions.push(
-            eventEmitter.addListener(BridgefyEvents.BRIDGEFY_DID_START, (event) => {
-                const { data } = event;
-
-                if (hasInternet) {
-                    apiService.createAlert(JSON.parse(data))
-                        .catch((error) => {
-                            console.error(error);
-                        });
-                }
-            })
-        );
-
-        subscriptions.push(
-            eventEmitter.addListener(
-                BridgefyEvents.BRIDGEFY_DID_RECEIVE_DATA,
-                (event) => {
-                    console.log('Bridgefy received data', event);
-                }
-            )
-        );
-
         return () => {
-            bridgefy.stop();
             unsubscribeNet();
-            for (const sub of subscriptions) {
-                sub.remove();
-            }
         };
-    });
+    })
+
+    async function initializeBridgefy() {
+        return bridgefy.initialize(process.env.EXPO_PUBLIC_BRIDGEFY_API_KEY || '', false, BridgefyOperationMode.HYBRID)
+    }
+
+    async function startBridgefy(userId: string) {
+        return bridgefy.start(
+            userId || 'anonymous',
+            BridgefyPropagationProfile.STANDARD
+        )
+    }
+
+    async function addEventListeners() {
+        bridgefy.onReceiveData(async (event) => {
+            console.log("Received data via Bridgefy (callback):", event.data);
+
+            if (hasInternet) {
+                await apiService.createAlert(JSON.parse(event.data));
+            }
+        });
+    }
+
+    async function setupBridgefy(userId: string) {
+        try {
+            console.log("Setup Bridgefy called with userId:", userId);
+            await initializeBridgefy();
+            console.log("Bridgefy initialized");
+            await startBridgefy(userId);
+            console.log("Bridgefy started");
+            await addEventListeners();
+            console.log("Bridgefy event listeners added");
+        } catch (error) {
+            console.error("Error setting up Bridgefy:", error);
+        }
+    }
 
     async function sendAlert(alertData: CreateAlertDto) {
-        const userId = await bridgefy.currentUserId();
+        const currentUserId = await bridgefy.currentUserId();
         await bridgefy.send(
             JSON.stringify(alertData),
             {
                 type: BridgefyTransmissionModeType.BROADCAST,
-                uuid: userId,
-            },
+                uuid: currentUserId,
+            }
         );
     }
 
     const contextValue: MeshContextData = {
-        userId: user?.id || null,
-        sendAlert
+        sendAlert,
+        setupBridgefy,
     };
 
     return (

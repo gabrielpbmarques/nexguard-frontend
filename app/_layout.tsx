@@ -9,14 +9,13 @@ import * as Notifications from "expo-notifications";
 import { Stack, usePathname, useRouter, useSegments } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useMemo, useState } from "react";
-import { StyleSheet } from "react-native";
 import "react-native-get-random-values";
 import "react-native-reanimated";
 
 import { QuickActionsPanel } from "@/components/ui";
 import EmergencyButton from "@/components/ui/EmergencyButton";
 import { QuickActionsProvider } from "@/components/ui/QuickActionsContext";
-import { MeshProvider } from "@/contexts/MeshContext";
+import { MeshProvider, useMesh } from "@/contexts/MeshContext";
 import { useColorScheme } from "@/hooks/useColorScheme";
 import {
   MD3DarkTheme,
@@ -89,33 +88,6 @@ const NexguardPaperDarkTheme = {
   },
 };
 
-const errorStyles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    padding: 20,
-    backgroundColor: NexguardColors.background,
-  },
-  title: {
-    fontSize: 26,
-    fontWeight: "bold",
-    color: NexguardColors.error,
-    marginBottom: 16,
-  },
-  message: {
-    fontSize: 18,
-    color: NexguardColors.text,
-    textAlign: "center",
-    marginBottom: 16,
-  },
-  error: {
-    fontSize: 14,
-    color: NexguardColors.gray600,
-    textAlign: "center",
-  },
-});
-
 function AppContent() {
   const {
     deviceStatus,
@@ -123,11 +95,21 @@ function AppContent() {
     isRegisteringDevice,
     handleDeviceAction,
     isAuthenticated,
+    user,
   } = useAuth();
+  const { setupBridgefy } = useMesh();
   const router = useRouter();
   const segments = useSegments();
   const insets = useSafeAreaInsets();
   const pathname = usePathname();
+
+  useEffect(() => {
+    (async (loggedUser) => {
+      if (loggedUser) {
+        await setupBridgefy(loggedUser?.id || 'anonymous');
+      }
+    })(user);
+  }, [user]);
 
   useEffect(() => {
     (async () => {
