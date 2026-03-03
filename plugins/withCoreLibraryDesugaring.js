@@ -33,6 +33,14 @@ function withCoreLibraryDesugaring(config) {
       );
     }
 
+    // 4. Exclude duplicate META-INF files that conflict between dependencies
+    if (!buildGradle.includes("META-INF/versions/9/OSGI-INF/MANIFEST.MF")) {
+      buildGradle = buildGradle.replace(
+        /(packagingOptions\s*\{)/,
+        `$1\n        resources {\n            excludes += ['META-INF/versions/9/OSGI-INF/MANIFEST.MF']\n        }`
+      );
+    }
+
     config.modResults.contents = buildGradle;
     return config;
   });
