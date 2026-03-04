@@ -43,7 +43,7 @@ const HomeHeaderInner: React.FC<{
         onPanResponderMove: (_, g) => {
           if (!hasTriggered.current && g.dy > 24) {
             hasTriggered.current = true;
-            try { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); } catch {}
+            try { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); } catch { }
             open();
           }
         },
@@ -58,7 +58,7 @@ const HomeHeaderInner: React.FC<{
   );
 
   return (
-    <View style={[styles.header, { paddingTop: insets.top + 16 }]}> 
+    <View style={[styles.header, { paddingTop: insets.top + 16 }]}>
       <View style={styles.headerContent}>
         <TouchableOpacity style={styles.settingsButton} onPress={() => { /* navegação para settings */ }}>
           <View style={styles.settingsAvatar}>
@@ -67,7 +67,7 @@ const HomeHeaderInner: React.FC<{
             </Text>
           </View>
         </TouchableOpacity>
-        
+
         <View style={styles.userInfoContainer}>
           <Text style={styles.welcomeText}>
             Olá, <Text style={styles.userName}>{user?.name?.split(' ')[0] || 'Usuário'}</Text>
@@ -82,11 +82,6 @@ const HomeHeaderInner: React.FC<{
           </View>
         </View>
       </View>
-      {/* Grabber visual e área de gesto absoluta no rodapé do header */}
-      <View style={styles.homeGrabberWrap}>
-        <View style={styles.homeGrabber} />
-      </View>
-      <View style={styles.homeGestureArea} {...panResponder.panHandlers} pointerEvents="box-only" />
       {user?.role === 'security_force' && (
         <View style={styles.topTabsContainer}>
           <TouchableOpacity
@@ -103,6 +98,9 @@ const HomeHeaderInner: React.FC<{
           </TouchableOpacity>
         </View>
       )}
+      <View style={styles.homeGrabberWrap} {...panResponder.panHandlers} pointerEvents="box-only">
+        <View style={styles.homeGrabber} />
+      </View>
     </View>
   );
 };
@@ -256,7 +254,7 @@ export default function HomeScreen() {
     <ScreenContainer showHeader={false} excludeTop={true}>
       <StatusBar style="light" />
       <StatusBarBackground backgroundColor={NexguardColors.secondary} />
-      
+
       {/* Header dentro do provider para ter acesso ao contexto */}
       <HomeHeaderInner
         user={user}
@@ -268,8 +266,8 @@ export default function HomeScreen() {
         formatTime={formatTime}
       />
 
-      <ScrollView 
-        style={styles.content} 
+      <ScrollView
+        style={styles.content}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
@@ -315,7 +313,7 @@ export default function HomeScreen() {
           </View>
         )}
 
-        
+
       </ScrollView>
     </ScreenContainer>
   );
@@ -325,7 +323,7 @@ const styles = StyleSheet.create({
   header: {
     backgroundColor: NexguardColors.secondary,
     paddingHorizontal: 24,
-    paddingBottom: 20,
+    paddingBottom: 0,
     position: 'relative',
   },
   topTabsContainer: {
@@ -364,30 +362,14 @@ const styles = StyleSheet.create({
   },
   homeGrabberWrap: {
     alignItems: 'center',
-    marginTop: 12,
+    justifyContent: 'center',
+    minHeight: 30
   },
   homeGrabber: {
     width: 42,
     height: 5,
     borderRadius: 3,
     backgroundColor: 'rgba(255,255,255,0.35)',
-  },
-  homeGestureArea: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    height: 56,
-    zIndex: 3,
-  },
-  quickActionsButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: NexguardColors.secondaryLight,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginLeft: 12,
   },
   userInfoContainer: {
     flex: 1,

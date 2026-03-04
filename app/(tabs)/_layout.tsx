@@ -18,7 +18,7 @@ export default function TabLayout() {
         tabBarButton: HapticTab,
         tabBarBackground: TabBarBackground,
         tabBarStyle: Platform.select({
-          ios: {
+          default: {
             position: "absolute",
             height: 90,
             backgroundColor: "transparent",
@@ -29,20 +29,6 @@ export default function TabLayout() {
             shadowColor: "transparent",
             shadowOffset: { width: 0, height: 0 },
             shadowRadius: 0,
-          },
-          default: {
-            height: 90,
-            backgroundColor: "transparent",
-            borderTopWidth: 1,
-            borderTopColor: NexguardColors.gray200,
-            elevation: 8,
-            shadowColor: NexguardColors.black,
-            shadowOffset: {
-              width: 0,
-              height: -2,
-            },
-            shadowOpacity: 0.1,
-            shadowRadius: 8,
           },
         }),
         tabBarLabelStyle: {

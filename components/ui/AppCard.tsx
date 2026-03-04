@@ -137,7 +137,7 @@ const styles = StyleSheet.create({
   },
   squareCard: {
     borderRadius: 20,
-    padding: 12,
+    padding: 0,
   },
   squareContainer: {
     flexDirection: 'column',

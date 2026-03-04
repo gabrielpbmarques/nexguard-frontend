@@ -192,6 +192,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255,255,255,0.1)",
     alignItems: "center",
     justifyContent: "center",
+    zIndex: 2,
   },
   headerTitle: {
     fontSize: 20,

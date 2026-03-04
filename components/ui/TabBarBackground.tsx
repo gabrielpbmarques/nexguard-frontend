@@ -7,7 +7,7 @@ export default function TabBarBackground() {
   const screenWidth = Dimensions.get('window').width;
   const centerX = screenWidth / 2;
   const cutoutRadius = 45; // Raio maior para acomodar melhor o botão
-  const curveRadius = 20; // Raio das curvas laterais
+  const curveRadius = 10; // Raio das curvas laterais
   
   // Criando path SVG com cutout real
   const createCutoutPath = () => {
@@ -42,9 +42,6 @@ export default function TabBarBackground() {
           strokeWidth={1}
         />
       </Svg>
-      
-      {/* Subtle shadow */}
-      <View style={styles.shadow} />
     </View>
   );
 }
