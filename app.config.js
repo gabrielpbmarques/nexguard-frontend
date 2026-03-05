@@ -97,6 +97,7 @@ export default ({ config }) => ({
       googleMaps: {
         apiKey: process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY
       }
-    }
+    },
+    googleServicesFile: "./google-services.json"
   }
 });
