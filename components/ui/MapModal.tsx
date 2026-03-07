@@ -1,15 +1,14 @@
 import { Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import * as Linking from "expo-linking";
-import { useRouter } from 'expo-router';
 import React from "react";
 import {
-    Alert,
-    Modal,
-    Platform,
-    StyleSheet,
-    Text,
-    View
+  Alert,
+  Modal,
+  Platform,
+  StyleSheet,
+  Text,
+  View
 } from "react-native";
 import MapView, { Marker, PROVIDER_GOOGLE } from "react-native-maps";
 import { NexguardColors } from "../../constants/Colors";
@@ -75,7 +74,7 @@ const openInNativeMaps = async (
   }
 };
 
-function GlassBox({
+export function GlassBox({
   children,
   style,
   tint = "dark" as "light" | "dark",
@@ -123,12 +122,6 @@ export const MapModal: React.FC<MapModalProps> = ({
     longitude,
     latitudeDelta: 0.01,
     longitudeDelta: 0.01,
-  };
-
-  const router = useRouter();
-
-  const onBackPress = () => {
-    router.back();
   };
 
   return (

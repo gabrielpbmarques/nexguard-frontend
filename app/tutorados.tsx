@@ -4,14 +4,14 @@ import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useState } from 'react';
 import {
-    ActivityIndicator,
-    Alert,
-    RefreshControl,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  ActivityIndicator,
+  Alert,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 
 import { LoadingSpinner } from '../components/ui/LoadingSpinner';
@@ -20,9 +20,9 @@ import { ScreenContainer } from '../components/ui/ScreenContainer';
 import { NexguardColors } from '../constants/Colors';
 import { apiService } from '../services/api';
 import {
-    ReceivedInvite,
-    TutoradosResponse,
-    TutoradoSummary,
+  ReceivedInvite,
+  TutoradosResponse,
+  TutoradoSummary,
 } from '../types/api';
 
 export default function TutoradosScreen() {
@@ -141,7 +141,7 @@ export default function TutoradosScreen() {
           <Text style={styles.tutorEmail}>{invite.user.email}</Text>
           <Text style={styles.receivedText}>Quer você como tutor</Text>
           {invite.message && (
-            <Text style={styles.messageText}>"{invite.message}"</Text>
+            <Text style={styles.messageText}>&quot;{invite.message}&quot;</Text>
           )}
         </View>
       </View>

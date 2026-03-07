@@ -1,11 +1,12 @@
+import { TYPE_LABELS } from '@/components/alert/AlertCard';
+import { GlassBox } from '@/components/ui/MapModal';
+import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
-import { AlertTimeline } from '../../components/alert/AlertTimeline';
 import { ScreenContainer } from '../../components/ui';
-import { AppCard } from '../../components/ui/AppCard';
 import { LoadingSpinner } from '../../components/ui/LoadingSpinner';
 import { NexguardColors } from '../../constants/Colors';
 import { apiService } from '../../services/api';
@@ -19,6 +20,12 @@ export default function AlertDetailsScreen() {
   const [data, setData] = useState<AlertType | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const ctaLabelByStatus = {
+    aberto: "Atender alerta",
+    em_atendimento: "Encerrar alerta",
+    encerrado: "Ver detalhes",
+  };
 
   useEffect(() => {
     let mounted = true;
@@ -63,150 +70,74 @@ export default function AlertDetailsScreen() {
     );
   }
 
-  const statusColor =
-    data.status === 'aberto'
-      ? NexguardColors.warning
-      : data.status === 'em_atendimento'
-      ? NexguardColors.info
-      : NexguardColors.success;
-      
-  const statusIcon =
-    data.status === 'aberto'
-      ? 'alert-circle'
-      : data.status === 'em_atendimento'
-      ? 'clock-outline'
-      : 'check-circle';
-      
-  const getAlertTypeLabel = (type: string): string => {
-    const typeMap: Record<string, string> = {
-      'crime-in-progress': 'Crime em Andamento',
-      'traffic-accident': 'Acidente de Trânsito',
-      'domestic-violence': 'Violência Doméstica',
-      'disturbance': 'Perturbação da Ordem',
-      'school-security': 'Segurança Escolar',
-      'illegal-event': 'Evento Ilegal',
-      'past-crime': 'Crime Passado',
-      'urgente': 'Urgente',
-    };
-    
-    return typeMap[type] || 'Tipo não identificado';
-  };
-  
-  const typeLabel = getAlertTypeLabel(data.alert_details?.type || '');
-    
   const hasCoords = typeof data.latitude === 'number' && typeof data.longitude === 'number';
   const region = hasCoords
     ? {
-        latitude: data.latitude as number,
-        longitude: data.longitude as number,
-        latitudeDelta: 0.01,
-        longitudeDelta: 0.01,
-      }
+      latitude: data.latitude as number,
+      longitude: data.longitude as number,
+      latitudeDelta: 0.01,
+      longitudeDelta: 0.01,
+    }
     : undefined;
 
   return (
     <ScreenContainer title="Detalhes do Alerta" onBackPress={() => router.back()} headerBackgroundColor={NexguardColors.secondary}>
       <StatusBar style="light" />
-      <ScrollView 
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
-      >
-        {/* Timeline Component */}
-        <AlertTimeline 
-          alertId={data.id || ''}
-          currentStatus={data.status}
-          createdAt={data.created_at instanceof Date ? data.created_at.toISOString() : data.created_at || ''}
-          updatedAt={data.updated_at instanceof Date ? data.updated_at.toISOString() : data.updated_at}
-        />
-
-        {/* Alert Information */}
-        <AppCard
-          mode="custom"
-          style={styles.infoCard}
-          showChevron={false}
+      <View style={styles.mapWrapper}>
+        <MapView
+          provider={PROVIDER_GOOGLE}
+          style={styles.map}
+          region={region}
+          showsUserLocation={false}
+          showsMyLocationButton={false}
+          showsCompass={true}
+          showsScale={true}
+          loadingEnabled={true}
+          loadingIndicatorColor={NexguardColors.primary}
+          mapType="standard"
         >
-          <View style={styles.cardHeader}>
-            <Text style={styles.cardTitle}>Informações do Alerta</Text>
-          </View>
-          
-          <View style={styles.infoGrid}>
-            <View style={styles.infoItem}>
-              <Text style={styles.infoLabel}>Reportado por</Text>
-              <Text style={styles.infoValue}>{data.user_name || 'Usuário anônimo'}</Text>
-            </View>
-            
-            <View style={styles.infoItem}>
-              <Text style={styles.infoLabel}>Tipo de Alerta</Text>
-              <Text style={styles.infoValue}>{typeLabel}</Text>
-            </View>
-            
-            <View style={styles.infoItem}>
-              <Text style={styles.infoLabel}>Data e Hora</Text>
-              <Text style={styles.infoValue}>
-                {data.created_at ? new Date(data.created_at).toLocaleString('pt-BR') : 'Não informado'}
-              </Text>
-            </View>
-          </View>
-        </AppCard>
+          <Marker
+            coordinate={{ latitude: data.latitude, longitude: data.longitude }}
+            title={data.user_name}
+            pinColor={NexguardColors.primary}
+          />
+        </MapView>
 
-        {/* Location Card */}
-        <AppCard
-          mode="custom"
-          style={styles.locationCard}
-          showChevron={false}
+        <GlassBox
+          style={styles.fabBar}
+          tint="light"
+          intensity={20}
+          padding={10}
         >
-          <View style={styles.cardHeader}>
-            <Text style={styles.cardTitle}>Localização</Text>
-          </View>
-          
-          <View style={styles.locationInfo}>
-            <Text style={styles.addressText}>{data.address || 'Endereço não informado'}</Text>
-            {[data.city, data.state].filter(Boolean).length > 0 && (
-              <Text style={styles.cityStateText}>
-                {[data.city, data.state].filter(Boolean).join(' - ')}
-              </Text>
-            )}
-            {hasCoords && (
-              <Text style={styles.coordinatesText}>
-                📍 {(data.latitude as number).toFixed(5)}, {(data.longitude as number).toFixed(5)}
-              </Text>
-            )}
-          </View>
-          
-          {hasCoords && (
-            <View style={styles.mapContainer}>
-              <MapView
-                provider={PROVIDER_GOOGLE}
-                style={styles.map}
-                initialRegion={region}
-                showsUserLocation={false}
-                showsMyLocationButton={false}
-              >
-                <Marker
-                  coordinate={{ latitude: data.latitude as number, longitude: data.longitude as number }}
-                  title={typeLabel}
-                  description={data.address || undefined}
+          <View style={styles.fabContent}>
+            <View style={styles.infoRow}>
+              <View style={styles.infoItem}>
+                <Ionicons
+                  name="time"
+                  size={14}
+                  color={NexguardColors.secondary}
                 />
-              </MapView>
+                <Text style={styles.infoText} numberOfLines={1}>
+                  {new Date(data.created_at!).toLocaleString("pt-BR", {
+                    dateStyle: "short",
+                    timeStyle: "short",
+                  })}
+                </Text>
+              </View>
+              <View style={styles.infoItem}>
+                <Text style={styles.infoText} numberOfLines={1}>
+                  {ctaLabelByStatus[data.status as keyof typeof ctaLabelByStatus]}
+                </Text>
+              </View>
+              <View style={styles.infoItem}>
+                <Text style={styles.infoText} numberOfLines={1}>
+                  {TYPE_LABELS[data.alert_details?.type as keyof typeof TYPE_LABELS] || "Alerta"}
+                </Text>
+              </View>
             </View>
-          )}
-        </AppCard>
-
-        {/* Description Card */}
-        {!!data.alert_details?.more_details && (
-          <AppCard
-            mode="custom"
-            style={styles.descriptionCard}
-            showChevron={false}
-          >
-            <View style={styles.cardHeader}>
-              <Text style={styles.cardTitle}>Descrição Detalhada</Text>
-            </View>
-            
-            <Text style={styles.descriptionText}>{data.alert_details.more_details}</Text>
-          </AppCard>
-        )}
-      </ScrollView>
+          </View>
+        </GlassBox>
+      </View>
     </ScreenContainer>
   );
 }
@@ -225,10 +156,6 @@ const styles = StyleSheet.create({
     marginBottom: 16,
     textAlign: 'center',
   },
-  content: {
-    padding: 16,
-    paddingBottom: 32,
-  },
   backButton: {
     marginTop: 12,
     paddingHorizontal: 16,
@@ -241,105 +168,56 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     textAlign: 'center',
   },
-  
-  
-  // Card Components
-  infoCard: {
-    marginBottom: 16,
-  },
-  locationCard: {
-    marginBottom: 16,
-  },
-  descriptionCard: {
-    marginBottom: 16,
-  },
-  cardHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 16,
-    paddingHorizontal: 16,
-    paddingTop: 16,
-  },
-  cardTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: NexguardColors.secondary,
-    // marginLeft: 12,
-  },
-  
-  // Info Grid
-  infoGrid: {
-    paddingHorizontal: 16,
-    paddingBottom: 16,
-  },
-  infoItem: {
-    marginBottom: 16,
-  },
-  infoLabel: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: NexguardColors.gray600,
-    marginBottom: 4,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-  },
-  infoValue: {
-    fontSize: 16,
-    fontWeight: '500',
-    color: NexguardColors.secondary,
-    lineHeight: 22,
-  },
-  
-  // Location Info
-  locationInfo: {
-    paddingHorizontal: 16,
-    marginBottom: 16,
-  },
-  addressText: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: NexguardColors.secondary,
-    marginBottom: 4,
-    lineHeight: 22,
-  },
-  cityStateText: {
-    fontSize: 14,
-    color: NexguardColors.gray600,
-    marginBottom: 8,
-  },
-  coordinatesText: {
-    fontSize: 12,
-    color: NexguardColors.gray500,
-    fontFamily: 'monospace',
-  },
-  
-  // Map
-  mapContainer: {
-    marginHorizontal: 16,
-    marginBottom: 16,
-    borderRadius: 12,
-    overflow: 'hidden',
-    backgroundColor: NexguardColors.gray100,
+  mapWrapper: {
+    flex: 1,
+    borderRadius: 16,
+    overflow: "hidden",
+    backgroundColor: NexguardColors.white,
     elevation: 2,
-    shadowColor: '#000',
-    shadowOpacity: 0.1,
+    shadowColor: "#000",
+    shadowOpacity: 0.08,
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 2 },
+    position: "relative",
   },
   map: {
-    width: '100%',
-    height: 200,
+    flex: 1,
+    borderRadius: 16,
   },
-  
-  // Description
-  descriptionText: {
-    fontSize: 16,
-    color: NexguardColors.secondary,
-    lineHeight: 24,
-    paddingHorizontal: 16,
-    paddingBottom: 16,
+  glassContainer: { borderRadius: 12, overflow: "hidden", paddingHorizontal: 16 },
+  glassBorder: { borderWidth: 1, borderColor: "rgba(255,255,255,0.35)" },
+  glassShadeDark: { backgroundColor: "rgba(15, 23, 42, 0.35)" },
+  glassShadeLight: { backgroundColor: "rgba(255, 255, 255, 0.28)" },
+  fabContent: { gap: 10 },
+  infoRow: {
+    flexDirection: "column",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
+    marginBottom: 4,
   },
-  
+  infoItem: { flexDirection: "row", alignItems: "center", gap: 6 },
+  infoText: { fontSize: 16, color: NexguardColors.secondary, opacity: 0.98 },
+  fabBar: {
+    position: "absolute",
+    left: 12,
+    right: 12,
+    bottom: 12,
+    zIndex: 3,
+    borderRadius: 16,
+  },
+  closeFab: {
+    position: "absolute",
+    top: 16,
+    right: 16,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "rgba(0,0,0,0.4)",
+    zIndex: 4,
+  },
+
   // Actions
   actionsContainer: {
     marginTop: 8,

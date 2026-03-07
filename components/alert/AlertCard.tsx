@@ -42,7 +42,7 @@ const sevMap = {
   low: { color: NexguardColors.success, label: "Baixo" },
 };
 
-const TYPE_LABELS: Record<string, string> = {
+export const TYPE_LABELS: Record<string, string> = {
   "crime-in-progress": "Crime em Andamento",
   "domestic-violence": "Violência Doméstica",
   "traffic-accident": "Acidente de Trânsito",
