@@ -1,16 +1,18 @@
-import { TYPE_LABELS } from '@/components/alert/AlertCard';
+import { AlertMetaInfoRow } from '@/components/alert/AlertMetaInfoRow';
+import { AlertStatusStepperCompact } from '@/components/alert/AlertStatusStepperCompact';
 import { GlassBox } from '@/components/ui/MapModal';
-import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
+import MapView from 'react-native-map-clustering';
+import { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 import { ScreenContainer } from '../../components/ui';
 import { LoadingSpinner } from '../../components/ui/LoadingSpinner';
 import { NexguardColors } from '../../constants/Colors';
 import { apiService } from '../../services/api';
 import { Alert as AlertType } from '../../types/api';
+import { getAlertStatusColor } from '../../utils/alertStatus';
 
 export default function AlertDetailsScreen() {
   const router = useRouter();
@@ -20,12 +22,6 @@ export default function AlertDetailsScreen() {
   const [data, setData] = useState<AlertType | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
-  const ctaLabelByStatus = {
-    aberto: "Atender alerta",
-    em_atendimento: "Encerrar alerta",
-    encerrado: "Ver detalhes",
-  };
 
   useEffect(() => {
     let mounted = true;
@@ -71,6 +67,7 @@ export default function AlertDetailsScreen() {
   }
 
   const hasCoords = typeof data.latitude === 'number' && typeof data.longitude === 'number';
+  const resolvedAlertId = data.id || alertId || '';
   const region = hasCoords
     ? {
       latitude: data.latitude as number,
@@ -88,6 +85,10 @@ export default function AlertDetailsScreen() {
           provider={PROVIDER_GOOGLE}
           style={styles.map}
           region={region}
+          clusteringEnabled={true}
+          spiralEnabled={false}
+          radius={36}
+          minPoints={1}
           showsUserLocation={false}
           showsMyLocationButton={false}
           showsCompass={true}
@@ -96,11 +97,13 @@ export default function AlertDetailsScreen() {
           loadingIndicatorColor={NexguardColors.primary}
           mapType="standard"
         >
-          <Marker
-            coordinate={{ latitude: data.latitude, longitude: data.longitude }}
-            title={data.user_name}
-            pinColor={NexguardColors.primary}
-          />
+          {hasCoords && (
+            <Marker
+              coordinate={{ latitude: data.latitude, longitude: data.longitude }}
+              title={data.user_name}
+              pinColor={getAlertStatusColor(data.status)}
+            />
+          )}
         </MapView>
 
         <GlassBox
@@ -110,31 +113,28 @@ export default function AlertDetailsScreen() {
           padding={10}
         >
           <View style={styles.fabContent}>
-            <View style={styles.infoRow}>
-              <View style={styles.infoItem}>
-                <Ionicons
-                  name="time"
-                  size={14}
-                  color={NexguardColors.secondary}
-                />
-                <Text style={styles.infoText} numberOfLines={1}>
-                  {new Date(data.created_at!).toLocaleString("pt-BR", {
-                    dateStyle: "short",
-                    timeStyle: "short",
-                  })}
-                </Text>
-              </View>
-              <View style={styles.infoItem}>
-                <Text style={styles.infoText} numberOfLines={1}>
-                  {ctaLabelByStatus[data.status as keyof typeof ctaLabelByStatus]}
-                </Text>
-              </View>
-              <View style={styles.infoItem}>
-                <Text style={styles.infoText} numberOfLines={1}>
-                  {TYPE_LABELS[data.alert_details?.type as keyof typeof TYPE_LABELS] || "Alerta"}
-                </Text>
-              </View>
-            </View>
+            <AlertMetaInfoRow
+              createdAt={data.created_at}
+              alertType={data.alert_details?.type}
+              status={data.status}
+            />
+            <AlertStatusStepperCompact
+              alertId={resolvedAlertId}
+              currentStatus={data.status}
+              onStatusUpdate={(newStatus, timestamp) => {
+                setData(previous => {
+                  if (!previous) {
+                    return previous;
+                  }
+
+                  return {
+                    ...previous,
+                    status: newStatus,
+                    updated_at: timestamp || new Date().toISOString(),
+                  };
+                });
+              }}
+            />
           </View>
         </GlassBox>
       </View>
@@ -184,19 +184,7 @@ const styles = StyleSheet.create({
     flex: 1,
     borderRadius: 16,
   },
-  glassContainer: { borderRadius: 12, overflow: "hidden", paddingHorizontal: 16 },
-  glassBorder: { borderWidth: 1, borderColor: "rgba(255,255,255,0.35)" },
-  glassShadeDark: { backgroundColor: "rgba(15, 23, 42, 0.35)" },
-  glassShadeLight: { backgroundColor: "rgba(255, 255, 255, 0.28)" },
-  fabContent: { gap: 10 },
-  infoRow: {
-    flexDirection: "column",
-    justifyContent: "space-between",
-    alignItems: "flex-start",
-    marginBottom: 4,
-  },
-  infoItem: { flexDirection: "row", alignItems: "center", gap: 6 },
-  infoText: { fontSize: 16, color: NexguardColors.secondary, opacity: 0.98 },
+  fabContent: { gap: 8 },
   fabBar: {
     position: "absolute",
     left: 12,
@@ -204,23 +192,5 @@ const styles = StyleSheet.create({
     bottom: 12,
     zIndex: 3,
     borderRadius: 16,
-  },
-  closeFab: {
-    position: "absolute",
-    top: 16,
-    right: 16,
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "rgba(0,0,0,0.4)",
-    zIndex: 4,
-  },
-
-  // Actions
-  actionsContainer: {
-    marginTop: 8,
-    paddingHorizontal: 4,
   },
 });

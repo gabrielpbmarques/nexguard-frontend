@@ -1,16 +1,17 @@
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
-    Alert,
-    FlatList,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View
+  Alert,
+  FlatList,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View
 } from 'react-native';
-import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
+import MapView from 'react-native-map-clustering';
+import { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 
 import { AppCard } from '@/components/ui/AppCard';
 import { LoadingSpinner } from '../components/ui/LoadingSpinner';
@@ -20,6 +21,7 @@ import { NexguardColors } from '../constants/Colors';
 import { useAuth } from '../contexts/AuthContext';
 import { apiService } from '../services/api';
 import { NearbyAlert } from '../types/api';
+import { getAlertStatusColor, mixHexColors } from '../utils/alertStatus';
 
 const PAYMENT_LINK_URL = process.env.EXPO_PUBLIC_STRIPE_PAYMENT_LINK_URL || '';
 
@@ -32,7 +34,8 @@ export default function NearbyAlertsScreen() {
   const [showMap, setShowMap] = useState(false);
   const [visibleAlerts, setVisibleAlerts] = useState<NearbyAlert[]>([]);
   const [nearbyCount, setNearbyCount] = useState(0);
-  
+  const superClusterRef = useRef<any>(null);
+
   // Região padrão (Curitiba) - será atualizada com a localização do usuário
   const [mapRegion, setMapRegion] = useState({
     latitude: -25.4284,
@@ -65,7 +68,7 @@ export default function NearbyAlertsScreen() {
       const response = await apiService.getNearbyAlerts();
       const alertsData = response.data || [];
       setAlerts(alertsData);
-      
+
       // Centralizar mapa baseado nos alertas
       if (alertsData.length > 0) {
         centerMapOnAlerts(alertsData);
@@ -78,7 +81,7 @@ export default function NearbyAlertsScreen() {
       setIsRefreshing(false);
     }
   };
- 
+
   const filterAlertsByRegion = (
     region: { latitude: number; longitude: number; latitudeDelta: number; longitudeDelta: number },
     items: NearbyAlert[]
@@ -95,24 +98,24 @@ export default function NearbyAlertsScreen() {
     );
     return filtered.slice(0, 200);
   };
-  
+
   const centerMapOnAlerts = (alertsData: NearbyAlert[]) => {
     if (alertsData.length === 0) return;
-    
+
     const latitudes = alertsData.map(alert => alert.latitude);
     const longitudes = alertsData.map(alert => alert.longitude);
-    
+
     const minLat = Math.min(...latitudes);
     const maxLat = Math.max(...latitudes);
     const minLng = Math.min(...longitudes);
     const maxLng = Math.max(...longitudes);
-    
+
     const centerLat = (minLat + maxLat) / 2;
     const centerLng = (minLng + maxLng) / 2;
-    
+
     const deltaLat = Math.max(maxLat - minLat, 0.01) * 1.2; // Adicionar padding
     const deltaLng = Math.max(maxLng - minLng, 0.01) * 1.2;
-    
+
     setMapRegion({
       latitude: centerLat,
       longitude: centerLng,
@@ -162,19 +165,6 @@ export default function NearbyAlertsScreen() {
     return iconMap[type] || 'help-circle';
   };
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'aberto':
-        return NexguardColors.error;
-      case 'em_atendimento':
-        return NexguardColors.warning;
-      case 'encerrado':
-        return NexguardColors.success;
-      default:
-        return NexguardColors.gray500;
-    }
-  };
-
   const getStatusDisplayName = (status: string) => {
     const statusMap: { [key: string]: string } = {
       'aberto': 'Aberto',
@@ -190,16 +180,16 @@ export default function NearbyAlertsScreen() {
       title={getAlertTypeDisplayName(alert.type)}
       description={alert.created_at}
       iconName={getAlertTypeIcon(alert.type)}
-      color={getStatusColor(alert.status)}
+      color={getAlertStatusColor(alert.status)}
       right={
-        <View style={[styles.statusBadge, { backgroundColor: getStatusColor(alert.status) }]}>
+        <View style={[styles.statusBadge, { backgroundColor: getAlertStatusColor(alert.status) }]}>
           <Text style={styles.statusText}>{getStatusDisplayName(alert.status)}</Text>
         </View>
       }
-      onPress={() => {}}
+      onPress={() => { }}
     />
   );
-  
+
   const renderMapMarkers = () => {
     return visibleAlerts.map((alert) => (
       <Marker
@@ -210,15 +200,47 @@ export default function NearbyAlertsScreen() {
         }}
         title={getAlertTypeDisplayName(alert.type)}
         description={`Status: ${getStatusDisplayName(alert.status)} | ${alert.created_at}`}
-        pinColor={getStatusColor(alert.status)}
+        pinColor={getAlertStatusColor(alert.status)}
       />
     ));
   };
 
+  const renderCluster = useCallback((cluster: any) => {
+    const clusterId = cluster?.properties?.cluster_id;
+    const pointCount = cluster?.properties?.point_count ?? 0;
+
+    let clusterColor = NexguardColors.primary;
+    if (clusterId && pointCount > 0 && superClusterRef.current?.getLeaves) {
+      const leaves = superClusterRef.current.getLeaves(clusterId, pointCount, 0) || [];
+      const pinColors = leaves
+        .map((leaf: any) => leaf?.properties?.pinColor)
+        .filter((color: unknown): color is string => typeof color === 'string');
+
+      clusterColor = mixHexColors(pinColors, NexguardColors.primary);
+    }
+
+    const [longitude, latitude] = cluster.geometry.coordinates;
+
+    return (
+      <Marker
+        key={`cluster-${cluster.id}`}
+        coordinate={{ latitude, longitude }}
+        onPress={cluster.onPress}
+        tracksViewChanges={false}
+      >
+        <View style={[styles.clusterOuter, { backgroundColor: clusterColor }]}>
+          <View style={styles.clusterInner}>
+            <Text style={styles.clusterText}>{pointCount}</Text>
+          </View>
+        </View>
+      </Marker>
+    );
+  }, []);
+
   if (isLoading) {
     return (
-      <ScreenContainer 
-        title="Alertas Próximos" 
+      <ScreenContainer
+        title="Alertas Próximos"
         onBackPress={() => router.back()}
         headerBackgroundColor={NexguardColors.secondary}
       >
@@ -258,13 +280,13 @@ export default function NearbyAlertsScreen() {
   }
 
   return (
-    <ScreenContainer 
-      title="Alertas Próximos" 
+    <ScreenContainer
+      title="Alertas Próximos"
       onBackPress={() => router.back()}
       headerBackgroundColor={NexguardColors.secondary}
     >
       <StatusBar style="light" />
-      
+
       <View style={styles.container}>
         {/* Info Card */}
         <View style={styles.infoCard}>
@@ -273,7 +295,7 @@ export default function NearbyAlertsScreen() {
             <Text style={styles.infoTitle}>Alertas em um raio de 2km</Text>
           </View>
           <Text style={styles.infoDescription}>
-            Aqui você pode visualizar alertas criados por outros usuários próximos à sua localização. 
+            Aqui você pode visualizar alertas criados por outros usuários próximos à sua localização.
             Os dados são anonimizados para proteger a privacidade.
           </Text>
         </View>
@@ -281,35 +303,35 @@ export default function NearbyAlertsScreen() {
         {/* View Toggle Controls */}
         <View style={styles.toggleContainer}>
           <View style={styles.toggleButtons}>
-            <TouchableOpacity 
+            <TouchableOpacity
               style={[styles.toggleButton, !showMap && styles.toggleButtonActive]}
               onPress={() => setShowMap(false)}
             >
-              <Ionicons 
-                name="list" 
-                size={20} 
-                color={!showMap ? NexguardColors.white : NexguardColors.gray600} 
+              <Ionicons
+                name="list"
+                size={20}
+                color={!showMap ? NexguardColors.white : NexguardColors.gray600}
               />
               <Text style={[styles.toggleButtonText, !showMap && styles.toggleButtonTextActive]}>
                 Lista
               </Text>
             </TouchableOpacity>
-            
-            <TouchableOpacity 
+
+            <TouchableOpacity
               style={[styles.toggleButton, showMap && styles.toggleButtonActive]}
               onPress={() => setShowMap(true)}
             >
-              <Ionicons 
-                name="map" 
-                size={20} 
-                color={showMap ? NexguardColors.white : NexguardColors.gray600} 
+              <Ionicons
+                name="map"
+                size={20}
+                color={showMap ? NexguardColors.white : NexguardColors.gray600}
               />
               <Text style={[styles.toggleButtonText, showMap && styles.toggleButtonTextActive]}>
                 Mapa
               </Text>
             </TouchableOpacity>
           </View>
-          
+
           {alerts.length > 0 && (
             <Text style={styles.alertCount}>
               {alerts.length} alerta{alerts.length !== 1 ? 's' : ''}
@@ -326,19 +348,19 @@ export default function NearbyAlertsScreen() {
                 provider={PROVIDER_GOOGLE}
                 style={styles.map}
                 region={mapRegion}
+                clusteringEnabled={true}
+                spiralEnabled={false}
+                radius={36}
+                minPoints={2}
+                superClusterRef={superClusterRef}
+                renderCluster={renderCluster}
                 showsUserLocation={true}
                 showsMyLocationButton={true}
                 showsCompass={true}
                 showsScale={true}
-                toolbarEnabled={false}
                 loadingEnabled={true}
                 loadingIndicatorColor={NexguardColors.primary}
-                loadingBackgroundColor={NexguardColors.white}
                 mapType="standard"
-                pitchEnabled={true}
-                rotateEnabled={true}
-                scrollEnabled={true}
-                zoomEnabled={true}
                 onRegionChangeComplete={(region) => {
                   setMapRegion(region);
                 }}
@@ -484,6 +506,28 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '600',
     color: NexguardColors.white,
+  },
+  clusterOuter: {
+    width: 54,
+    height: 54,
+    borderRadius: 27,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 2,
+    borderColor: NexguardColors.white,
+  },
+  clusterInner: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+  },
+  clusterText: {
+    color: NexguardColors.white,
+    fontSize: 14,
+    fontWeight: '700',
   },
   alertLocation: {
     flexDirection: 'row',
