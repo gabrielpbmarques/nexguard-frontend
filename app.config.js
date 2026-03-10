@@ -30,7 +30,8 @@ export default ({ config }) => ({
         "bluetoothAlwaysUsagePermission": "We need Bluetooth access to connect to your devices."
       }
     ],
-    "./plugins/withCoreLibraryDesugaring"
+    "./plugins/withCoreLibraryDesugaring",
+    "@rnmapbox/maps"
   ],
   extra: {
     eas: {
