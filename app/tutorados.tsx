@@ -2,11 +2,10 @@ import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
-  RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
@@ -14,25 +13,63 @@ import {
   View,
 } from 'react-native';
 
+import { Button } from '../components/ui/Button';
 import { LoadingSpinner } from '../components/ui/LoadingSpinner';
-import { MapModal } from '../components/ui/MapModal';
+import { MapModal, type MapModalMarkerBase } from '../components/ui/MapModal';
 import { ScreenContainer } from '../components/ui/ScreenContainer';
+import { UserMarker } from '../components/ui/UserMarker';
 import { NexguardColors } from '../constants/Colors';
 import { apiService } from '../services/api';
 import {
   ReceivedInvite,
   TutoradosResponse,
-  TutoradoSummary,
 } from '../types/api';
+
+interface TutoradoMapMarker extends MapModalMarkerBase {
+  tutoradoId: string;
+  userId: string;
+  userName: string;
+  userEmail: string;
+  accuracy?: number;
+  updatedAt: string;
+}
 
 export default function TutoradosScreen() {
   const router = useRouter();
   const [tutoradosData, setTutoradosData] = useState<TutoradosResponse | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [isRefreshing, setIsRefreshing] = useState(false);
-  const [selectedTutorado, setSelectedTutorado] = useState<TutoradoSummary | null>(null);
-  const [isMapModalVisible, setIsMapModalVisible] = useState(false);
+  const [selectedTutoradoId, setSelectedTutoradoId] = useState<string | null>(null);
   const [respondingInviteId, setRespondingInviteId] = useState<string | null>(null);
+
+  const pendingInvites = tutoradosData?.receivedInvites ?? [];
+
+  const tutoradoMarkers = useMemo<TutoradoMapMarker[]>(() => {
+    if (!tutoradosData?.tutorados?.length) {
+      return [];
+    }
+
+    return tutoradosData.tutorados.reduce<TutoradoMapMarker[]>((acc, tutorado) => {
+      if (!tutorado.lastLocation) {
+        return acc;
+      }
+
+      acc.push({
+        id: tutorado.id,
+        tutoradoId: tutorado.id,
+        userId: tutorado.user.id,
+        userName: tutorado.user.name,
+        userEmail: tutorado.user.email,
+        title: tutorado.user.name,
+        subtitle: tutorado.user.email,
+        latitude: tutorado.lastLocation.latitude,
+        longitude: tutorado.lastLocation.longitude,
+        accuracy: tutorado.lastLocation.accuracy,
+        updatedAt: tutorado.lastLocation.updatedAt,
+      });
+
+      return acc;
+    }, []);
+  }, [tutoradosData?.tutorados]);
 
   useEffect(() => {
     loadTutorados();
@@ -44,205 +81,73 @@ export default function TutoradosScreen() {
       setTutoradosData(data);
     } catch (error: any) {
       console.error('Error loading tutorados:', error);
-      Alert.alert('Erro', 'Não foi possível carregar os tutorados', [{ text: 'OK' }], { type: 'error' });
+      Alert.alert('Erro', 'Nao foi possivel carregar os tutorados', [{ text: 'OK' }], { type: 'error' });
     } finally {
       setIsLoading(false);
-      setIsRefreshing(false);
     }
-  };
-
-  const handleRefresh = () => {
-    setIsRefreshing(true);
-    loadTutorados();
-  };
-
-  const refreshListWithFeedback = () => {
-    setIsRefreshing(true);
-    loadTutorados();
   };
 
   const handleRespondToInvite = async (inviteId: string, action: 'accept' | 'reject') => {
     try {
       setRespondingInviteId(inviteId);
-
       await apiService.respondToTutorInvite({ senderId: inviteId, action });
-
-      try {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-
-        // Recarregar lista imediatamente com feedback visual
-        await refreshListWithFeedback();
-
-        // Mostrar feedback de sucesso após atualizar
-        const actionText = action === 'accept' ? 'aceito' : 'rejeitado';
-        const emoji = action === 'accept' ? '✅' : '❌';
-        Alert.alert(`${emoji} Sucesso`, `Convite ${actionText}! A lista foi atualizada.`, [{ text: 'OK' }], { type: 'success' });
-      } catch (error: any) {
-        Alert.alert('Erro', error.message || 'Erro ao responder convite', [{ text: 'OK' }], { type: 'error' });
-      }
+      await loadTutorados();
+      const actionText = action === 'accept' ? 'aceito' : 'rejeitado';
+      Alert.alert('Sucesso', `Convite ${actionText}.`, [{ text: 'OK' }], { type: 'success' });
     } catch (error: any) {
-      Alert.alert('Erro', 'Erro ao responder convite', [{ text: 'OK' }], { type: 'error' });
+      Alert.alert('Erro', error?.message || 'Erro ao responder convite', [{ text: 'OK' }], { type: 'error' });
     } finally {
       setRespondingInviteId(null);
     }
   };
 
-  const handleViewLocation = (tutorado: TutoradoSummary) => {
-    if (!tutorado.lastLocation) {
-      Alert.alert('Localização Indisponível', 'Este tutorado não compartilhou sua localização recentemente.', [{ text: 'OK' }], { type: 'warning' });
-      return;
-    }
-
+  const handleViewAlerts = (marker: TutoradoMapMarker) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-
-    // Abrir modal do mapa
-    setSelectedTutorado(tutorado);
-    setIsMapModalVisible(true);
+    router.push(`/tutorado-alerts/${marker.userId}?name=${encodeURIComponent(marker.userName)}`);
   };
 
-  const handleViewAlerts = (tutorado: TutoradoSummary) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    router.push(`/tutorado-alerts/${tutorado.user.id}?name=${encodeURIComponent(tutorado.user.name)}`);
-  };
-
-  const handleCloseMapModal = () => {
-    setIsMapModalVisible(false);
-    setSelectedTutorado(null);
-  };
-
-  const getLocationStatus = (tutorado: TutoradoSummary) => {
-    if (!tutorado.lastLocation) {
-      return { text: 'Offline', color: NexguardColors.gray500, icon: 'location-outline' as const };
-    }
-
-    const lastUpdate = new Date(tutorado.lastLocation.updatedAt);
+  const getTutoradoStatus = (updatedAt: string) => {
+    const lastUpdate = new Date(updatedAt);
     const now = new Date();
     const diffMinutes = Math.floor((now.getTime() - lastUpdate.getTime()) / (1000 * 60));
 
     if (diffMinutes < 5) {
-      return { text: 'Online', color: NexguardColors.success, icon: 'location' as const };
-    } else if (diffMinutes < 30) {
-      return { text: `${diffMinutes}min atrás`, color: NexguardColors.warning, icon: 'location-outline' as const };
-    } else {
-      return { text: 'Inativo', color: NexguardColors.gray500, icon: 'location-outline' as const };
+      return {
+        label: 'Online',
+        color: NexguardColors.success,
+      };
     }
+
+    return {
+      label: 'Offline',
+      color: NexguardColors.gray500,
+    };
   };
 
-  const renderReceivedInvite = (invite: ReceivedInvite) => (
-    <View key={invite.id} style={[styles.card, styles.receivedCard]}>
-      <View style={styles.cardHeader}>
-        <View style={styles.avatarContainer}>
-          <Text style={styles.avatarText}>
-            {invite.user.name.charAt(0).toUpperCase()}
-          </Text>
-        </View>
-        <View style={styles.tutorInfo}>
-          <Text style={styles.tutorName}>{invite.user.name}</Text>
-          <Text style={styles.tutorEmail}>{invite.user.email}</Text>
-          <Text style={styles.receivedText}>Quer você como tutor</Text>
-          {invite.message && (
-            <Text style={styles.messageText}>&quot;{invite.message}&quot;</Text>
-          )}
-        </View>
-      </View>
-      <View style={styles.inviteActions}>
-        <TouchableOpacity
-          style={[
-            styles.actionButton,
-            styles.rejectButton,
-            respondingInviteId === invite.user.id && styles.buttonDisabled
-          ]}
-          onPress={() => handleRespondToInvite(invite.user.id, 'reject')}
-          disabled={respondingInviteId === invite.user.id}
-        >
-          {respondingInviteId === invite.user.id ? (
-            <ActivityIndicator size="small" color={NexguardColors.gray700} />
-          ) : (
-            <Text style={styles.rejectButtonText}>Rejeitar</Text>
-          )}
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[
-            styles.actionButton,
-            styles.acceptButton,
-            respondingInviteId === invite.user.id && styles.buttonDisabled
-          ]}
-          onPress={() => handleRespondToInvite(invite.user.id, 'accept')}
-          disabled={respondingInviteId === invite.user.id}
-        >
-          {respondingInviteId === invite.user.id ? (
-            <ActivityIndicator size="small" color={NexguardColors.white} />
-          ) : (
-            <Text style={styles.acceptButtonText}>Aceitar</Text>
-          )}
-        </TouchableOpacity>
-      </View>
-    </View>
-  );
+  const getRelativeCaptureTime = (updatedAt: string) => {
+    const diffMs = Date.now() - new Date(updatedAt).getTime();
+    const diffSeconds = Math.max(0, Math.floor(diffMs / 1000));
 
-  const renderTutoradoCard = (tutorado: TutoradoSummary) => {
-    const locationStatus = getLocationStatus(tutorado);
+    if (diffSeconds < 10) {
+      return 'Agora';
+    }
 
-    return (
-      <TouchableOpacity
-        key={tutorado.id}
-        style={styles.card}
-        onPress={() => handleViewLocation(tutorado)}
-        activeOpacity={0.7}
-      >
-        <View style={styles.cardHeader}>
-          <View style={styles.avatarContainer}>
-            <Text style={styles.avatarText}>
-              {tutorado.user.name.charAt(0).toUpperCase()}
-            </Text>
-          </View>
-          <View style={styles.tutoradoInfo}>
-            <Text style={styles.tutoradoName}>{tutorado.user.name}</Text>
-            <Text style={styles.tutoradoEmail}>{tutorado.user.email}</Text>
-            <Text style={styles.addedDate}>
-              Tutorado desde {new Date(tutorado.addedAt).toLocaleDateString('pt-BR')}
-            </Text>
-          </View>
-          <View style={styles.statusContainer}>
-            <View style={[styles.statusIndicator, { backgroundColor: locationStatus.color }]} />
-            <Ionicons
-              name={locationStatus.icon}
-              size={20}
-              color={locationStatus.color}
-            />
-          </View>
-        </View>
+    if (diffSeconds < 60) {
+      return 'ha menos de um minuto';
+    }
 
-        <View style={styles.cardFooter}>
-          <View style={styles.statusRow}>
-            <Ionicons name="location-outline" size={16} color={locationStatus.color} />
-            <Text style={[styles.statusText, { color: locationStatus.color }]}>
-              {locationStatus.text}
-            </Text>
-          </View>
+    const diffMinutes = Math.floor(diffSeconds / 60);
+    if (diffMinutes < 60) {
+      return `ha ${diffMinutes} minuto${diffMinutes === 1 ? '' : 's'}`;
+    }
 
-          {tutorado.lastLocation && (
-            <Text style={styles.accuracyText}>
-              Precisão: {tutorado.lastLocation.accuracy ? `${Math.round(tutorado.lastLocation.accuracy)}m` : 'N/A'}
-            </Text>
-          )}
-        </View>
+    const diffHours = Math.floor(diffMinutes / 60);
+    if (diffHours < 24) {
+      return `ha ${diffHours} hora${diffHours === 1 ? '' : 's'}`;
+    }
 
-        <View style={styles.cardActions}>
-          <TouchableOpacity
-            style={styles.alertsButton}
-            onPress={(e) => {
-              e.stopPropagation();
-              handleViewAlerts(tutorado);
-            }}
-            activeOpacity={0.7}
-          >
-            <Ionicons name="alert-circle" size={18} color={NexguardColors.white} />
-            <Text style={styles.alertsButtonText}>Ver Alertas</Text>
-          </TouchableOpacity>
-        </View>
-      </TouchableOpacity>
-    );
+    const diffDays = Math.floor(diffHours / 24);
+    return `ha ${diffDays} dia${diffDays === 1 ? '' : 's'}`;
   };
 
   if (isLoading) {
@@ -255,398 +160,295 @@ export default function TutoradosScreen() {
   }
 
   return (
-    <ScreenContainer title="Tutorados" onBackPress={() => router.back()} headerBackgroundColor={NexguardColors.secondary}>
+    <>
       <StatusBar style="light" />
+      <MapModal<TutoradoMapMarker>
+        visible={true}
+        onClose={() => router.back()}
+        title="Tutorados"
+        markers={tutoradoMarkers}
+        autoSelectFirstMarker={false}
+        initialSelectedMarkerId={selectedTutoradoId ?? undefined}
+        onMarkerSelect={(marker) => {
+          setSelectedTutoradoId(marker.id);
+        }}
+        onSelectionClear={() => {
+          setSelectedTutoradoId(null);
+        }}
+        renderMarker={({ marker, isSelected, onSelect }) => (
+          <UserMarker
+            userId={marker.userId}
+            name={marker.userName}
+            latitude={marker.latitude}
+            longitude={marker.longitude}
+            isSelected={isSelected}
+            onPress={onSelect}
+          />
+        )}
+        renderBottomPanel={({ markers, selectedMarker, selectMarker, clearSelection }) => {
+          if (!selectedMarker) {
+            return (
+              <View style={styles.mapPanelContent}>
+                <View style={styles.mapPanelHeaderRow}>
+                  <Text style={styles.mapPanelTitle}>Meus tutorados</Text>
+                  <Text style={styles.mapPanelCounter}>{markers.length}</Text>
+                </View>
 
-      <ScrollView
-        style={styles.content}
-        refreshControl={
-          <RefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} />
-        }
-      >
-        {/* Summary */}
-        {tutoradosData && (
-          <View style={styles.summaryCard}>
-            <Text style={styles.summaryTitle}>Resumo</Text>
-            <View style={styles.summaryRow}>
-              <View style={styles.summaryItem}>
-                <Text style={styles.summaryNumber}>{tutoradosData.summary.totalTutorados}</Text>
-                <Text style={styles.summaryLabel}>Total</Text>
+                {markers.length === 0 ? (
+                  <Text style={styles.mapPanelHintText}>Nenhum tutorado com localizacao disponivel.</Text>
+                ) : (
+                  <ScrollView style={styles.compactList} showsVerticalScrollIndicator={false}>
+                    {markers
+                      .slice()
+                      .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())
+                      .map((marker) => {
+                        const status = getTutoradoStatus(marker.updatedAt);
+
+                        return (
+                          <TouchableOpacity
+                            key={marker.id}
+                            style={styles.listRow}
+                            activeOpacity={0.75}
+                            onPress={() => {
+                              Haptics.selectionAsync();
+                              setSelectedTutoradoId(marker.id);
+                              selectMarker(marker);
+                            }}
+                          >
+                            <View style={styles.listRowLeft}>
+                              <Text style={styles.listRowTitle}>{marker.userName}</Text>
+                              <Text style={[styles.listRowSubtitle, { color: status.color }]}>{status.label}</Text>
+                            </View>
+                            <Text style={styles.listRowTime}>{getRelativeCaptureTime(marker.updatedAt)}</Text>
+                          </TouchableOpacity>
+                        );
+                      })}
+                  </ScrollView>
+                )}
+
+                {pendingInvites.length > 0 && (
+                  <View style={styles.invitesContainer}>
+                    <Text style={styles.invitesTitle}>Convites pendentes</Text>
+                    {pendingInvites.map((invite: ReceivedInvite) => (
+                      <View key={invite.id} style={styles.inviteRow}>
+                        <Text style={styles.inviteName} numberOfLines={1}>{invite.user.name}</Text>
+                        <View style={styles.inviteActions}>
+                          <TouchableOpacity
+                            style={[styles.inviteIconButton, styles.inviteDeclineButton]}
+                            onPress={() => handleRespondToInvite(invite.user.id, 'reject')}
+                            disabled={respondingInviteId === invite.user.id}
+                          >
+                            {respondingInviteId === invite.user.id ? (
+                              <ActivityIndicator size="small" color={NexguardColors.gray700} />
+                            ) : (
+                              <Ionicons name="close" size={16} color={NexguardColors.gray700} />
+                            )}
+                          </TouchableOpacity>
+                          <TouchableOpacity
+                            style={[styles.inviteIconButton, styles.inviteAcceptButton]}
+                            onPress={() => handleRespondToInvite(invite.user.id, 'accept')}
+                            disabled={respondingInviteId === invite.user.id}
+                          >
+                            {respondingInviteId === invite.user.id ? (
+                              <ActivityIndicator size="small" color={NexguardColors.white} />
+                            ) : (
+                              <Ionicons name="checkmark" size={16} color={NexguardColors.white} />
+                            )}
+                          </TouchableOpacity>
+                        </View>
+                      </View>
+                    ))}
+                  </View>
+                )}
               </View>
-              <View style={styles.summaryItem}>
-                <Text style={[styles.summaryNumber, { color: NexguardColors.success }]}>
-                  {tutoradosData.summary.tutoradosWithLocation}
-                </Text>
-                <Text style={styles.summaryLabel}>Com Localização</Text>
+            );
+          }
+
+          const status = getTutoradoStatus(selectedMarker.updatedAt);
+
+          return (
+            <View style={styles.mapPanelContent}>
+              <View style={styles.mapPanelHeaderRow}>
+                <Text style={styles.mapPanelTitle}>{selectedMarker.userName}</Text>
+                <TouchableOpacity
+                  onPress={() => {
+                    setSelectedTutoradoId(null);
+                    clearSelection();
+                  }}
+                >
+                  <Text style={styles.backToListText}>Ver lista</Text>
+                </TouchableOpacity>
               </View>
-              <View style={styles.summaryItem}>
-                <Text style={[styles.summaryNumber, { color: NexguardColors.gray500 }]}>
-                  {tutoradosData.summary.tutoradosOffline}
-                </Text>
-                <Text style={styles.summaryLabel}>Offline</Text>
+
+              <Text style={styles.mapPanelSubtitle}>{selectedMarker.userEmail}</Text>
+
+              <View style={styles.selectedStatusRow}>
+                <View style={styles.mapPanelInfoItem}>
+                  <Ionicons name="ellipse" size={10} color={status.color} />
+                  <Text style={[styles.mapPanelInfoText, { color: status.color }]}>{status.label}</Text>
+                </View>
+                <View style={styles.mapPanelInfoItem}>
+                  <Ionicons name="time" size={14} color={NexguardColors.secondary} />
+                  <Text style={styles.mapPanelInfoText}>{getRelativeCaptureTime(selectedMarker.updatedAt)}</Text>
+                </View>
               </View>
-              <View style={styles.summaryItem}>
-                <Text style={[styles.summaryNumber, { color: NexguardColors.info }]}>
-                  {tutoradosData?.summary.pendingInvitesReceived}
-                </Text>
-                <Text style={styles.summaryLabel}>Convites</Text>
-              </View>
+
+              {typeof selectedMarker.accuracy === 'number' && (
+                <View style={styles.mapPanelInfoItem}>
+                  <Ionicons
+                    name="radio"
+                    size={14}
+                    color={NexguardColors.secondary}
+                  />
+                  <Text style={styles.mapPanelInfoText}>
+                    Precisao {Math.round(selectedMarker.accuracy)} m
+                  </Text>
+                </View>
+              )}
+
+              <Button
+                title="Ver alertas"
+                onPress={() => handleViewAlerts(selectedMarker)}
+                fullWidth
+                size="large"
+                variant="secondary"
+                icon="alert-circle"
+              />
             </View>
-          </View>
-        )}
-
-        {/* Tutorados List */}
-        {tutoradosData?.tutorados && tutoradosData.tutorados.length > 0 && (
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Meus Tutorados</Text>
-            {tutoradosData.tutorados.map(renderTutoradoCard)}
-          </View>
-        )}
-
-        {/* Received Invites */}
-        {tutoradosData?.receivedInvites && tutoradosData.receivedInvites.length > 0 && (
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Convites Recebidos</Text>
-            {tutoradosData.receivedInvites.map(renderReceivedInvite)}
-          </View>
-        )}
-
-        {/* Empty State */}
-        {tutoradosData && tutoradosData.tutorados.length === 0 && (
-          <View style={styles.emptyState}>
-            <View style={styles.emptyIconContainer}>
-              <Ionicons name="people-outline" size={64} color={NexguardColors.gray400} />
-            </View>
-            <Text style={styles.emptyTitle}>Nenhum tutorado ainda</Text>
-            <Text style={styles.emptyDescription}>
-              Você ainda não foi adicionado como tutor por ninguém. Quando alguém te adicionar como tutor, eles aparecerão aqui e você poderá acompanhar a localização deles.
-            </Text>
-            <TouchableOpacity
-              style={styles.emptyStateButton}
-              onPress={() => {
-                Alert.alert(
-                  'Como ser um tutor?',
-                  'Para ser adicionado como tutor, alguém precisa te convidar através do email. Peça para a pessoa ir em "Tutores" > "Adicionar Tutor" e inserir seu email.',
-                  [{ text: 'Entendi', style: 'default' }],
-                  { type: 'default' }
-                );
-              }}
-            >
-              <Text style={styles.emptyStateButtonText}>Como ser um tutor?</Text>
-            </TouchableOpacity>
-          </View>
-        )}
-      </ScrollView>
-
-      {/* Map Modal */}
-      {selectedTutorado && selectedTutorado.lastLocation && (
-        <MapModal
-          visible={isMapModalVisible}
-          onClose={handleCloseMapModal}
-          latitude={selectedTutorado.lastLocation.latitude}
-          longitude={selectedTutorado.lastLocation.longitude}
-          title={`Localização de ${selectedTutorado.user.name}`}
-          subtitle={selectedTutorado.user.email}
-          accuracy={selectedTutorado.lastLocation.accuracy}
-          updatedAt={selectedTutorado.lastLocation.updatedAt}
-        />
-      )}
-    </ScreenContainer>
+          );
+        }}
+      />
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  content: {
-    flex: 1,
-    padding: 16,
+  mapPanelContent: {
+    gap: 10,
   },
-  statusBanner: {
+  mapPanelHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    padding: 12,
-    borderRadius: 8,
-    marginBottom: 16,
+    gap: 12,
   },
-  statusBannerActive: {
-    backgroundColor: NexguardColors.success + '15',
-    borderWidth: 1,
-    borderColor: NexguardColors.success + '30',
+  mapPanelTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: NexguardColors.secondary,
   },
-  statusBannerInactive: {
-    backgroundColor: NexguardColors.gray100,
-    borderWidth: 1,
-    borderColor: NexguardColors.gray200,
-  },
-  statusBannerContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flex: 1,
-  },
-  statusBannerText: {
-    fontSize: 16,
-    fontWeight: '500',
-    marginLeft: 8,
-    flex: 1,
-  },
-  statusBannerButton: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 16,
+  mapPanelCounter: {
+    minWidth: 26,
+    height: 26,
+    borderRadius: 13,
+    overflow: 'hidden',
+    textAlign: 'center',
+    textAlignVertical: 'center',
+    color: NexguardColors.white,
+    fontWeight: '700',
     backgroundColor: NexguardColors.primary,
   },
-  statusBannerButtonText: {
+  mapPanelSubtitle: {
     fontSize: 14,
-    color: NexguardColors.white,
-    fontWeight: '600',
+    color: NexguardColors.gray600,
   },
-  summaryCard: {
-    backgroundColor: NexguardColors.white,
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 16,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
+  mapPanelHintText: {
+    fontSize: 15,
+    color: NexguardColors.gray600,
+    textAlign: 'center',
   },
-  summaryTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: NexguardColors.text,
-    marginBottom: 12,
+  compactList: {
+    maxHeight: 180,
   },
-  summaryRow: {
+  listRow: {
     flexDirection: 'row',
-    justifyContent: 'space-around',
-  },
-  summaryItem: {
     alignItems: 'center',
+    justifyContent: 'space-between',
+    borderBottomWidth: 1,
+    borderBottomColor: NexguardColors.gray200,
+    paddingVertical: 10,
+    gap: 10,
   },
-  summaryNumber: {
-    fontSize: 26,
-    fontWeight: 'bold',
+  listRowLeft: {
+    flex: 1,
+  },
+  listRowTitle: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: NexguardColors.secondary,
+  },
+  listRowSubtitle: {
+    marginTop: 2,
+    fontSize: 13,
+    fontWeight: '500',
+  },
+  listRowTime: {
+    fontSize: 13,
+    color: NexguardColors.gray600,
+  },
+  selectedStatusRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+  },
+  mapPanelInfoItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  mapPanelInfoText: {
+    fontSize: 14,
+    color: NexguardColors.secondary,
+    fontWeight: '500',
+  },
+  backToListText: {
+    fontSize: 14,
+    fontWeight: '600',
     color: NexguardColors.primary,
   },
-  summaryLabel: {
-    fontSize: 14,
-    color: NexguardColors.gray600,
-    marginTop: 4,
-  },
-  section: {
-    marginBottom: 24,
-  },
-  sectionTitle: {
-    fontSize: 22,
-    fontWeight: 'bold',
-    color: NexguardColors.text,
-    marginBottom: 16,
-  },
-  card: {
-    backgroundColor: NexguardColors.white,
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 12,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  cardHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  avatarContainer: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: NexguardColors.primary,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 12,
-  },
-  avatarText: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: NexguardColors.white,
-  },
-  tutoradoInfo: {
-    flex: 1,
-  },
-  tutoradoName: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: NexguardColors.text,
-    marginBottom: 4,
-  },
-  tutoradoEmail: {
-    fontSize: 16,
-    color: NexguardColors.gray600,
-    marginBottom: 4,
-  },
-  addedDate: {
-    fontSize: 14,
-    color: NexguardColors.gray500,
-  },
-  statusContainer: {
-    alignItems: 'center',
-    position: 'relative',
-  },
-  statusIndicator: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    position: 'absolute',
-    top: -2,
-    right: -2,
-  },
-  cardFooter: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingTop: 8,
+  invitesContainer: {
     borderTopWidth: 1,
     borderTopColor: NexguardColors.gray200,
+    marginTop: 4,
+    paddingTop: 10,
+    gap: 8,
   },
-  statusRow: {
+  invitesTitle: {
+    fontSize: 13,
+    color: NexguardColors.gray600,
+    fontWeight: '600',
+    textTransform: 'uppercase',
+    letterSpacing: 0.6,
+  },
+  inviteRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
   },
-  statusText: {
-    fontSize: 16,
-    fontWeight: '600',
-    marginLeft: 4,
-  },
-  accuracyText: {
-    fontSize: 14,
-    color: NexguardColors.gray500,
-  },
-  emptyState: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 48,
-  },
-  emptyIconContainer: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
-    backgroundColor: NexguardColors.gray100,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  emptyTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: NexguardColors.gray600,
-    marginTop: 16,
-    marginBottom: 8,
-  },
-  emptyDescription: {
-    fontSize: 16,
-    color: NexguardColors.gray500,
-    textAlign: 'center',
-    paddingHorizontal: 32,
-    lineHeight: 20,
-    marginBottom: 24,
-  },
-  emptyStateButton: {
-    paddingVertical: 8,
-    paddingHorizontal: 16,
-  },
-  emptyStateButtonText: {
-    fontSize: 16,
-    color: NexguardColors.primary,
-    textDecorationLine: 'underline',
-  },
-  tutorInfo: {
+  inviteName: {
     flex: 1,
-  },
-  tutorName: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: NexguardColors.text,
-    marginBottom: 4,
-  },
-  tutorEmail: {
-    fontSize: 16,
-    color: NexguardColors.gray600,
-    marginBottom: 4,
-  },
-  receivedText: {
-    fontSize: 16,
-    color: NexguardColors.primary,
-    fontWeight: '600',
-    marginBottom: 4,
-  },
-  messageText: {
     fontSize: 14,
-    color: NexguardColors.gray600,
-    fontStyle: 'italic',
-    marginTop: 4,
+    color: NexguardColors.secondary,
+    fontWeight: '600',
   },
   inviteActions: {
     flexDirection: 'row',
-    gap: 8,
-    marginTop: 12,
-  },
-  actionButton: {
-    flex: 1,
-    paddingVertical: 8,
-    paddingHorizontal: 16,
-    borderRadius: 8,
     alignItems: 'center',
+    gap: 6,
   },
-  acceptButton: {
-    backgroundColor: NexguardColors.success,
-  },
-  rejectButton: {
-    backgroundColor: NexguardColors.gray200,
-  },
-  acceptButtonText: {
-    color: NexguardColors.white,
-    fontWeight: '600',
-    fontSize: 16,
-  },
-  rejectButtonText: {
-    color: NexguardColors.gray700,
-    fontWeight: '600',
-    fontSize: 16,
-  },
-  receivedCard: {
-    borderLeftWidth: 4,
-    borderLeftColor: NexguardColors.primary,
-  },
-  buttonDisabled: {
-    opacity: 0.5,
-  },
-  cardActions: {
-    marginTop: 12,
-    paddingTop: 12,
-    borderTopWidth: 1,
-    borderTopColor: NexguardColors.gray200,
-  },
-  alertsButton: {
-    flexDirection: 'row',
+  inviteIconButton: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: NexguardColors.primary,
-    paddingVertical: 10,
-    paddingHorizontal: 16,
-    borderRadius: 8,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 2,
   },
-  alertsButtonText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: NexguardColors.white,
-    marginLeft: 8,
+  inviteAcceptButton: {
+    backgroundColor: NexguardColors.success,
+  },
+  inviteDeclineButton: {
+    backgroundColor: NexguardColors.gray200,
   },
 });

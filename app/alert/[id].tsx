@@ -1,11 +1,10 @@
 import { AlertMetaInfoRow } from '@/components/alert/AlertMetaInfoRow';
 import { AlertStatusStepperCompact } from '@/components/alert/AlertStatusStepperCompact';
-import { GlassBox } from '@/components/ui/MapModal';
+import { MapModal, type MapModalMarkerBase } from '@/components/ui/MapModal';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import MapView from 'react-native-map-clustering';
 import { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 import { ScreenContainer } from '../../components/ui';
 import { LoadingSpinner } from '../../components/ui/LoadingSpinner';
@@ -13,6 +12,13 @@ import { NexguardColors } from '../../constants/Colors';
 import { apiService } from '../../services/api';
 import { Alert as AlertType } from '../../types/api';
 import { getAlertStatusColor } from '../../utils/alertStatus';
+
+interface AlertMapMarker extends MapModalMarkerBase {
+  status: AlertType['status'];
+  alertId: string;
+  alertType?: string;
+  createdAt?: string;
+}
 
 export default function AlertDetailsScreen() {
   const router = useRouter();
@@ -68,77 +74,88 @@ export default function AlertDetailsScreen() {
 
   const hasCoords = typeof data.latitude === 'number' && typeof data.longitude === 'number';
   const resolvedAlertId = data.id || alertId || '';
-  const region = hasCoords
-    ? {
-      latitude: data.latitude as number,
-      longitude: data.longitude as number,
-      latitudeDelta: 0.01,
-      longitudeDelta: 0.01,
-    }
-    : undefined;
+
+  const markers: AlertMapMarker[] = hasCoords
+    ? [
+      {
+        id: resolvedAlertId,
+        alertId: resolvedAlertId,
+        latitude: data.latitude as number,
+        longitude: data.longitude as number,
+        title: data.user_name || 'Alerta',
+        subtitle: data.alert_details?.type,
+        status: data.status,
+        createdAt: data.created_at ? new Date(data.created_at).toISOString() : undefined,
+        alertType: data.alert_details?.type,
+      }
+    ]
+    : [];
+
+  if (!hasCoords) {
+    return (
+      <ScreenContainer title="Detalhes do Alerta" onBackPress={() => router.back()} headerBackgroundColor={NexguardColors.secondary}>
+        <StatusBar style="light" />
+        <View style={styles.center}>
+          <Text style={styles.errorText}>Este alerta não possui localização disponível.</Text>
+        </View>
+      </ScreenContainer>
+    );
+  }
 
   return (
-    <ScreenContainer title="Detalhes do Alerta" onBackPress={() => router.back()} headerBackgroundColor={NexguardColors.secondary}>
+    <>
       <StatusBar style="light" />
-      <View style={styles.mapWrapper}>
-        <MapView
-          provider={PROVIDER_GOOGLE}
-          style={styles.map}
-          region={region}
-          clusteringEnabled={true}
-          spiralEnabled={false}
-          radius={36}
-          minPoints={1}
-          showsUserLocation={false}
-          showsMyLocationButton={false}
-          showsCompass={true}
-          showsScale={true}
-          loadingEnabled={true}
-          loadingIndicatorColor={NexguardColors.primary}
-          mapType="standard"
-        >
-          {hasCoords && (
-            <Marker
-              coordinate={{ latitude: data.latitude, longitude: data.longitude }}
-              title={data.user_name}
-              pinColor={getAlertStatusColor(data.status)}
-            />
-          )}
-        </MapView>
+      <MapModal<AlertMapMarker>
+        visible={true}
+        onClose={() => router.back()}
+        title="Detalhes do Alerta"
+        markers={markers}
+        renderMarker={({ marker, onSelect }) => (
+          <Marker
+            coordinate={{ latitude: marker.latitude, longitude: marker.longitude }}
+            title={marker.title}
+            description={marker.subtitle}
+            pinColor={getAlertStatusColor(marker.status)}
+            onPress={onSelect}
+          />
+        )}
+        mapProps={{
+          provider: PROVIDER_GOOGLE,
+        }}
+        renderBottomPanel={({ selectedMarker }) => {
+          if (!selectedMarker) {
+            return null;
+          }
 
-        <GlassBox
-          style={styles.fabBar}
-          tint="light"
-          intensity={20}
-          padding={10}
-        >
-          <View style={styles.fabContent}>
-            <AlertMetaInfoRow
-              createdAt={data.created_at}
-              alertType={data.alert_details?.type}
-              status={data.status}
-            />
-            <AlertStatusStepperCompact
-              alertId={resolvedAlertId}
-              currentStatus={data.status}
-              onStatusUpdate={(newStatus, timestamp) => {
-                setData(previous => {
-                  if (!previous) {
-                    return previous;
-                  }
+          return (
+            <View style={styles.fabContent}>
+              <AlertMetaInfoRow
+                createdAt={selectedMarker.createdAt}
+                alertType={selectedMarker.alertType}
+                status={selectedMarker.status}
+              />
+              <AlertStatusStepperCompact
+                alertId={selectedMarker.alertId}
+                currentStatus={selectedMarker.status}
+                onStatusUpdate={(newStatus, timestamp) => {
+                  setData(previous => {
+                    if (!previous) {
+                      return previous;
+                    }
 
-                  return {
-                    ...previous,
-                    status: newStatus,
-                    updated_at: timestamp || new Date().toISOString(),
-                  };
-                });
-              }}
-            />
-          </View>
-        </GlassBox>
-      </View>
-    </ScreenContainer>
+                    return {
+                      ...previous,
+                      status: newStatus,
+                      updated_at: timestamp || new Date().toISOString(),
+                    };
+                  });
+                }}
+              />
+            </View>
+          );
+        }}
+      />
+    </>
   );
 }
 
@@ -168,29 +185,5 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     textAlign: 'center',
   },
-  mapWrapper: {
-    flex: 1,
-    borderRadius: 16,
-    overflow: "hidden",
-    backgroundColor: NexguardColors.white,
-    elevation: 2,
-    shadowColor: "#000",
-    shadowOpacity: 0.08,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 },
-    position: "relative",
-  },
-  map: {
-    flex: 1,
-    borderRadius: 16,
-  },
   fabContent: { gap: 8 },
-  fabBar: {
-    position: "absolute",
-    left: 12,
-    right: 12,
-    bottom: 12,
-    zIndex: 3,
-    borderRadius: 16,
-  },
 });

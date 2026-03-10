@@ -1,31 +1,62 @@
-import { Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import * as Linking from "expo-linking";
-import React from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
-  Modal,
   Platform,
   StyleSheet,
-  Text,
   View
 } from "react-native";
-import MapView, { Marker, PROVIDER_GOOGLE } from "react-native-maps";
+import MapView, {
+  Marker,
+  PROVIDER_GOOGLE,
+  Region,
+  type MapViewProps,
+} from "react-native-maps";
 import { NexguardColors } from "../../constants/Colors";
 import { Button } from "./Button";
 import { SafeContainer } from "./SafeContainer";
 import { SafeHeader } from "./SafeHeader";
 
-interface MapModalProps {
-  visible: boolean;
-  onClose: () => void;
+export interface MapModalMarkerBase {
+  id: string;
   latitude: number;
   longitude: number;
   title: string;
   subtitle?: string;
-  accuracy?: number;
-  updatedAt?: string;
+  [key: string]: unknown;
 }
+
+interface MapModalProps<TMarker extends MapModalMarkerBase = MapModalMarkerBase> {
+  visible: boolean;
+  onClose: () => void;
+  title: string;
+  markers: TMarker[];
+  initialSelectedMarkerId?: string;
+  autoSelectFirstMarker?: boolean;
+  onMarkerSelect?: (marker: TMarker) => void;
+  onSelectionClear?: () => void;
+  renderMarker?: (params: {
+    marker: TMarker;
+    isSelected: boolean;
+    onSelect: () => void;
+  }) => React.ReactNode;
+  renderBottomPanel?: (params: {
+    markers: TMarker[];
+    selectedMarker: TMarker | null;
+    selectMarker: (marker: TMarker) => void;
+    clearSelection: () => void;
+    openSelectedInNativeMaps: () => void;
+  }) => React.ReactNode;
+  mapProps?: Partial<MapViewProps>;
+}
+
+const DEFAULT_EMPTY_MAP_REGION: Region = {
+  latitude: -14.235,
+  longitude: -51.9253,
+  latitudeDelta: 40,
+  longitudeDelta: 40,
+};
 
 const openInNativeMaps = async (
   latitude: number,
@@ -64,7 +95,7 @@ const openInNativeMaps = async (
 
   try {
     await Linking.openURL(url);
-  } catch (error: any) {
+  } catch {
     Alert.alert(
       "Erro",
       "Não foi possível abrir o aplicativo de mapas. Verifique se você tem um app de mapas instalado.",
@@ -107,62 +138,183 @@ export function GlassBox({
   );
 }
 
-export const MapModal: React.FC<MapModalProps> = ({
+export function MapModal<TMarker extends MapModalMarkerBase = MapModalMarkerBase>({
   visible,
   onClose,
-  latitude,
-  longitude,
   title,
-  subtitle,
-  accuracy,
-  updatedAt,
-}) => {
-  const region = {
-    latitude,
-    longitude,
-    latitudeDelta: 0.01,
-    longitudeDelta: 0.01,
+  markers,
+  initialSelectedMarkerId,
+  autoSelectFirstMarker = true,
+  onMarkerSelect,
+  onSelectionClear,
+  renderMarker,
+  renderBottomPanel,
+  mapProps,
+}: MapModalProps<TMarker>) {
+  const mapRef = useRef<MapView | null>(null);
+
+  const buildRegionForMarker = useCallback(
+    (marker: TMarker): Region => ({
+      latitude: marker.latitude,
+      longitude: marker.longitude,
+      latitudeDelta: 0.01,
+      longitudeDelta: 0.01,
+    }),
+    []
+  );
+
+  const [selectedMarkerId, setSelectedMarkerId] = useState<string | null>(
+    initialSelectedMarkerId ?? (autoSelectFirstMarker ? markers[0]?.id : null) ?? null
+  );
+
+  useEffect(() => {
+    if (!visible) {
+      return;
+    }
+
+    const preferredMarkerId = initialSelectedMarkerId ?? selectedMarkerId;
+    const preferredMarkerExists = !!markers.find(
+      marker => marker.id === preferredMarkerId
+    );
+
+    if (preferredMarkerExists && preferredMarkerId !== selectedMarkerId) {
+      setSelectedMarkerId(preferredMarkerId ?? null);
+      return;
+    }
+
+    if (preferredMarkerExists) {
+      return;
+    }
+
+    setSelectedMarkerId(autoSelectFirstMarker ? markers[0]?.id ?? null : null);
+  }, [autoSelectFirstMarker, initialSelectedMarkerId, markers, selectedMarkerId, visible]);
+
+  const selectedMarker = useMemo(
+    () => markers.find(marker => marker.id === selectedMarkerId) ?? null,
+    [markers, selectedMarkerId]
+  );
+
+  const initialRegion = useMemo<Region>(() => {
+    const baseMarker =
+      selectedMarker ??
+      markers.find(marker => marker.id === initialSelectedMarkerId) ??
+      (autoSelectFirstMarker ? markers[0] : undefined);
+
+    if (!baseMarker) {
+      return DEFAULT_EMPTY_MAP_REGION;
+    }
+
+    return buildRegionForMarker(baseMarker);
+  }, [autoSelectFirstMarker, buildRegionForMarker, initialSelectedMarkerId, markers, selectedMarker]);
+
+  useEffect(() => {
+    if (!visible || !selectedMarker || !mapRef.current) {
+      return;
+    }
+
+    mapRef.current.animateToRegion(buildRegionForMarker(selectedMarker), 300);
+  }, [buildRegionForMarker, selectedMarker, visible]);
+
+  useEffect(() => {
+    if (!visible || !!selectedMarker || !mapRef.current) {
+      return;
+    }
+
+    if (!markers.length) {
+      mapRef.current.animateToRegion(DEFAULT_EMPTY_MAP_REGION, 300);
+      return;
+    }
+
+    mapRef.current.fitToCoordinates(
+      markers.map(marker => ({
+        latitude: marker.latitude,
+        longitude: marker.longitude,
+      })),
+      {
+        animated: true,
+        edgePadding: { top: 80, right: 80, bottom: 220, left: 80 },
+      }
+    );
+  }, [markers, selectedMarker, visible]);
+
+  const handleSelectMarker = (marker: TMarker) => {
+    setSelectedMarkerId(marker.id);
+    onMarkerSelect?.(marker);
+  };
+
+  const clearSelection = () => {
+    setSelectedMarkerId(null);
+    onSelectionClear?.();
+  };
+
+  const openSelectedInNativeMaps = () => {
+    if (!selectedMarker) {
+      return;
+    }
+
+    openInNativeMaps(
+      selectedMarker.latitude,
+      selectedMarker.longitude,
+      selectedMarker.title
+    );
   };
 
   return (
-    <Modal
-      visible={visible}
-      animationType="slide"
-      presentationStyle="overFullScreen"
-    >
-      <View style={styles.container}>
-        <SafeContainer
-          style={{ flex: 1 }}
-          backgroundColor={NexguardColors.background}
-          excludeTop={true}
-        >
-          <SafeHeader
-            title={title}
-            onBackPress={onClose}
-            backgroundColor={NexguardColors.secondary}
-          />
-          <View style={styles.mapWrapper}>
-            <View style={styles.mapTopGradient} />
-            <MapView
-              provider={PROVIDER_GOOGLE}
-              style={styles.map}
-              region={region}
-              showsUserLocation={false}
-              showsMyLocationButton={false}
-              showsCompass={true}
-              showsScale={true}
-              loadingEnabled={true}
-              loadingIndicatorColor={NexguardColors.primary}
-              mapType="standard"
-            >
-              <Marker
-                coordinate={{ latitude, longitude }}
-                title={title}
-                description={subtitle}
-                pinColor={NexguardColors.primary}
-              />
-            </MapView>
+    <View style={styles.container}>
+      <SafeContainer
+        style={{ flex: 1 }}
+        backgroundColor={NexguardColors.background}
+        excludeTop={true}
+      >
+        <SafeHeader
+          title={title}
+          onBackPress={onClose}
+          backgroundColor={NexguardColors.secondary}
+        />
+        <View style={styles.mapWrapper}>
+          <MapView
+            ref={mapRef}
+            provider={PROVIDER_GOOGLE}
+            style={styles.map}
+            initialRegion={initialRegion}
+            showsUserLocation={false}
+            showsMyLocationButton={false}
+            showsCompass={true}
+            showsScale={true}
+            loadingEnabled={true}
+            loadingIndicatorColor={NexguardColors.primary}
+            mapType="standard"
+            {...mapProps}
+          >
+            {markers.map(marker => {
+              const isSelected = marker.id === selectedMarker?.id;
+              const onSelect = () => handleSelectMarker(marker);
 
+              if (renderMarker) {
+                return (
+                  <React.Fragment key={marker.id}>
+                    {renderMarker({ marker, isSelected, onSelect })}
+                  </React.Fragment>
+                );
+              }
+
+              return (
+                <Marker
+                  key={marker.id}
+                  coordinate={{
+                    latitude: marker.latitude,
+                    longitude: marker.longitude,
+                  }}
+                  title={marker.title}
+                  description={marker.subtitle}
+                  pinColor={NexguardColors.primary}
+                  onPress={onSelect}
+                />
+              );
+            })}
+          </MapView>
+
+          {(renderBottomPanel || selectedMarker) && (
             <GlassBox
               style={styles.fabBar}
               tint="light"
@@ -170,51 +322,32 @@ export const MapModal: React.FC<MapModalProps> = ({
               padding={10}
             >
               <View style={styles.fabContent}>
-                <View style={styles.infoRow}>
-                  {typeof accuracy === "number" && (
-                    <View style={styles.infoItem}>
-                      <Ionicons
-                        name="radio"
-                        size={14}
-                        color={NexguardColors.secondary}
-                      />
-                      <Text style={styles.infoText}>
-                        {Math.round(accuracy)} m
-                      </Text>
-                    </View>
-                  )}
-                  {!!updatedAt && (
-                    <View style={styles.infoItem}>
-                      <Ionicons
-                        name="time"
-                        size={14}
-                        color={NexguardColors.secondary}
-                      />
-                      <Text style={styles.infoText} numberOfLines={1}>
-                        {new Date(updatedAt).toLocaleString("pt-BR", {
-                          dateStyle: "short",
-                          timeStyle: "short",
-                        } as any)}
-                      </Text>
-                    </View>
-                  )}
-                </View>
-                <Button
-                  title="Abrir no mapa"
-                  onPress={() => openInNativeMaps(latitude, longitude, title)}
-                  fullWidth
-                  size="large"
-                  variant="secondary"
-                  icon="map"
-                />
+                {renderBottomPanel ? (
+                  renderBottomPanel({
+                    markers,
+                    selectedMarker,
+                    selectMarker: handleSelectMarker,
+                    clearSelection,
+                    openSelectedInNativeMaps,
+                  })
+                ) : (
+                  <Button
+                    title="Abrir no mapa"
+                    onPress={openSelectedInNativeMaps}
+                    fullWidth
+                    size="large"
+                    variant="secondary"
+                    icon="map"
+                  />
+                )}
               </View>
             </GlassBox>
-          </View>
-        </SafeContainer>
-      </View>
-    </Modal>
+          )}
+        </View>
+      </SafeContainer>
+    </View>
   );
-};
+}
 
 const styles = StyleSheet.create({
   container: {
@@ -222,42 +355,19 @@ const styles = StyleSheet.create({
     backgroundColor: NexguardColors.background,
   },
   mapWrapper: {
-    marginHorizontal: 16,
-    marginTop: 16,
     borderRadius: 16,
     overflow: "hidden",
     backgroundColor: NexguardColors.white,
-    elevation: 2,
     shadowColor: "#000",
-    shadowOpacity: 0.08,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 },
     position: "relative",
     flex: 1,
   },
   map: { width: "100%", height: "100%" },
-  mapTopGradient: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 12,
-    backgroundColor: "rgba(0,0,0,0.04)",
-    zIndex: 1,
-  },
   glassContainer: { borderRadius: 12, overflow: "hidden" },
   glassBorder: { borderWidth: 1, borderColor: "rgba(255,255,255,0.35)" },
   glassShadeDark: { backgroundColor: "rgba(15, 23, 42, 0.35)" },
   glassShadeLight: { backgroundColor: "rgba(255, 255, 255, 0.28)" },
   fabContent: { gap: 10 },
-  infoRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 4,
-  },
-  infoItem: { flexDirection: "row", alignItems: "center", gap: 6 },
-  infoText: { fontSize: 16, color: NexguardColors.secondary, opacity: 0.98 },
   fabBar: {
     position: "absolute",
     left: 12,
@@ -265,17 +375,5 @@ const styles = StyleSheet.create({
     bottom: 12,
     zIndex: 3,
     borderRadius: 16,
-  },
-  closeFab: {
-    position: "absolute",
-    top: 16,
-    right: 16,
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "rgba(0,0,0,0.4)",
-    zIndex: 4,
   },
 });
