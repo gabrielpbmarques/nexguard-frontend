@@ -1,28 +1,42 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
-import { NexguardColors } from '@/constants/Colors';
-import Mapbox, { Camera, Location, MapView, PointAnnotation, UserLocation } from '@rnmapbox/maps';
-import { FeatureCollection } from 'geojson';
+import Mapbox, { Camera, Location, MapView, UserLocation } from '@rnmapbox/maps';
+import { Feature, FeatureCollection } from 'geojson';
 import React, { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { Cluster } from './Cluster';
+import { MultiPoint } from './MultiPoint';
+import { Point } from './Point';
 
 Mapbox.setAccessToken(process.env.EXPO_PUBLIC_MAPBOX_ACCESS_TOKEN || '');
 
 export interface MapBoxProps {
-    cluster?: boolean;
+    type?: 'point' | 'cluster' | 'heatmap' | 'multipoint';
     data: FeatureCollection;
     userLocation?: boolean;
-    onMarkerPress?: () => void;
+    onMarkerPress?: (data: Feature) => void;
 }
 
 export const MapBox: React.FC<MapBoxProps> = ({
-    cluster = false,
+    type = 'point',
     data,
     userLocation = false,
     onMarkerPress = () => {},
 }) => {
     const [_, setLocation] = useState<Location>();
     const { coordinates } = data.features[0].geometry as any;
+
+    const renderMarker = () => {
+        switch (type) {
+            case 'point':
+                return <Point feature={data.features[0]} />;
+            case 'cluster':
+                return <Cluster data={data} />;
+            case 'multipoint':
+                return <MultiPoint data={data} onPress={onMarkerPress} />;
+            default:
+                break;
+        }
+    }
 
     return (
         <MapView style={styles.container} projection='globe'>
@@ -37,26 +51,7 @@ export const MapBox: React.FC<MapBoxProps> = ({
                 followUserLocation={userLocation}
                 followZoomLevel={16}
             />
-            {
-                cluster ? (
-                    <Cluster data={data} />
-                ) : (
-                    <PointAnnotation
-                        id={data.features[0].properties?.id}
-                        coordinate={coordinates}
-                        onSelected={() => onMarkerPress()}
-                    >
-                        <View
-                            style={{
-                                width: 20,
-                                height: 20,
-                                borderRadius: 10,
-                                backgroundColor: NexguardColors.success,
-                            }}
-                        />
-                    </PointAnnotation>
-                )
-            }
+            {renderMarker()}
         </MapView>
     );
 }

@@ -3,11 +3,12 @@ import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useState } from 'react';
 import {
   Alert,
-  StyleSheet
 } from 'react-native';
 
 import { MapBox } from '@/components/map/MapBox';
-import { FeatureCollection } from 'geojson';
+import { UserDetailsModal } from '@/components/map/UserDetailsModal';
+import { User } from '@/types/api';
+import { Feature, FeatureCollection } from 'geojson';
 import { LoadingSpinner } from '../components/ui/LoadingSpinner';
 import { ScreenContainer } from '../components/ui/ScreenContainer';
 import { NexguardColors } from '../constants/Colors';
@@ -17,6 +18,8 @@ export default function TutoradosScreen() {
   const router = useRouter();
   const [protectedData, setProtectedData] = useState<FeatureCollection | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [selectedTutorado, setSelectedTutorado] = useState<User | null>(null);
+  const [modalOpen, setModalOpen] = useState(false);
 
   useEffect(() => {
     loadTutorados();
@@ -34,6 +37,15 @@ export default function TutoradosScreen() {
     }
   };
 
+  const handleMarkerPress = (data: Feature) => {
+    const { properties: user } = data;
+
+    console.log('Marker pressed:', user);
+
+    setSelectedTutorado(user?.user);
+    setModalOpen(true);
+  }
+
   if (isLoading) {
     return (
       <ScreenContainer title="Tutorados" onBackPress={() => router.back()} headerBackgroundColor={NexguardColors.secondary}>
@@ -47,10 +59,22 @@ export default function TutoradosScreen() {
     <>
       <ScreenContainer title="Tutorados" onBackPress={() => router.back()} headerBackgroundColor={NexguardColors.secondary}>
         <StatusBar style="light" />
-        <MapBox cluster data={protectedData!} />
+        <MapBox
+          type='multipoint'
+          data={protectedData!}
+          userLocation
+          onMarkerPress={handleMarkerPress}
+        />
+        <UserDetailsModal
+          open={modalOpen}
+          user={{
+            name: selectedTutorado?.name || '',
+            email: selectedTutorado?.email || '',
+            phone: selectedTutorado?.phone || '',
+          }}
+          onClose={() => setModalOpen(false)}
+        />
       </ScreenContainer>
     </>
   );
 }
-
-const styles = StyleSheet.create({});

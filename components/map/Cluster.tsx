@@ -1,7 +1,6 @@
 import { CircleLayer, CircleLayerStyle, ShapeSource, SymbolLayer, SymbolLayerStyle } from "@rnmapbox/maps";
 import { FeatureCollection } from "geojson";
-import { useRef, useState } from "react";
-import { StyleSheet } from "react-native";
+import { useRef } from "react";
 
 interface ClusterProps {
     data: FeatureCollection;
@@ -9,33 +8,10 @@ interface ClusterProps {
 
 export const Cluster: React.FC<ClusterProps> = ({ data }) => {
     const shapeSource = useRef<ShapeSource>(null);
-    const [selectedCluster, setSelectedCluster] = useState<FeatureCollection>();
 
     return (
         <ShapeSource
             id="app-clusters"
-            onPress={async (pressedShape) => {
-                if (shapeSource.current) {
-                    try {
-                        const [cluster] = pressedShape.features;
-
-                        const collection = await shapeSource.current.getClusterLeaves(
-                            cluster!,
-                            999,
-                            0,
-                        );
-
-                        setSelectedCluster(collection);
-                    } catch {
-                        if (!pressedShape.features[0]!.properties?.cluster) {
-                            setSelectedCluster({
-                                type: 'FeatureCollection',
-                                features: [pressedShape.features[0]!],
-                            });
-                        }
-                    }
-                }
-            }}
             ref={shapeSource}
             cluster
             clusterRadius={50}
@@ -116,5 +92,3 @@ const layerStyles: {
         textPitchAlignment: 'map',
     },
 };
-
-const styles = StyleSheet.create({});
