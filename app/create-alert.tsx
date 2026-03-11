@@ -16,7 +16,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { alertDetailsList } from "@/constants/AlertDetails";
 import apiService from "@/services/api";
-import { AlertTypeSelector } from "../components/AlertTypeSelector";
+import { AlertTypeSelector } from "../components/alert/AlertTypeSelector";
 import { AppCard } from "../components/ui/AppCard";
 import { Button } from "../components/ui/Button";
 import { FormContainer } from "../components/ui/FormContainer";

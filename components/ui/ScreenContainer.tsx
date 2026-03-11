@@ -31,6 +31,7 @@ export function ScreenContainer({
     <SafeContainer
       backgroundColor={backgroundColor}
       excludeTop={excludeTop ?? (showHeader && !!title)}
+      excludeBottom={true}
     >
       {showHeader && title && (
         <SafeHeader

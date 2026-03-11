@@ -1,3 +1,5 @@
+import { NexguardColors } from '@/constants/Colors';
+import { AlertType } from '@/types/api';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import React from 'react';
 import {
@@ -5,9 +7,7 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
-import { NexguardColors } from '../constants/Colors';
-import { AlertType } from '../types/api';
-import { AppCard } from './ui/AppCard';
+import { AppCard } from '../ui/AppCard';
 
 interface AlertTypeOption {
   type: AlertType;

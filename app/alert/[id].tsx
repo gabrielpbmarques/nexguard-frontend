@@ -1,17 +1,17 @@
 import { AlertMetaInfoRow } from '@/components/alert/AlertMetaInfoRow';
 import { AlertStatusStepperCompact } from '@/components/alert/AlertStatusStepperCompact';
-import { MapModal, type MapModalMarkerBase } from '@/components/ui/MapModal';
+import { MapBox } from '@/components/map/MapBox';
+import { GlassBox } from '@/components/ui/GlassBox';
+import { type MapModalMarkerBase } from '@/components/ui/MapModal';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 import { ScreenContainer } from '../../components/ui';
 import { LoadingSpinner } from '../../components/ui/LoadingSpinner';
 import { NexguardColors } from '../../constants/Colors';
 import { apiService } from '../../services/api';
 import { Alert as AlertType } from '../../types/api';
-import { getAlertStatusColor } from '../../utils/alertStatus';
 
 interface AlertMapMarker extends MapModalMarkerBase {
   status: AlertType['status'];
@@ -30,23 +30,19 @@ export default function AlertDetailsScreen() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    let mounted = true;
     const load = async () => {
       try {
         if (!alertId) return;
         const res = await apiService.getAlertById(alertId);
-        const payload = (res as any).data || (res as any);
-        if (mounted) setData(payload as AlertType);
+        const payload = res.data;
+        setData(payload as AlertType);
       } catch (e: any) {
-        if (mounted) setError(e?.message || 'Erro ao carregar alerta');
+        setError(e?.message || 'Erro ao carregar alerta');
       } finally {
-        if (mounted) setLoading(false);
+        setLoading(false);
       }
     };
     load();
-    return () => {
-      mounted = false;
-    };
   }, [alertId]);
 
   if (loading) {
@@ -72,89 +68,48 @@ export default function AlertDetailsScreen() {
     );
   }
 
-  const hasCoords = typeof data.latitude === 'number' && typeof data.longitude === 'number';
-  const resolvedAlertId = data.id || alertId || '';
-
-  const markers: AlertMapMarker[] = hasCoords
-    ? [
-      {
-        id: resolvedAlertId,
-        alertId: resolvedAlertId,
-        latitude: data.latitude as number,
-        longitude: data.longitude as number,
-        title: data.user_name || 'Alerta',
-        subtitle: data.alert_details?.type,
-        status: data.status,
-        createdAt: data.created_at ? new Date(data.created_at).toISOString() : undefined,
-        alertType: data.alert_details?.type,
-      }
-    ]
-    : [];
-
-  if (!hasCoords) {
-    return (
-      <ScreenContainer title="Detalhes do Alerta" onBackPress={() => router.back()} headerBackgroundColor={NexguardColors.secondary}>
-        <StatusBar style="light" />
-        <View style={styles.center}>
-          <Text style={styles.errorText}>Este alerta não possui localização disponível.</Text>
-        </View>
-      </ScreenContainer>
-    );
-  }
-
   return (
     <>
-      <StatusBar style="light" />
-      <MapModal<AlertMapMarker>
-        visible={true}
-        onClose={() => router.back()}
-        title="Detalhes do Alerta"
-        markers={markers}
-        renderMarker={({ marker, onSelect }) => (
-          <Marker
-            coordinate={{ latitude: marker.latitude, longitude: marker.longitude }}
-            title={marker.title}
-            description={marker.subtitle}
-            pinColor={getAlertStatusColor(marker.status)}
-            onPress={onSelect}
+      <ScreenContainer title="Detalhes do Alerta" onBackPress={() => router.back()} headerBackgroundColor={NexguardColors.secondary}>
+        <StatusBar style="light" />
+        <MapBox
+          data={{
+            type: 'FeatureCollection',
+            features: [{
+              type: 'Feature',
+              geometry: {
+                type: 'Point',
+                coordinates: [data.longitude, data.latitude],
+              },
+              properties: data,
+            }],
+          }}
+        />
+        <GlassBox style={styles.fabBar} tint='light'>
+          <AlertMetaInfoRow
+            createdAt={data.created_at}
+            alertType={data.alert_details?.type}
+            status={data.status}
           />
-        )}
-        mapProps={{
-          provider: PROVIDER_GOOGLE,
-        }}
-        renderBottomPanel={({ selectedMarker }) => {
-          if (!selectedMarker) {
-            return null;
-          }
+          <AlertStatusStepperCompact
+            alertId={data.id!}
+            currentStatus={data.status}
+            onStatusUpdate={(newStatus, timestamp) => {
+              setData(previous => {
+                if (!previous) {
+                  return previous;
+                }
 
-          return (
-            <View style={styles.fabContent}>
-              <AlertMetaInfoRow
-                createdAt={selectedMarker.createdAt}
-                alertType={selectedMarker.alertType}
-                status={selectedMarker.status}
-              />
-              <AlertStatusStepperCompact
-                alertId={selectedMarker.alertId}
-                currentStatus={selectedMarker.status}
-                onStatusUpdate={(newStatus, timestamp) => {
-                  setData(previous => {
-                    if (!previous) {
-                      return previous;
-                    }
-
-                    return {
-                      ...previous,
-                      status: newStatus,
-                      updated_at: timestamp || new Date().toISOString(),
-                    };
-                  });
-                }}
-              />
-            </View>
-          );
-        }}
-      />
+                return {
+                  ...previous,
+                  status: newStatus,
+                  updated_at: timestamp || new Date().toISOString(),
+                };
+              });
+            }}
+          />
+        </GlassBox>
+      </ScreenContainer>
     </>
   );
 }
@@ -185,5 +140,12 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     textAlign: 'center',
   },
-  fabContent: { gap: 8 },
+  fabBar: {
+    position: "absolute",
+    left: 12,
+    right: 12,
+    bottom: 12,
+    zIndex: 3,
+    borderRadius: 16,
+  },
 });

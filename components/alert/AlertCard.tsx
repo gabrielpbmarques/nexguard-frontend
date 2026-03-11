@@ -13,7 +13,6 @@ import {
   View,
 } from "react-native";
 
-type Severity = "critical" | "high" | "medium" | "low";
 type Role = "citizen" | "security_force";
 type AlertStatus = "aberto" | "em_atendimento" | "encerrado";
 
@@ -24,7 +23,6 @@ type Props = {
   timeAgo?: string;
   distanceKm?: number;
   tags?: string[];
-  severity?: Severity;
   role?: Role;
   alertId?: string;
   alertType?: string;
@@ -33,13 +31,6 @@ type Props = {
   onPress?: () => void;
   onPrimaryAction?: () => void;
   testID?: string;
-};
-
-const sevMap = {
-  critical: { color: NexguardColors.error, label: "Crítico" },
-  high: { color: NexguardColors.warning, label: "Alto" },
-  medium: { color: "#F7C948", label: "Médio" }, // tom amarelado médio
-  low: { color: NexguardColors.success, label: "Baixo" },
 };
 
 export const TYPE_LABELS: Record<string, string> = {
@@ -65,24 +56,6 @@ function getTypeLabel(t?: string) {
   return TYPE_LABELS[t] || "Alerta";
 }
 
-function getSeverityByType(t?: string): Severity {
-  switch (t) {
-    case "urgente":
-      return "critical";
-    case "crime-in-progress":
-    case "domestic-violence":
-    case "traffic-accident":
-      return "high";
-    case "illegal-event":
-    case "school-security":
-    case "disturbance":
-      return "medium";
-    case "past-crime":
-    default:
-      return "low";
-  }
-}
-
 function timeAgoFrom(value?: string | Date) {
   if (!value) return undefined;
   const timezoneOffset = new Date().getTimezoneOffset();
@@ -105,7 +78,6 @@ export function AlertCard({
   timeAgo,
   distanceKm,
   tags = [],
-  severity,
   role = "citizen",
   alertId,
   alertType,
@@ -117,8 +89,6 @@ export function AlertCard({
 }: Props) {
   const router = useRouter();
   const scale = useRef(new Animated.Value(1)).current;
-  const computedSeverity = severity ?? getSeverityByType(alertType);
-  const sev = useMemo(() => sevMap[computedSeverity], [computedSeverity]);
   const isSecurity = role === "security_force";
   const computedTitle = title ?? getTypeLabel(alertType);
   const computedTimeAgo = timeAgo ?? timeAgoFrom(createdAt);
@@ -169,17 +139,13 @@ export function AlertCard({
         {/* Header */}
         <View style={styles.headerRow}>
           <View style={styles.titleCol}>
-            <View style={[styles.severityDot, { backgroundColor: sev.color }]} />
+            <View style={[styles.statusDot, { backgroundColor: STATUS_STYLES[status || 'aberto'].color }]} />
             <Text style={styles.title} numberOfLines={1}>
               {computedTitle}
             </Text>
           </View>
 
           <View style={{ flexDirection: 'row', gap: 8 }}>
-            <View style={[styles.chip, { borderColor: sev.color }]}>
-              <Ionicons name="alert-circle" size={14} color={sev.color} />
-              <Text style={[styles.chipText, { color: sev.color }]}>{sev.label}</Text>
-            </View>
             {status ? (
               <View style={[styles.chip, { borderColor: STATUS_STYLES[status].color }]}>
                 <Ionicons name="radio-button-on" size={12} color={STATUS_STYLES[status].color} />
@@ -328,7 +294,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   titleCol: { flexDirection: "row", alignItems: "center", flex: 1, gap: 8 },
-  severityDot: { width: 10, height: 10, borderRadius: 999 },
+  statusDot: { width: 10, height: 10, borderRadius: 999 },
   title: {
     color: NexguardColors.text,
     fontSize: 18,

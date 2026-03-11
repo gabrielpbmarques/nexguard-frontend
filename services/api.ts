@@ -4,6 +4,7 @@
  */
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { FeatureCollection } from 'geojson';
 import { Platform } from 'react-native';
 import {
   AddTutorDto,
@@ -27,7 +28,6 @@ import {
   Route,
   RouteWithCheckpoints,
   SignUpDto,
-  TutoradosResponse,
   TutorsResponse,
   UpdateUserLocationDto,
   ValidateTokenResponse
@@ -369,8 +369,8 @@ class ApiService {
     return this.patch(`/alert/${alertId}/status`, { status });
   }
 
-  async getMyAlerts(): Promise<ApiResponse<Alert[]>> {
-    return this.get<Alert[]>('/alert/user/my-alerts');
+  async getMyAlerts(): Promise<ApiResponse<FeatureCollection>> {
+    return this.get<FeatureCollection>('/alert/user/my-alerts');
   }
 
   async updateUserLocation(locationData: UpdateUserLocationDto): Promise<ApiResponse> {
@@ -468,19 +468,10 @@ class ApiService {
     return this.delete('/user/tutor', tutorData);
   }
 
-  async getTutorados(): Promise<TutoradosResponse> {
-    const response = await this.get<TutoradosResponse>('/user/tutorados');
-    console.log('🔍 Debug getTutorados response:', response);
+  async getProtected(): Promise<FeatureCollection> {
+    const response = await this.get<FeatureCollection>('/guardian/protected');
     
-    if (response && typeof response === 'object' && 'tutorados' in response) {
-      return response as unknown as TutoradosResponse;
-    }
-    
-    if (response.data) {
-      return response.data as TutoradosResponse;
-    }
-    
-    throw new Error('Resposta inválida da API de tutorados');
+    return response.data!;
   }
 
   async registerEstablishment(establishmentData: RegisterEstablishmentDto): Promise<ApiResponse> {
