@@ -31,6 +31,7 @@ type Props = {
   onPress?: () => void;
   onPrimaryAction?: () => void;
   testID?: string;
+  showActions?: boolean;
 };
 
 export const TYPE_LABELS: Record<string, string> = {
@@ -86,6 +87,7 @@ export function AlertCard({
   onPress,
   onPrimaryAction,
   testID,
+  showActions = true,
 }: Props) {
   const router = useRouter();
   const scale = useRef(new Animated.Value(1)).current;
@@ -211,41 +213,45 @@ export function AlertCard({
         )}
 
         {/* Actions */}
-        <View style={styles.actionsRow}>
-          <Pressable
-            onPress={() => {
-              Haptics.selectionAsync();
-              handleOpen();
-            }}
-            onPressIn={pressIn}
-            onPressOut={pressOut}
-            style={({ pressed }) => [styles.secondaryBtn, !isSecurity && styles.fullWidth, pressed && styles.btnPressed]}
-            accessibilityRole="button"
-            accessibilityLabel="Abrir detalhes do alerta"
-          >
-            <Ionicons name="information-circle-outline" size={18} color={NexguardColors.secondary} />
-            <Text style={styles.secondaryText}>Ver detalhes</Text>
-          </Pressable>
-
-          {isSecurity && status !== 'encerrado' ? (
-            <Pressable
-              onPress={handlePrimary}
-              style={({ pressed }) => [styles.primaryBtnBase, pressed && styles.btnPressed]}
-              accessibilityRole="button"
-              accessibilityLabel={ctaLabel}
-            >
-              <LinearGradient
-                colors={ctaColors}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={[styles.primaryBtnGradient, { borderColor: NexguardColors.gray300 }]}
+        {
+          showActions && (
+            <View style={styles.actionsRow}>
+              <Pressable
+                onPress={() => {
+                  Haptics.selectionAsync();
+                  handleOpen();
+                }}
+                onPressIn={pressIn}
+                onPressOut={pressOut}
+                style={({ pressed }) => [styles.secondaryBtn, !isSecurity && styles.fullWidth, pressed && styles.btnPressed]}
+                accessibilityRole="button"
+                accessibilityLabel="Abrir detalhes do alerta"
               >
-                <Ionicons name="flash" size={18} color={NexguardColors.white} />
-                <Text style={styles.primaryTextLight}>{ctaLabel}</Text>
-              </LinearGradient>
-            </Pressable>
-          ) : null}
-        </View>
+                <Ionicons name="information-circle-outline" size={18} color={NexguardColors.secondary} />
+                <Text style={styles.secondaryText}>Ver detalhes</Text>
+              </Pressable>
+
+              {isSecurity && status !== 'encerrado' ? (
+                <Pressable
+                  onPress={handlePrimary}
+                  style={({ pressed }) => [styles.primaryBtnBase, pressed && styles.btnPressed]}
+                  accessibilityRole="button"
+                  accessibilityLabel={ctaLabel}
+                >
+                  <LinearGradient
+                    colors={ctaColors}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 1 }}
+                    style={[styles.primaryBtnGradient, { borderColor: NexguardColors.gray300 }]}
+                  >
+                    <Ionicons name="flash" size={18} color={NexguardColors.white} />
+                    <Text style={styles.primaryTextLight}>{ctaLabel}</Text>
+                  </LinearGradient>
+                </Pressable>
+              ) : null}
+            </View>
+          )
+        }
       </LinearGradient>
     </Animated.View>
   );
@@ -297,7 +303,7 @@ const styles = StyleSheet.create({
   statusDot: { width: 10, height: 10, borderRadius: 999 },
   title: {
     color: NexguardColors.text,
-    fontSize: 18,
+    fontSize: 16,
     fontWeight: Platform.select({ ios: "600", android: "700" }),
     letterSpacing: 0.2,
   },
@@ -326,6 +332,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     gap: 8,
+    flexWrap: "wrap",
   },
   metaItem: { flexDirection: "row", alignItems: "center", gap: 6, maxWidth: "80%" },
   metaRight: { flexDirection: "row", alignItems: "center" },

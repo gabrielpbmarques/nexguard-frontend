@@ -23,6 +23,7 @@ import {
   RegisterDeviceResponse,
   RegisterEstablishmentDto,
   RegisterResponse,
+  RemoveProtectedDto,
   RemoveTutorDto,
   RespondTutorInviteDto,
   Route,
@@ -466,6 +467,10 @@ class ApiService {
 
   async removeTutor(tutorData: RemoveTutorDto): Promise<ApiResponse> {
     return this.delete('/user/tutor', tutorData);
+  }
+
+  async removeProtected(protectedData: RemoveProtectedDto): Promise<ApiResponse> {
+    return this.delete('/user/protected', protectedData);
   }
 
   async getProtected(): Promise<FeatureCollection> {

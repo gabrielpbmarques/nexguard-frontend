@@ -2,7 +2,6 @@ import { AlertMetaInfoRow } from '@/components/alert/AlertMetaInfoRow';
 import { AlertStatusStepperCompact } from '@/components/alert/AlertStatusStepperCompact';
 import { MapBox } from '@/components/map/MapBox';
 import { GlassBox } from '@/components/ui/GlassBox';
-import { type MapModalMarkerBase } from '@/components/ui/MapModal';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -12,13 +11,6 @@ import { LoadingSpinner } from '../../components/ui/LoadingSpinner';
 import { NexguardColors } from '../../constants/Colors';
 import { apiService } from '../../services/api';
 import { Alert as AlertType } from '../../types/api';
-
-interface AlertMapMarker extends MapModalMarkerBase {
-  status: AlertType['status'];
-  alertId: string;
-  alertType?: string;
-  createdAt?: string;
-}
 
 export default function AlertDetailsScreen() {
   const router = useRouter();

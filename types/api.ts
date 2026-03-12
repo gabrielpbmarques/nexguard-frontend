@@ -65,6 +65,8 @@ export interface User {
   role: UserRole;
   phone: string;
   status: boolean;
+  online_status: 'online' | 'offline';
+  last_location_update?: Date | null;
   subscription_status?: SubscriptionStatus;
   has_to_create_device?: boolean;
   created_at: Date;
@@ -299,6 +301,10 @@ export interface RespondTutorInviteDto {
 
 export interface RemoveTutorDto {
   tutorId: string;
+}
+
+export interface RemoveProtectedDto {
+  userId: string;
 }
 
 export interface TutorSummary {

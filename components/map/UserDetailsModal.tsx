@@ -1,42 +1,160 @@
 import { NexguardColors } from "@/constants/Colors";
-import { Modal, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { IconSymbol } from "../ui/IconSymbol";
+import apiService from "@/services/api";
+import * as Linking from "expo-linking";
+import React, { useEffect, useState } from "react";
+import { Alert, StyleSheet, View } from "react-native";
+import Modal from "react-native-modal";
+import { Divider } from "react-native-paper";
+import { TutoradoAlertsList } from "../alert/TutoradoAlertsList";
+import { ProtectedInfo } from "../tutor/ProtectedInfo";
+import { AppCard } from "../ui/AppCard";
+import { Button } from "../ui/Button";
 
 interface UserDetailsModalProps {
     user: {
+        id?: string;
         name: string;
         email: string;
         phone: string;
-
+        online_status: 'online' | 'offline';
+        last_location_update: Date | null;
     };
     open: boolean;
     onClose: () => void;
 }
 
 export const UserDetailsModal: React.FC<UserDetailsModalProps> = ({ user, open, onClose }) => {
+    const [showAlertsList, setShowAlertsList] = useState(false);
+
+    useEffect(() => {
+        if (!open) {
+            setShowAlertsList(false);
+        }
+    }, [open]);
+
+    const handleAlertListPress = () => {
+        if (!user.id) {
+            Alert.alert('Alertas', 'Nao foi possivel identificar o tutorado selecionado.');
+            return;
+        }
+
+        setShowAlertsList(true);
+    };
+
+    const handleOpenWhatsApp = async () => {
+        const message = 'Oi, percebi que parece que precisa de ajuda. Estou entrando em contato para verificar se esta tudo bem.';
+        const sanitizedPhone = user.phone.replace(/\D/g, '');
+
+        if (!sanitizedPhone) {
+            Alert.alert('WhatsApp', 'Telefone do tutorado nao disponivel.');
+            return;
+        }
+
+        const whatsappUrl = `whatsapp://send?phone=${sanitizedPhone}&text=${encodeURIComponent(message)}`;
+        const webUrl = `https://wa.me/${sanitizedPhone}?text=${encodeURIComponent(message)}`;
+
+        try {
+            const canOpenWhatsApp = await Linking.canOpenURL(whatsappUrl);
+
+            if (canOpenWhatsApp) {
+                await Linking.openURL(whatsappUrl);
+                return;
+            }
+
+            await Linking.openURL(webUrl);
+        } catch {
+            try {
+                await Linking.openURL(webUrl);
+            } catch {
+                Alert.alert('WhatsApp', 'Nao foi possivel abrir o WhatsApp neste dispositivo.');
+            }
+        }
+    };
+
+    const handleDeleteTutorado = () => {
+        Alert.alert(
+            'Excluir tutorado',
+            'Tem certeza que deseja excluir este tutorado?',
+            [
+                {
+                    text: 'Cancelar',
+                    style: 'cancel',
+                },
+                {
+                    text: 'Excluir',
+                    style: 'destructive',
+                    onPress: async () => {
+                        await apiService.removeProtected({ userId: user.id! });
+                        onClose();
+                    },
+                },
+            ],
+        );
+    };
+
     return (
         <Modal
-            animationType="slide"
-            transparent={true}
-            visible={open}
-            onRequestClose={onClose}
+            isVisible={open}
+            onSwipeComplete={onClose}
+            swipeDirection="down"
+            backdropColor="transparent"
+            style={{ width: '100%', margin: 0 }}
         >
             <View style={styles.container}>
                 <View style={styles.modalContent}>
-                    <TouchableOpacity
-                        onPress={onClose}
-                        activeOpacity={0.8}
-                        style={styles.modalHeader}
-                    >
-                        <IconSymbol
-                            name="chevron.down"
-                            size={18}
-                            weight="bold"
-                            color={NexguardColors.gray500}
+                    <ProtectedInfo
+                        name={user.name}
+                        email={user.email}
+                        onlineStatus={user.online_status}
+                        lastUpdate={user.last_location_update || undefined}
+                    />
+
+                    <Divider style={styles.modalDivider} />
+
+                    {showAlertsList ? (
+                        <TutoradoAlertsList
+                            tutoradoId={user.id}
+                            onBack={() => setShowAlertsList(false)}
                         />
-                    </TouchableOpacity>
-                    <Text style={styles.modalTitle}>{user.name}</Text>
-                    <Text style={styles.modalText}>{user.email}</Text>
+                    ) : (
+                        <>
+                            <View style={styles.actionsRow}>
+                                <View style={styles.actionCard}>
+                                    <AppCard
+                                        mode="square"
+                                        iconName="bell-alert-outline"
+                                        color={NexguardColors.warning}
+                                        title="Alertas"
+                                        showChevron={false}
+                                        onPress={handleAlertListPress}
+                                    />
+                                </View>
+
+                                <View style={styles.actionCard}>
+                                    <AppCard
+                                        mode="square"
+                                        iconName="whatsapp"
+                                        color={NexguardColors.success}
+                                        title="WhatsApp"
+                                        showChevron={false}
+                                        onPress={handleOpenWhatsApp}
+                                    />
+                                </View>
+                            </View>
+
+                            <View style={styles.deleteButtonContainer}>
+                                <Button
+                                    title="Excluir tutorado"
+                                    onPress={handleDeleteTutorado}
+                                    variant="primary"
+                                    icon="delete-outline"
+                                    fullWidth
+                                    style={styles.deleteButton}
+                                    textStyle={styles.deleteButtonText}
+                                />
+                            </View>
+                        </>
+                    )}
                 </View>
             </View>
         </Modal>
@@ -52,7 +170,7 @@ const styles = StyleSheet.create({
     },
     modalContent: {
         flex: 1,
-        maxHeight: '50%',
+        maxHeight: '55%',
         width: '95%',
         padding: 20,
         backgroundColor: NexguardColors.white,
@@ -67,6 +185,13 @@ const styles = StyleSheet.create({
         marginBottom: 16,
         width: '100%',
     },
+    modalDivider: {
+        width: '100%',
+        height: 1,
+        backgroundColor: NexguardColors.gray300,
+        marginBottom: 24,
+        marginTop: 24,
+    },
     modalTitle: {
         fontSize: 24,
         fontWeight: 'bold',
@@ -74,5 +199,29 @@ const styles = StyleSheet.create({
     },
     modalText: {
         fontSize: 16,
-    }
+    },
+    actionsRow: {
+        width: '100%',
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        marginTop: 16,
+        gap: 12,
+    },
+    actionCard: {
+        flex: 1,
+        marginBottom: 0,
+    },
+    deleteButtonContainer: {
+        width: '100%',
+        marginTop: 'auto',
+        marginBottom: 16,
+    },
+    deleteButton: {
+        borderColor: NexguardColors.error,
+        backgroundColor: NexguardColors.error,
+        paddingVertical: 16,
+    },
+    deleteButtonText: {
+        color: NexguardColors.white,
+    },
 })

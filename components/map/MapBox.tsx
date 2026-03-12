@@ -13,6 +13,8 @@ export interface MapBoxProps {
     type?: 'point' | 'cluster' | 'heatmap' | 'multipoint';
     data: FeatureCollection;
     userLocation?: boolean;
+    markerType?: 'user' | 'alert';
+    selectedFeatureId?: string | number | null;
     onMarkerPress?: (data: Feature) => void;
 }
 
@@ -20,6 +22,8 @@ export const MapBox: React.FC<MapBoxProps> = ({
     type = 'point',
     data,
     userLocation = false,
+    markerType,
+    selectedFeatureId,
     onMarkerPress = () => {},
 }) => {
     const [_, setLocation] = useState<Location>();
@@ -32,7 +36,7 @@ export const MapBox: React.FC<MapBoxProps> = ({
             case 'cluster':
                 return <Cluster data={data} />;
             case 'multipoint':
-                return <MultiPoint data={data} onPress={onMarkerPress} />;
+                return <MultiPoint data={data} type={markerType} selectedFeatureId={selectedFeatureId} onPress={onMarkerPress} />;
             default:
                 break;
         }

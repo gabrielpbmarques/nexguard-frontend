@@ -1,8 +1,10 @@
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Alert,
+  AppState,
+  AppStateStatus,
 } from 'react-native';
 
 import { MapBox } from '@/components/map/MapBox';
@@ -14,35 +16,65 @@ import { ScreenContainer } from '../components/ui/ScreenContainer';
 import { NexguardColors } from '../constants/Colors';
 import { apiService } from '../services/api';
 
+const POLLING_INTERVAL = 30_000;
+
 export default function TutoradosScreen() {
   const router = useRouter();
   const [protectedData, setProtectedData] = useState<FeatureCollection | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [selectedTutorado, setSelectedTutorado] = useState<User | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  useEffect(() => {
-    loadTutorados();
-  }, []);
-
-  const loadTutorados = async () => {
+  const loadTutorados = useCallback(async (silent = false) => {
     try {
       const data = await apiService.getProtected();
       setProtectedData(data);
     } catch (error: any) {
-      console.error('Error loading tutorados:', error);
-      Alert.alert('Erro', 'Nao foi possivel carregar os tutorados', [{ text: 'OK' }], { type: 'error' });
+      if (!silent) {
+        console.error('Error loading tutorados:', error);
+        Alert.alert('Erro', 'Nao foi possivel carregar os tutorados', [{ text: 'OK' }], { type: 'error' });
+      }
     } finally {
-      setIsLoading(false);
+      if (!silent) setIsLoading(false);
     }
-  };
+  }, []);
+
+  const startPolling = useCallback(() => {
+    if (intervalRef.current) return;
+    intervalRef.current = setInterval(() => loadTutorados(true), POLLING_INTERVAL);
+  }, [loadTutorados]);
+
+  const stopPolling = useCallback(() => {
+    if (intervalRef.current) {
+      clearInterval(intervalRef.current);
+      intervalRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    loadTutorados();
+    startPolling();
+
+    const subscription = AppState.addEventListener('change', (state: AppStateStatus) => {
+      if (state === 'active') {
+        loadTutorados(true);
+        startPolling();
+      } else {
+        stopPolling();
+      }
+    });
+
+    return () => {
+      stopPolling();
+      subscription.remove();
+    };
+  }, [loadTutorados, startPolling, stopPolling]);
 
   const handleMarkerPress = (data: Feature) => {
-    const { properties: user } = data;
+    const { properties } = data;
 
-    console.log('Marker pressed:', user);
-
-    setSelectedTutorado(user?.user);
+    setSelectedTutorado(properties?.user);
     setModalOpen(true);
   }
 
@@ -61,6 +93,8 @@ export default function TutoradosScreen() {
         <StatusBar style="light" />
         <MapBox
           type='multipoint'
+          markerType='user'
+          selectedFeatureId={selectedTutorado?.id ?? null}
           data={protectedData!}
           userLocation
           onMarkerPress={handleMarkerPress}
@@ -68,11 +102,18 @@ export default function TutoradosScreen() {
         <UserDetailsModal
           open={modalOpen}
           user={{
+            id: selectedTutorado?.id,
             name: selectedTutorado?.name || '',
             email: selectedTutorado?.email || '',
             phone: selectedTutorado?.phone || '',
+            online_status: selectedTutorado?.online_status || 'offline',
+            last_location_update: selectedTutorado?.last_location_update ? new Date(selectedTutorado.last_location_update) : null,
           }}
-          onClose={() => setModalOpen(false)}
+          onClose={() => {
+            setModalOpen(false);
+            setSelectedTutorado(null);
+            loadTutorados();
+          }}
         />
       </ScreenContainer>
     </>

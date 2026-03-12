@@ -51,6 +51,12 @@ export default ({ config }) => ({
     },
     infoPlist: {
       ...config.ios?.infoPlist,
+      LSApplicationQueriesSchemes: Array.from(
+        new Set([
+          ...(config.ios?.infoPlist?.LSApplicationQueriesSchemes || []),
+          "whatsapp",
+        ]),
+      ),
       NSCameraUsageDescription: "Este app precisa acessar a câmera para utilizar a lanterna e o modo SOS.",
       NSAppTransportSecurity: {
         NSAllowsArbitraryLoads: true,
