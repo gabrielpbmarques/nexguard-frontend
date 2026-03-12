@@ -44,7 +44,7 @@ function getStepTextColor(index: number, activeIndex: number, status: AlertStatu
     return STATUS_COLORS[status];
   }
 
-  return NexguardColors.gray500;
+  return NexguardColors.gray600;
 }
 
 export const AlertStatusStepperCompact = React.memo(function AlertStatusStepperCompact({
@@ -114,6 +114,7 @@ export const AlertStatusStepperCompact = React.memo(function AlertStatusStepperC
         },
       ]}
     >
+      <Text style={styles.title}>Status do alerta</Text>
       <View style={styles.stepsRow}>
         {STEPS.map((step, index) => {
           const isActive = index <= activeIndex;
@@ -134,7 +135,7 @@ export const AlertStatusStepperCompact = React.memo(function AlertStatusStepperC
                 >
                   <Ionicons
                     name={step.icon}
-                    size={12}
+                    size={13}
                     color={isActive ? NexguardColors.white : NexguardColors.gray500}
                   />
                 </View>
@@ -170,7 +171,16 @@ export const AlertStatusStepperCompact = React.memo(function AlertStatusStepperC
 
 const styles = StyleSheet.create({
   container: {
-    marginTop: 2,
+    marginTop: 14,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: NexguardColors.gray300,
+  },
+  title: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: NexguardColors.secondary,
+    marginBottom: 10,
   },
   stepsRow: {
     flexDirection: 'row',
@@ -194,8 +204,8 @@ const styles = StyleSheet.create({
     borderColor: NexguardColors.gray300,
   },
   stepLabel: {
-    marginTop: 4,
-    fontSize: 10,
+    marginTop: 6,
+    fontSize: 12,
     fontWeight: '600',
     textAlign: 'center',
   },
@@ -203,7 +213,7 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 2,
     borderRadius: 999,
-    marginTop: 11,
+    marginTop: 12,
   },
   connectorPending: {
     backgroundColor: NexguardColors.gray300,

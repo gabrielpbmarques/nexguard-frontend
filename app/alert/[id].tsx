@@ -2,6 +2,7 @@ import { AlertMetaInfoRow } from '@/components/alert/AlertMetaInfoRow';
 import { AlertStatusStepperCompact } from '@/components/alert/AlertStatusStepperCompact';
 import { MapBox } from '@/components/map/MapBox';
 import { GlassBox } from '@/components/ui/GlassBox';
+import { ScreenCornerRadius } from '@iotique/react-native-screen-corner-radius';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -82,6 +83,11 @@ export default function AlertDetailsScreen() {
             createdAt={data.created_at}
             alertType={data.alert_details?.type}
             status={data.status}
+            address={data.address}
+            number={data.number}
+            city={data.city}
+            state={data.state}
+            description={data.alert_details?.more_details}
           />
           <AlertStatusStepperCompact
             alertId={data.id!}
@@ -138,6 +144,6 @@ const styles = StyleSheet.create({
     right: 12,
     bottom: 12,
     zIndex: 3,
-    borderRadius: 16,
+    borderRadius: ScreenCornerRadius,
   },
 });
