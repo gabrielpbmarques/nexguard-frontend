@@ -97,85 +97,97 @@ export const UserDetailsModal: React.FC<UserDetailsModalProps> = ({ user, open, 
         <Modal
             isVisible={open}
             onSwipeComplete={onClose}
+            onBackdropPress={onClose}
+            onBackButtonPress={onClose}
             swipeDirection="down"
-            backdropColor="transparent"
-            style={{ width: '100%', margin: 0 }}
+            backdropColor={NexguardColors.black}
+            backdropOpacity={0.45}
+            style={styles.modalRoot}
         >
-            <View style={styles.container}>
-                <View style={styles.modalContent}>
-                    <ProtectedInfo
-                        name={user.name}
-                        email={user.email}
-                        onlineStatus={user.online_status}
-                        lastUpdate={user.last_location_update || undefined}
+            <View style={styles.modalContent}>
+                <View style={styles.modalHandle} />
+
+                <ProtectedInfo
+                    name={user.name}
+                    email={user.email}
+                    onlineStatus={user.online_status}
+                    lastUpdate={user.last_location_update || undefined}
+                />
+
+                <Divider style={styles.modalDivider} />
+
+                {showAlertsList ? (
+                    <TutoradoAlertsList
+                        tutoradoId={user.id}
+                        onBack={() => setShowAlertsList(false)}
                     />
-
-                    <Divider style={styles.modalDivider} />
-
-                    {showAlertsList ? (
-                        <TutoradoAlertsList
-                            tutoradoId={user.id}
-                            onBack={() => setShowAlertsList(false)}
-                        />
-                    ) : (
-                        <>
-                            <View style={styles.actionsRow}>
-                                <View style={styles.actionCard}>
-                                    <AppCard
-                                        mode="square"
-                                        iconName="bell-alert-outline"
-                                        color={NexguardColors.warning}
-                                        title="Alertas"
-                                        showChevron={false}
-                                        onPress={handleAlertListPress}
-                                    />
-                                </View>
-
-                                <View style={styles.actionCard}>
-                                    <AppCard
-                                        mode="square"
-                                        iconName="whatsapp"
-                                        color={NexguardColors.success}
-                                        title="WhatsApp"
-                                        showChevron={false}
-                                        onPress={handleOpenWhatsApp}
-                                    />
-                                </View>
-                            </View>
-
-                            <View style={styles.deleteButtonContainer}>
-                                <Button
-                                    title="Excluir tutorado"
-                                    onPress={handleDeleteTutorado}
-                                    variant="primary"
-                                    icon="delete-outline"
-                                    fullWidth
-                                    style={styles.deleteButton}
-                                    textStyle={styles.deleteButtonText}
+                ) : (
+                    <>
+                        <View style={styles.actionsRow}>
+                            <View style={styles.actionCard}>
+                                <AppCard
+                                    mode="square"
+                                    iconName="bell-alert-outline"
+                                    color={NexguardColors.warning}
+                                    title="Alertas"
+                                    showChevron={false}
+                                    onPress={handleAlertListPress}
                                 />
                             </View>
-                        </>
-                    )}
-                </View>
+
+                            <View style={styles.actionCard}>
+                                <AppCard
+                                    mode="square"
+                                    iconName="whatsapp"
+                                    color={NexguardColors.success}
+                                    title="WhatsApp"
+                                    showChevron={false}
+                                    onPress={handleOpenWhatsApp}
+                                />
+                            </View>
+                        </View>
+
+                        <View style={styles.deleteButtonContainer}>
+                            <Button
+                                title="Excluir tutorado"
+                                onPress={handleDeleteTutorado}
+                                variant="primary"
+                                icon="delete-outline"
+                                fullWidth
+                                style={styles.deleteButton}
+                                textStyle={styles.deleteButtonText}
+                            />
+                        </View>
+                    </>
+                )}
             </View>
         </Modal>
     )
 }
 
 const styles = StyleSheet.create({
-    container: {
-        flex: 1,
+    modalRoot: {
         justifyContent: 'flex-end',
         alignItems: 'center',
-        backgroundColor: 'rgba(0, 0, 0, 0.5)',
+        margin: 0,
+    },
+    modalHandle: {
+        alignSelf: 'center',
+        width: 48,
+        height: 5,
+        borderRadius: 999,
+        backgroundColor: NexguardColors.gray400,
+        marginBottom: 16,
     },
     modalContent: {
         flex: 1,
-        maxHeight: '55%',
+        maxHeight: '50%',
         width: '95%',
-        padding: 20,
-        backgroundColor: NexguardColors.white,
-        borderRadius: ScreenCornerRadius,
+        paddingHorizontal: 20,
+        paddingTop: 12,
+        paddingBottom: 20,
+        backgroundColor: NexguardColors.background,
+        borderRadius: ScreenCornerRadius - 10,
         alignItems: 'center',
         marginBottom: 10,
     },

@@ -114,7 +114,6 @@ export const AlertStatusStepperCompact = React.memo(function AlertStatusStepperC
         },
       ]}
     >
-      <Text style={styles.title}>Status do alerta</Text>
       <View style={styles.stepsRow}>
         {STEPS.map((step, index) => {
           const isActive = index <= activeIndex;
@@ -171,10 +170,11 @@ export const AlertStatusStepperCompact = React.memo(function AlertStatusStepperC
 
 const styles = StyleSheet.create({
   container: {
-    marginTop: 14,
-    paddingTop: 12,
-    borderTopWidth: 1,
-    borderTopColor: NexguardColors.gray300,
+    marginTop: 8,
+    marginBottom: 16,
+    paddingBottom: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: NexguardColors.gray300,
   },
   title: {
     fontSize: 14,

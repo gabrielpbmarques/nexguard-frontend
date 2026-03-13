@@ -1,7 +1,6 @@
 import { AlertMetaInfoRow } from '@/components/alert/AlertMetaInfoRow';
 import { AlertStatusStepperCompact } from '@/components/alert/AlertStatusStepperCompact';
 import { MapBox } from '@/components/map/MapBox';
-import { GlassBox } from '@/components/ui/GlassBox';
 import { ScreenCornerRadius } from '@iotique/react-native-screen-corner-radius';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -78,17 +77,7 @@ export default function AlertDetailsScreen() {
             }],
           }}
         />
-        <GlassBox style={styles.fabBar} tint='light'>
-          <AlertMetaInfoRow
-            createdAt={data.created_at}
-            alertType={data.alert_details?.type}
-            status={data.status}
-            address={data.address}
-            number={data.number}
-            city={data.city}
-            state={data.state}
-            description={data.alert_details?.more_details}
-          />
+        <View style={styles.fabBar}>
           <AlertStatusStepperCompact
             alertId={data.id!}
             currentStatus={data.status}
@@ -106,7 +95,16 @@ export default function AlertDetailsScreen() {
               });
             }}
           />
-        </GlassBox>
+          <AlertMetaInfoRow
+            createdAt={data.created_at}
+            alertType={data.alert_details?.type}
+            address={data.address}
+            number={data.number}
+            city={data.city}
+            state={data.state}
+            description={data.alert_details?.more_details}
+          />
+        </View>
       </ScreenContainer>
     </>
   );
@@ -140,10 +138,25 @@ const styles = StyleSheet.create({
   },
   fabBar: {
     position: "absolute",
+    flex: 1,
+    flexDirection: 'column',
+    justifyContent: 'space-between',
+    height: '35%',
+    minHeight: 300,
     left: 12,
     right: 12,
     bottom: 12,
     zIndex: 3,
-    borderRadius: ScreenCornerRadius,
+    borderRadius: ScreenCornerRadius - 12,
+    backgroundColor: NexguardColors.background,
+    padding: 20,
+    shadowColor: NexguardColors.gray300,
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 5,
   },
 });
