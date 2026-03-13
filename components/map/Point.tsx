@@ -1,35 +1,19 @@
-import { NexguardColors } from "@/constants/Colors";
-import { PointAnnotation } from "@rnmapbox/maps";
 import { Feature } from "geojson";
 import React from "react";
-import { StyleSheet, View } from "react-native";
+import { AlertMarkerMapbox } from "./AlertMarkerMapbox";
 
 interface PointProps {
     feature: Feature;
+    type?: 'user' | 'alert';
     onPress?: () => void;
 }
 
-export const Point: React.FC<PointProps> = ({ feature, onPress = () => {} }) => {
-    const { coordinates } = feature.geometry as any;
-
+export const Point: React.FC<PointProps> = ({ feature, type = 'alert', onPress = () => {} }) => {
     return (
-        <PointAnnotation
-            id={feature.properties?.id}
-            coordinate={coordinates}
-            onSelected={() => onPress()}
-        >
-            <View
-                style={styles.point}
-            />
-        </PointAnnotation>
+        <AlertMarkerMapbox
+            feature={feature as Feature<any>}
+            onPress={onPress}
+            isSelected={false}
+        />
     );
 }
-
-const styles = StyleSheet.create({
-    point: {
-        width: 20,
-        height: 20,
-        borderRadius: 10,
-        backgroundColor: NexguardColors.success,
-    }
-})

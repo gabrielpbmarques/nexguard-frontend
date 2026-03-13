@@ -1,4 +1,5 @@
 import { NexguardColors } from "@/constants/Colors";
+import { onlineStatusColors } from "@/constants/OnlineStatusColor";
 import { MarkerView } from "@rnmapbox/maps";
 import { Feature, Point } from "geojson";
 import React, { useEffect, useRef } from "react";
@@ -79,6 +80,7 @@ export const UserMarkerMapbox: React.FC<UserMarkerMapboxProps> = ({
     const onlineStatus = feature.properties?.user?.online_status;
     const isOnline = onlineStatus === 'online';
     const coordinates = feature.geometry.coordinates;
+    const statusColor = onlineStatusColors[onlineStatus as "online" | "offline"];
 
     const markerSize = isSelected ? SELECTED_MARKER_SIZE : MARKER_SIZE;
     const pulseSize = isSelected ? SELECTED_PULSE_SIZE : PULSE_SIZE;
@@ -101,6 +103,7 @@ export const UserMarkerMapbox: React.FC<UserMarkerMapboxProps> = ({
                 <View
                     style={[
                         styles.avatar,
+                        { backgroundColor: statusColor },
                         {
                             width: markerSize,
                             height: markerSize,
@@ -128,7 +131,6 @@ const styles = StyleSheet.create({
         backgroundColor: NexguardColors.primary,
     },
     avatar: {
-        backgroundColor: NexguardColors.secondary,
         alignItems: 'center',
         justifyContent: 'center',
         borderWidth: 3,

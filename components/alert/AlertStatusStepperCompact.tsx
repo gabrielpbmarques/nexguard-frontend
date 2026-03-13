@@ -1,3 +1,4 @@
+import { alertStatusColors } from '@/constants/AlertStatusColor';
 import { NexguardColors } from '@/constants/Colors';
 import { useNotifications } from '@/contexts/NotificationContext';
 import { AlertStatus } from '@/types/api';
@@ -23,12 +24,6 @@ const STEPS: Step[] = [
   { key: 'encerrado', label: 'Encerrado', icon: 'checkmark-circle' },
 ];
 
-const STATUS_COLORS: Record<AlertStatus, string> = {
-  aberto: NexguardColors.warning,
-  em_atendimento: NexguardColors.info,
-  encerrado: NexguardColors.success,
-};
-
 const STATUS_INDEX: Record<AlertStatus, number> = {
   aberto: 0,
   em_atendimento: 1,
@@ -41,7 +36,7 @@ function isValidStatus(value: string): value is AlertStatus {
 
 function getStepTextColor(index: number, activeIndex: number, status: AlertStatus) {
   if (index <= activeIndex) {
-    return STATUS_COLORS[status];
+    return alertStatusColors[status];
   }
 
   return NexguardColors.gray600;
@@ -126,8 +121,8 @@ export const AlertStatusStepperCompact = React.memo(function AlertStatusStepperC
                     styles.stepDot,
                     isActive
                       ? {
-                          backgroundColor: STATUS_COLORS[animatedStatus],
-                          borderColor: STATUS_COLORS[animatedStatus],
+                          backgroundColor: alertStatusColors[animatedStatus],
+                          borderColor: alertStatusColors[animatedStatus],
                         }
                       : styles.stepDotPending,
                   ]}
@@ -155,7 +150,7 @@ export const AlertStatusStepperCompact = React.memo(function AlertStatusStepperC
                   style={[
                     styles.connector,
                     index < activeIndex
-                      ? { backgroundColor: STATUS_COLORS[animatedStatus] }
+                      ? { backgroundColor: alertStatusColors[animatedStatus] }
                       : styles.connectorPending,
                   ]}
                 />

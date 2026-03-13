@@ -32,7 +32,7 @@ export const MapBox: React.FC<MapBoxProps> = ({
     const renderMarker = () => {
         switch (type) {
             case 'point':
-                return <Point feature={data.features[0]} />;
+                return <Point feature={data.features[0]} type={markerType} />;
             case 'cluster':
                 return <Cluster data={data} />;
             case 'multipoint':

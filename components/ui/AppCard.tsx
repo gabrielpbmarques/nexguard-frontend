@@ -137,7 +137,7 @@ const styles = StyleSheet.create({
   },
   squareCard: {
     borderRadius: 20,
-    padding: 0,
+    padding: 12,
   },
   squareContainer: {
     flexDirection: 'column',
@@ -175,6 +175,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: NexguardColors.secondary,
     marginBottom: 4,
+    flexWrap: 'wrap',
   },
   squareTitle: {
     fontSize: 16,

@@ -65,6 +65,7 @@ export default function AlertDetailsScreen() {
       <ScreenContainer title="Detalhes do Alerta" onBackPress={() => router.back()} headerBackgroundColor={NexguardColors.secondary}>
         <StatusBar style="light" />
         <MapBox
+          markerType='alert'
           data={{
             type: 'FeatureCollection',
             features: [{

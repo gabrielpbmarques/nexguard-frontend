@@ -15,7 +15,6 @@ const useEmergencyCharge = () => {
   const MAX_CHARGE = 5;
   const DISCHARGE_DELAY = 1000;
   const DISCHARGE_SPEED = 50;
-  const EMERGENCY_NUMBER = '41992596888';
 
   const startDischarge = () => {
     if (dischargeTimeout.current) clearTimeout(dischargeTimeout.current);

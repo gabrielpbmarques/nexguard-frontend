@@ -1,4 +1,3 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   DarkTheme,
   DefaultTheme,
@@ -29,7 +28,6 @@ import { AuthProvider, useAuth } from "../contexts/AuthContext";
 import { DialogProvider } from "../contexts/DialogContext";
 import { LocationProvider } from "../contexts/LocationContext";
 import { NotificationProvider } from "../contexts/NotificationContext";
-import { PilgrimageProvider } from "../contexts/PilgrimageContext";
 
 const NexguardNavTheme = {
   ...DefaultTheme,
@@ -112,18 +110,6 @@ function AppContent() {
   }, [user]);
 
   useEffect(() => {
-    (async () => {
-      const pending = await AsyncStorage.getItem(
-        "@nexguard:pending_certificate_id"
-      );
-      if (pending) {
-        await AsyncStorage.removeItem("@nexguard:pending_certificate_id");
-        router.push(`/pilgrimages/${pending}`);
-      }
-    })();
-  }, [router]);
-
-  useEffect(() => {
     let isHandling = false;
     const handleResponse = (response: Notifications.NotificationResponse) => {
       if (isHandling) return;
@@ -196,29 +182,6 @@ function AppContent() {
             presentation: "card",
           }}
         />
-
-        <Stack.Screen
-          name="routes"
-          options={{
-            title: "Rotas",
-            headerShown: false,
-          }}
-        />
-        <Stack.Screen
-          name="route/[id]"
-          options={{
-            title: "Detalhes da Rota",
-            headerShown: false,
-          }}
-        />
-        <Stack.Screen
-          name="pilgrimages/[id]"
-          options={{
-            title: "Certificado de Conclusão",
-            headerShown: false,
-            presentation: "modal",
-          }}
-        />
         <Stack.Screen
           name="tutorados"
           options={{
@@ -254,13 +217,6 @@ function AppContent() {
             presentation: "card",
           }}
         />
-        <Stack.Screen
-          name="device-management"
-          options={{
-            headerShown: false,
-            presentation: "card",
-          }}
-        />
 
         <Stack.Screen
           name="alert/[id]"
@@ -288,24 +244,6 @@ function AppContent() {
         <Stack.Screen
           name="security-alerts"
           options={{
-            headerShown: false,
-            presentation: "card",
-          }}
-        />
-
-        <Stack.Screen
-          name="pilgrim"
-          options={{
-            title: "Área do Peregrino",
-            headerShown: false,
-            presentation: "card",
-          }}
-        />
-
-        <Stack.Screen
-          name="pilgrimages"
-          options={{
-            title: "Histórico de Peregrinações",
             headerShown: false,
             presentation: "card",
           }}
@@ -382,7 +320,6 @@ export default function RootLayout() {
   return (
     <AuthProvider>
       <LocationProvider>
-        <PilgrimageProvider>
           <NotificationProvider>
             <MeshProvider>
               <ThemeProvider
@@ -408,7 +345,6 @@ export default function RootLayout() {
               </ThemeProvider>
             </MeshProvider>
           </NotificationProvider>
-        </PilgrimageProvider>
       </LocationProvider>
     </AuthProvider>
   );
