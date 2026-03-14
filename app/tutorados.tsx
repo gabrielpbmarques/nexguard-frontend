@@ -32,6 +32,7 @@ export default function TutoradosScreen() {
   const [isLoading, setIsLoading] = useState(true);
   const [selectedTutorado, setSelectedTutorado] = useState<User | null>(null);
   const [selectedCoordinate, setSelectedCoordinate] = useState<[number, number] | null>(null);
+  const [fabBarHeight, setFabBarHeight] = useState(0);
   const fabBarNavigationRef = useRef<FabBarNavigation | null>(null);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -261,6 +262,16 @@ export default function TutoradosScreen() {
     },
   ]), [handleDeleteTutorado, handleOpenWhatsApp, handleTutoradoPress, protectedData?.features, selectedTutorado]);
 
+  const handleFabBarHeightChange = useCallback((height: number) => {
+    setFabBarHeight((previous) => {
+      if (previous === height) {
+        return previous;
+      }
+
+      return height;
+    });
+  }, []);
+
   if (isLoading) {
     return (
       <ScreenContainer title="Tutorados" onBackPress={() => router.back()} headerBackgroundColor={NexguardColors.secondary}>
@@ -279,6 +290,7 @@ export default function TutoradosScreen() {
           markerType='user'
           selectedFeatureId={selectedTutorado?.id ?? null}
           centerCoordinate={selectedCoordinate}
+          overlayBottomInset={fabBarHeight + 12}
           data={protectedData!}
           userLocation
           onMarkerPress={handleMarkerPress}
@@ -298,6 +310,7 @@ export default function TutoradosScreen() {
             setSelectedTutorado(null);
             setSelectedCoordinate(null);
           }}
+          onHeightChange={handleFabBarHeightChange}
         />
       </ScreenContainer>
     </>

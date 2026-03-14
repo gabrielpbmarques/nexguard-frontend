@@ -3,7 +3,7 @@ import { NexguardColors } from '@/constants/Colors';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { ScreenCornerRadius } from '@iotique/react-native-screen-corner-radius';
 import React, { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { LayoutChangeEvent, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { Button } from '../ui';
 
@@ -42,6 +42,7 @@ interface FabBarProps {
     initialPageId?: string;
     onPageChange?: (pageId: string) => void;
     onNavigationReady?: (navigation: FabBarNavigation) => void;
+    onHeightChange?: (height: number) => void;
 }
 
 export const FabBar: React.FC<FabBarProps> = ({
@@ -55,6 +56,7 @@ export const FabBar: React.FC<FabBarProps> = ({
     initialPageId,
     onPageChange,
     onNavigationReady,
+    onHeightChange,
 }) => {
     const {
         containerAnimatedStyle,
@@ -110,6 +112,7 @@ export const FabBar: React.FC<FabBarProps> = ({
     const [renderedPageId, setRenderedPageId] = useState<string | null>(currentPageId);
     const [outgoingPageId, setOutgoingPageId] = useState<string | null>(null);
     const previousStackLengthRef = useRef(stack.length);
+    const lastReportedHeightRef = useRef<number>(0);
 
     const push = useCallback((pageId: string) => {
         if (!pageMap.has(pageId)) {
@@ -241,8 +244,26 @@ export const FabBar: React.FC<FabBarProps> = ({
         animateVisibility('back', showBackButton);
     }, [animateVisibility, showBackButton]);
 
+    const handleContainerLayout = useCallback((event: LayoutChangeEvent) => {
+        if (!onHeightChange) {
+            return;
+        }
+
+        const nextHeight = Math.round(event.nativeEvent.layout.height);
+
+        if (nextHeight <= 0 || nextHeight === lastReportedHeightRef.current) {
+            return;
+        }
+
+        lastReportedHeightRef.current = nextHeight;
+        onHeightChange(nextHeight);
+    }, [onHeightChange]);
+
     return (
-        <Animated.View style={[styles.container, containerAnimatedStyle]}>
+        <Animated.View
+            style={[styles.container, containerAnimatedStyle]}
+            onLayout={handleContainerLayout}
+        >
             <View style={[styles.contentScroll, styles.contentContainer]}>
                 {navigationMode === 'stack' ? (
                     <View style={styles.stackViewport}>

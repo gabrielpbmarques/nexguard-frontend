@@ -10,7 +10,7 @@ import { Alert as AlertType } from '@/types/api';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 export default function AlertDetailsScreen() {
@@ -21,7 +21,18 @@ export default function AlertDetailsScreen() {
   const [data, setData] = useState<AlertType | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [fabBarHeight, setFabBarHeight] = useState(0);
   const fabBarNavigationRef = useRef<FabBarNavigation | null>(null);
+
+  const handleFabBarHeightChange = useCallback((height: number) => {
+    setFabBarHeight((previous) => {
+      if (previous === height) {
+        return previous;
+      }
+
+      return height;
+    });
+  }, []);
 
   useEffect(() => {
     const load = async () => {
@@ -127,6 +138,7 @@ export default function AlertDetailsScreen() {
         <StatusBar style="light" />
         <MapBox
           markerType='alert'
+          overlayBottomInset={fabBarHeight + 12}
           data={{
             type: 'FeatureCollection',
             features: [{
@@ -146,6 +158,7 @@ export default function AlertDetailsScreen() {
           onNavigationReady={(navigation) => {
             fabBarNavigationRef.current = navigation;
           }}
+          onHeightChange={handleFabBarHeightChange}
         >
           <></>
         </FabBar>
