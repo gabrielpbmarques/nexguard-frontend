@@ -4,12 +4,12 @@ import { Alert as ApiAlert } from '@/types/api';
 import { timeAgo } from '@/utils/dateUtils';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-    ActivityIndicator,
-    FlatList,
-    Pressable,
-    StyleSheet,
-    Text,
-    View,
+  ActivityIndicator,
+  FlatList,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
 } from 'react-native';
 import { AlertCard, TYPE_LABELS } from './AlertCard';
 
@@ -135,8 +135,7 @@ export function TutoradoAlertsList({ tutoradoId, onBack }: TutoradoAlertsListPro
 const styles = StyleSheet.create({
   container: {
     width: '100%',
-    flex: 1,
-    marginTop: 8,
+    // flex: 1,
   },
   headerRow: {
     width: '100%',

@@ -5,9 +5,8 @@ import * as Linking from "expo-linking";
 import React, { useEffect, useState } from "react";
 import { Alert, StyleSheet, View } from "react-native";
 import Modal from "react-native-modal";
-import { Divider } from "react-native-paper";
 import { TutoradoAlertsList } from "../alert/TutoradoAlertsList";
-import { ProtectedInfo } from "../tutor/ProtectedInfo";
+import { TutoradoInfo } from "../tutor/TutoradoInfo";
 import { AppCard } from "../ui/AppCard";
 import { Button } from "../ui/Button";
 
@@ -107,15 +106,6 @@ export const UserDetailsModal: React.FC<UserDetailsModalProps> = ({ user, open, 
             <View style={styles.modalContent}>
                 <View style={styles.modalHandle} />
 
-                <ProtectedInfo
-                    name={user.name}
-                    email={user.email}
-                    onlineStatus={user.online_status}
-                    lastUpdate={user.last_location_update || undefined}
-                />
-
-                <Divider style={styles.modalDivider} />
-
                 {showAlertsList ? (
                     <TutoradoAlertsList
                         tutoradoId={user.id}
@@ -123,6 +113,13 @@ export const UserDetailsModal: React.FC<UserDetailsModalProps> = ({ user, open, 
                     />
                 ) : (
                     <>
+                        <TutoradoInfo
+                            name={user.name}
+                            email={user.email}
+                            onlineStatus={user.online_status}
+                            lastUpdate={user.last_location_update || undefined}
+                            hasDivider
+                        />
                         <View style={styles.actionsRow}>
                             <View style={styles.actionCard}>
                                 <AppCard
@@ -177,33 +174,24 @@ const styles = StyleSheet.create({
         height: 5,
         borderRadius: 999,
         backgroundColor: NexguardColors.gray400,
-        marginBottom: 16,
     },
     modalContent: {
         flex: 1,
+        flexDirection: 'column',
+        gap: 20,
         maxHeight: '50%',
         width: '95%',
         paddingHorizontal: 20,
-        paddingTop: 12,
-        paddingBottom: 20,
+        paddingVertical: 20,
         backgroundColor: NexguardColors.background,
         borderRadius: ScreenCornerRadius - 10,
-        alignItems: 'center',
         marginBottom: 10,
     },
     modalHeader: {
         flexDirection: 'row',
         justifyContent: 'center',
         alignItems: 'center',
-        marginBottom: 16,
         width: '100%',
-    },
-    modalDivider: {
-        width: '100%',
-        height: 1,
-        backgroundColor: NexguardColors.gray300,
-        marginBottom: 24,
-        marginTop: 24,
     },
     modalTitle: {
         fontSize: 24,
@@ -217,7 +205,6 @@ const styles = StyleSheet.create({
         width: '100%',
         flexDirection: 'row',
         justifyContent: 'space-between',
-        marginTop: 16,
         gap: 12,
     },
     actionCard: {
@@ -226,8 +213,6 @@ const styles = StyleSheet.create({
     },
     deleteButtonContainer: {
         width: '100%',
-        marginTop: 'auto',
-        marginBottom: 16,
     },
     deleteButton: {
         borderColor: NexguardColors.error,

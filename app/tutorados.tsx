@@ -7,8 +7,10 @@ import {
   AppStateStatus,
 } from 'react-native';
 
+import { FabBar } from '@/components/map/FabBar';
 import { MapBox } from '@/components/map/MapBox';
 import { UserDetailsModal } from '@/components/map/UserDetailsModal';
+import { TutoradoList } from '@/components/tutor/TutoradoList';
 import { User } from '@/types/api';
 import { Feature, FeatureCollection } from 'geojson';
 import { LoadingSpinner } from '../components/ui/LoadingSpinner';
@@ -99,6 +101,11 @@ export default function TutoradosScreen() {
           userLocation
           onMarkerPress={handleMarkerPress}
         />
+        <FabBar
+          hasFooterActions={false}
+        >
+          <TutoradoList tutorados={protectedData?.features.map(feature => feature.properties?.user) || []} />
+        </FabBar>
         <UserDetailsModal
           open={modalOpen}
           user={{

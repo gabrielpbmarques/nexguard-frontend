@@ -1,7 +1,8 @@
+import { AlertDescriptionModal } from '@/components/alert/AlertDescriptionModal';
 import { AlertMetaInfoRow } from '@/components/alert/AlertMetaInfoRow';
 import { AlertStatusStepperCompact } from '@/components/alert/AlertStatusStepperCompact';
+import { FabBar } from '@/components/map/FabBar';
 import { MapBox } from '@/components/map/MapBox';
-import { ScreenCornerRadius } from '@iotique/react-native-screen-corner-radius';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -20,6 +21,18 @@ export default function AlertDetailsScreen() {
   const [data, setData] = useState<AlertType | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [descriptionModalVisible, setDescriptionModalVisible] = useState(false);
+
+  const handleViewDescription = () => {
+    if (!data?.alert_details?.more_details) {
+      return;
+    }
+    setDescriptionModalVisible(true);
+  };
+
+  const handleCloseDescriptionModal = () => {
+    setDescriptionModalVisible(false);
+  };
 
   useEffect(() => {
     const load = async () => {
@@ -78,7 +91,11 @@ export default function AlertDetailsScreen() {
             }],
           }}
         />
-        <View style={styles.fabBar}>
+        <FabBar
+          hasFooterActions
+          actionButtonTitle="Ver descrição"
+          onClickAction={() => handleViewDescription()}
+        >
           <AlertStatusStepperCompact
             alertId={data.id!}
             currentStatus={data.status}
@@ -105,7 +122,12 @@ export default function AlertDetailsScreen() {
             state={data.state}
             description={data.alert_details?.more_details}
           />
-        </View>
+        </FabBar>
+        <AlertDescriptionModal
+          visible={descriptionModalVisible}
+          description={data.alert_details?.more_details}
+          onClose={handleCloseDescriptionModal}
+        />
       </ScreenContainer>
     </>
   );
@@ -136,28 +158,5 @@ const styles = StyleSheet.create({
     color: NexguardColors.white,
     fontWeight: '600',
     textAlign: 'center',
-  },
-  fabBar: {
-    position: "absolute",
-    flex: 1,
-    flexDirection: 'column',
-    justifyContent: 'space-between',
-    height: '35%',
-    minHeight: 300,
-    left: 12,
-    right: 12,
-    bottom: 12,
-    zIndex: 3,
-    borderRadius: ScreenCornerRadius - 12,
-    backgroundColor: NexguardColors.background,
-    padding: 20,
-    shadowColor: NexguardColors.gray300,
-    shadowOffset: {
-      width: 0,
-      height: 4,
-    },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 5,
   },
 });
