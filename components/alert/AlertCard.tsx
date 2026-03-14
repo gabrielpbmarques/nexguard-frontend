@@ -49,7 +49,7 @@ export const TYPE_LABELS: Record<string, string> = {
 const STATUS_STYLES: Record<AlertStatus, { label: string; color: string }> = {
   aberto: { label: "Aberto", color: NexguardColors.warning },
   em_atendimento: { label: "Em atendimento", color: NexguardColors.info },
-  encerrado: { label: "Encerrado", color: NexguardColors.success },
+  encerrado: { label: "Encerrado", color: NexguardColors.primary },
 };
 
 function getTypeLabel(t?: string) {

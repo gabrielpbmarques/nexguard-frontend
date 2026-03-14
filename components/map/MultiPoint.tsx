@@ -27,18 +27,29 @@ const layerStyles: {
 export const MultiPoint: React.FC<MultiPointProps> = ({ data, type = 'alert', selectedFeatureId, onPress }) => {
     const shapeSource = useRef<ShapeSource>(null);
 
+    const isSelectedFeature = (feature: Feature) => {
+        const featureId = feature.id;
+        const userId = feature.properties?.user?.id;
+
+        return featureId === selectedFeatureId || userId === selectedFeatureId;
+    };
+
     if (type === 'user') {
         const validFeatures = data.features.filter(
             (f) => f.geometry?.type === 'Point',
         );
 
+        const selectedFeature = validFeatures.find((feature) => isSelectedFeature(feature as Feature));
+        const nonSelectedFeatures = validFeatures.filter((feature) => !isSelectedFeature(feature as Feature));
+        const orderedFeatures = selectedFeature ? [...nonSelectedFeatures, selectedFeature] : nonSelectedFeatures;
+
         return (
             <>
-                {validFeatures.map((feature) => (
+                {orderedFeatures.map((feature) => (
                     <UserMarkerMapbox
                         key={feature.id ?? feature.properties?.user?.id}
                         feature={feature as Feature<Point>}
-                        isSelected={feature.id === selectedFeatureId}
+                        isSelected={isSelectedFeature(feature as Feature)}
                         onPress={onPress}
                     />
                 ))}

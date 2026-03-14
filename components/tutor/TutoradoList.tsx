@@ -1,17 +1,19 @@
 import { User } from "@/types/api";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { TutoradoCard } from "./TutoradoCard";
 
 interface TutoradoListProps {
     tutorados: User[];
+    onTutoradoPress?: (tutorado: User) => void;
 }
 
-export const TutoradoList: React.FC<TutoradoListProps> = ({ tutorados }) => {
+export const TutoradoList: React.FC<TutoradoListProps> = ({ tutorados, onTutoradoPress }) => {
     return (
         <View style={styles.container}>
             {
                 tutorados.map((tutorado) => {
                     return (
-                        <Text key={tutorado.id}>{tutorado.name}</Text>
+                        <TutoradoCard key={tutorado.id} tutorado={tutorado} onPress={onTutoradoPress} />
                     )
                 })
             }

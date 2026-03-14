@@ -2,7 +2,7 @@ import { NexguardColors } from '@/constants/Colors';
 import { apiService } from '@/services/api';
 import { Alert as ApiAlert } from '@/types/api';
 import { timeAgo } from '@/utils/dateUtils';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -68,18 +68,6 @@ export function TutoradoAlertsList({ tutoradoId, onBack }: TutoradoAlertsListPro
     fetchAlerts();
   }, [fetchAlerts]);
 
-  const title = useMemo(() => `Alertas (${alerts.length})`, [alerts.length]);
-
-  const renderHeader = () => (
-    <View style={styles.headerRow}>
-      <Pressable style={styles.backButton} onPress={onBack}>
-        <Text style={styles.backButtonText}>Voltar</Text>
-      </Pressable>
-      <Text style={styles.title}>{title}</Text>
-      <View style={styles.headerSpacer} />
-    </View>
-  );
-
   const renderItem = ({ item }: { item: ApiAlert }) => (
     <AlertCard
         title={getTypeLabel(item.alert_details?.type)}
@@ -95,7 +83,6 @@ export function TutoradoAlertsList({ tutoradoId, onBack }: TutoradoAlertsListPro
   if (loading) {
     return (
       <View style={styles.stateContainer}>
-        {renderHeader()}
         <ActivityIndicator size="small" color={NexguardColors.primary} style={styles.stateIcon} />
         <Text style={styles.stateText}>Carregando alertas...</Text>
       </View>
@@ -105,7 +92,6 @@ export function TutoradoAlertsList({ tutoradoId, onBack }: TutoradoAlertsListPro
   if (error) {
     return (
       <View style={styles.stateContainer}>
-        {renderHeader()}
         <Text style={[styles.stateText, styles.errorText]}>{error}</Text>
         <Pressable style={styles.retryButton} onPress={fetchAlerts}>
           <Text style={styles.retryButtonText}>Tentar novamente</Text>
@@ -116,8 +102,6 @@ export function TutoradoAlertsList({ tutoradoId, onBack }: TutoradoAlertsListPro
 
   return (
     <View style={styles.container}>
-      {renderHeader()}
-
       <FlatList
         data={alerts}
         keyExtractor={(item, index) => item.id || `${index}`}

@@ -76,11 +76,39 @@ export const UserMarkerMapbox: React.FC<UserMarkerMapboxProps> = ({
     isSelected = false,
     onPress,
 }) => {
+    const popScale = useRef(new Animated.Value(1)).current;
     const name = feature.properties?.user?.name || '';
     const onlineStatus = feature.properties?.user?.online_status;
     const isOnline = onlineStatus === 'online';
     const coordinates = feature.geometry.coordinates;
     const statusColor = onlineStatusColors[onlineStatus as "online" | "offline"];
+
+    useEffect(() => {
+        if (isSelected) {
+            popScale.setValue(1);
+            Animated.sequence([
+                Animated.timing(popScale, {
+                    toValue: 1.16,
+                    duration: 120,
+                    easing: Easing.out(Easing.ease),
+                    useNativeDriver: true,
+                }),
+                Animated.spring(popScale, {
+                    toValue: 1,
+                    friction: 4,
+                    tension: 140,
+                    useNativeDriver: true,
+                }),
+            ]).start();
+            return;
+        }
+
+        Animated.timing(popScale, {
+            toValue: 1,
+            duration: 100,
+            useNativeDriver: true,
+        }).start();
+    }, [isSelected, popScale]);
 
     const markerSize = isSelected ? SELECTED_MARKER_SIZE : MARKER_SIZE;
     const pulseSize = isSelected ? SELECTED_PULSE_SIZE : PULSE_SIZE;
@@ -97,25 +125,28 @@ export const UserMarkerMapbox: React.FC<UserMarkerMapboxProps> = ({
                 style={[
                     styles.markerWrapper,
                     { width: pulseSize, height: pulseSize },
+                    isSelected && styles.markerWrapperSelected,
                 ]}
             >
                 {isOnline && <PulseRing size={pulseSize} />}
-                <View
-                    style={[
-                        styles.avatar,
-                        { backgroundColor: statusColor },
-                        {
-                            width: markerSize,
-                            height: markerSize,
-                            borderRadius: markerSize / 2,
-                        },
-                        isSelected && styles.avatarSelected,
-                    ]}
-                >
-                    <Text style={[styles.initial, isSelected && styles.initialSelected]}>
-                        {name.charAt(0).toUpperCase() || 'U'}
-                    </Text>
-                </View>
+                <Animated.View style={{ transform: [{ scale: popScale }] }}>
+                    <View
+                        style={[
+                            styles.avatar,
+                            { backgroundColor: statusColor },
+                            {
+                                width: markerSize,
+                                height: markerSize,
+                                borderRadius: markerSize / 2,
+                            },
+                            isSelected && styles.avatarSelected,
+                        ]}
+                    >
+                        <Text style={[styles.initial, isSelected && styles.initialSelected]}>
+                            {name.charAt(0).toUpperCase() || 'U'}
+                        </Text>
+                    </View>
+                </Animated.View>
             </TouchableOpacity>
         </MarkerView>
     );
@@ -125,6 +156,10 @@ const styles = StyleSheet.create({
     markerWrapper: {
         alignItems: 'center',
         justifyContent: 'center',
+    },
+    markerWrapperSelected: {
+        zIndex: 10,
+        elevation: 10,
     },
     pulseRing: {
         position: 'absolute',

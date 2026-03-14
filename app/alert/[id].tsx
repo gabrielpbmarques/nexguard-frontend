@@ -1,11 +1,11 @@
-import { AlertDescriptionModal } from '@/components/alert/AlertDescriptionModal';
 import { AlertMetaInfoRow } from '@/components/alert/AlertMetaInfoRow';
 import { AlertStatusStepperCompact } from '@/components/alert/AlertStatusStepperCompact';
-import { FabBar } from '@/components/map/FabBar';
+import { FabBar, FabBarNavigation, FabBarPage } from '@/components/map/FabBar';
 import { MapBox } from '@/components/map/MapBox';
+import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { ScreenContainer } from '../../components/ui';
 import { LoadingSpinner } from '../../components/ui/LoadingSpinner';
@@ -21,18 +21,7 @@ export default function AlertDetailsScreen() {
   const [data, setData] = useState<AlertType | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [descriptionModalVisible, setDescriptionModalVisible] = useState(false);
-
-  const handleViewDescription = () => {
-    if (!data?.alert_details?.more_details) {
-      return;
-    }
-    setDescriptionModalVisible(true);
-  };
-
-  const handleCloseDescriptionModal = () => {
-    setDescriptionModalVisible(false);
-  };
+  const fabBarNavigationRef = useRef<FabBarNavigation | null>(null);
 
   useEffect(() => {
     const load = async () => {
@@ -73,29 +62,19 @@ export default function AlertDetailsScreen() {
     );
   }
 
-  return (
-    <>
-      <ScreenContainer title="Detalhes do Alerta" onBackPress={() => router.back()} headerBackgroundColor={NexguardColors.secondary}>
-        <StatusBar style="light" />
-        <MapBox
-          markerType='alert'
-          data={{
-            type: 'FeatureCollection',
-            features: [{
-              type: 'Feature',
-              geometry: {
-                type: 'Point',
-                coordinates: [data.longitude, data.latitude],
-              },
-              properties: data,
-            }],
-          }}
-        />
-        <FabBar
-          hasFooterActions
-          actionButtonTitle="Ver descrição"
-          onClickAction={() => handleViewDescription()}
-        >
+  const fabPages: FabBarPage[] = [
+    {
+      id: 'summary',
+      title: 'Resumo do alerta',
+      showBackButton: false,
+      footerAction: {
+        title: 'Ver descricao',
+        icon: 'file-document-outline',
+        disabled: !data?.alert_details?.more_details,
+        onPress: () => fabBarNavigationRef.current?.push('description'),
+      },
+      render: () => (
+        <>
           <AlertStatusStepperCompact
             alertId={data.id!}
             currentStatus={data.status}
@@ -122,12 +101,54 @@ export default function AlertDetailsScreen() {
             state={data.state}
             description={data.alert_details?.more_details}
           />
-        </FabBar>
-        <AlertDescriptionModal
-          visible={descriptionModalVisible}
-          description={data.alert_details?.more_details}
-          onClose={handleCloseDescriptionModal}
+        </>
+      ),
+    },
+    {
+      id: 'description',
+      title: 'Descricao do alerta',
+      render: () => (
+        <View style={styles.descriptionContainer}>
+          <View style={styles.descriptionHeader}>
+            <Ionicons name='document-text-outline' size={18} color={NexguardColors.secondary} />
+            <Text style={styles.descriptionTitle}>Descricao do alerta</Text>
+          </View>
+          <View style={styles.descriptionBody}>
+            <Text style={styles.descriptionText}>{data.alert_details?.more_details?.trim() || 'Sem descricao informada.'}</Text>
+          </View>
+        </View>
+      ),
+    },
+  ];
+
+  return (
+    <>
+      <ScreenContainer title="Detalhes do Alerta" onBackPress={() => router.back()} headerBackgroundColor={NexguardColors.secondary}>
+        <StatusBar style="light" />
+        <MapBox
+          markerType='alert'
+          data={{
+            type: 'FeatureCollection',
+            features: [{
+              type: 'Feature',
+              geometry: {
+                type: 'Point',
+                coordinates: [data.longitude, data.latitude],
+              },
+              properties: data,
+            }],
+          }}
         />
+        <FabBar
+          navigationMode='stack'
+          pages={fabPages}
+          initialPageId='summary'
+          onNavigationReady={(navigation) => {
+            fabBarNavigationRef.current = navigation;
+          }}
+        >
+          <></>
+        </FabBar>
       </ScreenContainer>
     </>
   );
@@ -158,5 +179,32 @@ const styles = StyleSheet.create({
     color: NexguardColors.white,
     fontWeight: '600',
     textAlign: 'center',
+  },
+  descriptionContainer: {
+    gap: 12,
+  },
+  descriptionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  descriptionTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: NexguardColors.secondary,
+  },
+  descriptionBody: {
+    borderWidth: 1,
+    borderColor: NexguardColors.gray300,
+    borderRadius: 12,
+    backgroundColor: NexguardColors.white,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+  },
+  descriptionText: {
+    fontSize: 14,
+    lineHeight: 22,
+    color: NexguardColors.gray800,
+    fontWeight: '500',
   },
 });

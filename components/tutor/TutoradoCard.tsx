@@ -1,25 +1,25 @@
 import { NexguardColors } from "@/constants/Colors";
 import { User } from "@/types/api";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, TouchableOpacity, View } from "react-native";
+import { TutoradoInfo } from "./TutoradoInfo";
 
 interface TutoradoCardProps {
     tutorado: User;
+    onPress?: (tutorado: User) => void;
 }
 
-export const TutoradoCard: React.FC<TutoradoCardProps> = ({ tutorado }) => {
+export const TutoradoCard: React.FC<TutoradoCardProps> = ({ tutorado, onPress }) => {
     return (
         <View key={tutorado.id} style={styles.card}>
-            <View style={styles.cardHeader}>
-                <View style={styles.avatarContainer}>
-                    <Text style={styles.avatarText}>
-                        {tutorado.name.charAt(0).toUpperCase()}
-                    </Text>
-                </View>
-                <View style={styles.tutorInfo}>
-                    <Text style={styles.tutorName}>{tutorado.name}</Text>
-                    <Text style={styles.tutorEmail}>{tutorado.email}</Text>
-                </View>
-            </View>
+            <TouchableOpacity onPress={() => onPress?.(tutorado)}>
+                <TutoradoInfo
+                    name={tutorado.name}
+                    email={tutorado.email}
+                    onlineStatus={tutorado.online_status}
+                    lastUpdate={new Date(tutorado.last_location_update!) || undefined}
+                    hasDivider={false}
+                />
+            </TouchableOpacity>
         </View>
     );
 };
@@ -29,12 +29,6 @@ const styles = StyleSheet.create({
         backgroundColor: NexguardColors.white,
         borderRadius: 12,
         padding: 16,
-        marginBottom: 12,
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.1,
-        shadowRadius: 4,
-        elevation: 3,
     },
     cardHeader: {
         flexDirection: 'row',

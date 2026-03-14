@@ -15,6 +15,7 @@ export interface MapBoxProps {
     userLocation?: boolean;
     markerType?: 'user' | 'alert';
     selectedFeatureId?: string | number | null;
+    centerCoordinate?: [number, number] | null;
     onMarkerPress?: (data: Feature) => void;
 }
 
@@ -24,10 +25,13 @@ export const MapBox: React.FC<MapBoxProps> = ({
     userLocation = false,
     markerType,
     selectedFeatureId,
+    centerCoordinate,
     onMarkerPress = () => {},
 }) => {
     const [_, setLocation] = useState<Location>();
-    const { coordinates } = data.features[0].geometry as any;
+    const firstFeatureCoordinates = (data.features[0]?.geometry as any)?.coordinates as [number, number] | undefined;
+    const cameraCenter = centerCoordinate ?? firstFeatureCoordinates ?? [0, 0];
+    const shouldFollowUser = userLocation && !centerCoordinate;
 
     const renderMarker = () => {
         switch (type) {
@@ -50,10 +54,10 @@ export const MapBox: React.FC<MapBoxProps> = ({
                 )
             }
             <Camera
-                centerCoordinate={coordinates}
+                centerCoordinate={cameraCenter}
                 zoomLevel={16}
-                followUserLocation={userLocation}
-                followZoomLevel={16}
+                followUserLocation={shouldFollowUser}
+                followZoomLevel={shouldFollowUser ? 16 : undefined}
             />
             {renderMarker()}
         </MapView>
