@@ -172,7 +172,7 @@ export default function HomeScreen() {
       title: "Meus Alertas",
       description: "Acompanhar seus alertas criados",
       icon: "clipboard-list",
-      color: NexguardColors.secondary,
+      color: NexguardColors.info,
       onPress: handleMyAlerts,
       isActive: true,
     },
