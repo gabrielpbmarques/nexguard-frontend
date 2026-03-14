@@ -1,13 +1,13 @@
+import { NexguardColors } from '@/constants/Colors';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import React from 'react';
 import {
-  ActivityIndicator,
-  Text,
-  TextStyle,
-  TouchableOpacity,
-  ViewStyle,
+    ActivityIndicator,
+    Text,
+    TextStyle,
+    TouchableOpacity,
+    ViewStyle,
 } from 'react-native';
-import { NexguardColors } from '../../constants/Colors';
 
 interface ButtonProps {
   title: string;

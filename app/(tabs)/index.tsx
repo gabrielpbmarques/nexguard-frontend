@@ -1,3 +1,9 @@
+import { DeviceRegistrationStatus } from '@/components/DeviceRegistrationStatus';
+import StatusBarBackground from '@/components/StatusBarBackground';
+import { AppCard } from '@/components/ui/AppCard';
+import { useQuickActions } from '@/components/ui/QuickActionsContext';
+import { ScreenContainer } from '@/components/ui/ScreenContainer';
+import { NexguardColors } from '@/constants/Colors';
 import { formatDate, formatTime } from '@/utils/dateUtils';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
@@ -13,12 +19,6 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { DeviceRegistrationStatus } from '../../components/DeviceRegistrationStatus';
-import StatusBarBackground from '../../components/StatusBarBackground';
-import { AppCard } from '../../components/ui/AppCard';
-import { useQuickActions } from '../../components/ui/QuickActionsContext';
-import { ScreenContainer } from '../../components/ui/ScreenContainer';
-import { NexguardColors } from '../../constants/Colors';
 import { useAuth } from '../../contexts/AuthContext';
 
 type Mode = 'citizen' | 'security';
@@ -136,14 +136,6 @@ export default function HomeScreen() {
     router.push('/security-alerts');
   };
 
-  const handleNearbyAlerts = () => {
-    router.push('/nearby-alerts');
-  };
-
-  const handleViewPilgrimArea = () => {
-    router.push('/pilgrim');
-  };
-
   const handleTutorados = () => {
     router.push('/tutorados' as any);
   };
@@ -193,22 +185,6 @@ export default function HomeScreen() {
       isActive: false,
     },
     {
-      title: "Alertas Próximos",
-      description: "Visualizar alertas em um raio de 2km",
-      icon: "map-marker",
-      color: NexguardColors.warning,
-      onPress: handleNearbyAlerts,
-      isActive: true,
-    },
-    {
-      title: "Área do Peregrino",
-      description: "Recursos e rotas para sua jornada",
-      icon: "hiking",
-      color: NexguardColors.info,
-      onPress: handleViewPilgrimArea,
-      isActive: false,
-    },
-    {
       title: "Tutorados",
       description: "Acompanhar localização dos tutorados",
       icon: "account-group",
@@ -222,14 +198,6 @@ export default function HomeScreen() {
       icon: "security-network",
       color: NexguardColors.primary,
       onPress: handleTutors,
-      isActive: true,
-    },
-    {
-      title: "Dicas de Segurança",
-      description: "Orientações para cidadãos e peregrinos",
-      icon: "shield-check",
-      color: NexguardColors.primary,
-      onPress: () => router.push('/safety-tips'),
       isActive: true,
     },
   ];
@@ -296,8 +264,6 @@ export default function HomeScreen() {
             </View>
           </View>
         )}
-
-
       </ScrollView>
     </ScreenContainer>
   );

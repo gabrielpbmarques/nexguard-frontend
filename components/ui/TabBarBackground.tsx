@@ -1,7 +1,7 @@
+import { NexguardColors } from '@/constants/Colors';
 import React from 'react';
 import { Dimensions, StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-import { NexguardColors } from '../../constants/Colors';
 
 export default function TabBarBackground() {
   const screenWidth = Dimensions.get('window').width;

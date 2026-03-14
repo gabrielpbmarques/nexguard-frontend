@@ -8,8 +8,8 @@ import {
   View,
 } from 'react-native';
 
-import { ScreenContainer } from '../components/ui/ScreenContainer';
-import { NexguardColors } from '../constants/Colors';
+import { ScreenContainer } from '@/components/ui/ScreenContainer';
+import { NexguardColors } from '@/constants/Colors';
 
 export default function PrivacyPolicyScreen() {
   const router = useRouter();

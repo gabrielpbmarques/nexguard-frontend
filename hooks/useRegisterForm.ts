@@ -1,7 +1,7 @@
+import { apiService } from '@/services/api';
+import { SignUpDto } from '@/types/api';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { apiService } from '../services/api';
-import { SignUpDto } from '../types/api';
 
 import Toast from 'react-native-toast-message';
 

@@ -1,6 +1,6 @@
+import { locationService } from '@/services/LocationService';
 import * as Location from 'expo-location';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { locationService } from '../services/LocationService';
 
 interface LocationState {
   current: Location.LocationObject | null;

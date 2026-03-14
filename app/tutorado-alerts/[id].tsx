@@ -1,14 +1,14 @@
+import { AlertCard } from '@/components/alert/AlertCard';
+import { ScreenContainer } from '@/components/ui';
+import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
+import { NexguardColors } from '@/constants/Colors';
+import { apiService } from '@/services/api';
+import { Alert as AlertType } from '@/types/api';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { AlertCard } from '../../components/alert/AlertCard';
-import { ScreenContainer } from '../../components/ui';
-import { LoadingSpinner } from '../../components/ui/LoadingSpinner';
-import { NexguardColors } from '../../constants/Colors';
-import { apiService } from '../../services/api';
-import { Alert as AlertType } from '../../types/api';
 
 export default function TutoradoAlertsScreen() {
   const router = useRouter();

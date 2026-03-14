@@ -1,3 +1,5 @@
+import { NexguardColors } from '@/constants/Colors';
+import { DeviceStatusResponse } from '@/types/api';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import {
@@ -8,8 +10,6 @@ import {
     TouchableOpacity,
     View,
 } from 'react-native';
-import { NexguardColors } from '../constants/Colors';
-import { DeviceStatusResponse } from '../types/api';
 
 interface DeviceModalProps {
   visible: boolean;

@@ -1,11 +1,11 @@
+import {
+    NotificationPermissionStatus,
+    notificationService
+} from '@/services/NotificationService';
 import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { AppState, AppStateStatus } from 'react-native';
-import {
-    NotificationPermissionStatus,
-    notificationService
-} from '../services/NotificationService';
 import { useAuth } from './AuthContext';
 
 interface NotificationContextData {

@@ -3,10 +3,10 @@
  * Fornece estado de monitoramento de localização para toda a aplicação
  */
 
+import { locationService } from '@/services/LocationService';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { createContext, ReactNode, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { AppState, AppStateStatus } from 'react-native';
-import { locationService } from '../services/LocationService';
 import { useAuth } from './AuthContext';
 
 interface LocationContextData {

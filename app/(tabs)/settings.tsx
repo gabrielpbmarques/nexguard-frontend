@@ -1,16 +1,16 @@
+import { AppCard } from "@/components/ui/AppCard";
+import { ScreenContainer } from "@/components/ui/ScreenContainer";
 import * as Haptics from "expo-haptics";
 import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import React, { useEffect, useState } from "react";
 import { Alert, ScrollView, StyleSheet, Switch, View } from "react-native";
-import { AppCard } from "../../components/ui/AppCard";
-import { ScreenContainer } from "../../components/ui/ScreenContainer";
 
-import { NexguardColors } from "../../constants/Colors";
+import { NexguardColors } from "@/constants/Colors";
+import { NotificationPermissionStatus } from "@/services/NotificationService";
 import { useAuth } from "../../contexts/AuthContext";
 import { useLocation } from "../../contexts/LocationContext";
 import { useNotifications } from "../../contexts/NotificationContext";
-import { NotificationPermissionStatus } from "../../services/NotificationService";
 
 export default function SettingsScreen() {
   const router = useRouter();

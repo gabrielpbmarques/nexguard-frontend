@@ -1,9 +1,9 @@
+import { NexguardLoading } from '@/components/ui/LoadingSpinner';
+import { SafeContainer } from '@/components/ui/SafeContainer';
+import { NexguardColors } from '@/constants/Colors';
+import { useRouter } from 'expo-router';
 import React, { useEffect } from 'react';
 import { StyleSheet } from 'react-native';
-import { useRouter } from 'expo-router';
-import { SafeContainer } from '../components/ui/SafeContainer';
-import { NexguardLoading } from '../components/ui/LoadingSpinner';
-import { NexguardColors } from '../constants/Colors';
 import { useAuth } from '../contexts/AuthContext';
 
 export default function LoadingScreen() {

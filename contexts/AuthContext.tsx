@@ -1,12 +1,12 @@
+import { apiService } from '@/services/api';
+import { deviceService } from '@/services/DeviceService';
+import { locationService } from '@/services/LocationService';
+import { notificationService } from '@/services/NotificationService';
+import { SubscriptionStatus, User } from '@/types/api';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
 import React, { createContext, ReactNode, useContext, useEffect, useRef, useState } from 'react';
 import { AppState, AppStateStatus } from 'react-native';
-import { apiService } from '../services/api';
-import { deviceService } from '../services/DeviceService';
-import { locationService } from '../services/LocationService';
-import { notificationService } from '../services/NotificationService';
-import { SubscriptionStatus, User } from '../types/api';
 
 interface AuthContextData {
   user: User | null;

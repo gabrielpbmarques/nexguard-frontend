@@ -2,16 +2,16 @@ import { AlertMetaInfoRow } from '@/components/alert/AlertMetaInfoRow';
 import { AlertStatusStepperCompact } from '@/components/alert/AlertStatusStepperCompact';
 import { FabBar, FabBarNavigation, FabBarPage } from '@/components/map/FabBar';
 import { MapBox } from '@/components/map/MapBox';
+import { ScreenContainer } from '@/components/ui';
+import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
+import { NexguardColors } from '@/constants/Colors';
+import { apiService } from '@/services/api';
+import { Alert as AlertType } from '@/types/api';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { ScreenContainer } from '../../components/ui';
-import { LoadingSpinner } from '../../components/ui/LoadingSpinner';
-import { NexguardColors } from '../../constants/Colors';
-import { apiService } from '../../services/api';
-import { Alert as AlertType } from '../../types/api';
 
 export default function AlertDetailsScreen() {
   const router = useRouter();

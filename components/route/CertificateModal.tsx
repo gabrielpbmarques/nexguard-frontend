@@ -1,7 +1,7 @@
+import { NexguardColors } from '@/constants/Colors';
 import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, Modal, Text, TouchableWithoutFeedback, View } from 'react-native';
 import { Button } from '../ui/Button';
-import { NexguardColors } from '../../constants/Colors';
 
 type Props = {
   visible: boolean;

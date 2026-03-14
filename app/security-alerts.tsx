@@ -1,17 +1,17 @@
+import { AlertCard } from '@/components/alert/AlertCard';
+import { ScreenContainer } from '@/components/ui';
+import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
+import { NexguardColors } from '@/constants/Colors';
+import { locationService } from '@/services/LocationService';
+import { apiService } from '@/services/api';
+import { Alert, ListAlertsDto } from '@/types/api';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { AlertCard } from '../components/alert/AlertCard';
-import { ScreenContainer } from '../components/ui';
-import { LoadingSpinner } from '../components/ui/LoadingSpinner';
-import { NexguardColors } from '../constants/Colors';
 import { useAuth } from '../contexts/AuthContext';
 import { useNotifications } from '../contexts/NotificationContext';
-import { locationService } from '../services/LocationService';
-import { apiService } from '../services/api';
-import { Alert, ListAlertsDto } from '../types/api';
 
 export default function SecurityAlertsScreen() {
   const router = useRouter();

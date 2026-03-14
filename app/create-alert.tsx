@@ -3,32 +3,32 @@ import * as Location from "expo-location";
 import { router } from "expo-router";
 import React, { useCallback, useEffect, useState } from "react";
 import {
-  Alert,
-  Linking,
-  Platform,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
+    Alert,
+    Linking,
+    Platform,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
 } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { AlertTypeSelector } from "@/components/alert/AlertTypeSelector";
+import { AppCard } from "@/components/ui/AppCard";
+import { Button } from "@/components/ui/Button";
+import { FormContainer } from "@/components/ui/FormContainer";
+import { Input } from "@/components/ui/Input";
+import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import { alertDetailsList } from "@/constants/AlertDetails";
+import { NexguardColors } from "@/constants/Colors";
 import apiService from "@/services/api";
-import { AlertTypeSelector } from "../components/alert/AlertTypeSelector";
-import { AppCard } from "../components/ui/AppCard";
-import { Button } from "../components/ui/Button";
-import { FormContainer } from "../components/ui/FormContainer";
-import { Input } from "../components/ui/Input";
-import { LoadingSpinner } from "../components/ui/LoadingSpinner";
-import { NexguardColors } from "../constants/Colors";
+import { locationService } from "@/services/LocationService";
+import { AlertType, CreateAlertDto, ReporterType } from "@/types/api";
 import { useAuth } from "../contexts/AuthContext";
 import { useInputNavigation } from "../hooks/useInputNavigation";
 import { useKeyboardPadding } from "../hooks/useKeyboardPadding";
 import { useMultiStepForm } from "../hooks/useMultiStepForm";
-import { locationService } from "../services/LocationService";
-import { AlertType, CreateAlertDto, ReporterType } from "../types/api";
 
 type Step = 1 | 2 | 3;
 

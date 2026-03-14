@@ -1,3 +1,4 @@
+import { NexguardColors } from '@/constants/Colors';
 import React, { useEffect, useRef } from 'react';
 import {
     Animated,
@@ -8,7 +9,6 @@ import {
     View,
     ViewStyle,
 } from 'react-native';
-import { NexguardColors } from '../../constants/Colors';
 
 interface LoadingSpinnerProps {
   size?: 'small' | 'medium' | 'large';

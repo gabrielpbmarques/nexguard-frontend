@@ -1,4 +1,5 @@
 // services/DeviceService.ts
+import { CreateUserDeviceDto, DeviceStatusResponse } from '@/types/api';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Application from 'expo-application';
 import * as Crypto from 'expo-crypto';
@@ -6,7 +7,6 @@ import * as Device from 'expo-device';
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 import { v4 as uuidv4 } from 'uuid';
-import { CreateUserDeviceDto, DeviceStatusResponse } from '../types/api';
 import { apiService } from './api';
 
 interface DeviceState {

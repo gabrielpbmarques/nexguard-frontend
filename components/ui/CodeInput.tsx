@@ -1,3 +1,4 @@
+import { NexguardColors } from '@/constants/Colors';
 import React, {
     forwardRef,
     useEffect,
@@ -12,7 +13,6 @@ import {
     View,
     ViewStyle,
 } from 'react-native';
-import { NexguardColors } from '../../constants/Colors';
 
 export interface CodeInputHandle {
   focus: () => void;

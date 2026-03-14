@@ -11,9 +11,11 @@ import { useEffect, useMemo, useState } from "react";
 import "react-native-get-random-values";
 import "react-native-reanimated";
 
+import { DeviceModal } from "@/components/DeviceModal";
 import { QuickActionsPanel } from "@/components/ui";
 import EmergencyButton from "@/components/ui/EmergencyButton";
 import { QuickActionsProvider } from "@/components/ui/QuickActionsContext";
+import { NexguardColors } from "@/constants/Colors";
 import { MeshProvider, useMesh } from "@/contexts/MeshContext";
 import { useColorScheme } from "@/hooks/useColorScheme";
 import {
@@ -22,8 +24,6 @@ import {
   Provider as PaperProvider,
 } from "react-native-paper";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { DeviceModal } from "../components/DeviceModal";
-import { NexguardColors } from "../constants/Colors";
 import { AuthProvider, useAuth } from "../contexts/AuthContext";
 import { DialogProvider } from "../contexts/DialogContext";
 import { LocationProvider } from "../contexts/LocationContext";
@@ -198,13 +198,6 @@ function AppContent() {
         />
         <Stack.Screen
           name="create-alert"
-          options={{
-            headerShown: false,
-            presentation: "card",
-          }}
-        />
-        <Stack.Screen
-          name="nearby-alerts"
           options={{
             headerShown: false,
             presentation: "card",

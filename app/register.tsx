@@ -12,25 +12,25 @@ import {
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button } from '@/components/ui';
 import {
   Step1PersonalInfo,
   Step1PersonalInfoRef,
-} from '../components/register/Step1PersonalInfo';
+} from '@/components/register/Step1PersonalInfo';
 import {
   Step2Address,
   Step2AddressRef,
-} from '../components/register/Step2Address';
+} from '@/components/register/Step2Address';
 import {
   Step3Password,
   Step3PasswordRef,
-} from '../components/register/Step3Password';
+} from '@/components/register/Step3Password';
 import {
   Step4Verification,
   Step4VerificationRef,
-} from '../components/register/Step4Verification';
-import { LoadingSpinner } from '../components/ui/LoadingSpinner';
-import { NexguardColors } from '../constants/Colors';
+} from '@/components/register/Step4Verification';
+import { Button } from '@/components/ui';
+import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
+import { NexguardColors } from '@/constants/Colors';
 import { useKeyboardPadding } from '../hooks/useKeyboardPadding';
 import { useRegisterForm } from '../hooks/useRegisterForm';
 

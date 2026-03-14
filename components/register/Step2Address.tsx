@@ -1,8 +1,8 @@
+import { NexguardColors } from '@/constants/Colors';
+import { cepService } from '@/services/CepService';
+import { SignUpDto } from '@/types/api';
 import React, { forwardRef, useImperativeHandle, useRef, useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
-import { NexguardColors } from '../../constants/Colors';
-import { cepService } from '../../services/CepService';
-import { SignUpDto } from '../../types/api';
 import { Input } from '../ui/Input';
 import { LoadingSpinner } from '../ui/LoadingSpinner';
 

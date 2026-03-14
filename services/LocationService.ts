@@ -1,7 +1,7 @@
+import { UpdateUserLocationDto } from '@/types/api';
 import * as Location from 'expo-location';
 import * as TaskManager from 'expo-task-manager';
 import { Platform } from 'react-native';
-import { UpdateUserLocationDto } from '../types/api';
 import { apiService } from './api';
 
 const LOCATION_TASK_NAME = 'background-location-task';

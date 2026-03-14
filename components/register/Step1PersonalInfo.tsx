@@ -1,7 +1,7 @@
+import { NexguardColors } from '@/constants/Colors';
+import { SignUpDto } from '@/types/api';
 import React, { forwardRef, useImperativeHandle, useRef } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
-import { NexguardColors } from '../../constants/Colors';
-import { SignUpDto } from '../../types/api';
 import { Input } from '../ui/Input';
 
 interface Step1PersonalInfoProps {

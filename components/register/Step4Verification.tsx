@@ -1,7 +1,7 @@
+import { NexguardColors } from '@/constants/Colors';
 import { Ionicons } from '@expo/vector-icons';
 import React, { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { NexguardColors } from '../../constants/Colors';
 import { Button } from '../ui/Button';
 import type { CodeInputHandle } from '../ui/CodeInput';
 import { CodeInput } from '../ui/CodeInput';

@@ -1,8 +1,8 @@
+import { NexguardColors } from '@/constants/Colors';
+import { Route } from '@/types/api';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { NexguardColors } from '../../constants/Colors';
-import { Route } from '../../types/api';
 import { AppCard } from '../ui/AppCard';
 
 type Props = {

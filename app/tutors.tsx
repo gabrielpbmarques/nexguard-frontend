@@ -17,18 +17,18 @@ import {
   View,
 } from 'react-native';
 
-import { Button } from '../components/ui/Button';
-import { Input } from '../components/ui/Input';
-import { LoadingSpinner } from '../components/ui/LoadingSpinner';
-import { ScreenContainer } from '../components/ui/ScreenContainer';
-import { NexguardColors } from '../constants/Colors';
-import { apiService } from '../services/api';
+import { Button } from '@/components/ui/Button';
+import { Input } from '@/components/ui/Input';
+import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
+import { ScreenContainer } from '@/components/ui/ScreenContainer';
+import { NexguardColors } from '@/constants/Colors';
+import { apiService } from '@/services/api';
 import {
   AddTutorDto,
   PendingInvite,
   TutorsResponse,
   TutorSummary
-} from '../types/api';
+} from '@/types/api';
 
 export default function TutorsScreen() {
   const router = useRouter();

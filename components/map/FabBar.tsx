@@ -1,3 +1,4 @@
+import { useFabBarTransitions } from '@/animations/useFabBarTransitions';
 import { NexguardColors } from '@/constants/Colors';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { ScreenCornerRadius } from '@iotique/react-native-screen-corner-radius';
@@ -5,7 +6,6 @@ import React, { ReactNode, useCallback, useEffect, useMemo, useRef, useState } f
 import { StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { Button } from '../ui';
-import { useFabBarTransitions } from './animations/useFabBarTransitions';
 
 type FabBarAction = {
     title: string;

@@ -1,7 +1,7 @@
+import { NexguardColors } from '@/constants/Colors';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import React, { ReactNode } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View, ViewStyle } from 'react-native';
-import { NexguardColors } from '../../constants/Colors';
 
 export type AppCardProps = {
   title?: string;

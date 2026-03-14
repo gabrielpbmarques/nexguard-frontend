@@ -1,7 +1,7 @@
+import { NexguardColors } from '@/constants/Colors';
 import React from 'react';
 import { StyleSheet, View, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { NexguardColors } from '../../constants/Colors';
 
 interface SafeContainerProps {
   children: React.ReactNode;

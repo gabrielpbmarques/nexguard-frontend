@@ -1,7 +1,7 @@
+import { NexguardColors } from '@/constants/Colors';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import React from 'react';
 import { Linking, StyleSheet, Text, View } from 'react-native';
-import { NexguardColors } from '../../constants/Colors';
 import { Button } from './Button';
 
 interface SubscriptionPaywallProps {

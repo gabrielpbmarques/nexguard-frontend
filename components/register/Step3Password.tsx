@@ -1,8 +1,8 @@
+import { NexguardColors } from '@/constants/Colors';
+import { SignUpDto } from '@/types/api';
 import React, { forwardRef, useImperativeHandle } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { NexguardColors } from '../../constants/Colors';
 import { useInputNavigation } from '../../hooks/useInputNavigation';
-import { SignUpDto } from '../../types/api';
 import { Input } from '../ui/Input';
 
 interface Step3PasswordProps {

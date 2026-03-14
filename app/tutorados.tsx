@@ -17,12 +17,12 @@ import { TutoradoInfo } from '@/components/tutor/TutoradoInfo';
 import { TutoradoList } from '@/components/tutor/TutoradoList';
 import { AppCard } from '@/components/ui/AppCard';
 import { Button } from '@/components/ui/Button';
+import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
+import { ScreenContainer } from '@/components/ui/ScreenContainer';
+import { NexguardColors } from '@/constants/Colors';
+import { apiService } from '@/services/api';
 import { User } from '@/types/api';
 import { Feature, FeatureCollection } from 'geojson';
-import { LoadingSpinner } from '../components/ui/LoadingSpinner';
-import { ScreenContainer } from '../components/ui/ScreenContainer';
-import { NexguardColors } from '../constants/Colors';
-import { apiService } from '../services/api';
 
 const POLLING_INTERVAL = 30_000;
 

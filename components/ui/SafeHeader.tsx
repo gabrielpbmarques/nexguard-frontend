@@ -1,18 +1,18 @@
 // components/ui/SafeHeader.tsx
 
+import { NexguardColors } from "@/constants/Colors";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import React, { useMemo, useRef } from "react";
 import {
-  PanResponder,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-  ViewStyle,
+    PanResponder,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
+    ViewStyle,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { NexguardColors } from "../../constants/Colors";
 import { useQuickActions } from "./QuickActionsContext";
 
 interface SafeHeaderProps {

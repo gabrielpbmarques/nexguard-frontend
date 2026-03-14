@@ -1,27 +1,27 @@
+import StatusBarBackground from '@/components/StatusBarBackground';
+import { Button } from '@/components/ui/Button';
+import { Input } from '@/components/ui/Input';
+import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
+import { NexguardColors } from '@/constants/Colors';
+import { LoginDto } from '@/types/api';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useRef, useState } from 'react';
 import {
-  Alert,
-  Image,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
+    Alert,
+    Image,
+    KeyboardAvoidingView,
+    Platform,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import StatusBarBackground from '../components/StatusBarBackground';
-import { Button } from '../components/ui/Button';
-import { Input } from '../components/ui/Input';
-import { LoadingSpinner } from '../components/ui/LoadingSpinner';
-import { NexguardColors } from '../constants/Colors';
 import { useAuth } from '../contexts/AuthContext';
 import { useInputNavigation } from '../hooks/useInputNavigation';
 import { useKeyboardPadding } from '../hooks/useKeyboardPadding';
-import { LoginDto } from '../types/api';
 
 export default function LoginScreen() {
   const insets = useSafeAreaInsets();

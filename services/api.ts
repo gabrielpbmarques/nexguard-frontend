@@ -3,9 +3,6 @@
  * Centralized HTTP client for communicating with Rota Segura Brasil API
  */
 
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { FeatureCollection } from 'geojson';
-import { Platform } from 'react-native';
 import {
   AddTutorDto,
   Alert,
@@ -16,7 +13,6 @@ import {
   CreateUserDeviceDto,
   DeviceStatusResponse,
   ListAlertsDto,
-  ListPilgrimagesResponse,
   LoginDto,
   NearbyAlert,
   RegisterDeviceDto,
@@ -26,13 +22,14 @@ import {
   RemoveProtectedDto,
   RemoveTutorDto,
   RespondTutorInviteDto,
-  Route,
-  RouteWithCheckpoints,
   SignUpDto,
   TutorsResponse,
   UpdateUserLocationDto,
   ValidateTokenResponse
-} from '../types/api';
+} from '@/types/api';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { FeatureCollection } from 'geojson';
+import { Platform } from 'react-native';
 
 function getApiBaseUrl(): string {
   const envUrl = process.env.EXPO_PUBLIC_API_BASE_URL;
@@ -388,41 +385,6 @@ class ApiService {
   
   async unlinkDevice(): Promise<ApiResponse> {
     return this.delete('/user/devices/unlink');
-  }
-
-  async getRoutes(): Promise<ApiResponse<Route[]>> {
-    return this.get<Route[]>('/routes');
-  }
-
-  async getRouteById(id: string): Promise<ApiResponse<RouteWithCheckpoints>> {
-    return this.get<RouteWithCheckpoints>(`/routes/${id}`);
-  }
-
-  async getRouteCheckpoints(routeId: string, page = 1, limit = 500): Promise<ApiResponse<{ data: any[]; meta: { page: number; limit: number; total: number; totalPages: number } }>> {
-    const params = new URLSearchParams({ page: String(page), limit: String(limit) });
-    return this.get(`/routes/${routeId}/checkpoints?${params.toString()}`);
-  }
-
-  async getRouteShape(routeId: string, full = false): Promise<ApiResponse<{ polyline: string; bbox: [number, number, number, number] | null; points: number; simplified: boolean }>> {
-    const params = new URLSearchParams();
-    if (full) params.set('full', 'true');
-    const qs = params.toString();
-    const suffix = qs ? `?${qs}` : '';
-    return this.get(`/routes/${routeId}/shape${suffix}`);
-  }
-
-  async getUserPilgrimages(): Promise<ListPilgrimagesResponse> {
-    const response = await this.get<ListPilgrimagesResponse>('/pilgrimages');
-    return (response as any).data || (response as any);
-  }
-
-  async getPilgrimage(id: string): Promise<any> {
-    const response = await this.get<any>(`/pilgrimages/${id}`);
-    return (response as any).data || (response as any);
-  }
-
-  async completePilgrimage(input: { route_id: string; distance_total_m?: number; time_total_s?: number; ended_at?: string }): Promise<ApiResponse<{ id: string }>> {
-    return this.post('/pilgrimages/complete', input);
   }
 
   // Installations (new flow)

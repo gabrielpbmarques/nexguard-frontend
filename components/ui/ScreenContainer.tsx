@@ -1,6 +1,6 @@
+import { NexguardColors } from "@/constants/Colors";
 import React from "react";
 import { StyleSheet, View, ViewStyle } from "react-native";
-import { NexguardColors } from "../../constants/Colors";
 import { SafeContainer } from "./SafeContainer";
 import { SafeHeader } from "./SafeHeader";
 

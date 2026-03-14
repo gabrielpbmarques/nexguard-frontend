@@ -3,9 +3,9 @@
  * Controla o estado do LocationService e fornece interface para componentes
  */
 
+import { locationService } from '@/services/LocationService';
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, AppState, AppStateStatus } from 'react-native';
-import { locationService } from '../services/LocationService';
 
 interface LocationTrackingState {
   isTracking: boolean;
