@@ -262,11 +262,6 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     overflow: "hidden",
     backgroundColor: NexguardColors.white,
-    shadowColor: NexguardColors.black,
-    shadowOpacity: 0.08,
-    shadowRadius: 14,
-    shadowOffset: { width: 0, height: 10 },
-    elevation: 6,
     marginVertical: 8,
   },
   gradient: {

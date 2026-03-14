@@ -70,13 +70,13 @@ export function TutoradoAlertsList({ tutoradoId, onBack }: TutoradoAlertsListPro
 
   const renderItem = ({ item }: { item: ApiAlert }) => (
     <AlertCard
-        title={getTypeLabel(item.alert_details?.type)}
-        address={getAddress(item)}
-        timeAgo={getAlertTime(item.created_at)}
-        status={item.status}
-        role="citizen"
-        testID={`tutorado-alert-${item.id}`}
-        showActions={false}
+      title={getTypeLabel(item.alert_details?.type)}
+      address={getAddress(item)}
+      timeAgo={getAlertTime(item.created_at)}
+      status={item.status}
+      role="citizen"
+      testID={`tutorado-alert-${item.id}`}
+      showActions={false}
     />
   );
 
@@ -102,6 +102,7 @@ export function TutoradoAlertsList({ tutoradoId, onBack }: TutoradoAlertsListPro
 
   return (
     <View style={styles.container}>
+      <Text style={styles.title}>Alertas</Text>
       <FlatList
         data={alerts}
         keyExtractor={(item, index) => item.id || `${index}`}
@@ -119,33 +120,13 @@ export function TutoradoAlertsList({ tutoradoId, onBack }: TutoradoAlertsListPro
 const styles = StyleSheet.create({
   container: {
     width: '100%',
-    // flex: 1,
-  },
-  headerRow: {
-    width: '100%',
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 12,
-  },
-  backButton: {
-    backgroundColor: `${NexguardColors.secondary}15`,
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-  },
-  backButtonText: {
-    color: NexguardColors.secondary,
-    fontSize: 14,
-    fontWeight: '600',
+    flex: 1,
   },
   title: {
-    color: NexguardColors.secondary,
-    fontSize: 16,
-    fontWeight: '700',
-  },
-  headerSpacer: {
-    width: 56,
+    fontSize: 18,
+    fontWeight: 'bold',
+    marginBottom: 8,
+    alignSelf: 'center',
   },
   listContent: {
     paddingBottom: 8,

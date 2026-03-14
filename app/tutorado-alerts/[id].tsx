@@ -70,26 +70,6 @@ export default function TutoradoAlertsScreen() {
     return type ? map[type] || 'Alerta' : 'Alerta';
   };
 
-  const getSeverity = (
-    type: NonNullable<AlertType['alert_details']>['type'] | undefined
-  ): 'critical' | 'high' | 'medium' | 'low' => {
-    switch (type) {
-      case 'urgente':
-        return 'critical';
-      case 'crime-in-progress':
-      case 'domestic-violence':
-      case 'traffic-accident':
-        return 'high';
-      case 'illegal-event':
-      case 'school-security':
-      case 'disturbance':
-        return 'medium';
-      case 'past-crime':
-      default:
-        return 'low';
-    }
-  };
-
   const timeAgo = (d?: string | Date) => {
     if (!d) return undefined;
     const timezoneOffset = new Date().getTimezoneOffset();
@@ -113,14 +93,12 @@ export default function TutoradoAlertsScreen() {
 
   const renderAlert = ({ item: alert }: { item: AlertType }) => {
     const title = getAlertTypeLabel(alert.alert_details?.type);
-    const severity = getSeverity(alert.alert_details?.type);
 
     return (
       <AlertCard
         title={title}
         address={alert.address || undefined}
         timeAgo={timeAgo(alert.created_at)}
-        severity={severity}
         role="citizen"
         onPress={() => handleAlertPress(alert.id || '')}
         onPrimaryAction={() => handleAlertPress(alert.id || '')}

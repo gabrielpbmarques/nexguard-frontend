@@ -212,6 +212,7 @@ export default function MyAlertsScreen() {
           ListEmptyComponent={renderEmptyState}
           refreshing={isRefreshing}
           onRefresh={handleRefresh}
+          style={{ flex: 1, flexDirection: 'column' }}
         />
       </View>
     </ScreenContainer>

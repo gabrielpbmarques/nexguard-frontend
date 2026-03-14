@@ -4,17 +4,17 @@ import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useRef, useState } from 'react';
 import {
-    ActivityIndicator,
-    Alert,
-    KeyboardAvoidingView,
-    Platform,
-    RefreshControl,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  ActivityIndicator,
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 
 import { Button } from '../components/ui/Button';
@@ -24,10 +24,10 @@ import { ScreenContainer } from '../components/ui/ScreenContainer';
 import { NexguardColors } from '../constants/Colors';
 import { apiService } from '../services/api';
 import {
-    AddTutorDto,
-    PendingInvite,
-    TutorsResponse,
-    TutorSummary
+  AddTutorDto,
+  PendingInvite,
+  TutorsResponse,
+  TutorSummary
 } from '../types/api';
 
 export default function TutorsScreen() {
@@ -407,13 +407,15 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   section: {
+    flex: 1,
+    flexDirection: 'column',
+    gap: 16,
     marginBottom: 24,
   },
   sectionTitle: {
     fontSize: 22,
     fontWeight: 'bold',
     color: NexguardColors.text,
-    marginBottom: 16,
   },
   addForm: {
     backgroundColor: NexguardColors.white,
@@ -441,12 +443,6 @@ const styles = StyleSheet.create({
     backgroundColor: NexguardColors.white,
     borderRadius: 12,
     padding: 16,
-    marginBottom: 12,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
   },
   pendingCard: {
     borderLeftWidth: 4,

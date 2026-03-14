@@ -1,5 +1,5 @@
 import { User } from "@/types/api";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { TutoradoCard } from "./TutoradoCard";
 
 interface TutoradoListProps {
@@ -10,6 +10,7 @@ interface TutoradoListProps {
 export const TutoradoList: React.FC<TutoradoListProps> = ({ tutorados, onTutoradoPress }) => {
     return (
         <View style={styles.container}>
+            <Text style={styles.title}>Meus tutorados</Text>
             {
                 tutorados.map((tutorado) => {
                     return (
@@ -27,5 +28,11 @@ const styles = StyleSheet.create({
         flexDirection: 'column',
         gap: 12,
         overflow: 'hidden',
+    },
+    title: {
+        fontSize: 18,
+        fontWeight: 'bold',
+        marginBottom: 8,
+        alignSelf: 'center',
     }
 });

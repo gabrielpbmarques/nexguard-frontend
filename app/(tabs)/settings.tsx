@@ -252,13 +252,13 @@ export default function SettingsScreen() {
                           },
                         },
                       ]
-                    , { type: 'warning' });
+                      , { type: 'warning' });
                   }, 500);
                 }
               },
             },
           ]
-        , { type: 'default' });
+          , { type: 'default' });
       }
     } finally {
       setIsLocationLoading(false);
@@ -375,7 +375,10 @@ const styles = StyleSheet.create({
     paddingBottom: 80,
   },
   section: {
-    marginVertical: 32,
+    flex: 1,
+    flexDirection: 'column',
+    gap: 16,
+    marginTop: 16,
   },
 });
 

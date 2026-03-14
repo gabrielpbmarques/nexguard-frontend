@@ -1,9 +1,11 @@
 import { NexguardColors } from '@/constants/Colors';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { ScreenCornerRadius } from '@iotique/react-native-screen-corner-radius';
-import React, { ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
+import React, { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { Button } from '../ui';
+import { useFabBarTransitions } from './animations/useFabBarTransitions';
 
 type FabBarAction = {
     title: string;
@@ -54,6 +56,17 @@ export const FabBar: React.FC<FabBarProps> = ({
     onPageChange,
     onNavigationReady,
 }) => {
+    const {
+        containerAnimatedStyle,
+        currentPageAnimatedStyle,
+        nextPageAnimatedStyle,
+        footerAnimatedStyle,
+        backAnimatedStyle,
+        animateInitialEntry,
+        animatePageTransition,
+        animateVisibility,
+    } = useFabBarTransitions();
+
     const pageMap = useMemo(() => {
         return new Map(pages.map((page) => [page.id, page]));
     }, [pages]);
@@ -93,6 +106,10 @@ export const FabBar: React.FC<FabBarProps> = ({
 
     const currentPage = currentPageId ? pageMap.get(currentPageId) : undefined;
     const canGoBack = stack.length > 1;
+
+    const [renderedPageId, setRenderedPageId] = useState<string | null>(currentPageId);
+    const [outgoingPageId, setOutgoingPageId] = useState<string | null>(null);
+    const previousStackLengthRef = useRef(stack.length);
 
     const push = useCallback((pageId: string) => {
         if (!pageMap.has(pageId)) {
@@ -155,18 +172,104 @@ export const FabBar: React.FC<FabBarProps> = ({
         onNavigationReady(navigation);
     }, [navigation, navigationMode, onNavigationReady]);
 
-    const footerAction = navigationMode === 'stack' ? currentPage?.footerAction : undefined;
+    useEffect(() => {
+        animateInitialEntry();
+    }, [animateInitialEntry]);
+
+    useEffect(() => {
+        if (navigationMode !== 'stack') {
+            return;
+        }
+
+        if (!currentPageId) {
+            setRenderedPageId(null);
+            setOutgoingPageId(null);
+            previousStackLengthRef.current = stack.length;
+            return;
+        }
+
+        if (!renderedPageId) {
+            setRenderedPageId(currentPageId);
+            previousStackLengthRef.current = stack.length;
+            return;
+        }
+
+        if (currentPageId === renderedPageId) {
+            previousStackLengthRef.current = stack.length;
+            return;
+        }
+
+        const direction = stack.length < previousStackLengthRef.current
+            ? 'backward'
+            : 'forward';
+
+        previousStackLengthRef.current = stack.length;
+        setOutgoingPageId(renderedPageId);
+        setRenderedPageId(currentPageId);
+
+        animatePageTransition(direction, () => {
+            setOutgoingPageId(null);
+        });
+    }, [
+        animatePageTransition,
+        currentPageId,
+        navigationMode,
+        renderedPageId,
+        stack.length,
+    ]);
+
+    const renderedPage = renderedPageId ? pageMap.get(renderedPageId) : undefined;
+    const outgoingPage = outgoingPageId ? pageMap.get(outgoingPageId) : undefined;
+
+    const visiblePage = navigationMode === 'stack'
+        ? (renderedPage ?? currentPage)
+        : currentPage;
+
+    const footerAction = navigationMode === 'stack' ? visiblePage?.footerAction : undefined;
     const showLegacyFooter = navigationMode !== 'stack' && hasFooterActions;
     const showStackFooter = navigationMode === 'stack' && !!footerAction;
 
     const showBackButton = navigationMode === 'stack'
         && canGoBack
-        && currentPage?.showBackButton !== false;
+        && visiblePage?.showBackButton !== false;
+
+    useEffect(() => {
+        animateVisibility('footer', showStackFooter);
+    }, [animateVisibility, showStackFooter]);
+
+    useEffect(() => {
+        animateVisibility('back', showBackButton);
+    }, [animateVisibility, showBackButton]);
 
     return (
-        <View style={styles.container}>
+        <Animated.View style={[styles.container, containerAnimatedStyle]}>
             <View style={[styles.contentScroll, styles.contentContainer]}>
-                {navigationMode === 'stack' ? currentPage?.render(navigation) : children}
+                {navigationMode === 'stack' ? (
+                    <View style={styles.stackViewport}>
+                        {
+                            outgoingPage && (
+                                <Animated.View
+                                    pointerEvents="none"
+                                    style={[styles.stackPageOverlay, currentPageAnimatedStyle]}
+                                >
+                                    {outgoingPage.render(navigation)}
+                                </Animated.View>
+                            )
+                        }
+                        {
+                            visiblePage && (
+                                <Animated.View
+                                    style={[
+                                        styles.stackPageContent,
+                                        outgoingPage ? nextPageAnimatedStyle : undefined,
+                                    ]}
+                                >
+                                    {visiblePage.render(navigation)}
+                                </Animated.View>
+                            )
+                        }
+                    </View>
+                ) : children}
             </View>
             {
                 showLegacyFooter && (
@@ -186,7 +289,7 @@ export const FabBar: React.FC<FabBarProps> = ({
             }
             {
                 showStackFooter && footerAction && (
-                    <View style={styles.footer}>
+                    <Animated.View style={[styles.footer, footerAnimatedStyle]}>
                         <Button
                             title={footerAction.title}
                             onPress={footerAction.onPress}
@@ -197,12 +300,12 @@ export const FabBar: React.FC<FabBarProps> = ({
                             style={styles.actionButton}
                             textStyle={styles.actionButtonText}
                         />
-                    </View>
+                    </Animated.View>
                 )
             }
             {
                 navigationMode === 'stack' && showBackButton && (
-                    <View style={styles.backFooter}>
+                    <Animated.View style={[styles.backFooter, backAnimatedStyle]}>
                         <Button
                             title="Voltar"
                             onPress={goBack}
@@ -210,10 +313,10 @@ export const FabBar: React.FC<FabBarProps> = ({
                             icon="arrow-left"
                             fullWidth
                         />
-                    </View>
+                    </Animated.View>
                 )
             }
-        </View>
+        </Animated.View>
     );
 }
 
@@ -246,6 +349,25 @@ const styles = StyleSheet.create({
         flexGrow: 1,
         flexDirection: 'column',
         justifyContent: 'space-between',
+        gap: 20,
+    },
+    stackViewport: {
+        flex: 1,
+        width: '100%',
+        position: 'relative',
+        overflow: 'hidden',
+    },
+    stackPageOverlay: {
+        ...StyleSheet.absoluteFillObject,
+        width: '100%',
+        flex: 1,
+        flexDirection: 'column',
+        gap: 20,
+    },
+    stackPageContent: {
+        width: '100%',
+        flex: 1,
+        flexDirection: 'column',
         gap: 20,
     },
     footer: {
