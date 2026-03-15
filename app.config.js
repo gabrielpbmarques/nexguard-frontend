@@ -22,16 +22,36 @@ export default ({ config }) => ({
     "expo-font",
     "expo-router",
     "expo-secure-store",
+    "expo-asset",
     [
       "react-native-ble-plx",
       {
         "isBackgroundEnabled": true,
         "modes": ["central", "peripheral"],
-        "bluetoothAlwaysUsagePermission": "We need Bluetooth access to connect to your devices."
+        "bluetoothAlwaysUsagePermission": "We need Bluetooth access to connect to your devices.",
+        "bluetoothPeripheralUsageDescription": "We need Bluetooth access to connect to your devices.",
       }
     ],
     "./plugins/withCoreLibraryDesugaring",
-    "@rnmapbox/maps"
+    "@rnmapbox/maps",
+    [
+      "expo-audio",
+      {
+        "microphonePermission": "Allow $(PRODUCT_NAME) to access your microphone.",
+        "enableBackgroundPlayback": true,
+        "enableBackgroundRecording": false
+      }
+    ],
+    [
+      "expo-location",
+      {
+        "locationAlwaysAndWhenInUsePermission": "Allow $(PRODUCT_NAME) to use your location.",
+        "locationWhenInUsePermission": "Allow $(PRODUCT_NAME) to access your location while using the app.",
+        "isIosBackgroundLocationEnabled": true,
+        "isAndroidBackgroundLocationEnabled": true,
+        "isAndroidForegroundServiceEnabled": true,
+      }
+    ]
   ],
   extra: {
     eas: {
@@ -45,9 +65,6 @@ export default ({ config }) => ({
     googleServicesFile: "./GoogleService-Info.plist",
     entitlements: {
       "aps-environment": "production",
-    },
-    config: {
-      googleMapsApiKey: process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY
     },
     infoPlist: {
       ...config.ios?.infoPlist,
@@ -67,15 +84,11 @@ export default ({ config }) => ({
         }
       },
       ITSAppUsesNonExemptEncryption: false,
-      NSLocationWhenInUseUsageDescription:
-        "Este app precisa acessar sua localização para mostrar alertas próximos.",
-      NSLocationAlwaysUsageDescription:
-        "Precisamos da sua localização em segundo plano para garantir sua segurança em tempo real.",
-      NSLocationAlwaysAndWhenInUseUsageDescription:
-        "Este app precisa acessar sua localização continuamente para monitoramento de segurança e alertas de emergência.",
       UIBackgroundModes: ["location", "remote-notification", "bluetooth-central", "bluetooth-peripheral"],
       NSBluetoothAlwaysUsageDescription: "We need Bluetooth access to connect to your devices.",
       NSBluetoothPeripheralUsageDescription: "We need Bluetooth access to connect to your devices.",
+      NSLocationAlwaysAndWhenInUseUsageDescription: "Allow $(PRODUCT_NAME) to use your location.",
+      NSLocationWhenInUseUsageDescription: "Allow $(PRODUCT_NAME) to access your location while using the app."
     }
   },
   android: {
@@ -86,8 +99,6 @@ export default ({ config }) => ({
       "ACCESS_COARSE_LOCATION",
       "ACCESS_FINE_LOCATION",
       "ACCESS_BACKGROUND_LOCATION",
-      "FOREGROUND_SERVICE",
-      "FOREGROUND_SERVICE_LOCATION",
       "WAKE_LOCK",
       "POST_NOTIFICATIONS",
       "BLUETOOTH",
@@ -99,11 +110,6 @@ export default ({ config }) => ({
     adaptiveIcon: {
       foregroundImage: "./assets/images/logo_no_background.png",
       backgroundColor: "#1A2332"
-    },
-    config: {
-      googleMaps: {
-        apiKey: process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY
-      }
     },
     googleServicesFile: "./google-services.json"
   }

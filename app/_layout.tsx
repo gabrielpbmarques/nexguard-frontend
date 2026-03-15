@@ -204,23 +204,7 @@ function AppContent() {
           }}
         />
         <Stack.Screen
-          name="safety-tips"
-          options={{
-            headerShown: false,
-            presentation: "card",
-          }}
-        />
-
-        <Stack.Screen
           name="alert/[id]"
-          options={{
-            headerShown: false,
-            presentation: "card",
-          }}
-        />
-
-        <Stack.Screen
-          name="tutorado-alerts/[id]"
           options={{
             headerShown: false,
             presentation: "card",

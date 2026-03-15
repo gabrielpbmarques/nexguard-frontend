@@ -5,12 +5,14 @@ import Svg, { Circle } from 'react-native-svg';
 
 import { NexguardColors } from '@/constants/Colors';
 import { emergencyService } from '@/services/EmergencyService';
+import { RecordingPresets, useAudioRecorder } from 'expo-audio';
 
 const useEmergencyCharge = () => {
   const [chargeLevel, setChargeLevel] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
   const dischargeTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dischargeInterval = useRef<ReturnType<typeof setInterval> | null>(null);
+  const audioRecorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
 
   const MAX_CHARGE = 5;
   const DISCHARGE_DELAY = 1000;
@@ -37,7 +39,7 @@ const useEmergencyCharge = () => {
   const handleEmergencyActivation = async () => {
     setIsLoading(true);
     try {
-      await emergencyService.triggerEmergency();
+      await emergencyService.triggerEmergency(audioRecorder);
     } finally {
       setIsLoading(false);
     }
