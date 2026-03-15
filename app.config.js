@@ -23,6 +23,8 @@ export default ({ config }) => ({
     "expo-router",
     "expo-secure-store",
     "expo-asset",
+    "expo-web-browser",
+    "./plugins/withIosAppDelegateFixes",
     [
       "react-native-ble-plx",
       {
