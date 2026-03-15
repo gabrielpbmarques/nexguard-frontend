@@ -26,10 +26,10 @@ export default ({ config }) => ({
     [
       "react-native-ble-plx",
       {
-        "isBackgroundEnabled": true,
-        "modes": ["central", "peripheral"],
-        "bluetoothAlwaysUsagePermission": "We need Bluetooth access to connect to your devices.",
-        "bluetoothPeripheralUsageDescription": "We need Bluetooth access to connect to your devices.",
+        isBackgroundEnabled: true,
+        modes: ["central", "peripheral"],
+        bluetoothAlwaysUsagePermission: "We need Bluetooth access to connect to your devices.",
+        bluetoothPeripheralUsageDescription: "We need Bluetooth access to connect to your devices."
       }
     ],
     "./plugins/withCoreLibraryDesugaring",
@@ -37,19 +37,19 @@ export default ({ config }) => ({
     [
       "expo-audio",
       {
-        "microphonePermission": "Allow $(PRODUCT_NAME) to access your microphone.",
-        "enableBackgroundPlayback": true,
-        "enableBackgroundRecording": false
+        microphonePermission: "Allow $(PRODUCT_NAME) to access your microphone.",
+        enableBackgroundPlayback: true,
+        enableBackgroundRecording: false
       }
     ],
     [
       "expo-location",
       {
-        "locationAlwaysAndWhenInUsePermission": "Allow $(PRODUCT_NAME) to use your location.",
-        "locationWhenInUsePermission": "Allow $(PRODUCT_NAME) to access your location while using the app.",
-        "isIosBackgroundLocationEnabled": true,
-        "isAndroidBackgroundLocationEnabled": true,
-        "isAndroidForegroundServiceEnabled": true,
+        locationAlwaysAndWhenInUsePermission: "Allow $(PRODUCT_NAME) to use your location.",
+        locationWhenInUsePermission: "Allow $(PRODUCT_NAME) to access your location while using the app.",
+        isIosBackgroundLocationEnabled: true,
+        isAndroidBackgroundLocationEnabled: true,
+        isAndroidForegroundServiceEnabled: true
       }
     ]
   ],
@@ -64,15 +64,15 @@ export default ({ config }) => ({
     bundleIdentifier: "com.gabriel.butkus.nexguard-ios",
     googleServicesFile: "./GoogleService-Info.plist",
     entitlements: {
-      "aps-environment": "production",
+      "aps-environment": "production"
     },
     infoPlist: {
       ...config.ios?.infoPlist,
       LSApplicationQueriesSchemes: Array.from(
         new Set([
           ...(config.ios?.infoPlist?.LSApplicationQueriesSchemes || []),
-          "whatsapp",
-        ]),
+          "whatsapp"
+        ])
       ),
       NSCameraUsageDescription: "Este app precisa acessar a câmera para utilizar a lanterna e o modo SOS.",
       NSAppTransportSecurity: {
@@ -84,28 +84,18 @@ export default ({ config }) => ({
         }
       },
       ITSAppUsesNonExemptEncryption: false,
-      UIBackgroundModes: ["location", "remote-notification", "bluetooth-central", "bluetooth-peripheral"],
-      NSBluetoothAlwaysUsageDescription: "We need Bluetooth access to connect to your devices.",
-      NSBluetoothPeripheralUsageDescription: "We need Bluetooth access to connect to your devices.",
-      NSLocationAlwaysAndWhenInUseUsageDescription: "Allow $(PRODUCT_NAME) to use your location.",
-      NSLocationWhenInUseUsageDescription: "Allow $(PRODUCT_NAME) to access your location while using the app."
+      UIBackgroundModes: ["remote-notification", "bluetooth-central", "bluetooth-peripheral"]
     }
   },
   android: {
     ...config.android,
     package: "com.gabriel.butkus.nexguard",
     permissions: [
-      "CAMERA",
-      "ACCESS_COARSE_LOCATION",
-      "ACCESS_FINE_LOCATION",
-      "ACCESS_BACKGROUND_LOCATION",
-      "WAKE_LOCK",
-      "POST_NOTIFICATIONS",
-      "BLUETOOTH",
-      "BLUETOOTH_ADMIN",
-      "BLUETOOTH_SCAN",
-      "BLUETOOTH_CONNECT",
-      "BLUETOOTH_ADVERTISE"
+      "android.permission.CAMERA",
+      "android.permission.WAKE_LOCK",
+      "android.permission.POST_NOTIFICATIONS",
+      "android.permission.BLUETOOTH",
+      "android.permission.BLUETOOTH_ADMIN"
     ],
     adaptiveIcon: {
       foregroundImage: "./assets/images/logo_no_background.png",

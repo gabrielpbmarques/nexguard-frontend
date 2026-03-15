@@ -1,4 +1,4 @@
-import { TYPE_LABELS } from '@/components/alert/AlertCard';
+import { getAlertTypeLabel } from '@/constants/AlertTypes';
 import { NexguardColors } from '@/constants/Colors';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
@@ -49,7 +49,7 @@ export const AlertMetaInfoRow = React.memo(function AlertMetaInfoRow({
         <View style={styles.item}>
           <Ionicons name="alert-circle-outline" size={16} color={NexguardColors.secondary} />
           <Text style={styles.value} numberOfLines={1}>
-            {TYPE_LABELS[alertType as keyof typeof TYPE_LABELS] || 'Alerta'}
+            {getAlertTypeLabel(alertType)}
           </Text>
         </View>
 

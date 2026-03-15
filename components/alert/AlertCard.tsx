@@ -1,9 +1,18 @@
 import { NexguardColors } from "@/constants/Colors"; // usa tua paleta enviada
+import {
+  AlertCardRole,
+  alertStatusStyles,
+  formatAlertTimeAgo,
+  getAlertCtaGradientColors,
+  getAlertCtaLabel,
+} from "@/constants/AlertPresentation";
+import { getAlertTypeLabel } from "@/constants/AlertTypes";
+import { AlertStatus } from "@/types/api";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
-import React, { useMemo, useRef } from "react";
+import React, { useRef } from "react";
 import {
   Animated,
   Platform,
@@ -13,9 +22,6 @@ import {
   View,
 } from "react-native";
 
-type Role = "citizen" | "security_force";
-type AlertStatus = "aberto" | "em_atendimento" | "encerrado";
-
 type Props = {
   title?: string;
   subtitle?: string;
@@ -23,7 +29,7 @@ type Props = {
   timeAgo?: string;
   distanceKm?: number;
   tags?: string[];
-  role?: Role;
+  role?: AlertCardRole;
   alertId?: string;
   alertType?: string;
   status?: AlertStatus;
@@ -33,44 +39,6 @@ type Props = {
   testID?: string;
   showActions?: boolean;
 };
-
-export const TYPE_LABELS: Record<string, string> = {
-  "crime-in-progress": "Crime em Andamento",
-  "domestic-violence": "Violência Doméstica",
-  "traffic-accident": "Acidente de Trânsito",
-  disturbance: "Perturbação da Ordem",
-  "school-security": "Segurança Escolar",
-  "illegal-event": "Evento Ilegal",
-  "past-crime": "Crime Passado",
-  urgente: "Urgente",
-  unknown: "Alerta",
-};
-
-const STATUS_STYLES: Record<AlertStatus, { label: string; color: string }> = {
-  aberto: { label: "Aberto", color: NexguardColors.warning },
-  em_atendimento: { label: "Em atendimento", color: NexguardColors.info },
-  encerrado: { label: "Encerrado", color: NexguardColors.primary },
-};
-
-function getTypeLabel(t?: string) {
-  if (!t) return "Alerta";
-  return TYPE_LABELS[t] || "Alerta";
-}
-
-function timeAgoFrom(value?: string | Date) {
-  if (!value) return undefined;
-  const timezoneOffset = new Date().getTimezoneOffset();
-  const d = new Date(value);
-  const diffMs = Date.now() - +d + timezoneOffset * 60 * 1000;
-  const s = Math.floor(diffMs / 1000);
-  if (s < 60) return `${s}s atrás`;
-  const m = Math.floor(s / 60);
-  if (m < 60) return `${m}m atrás`;
-  const h = Math.floor(m / 60);
-  if (h < 24) return `${h}h atrás`;
-  const days = Math.floor(h / 24);
-  return `${days}d atrás`;
-}
 
 export function AlertCard({
   title,
@@ -92,25 +60,10 @@ export function AlertCard({
   const router = useRouter();
   const scale = useRef(new Animated.Value(1)).current;
   const isSecurity = role === "security_force";
-  const computedTitle = title ?? getTypeLabel(alertType);
-  const computedTimeAgo = timeAgo ?? timeAgoFrom(createdAt);
-
-  const ctaLabelByStatus = {
-    aberto: "Atender alerta",
-    em_atendimento: "Encerrar alerta",
-    encerrado: "Ver detalhes",
-  };
-
-  const ctaLabel = isSecurity
-    ? ctaLabelByStatus[status || "encerrado"]
-    : "Ver detalhes";
-
-  const ctaColors = useMemo(() => {
-    if (!isSecurity || status === 'encerrado') return [NexguardColors.primary, NexguardColors.primary] as const;
-    if (status === 'aberto') return [NexguardColors.error, NexguardColors.warning] as const;
-    if (status === 'em_atendimento') return [NexguardColors.info, NexguardColors.info] as const;
-    return [NexguardColors.primary, NexguardColors.primary] as const;
-  }, [isSecurity, status]);
+  const computedTitle = title ?? getAlertTypeLabel(alertType);
+  const computedTimeAgo = timeAgo ?? formatAlertTimeAgo(createdAt);
+  const ctaLabel = getAlertCtaLabel(status, role);
+  const ctaColors = getAlertCtaGradientColors(status, role);
 
   const pressIn = () =>
     Animated.spring(scale, { toValue: 0.985, useNativeDriver: true, speed: 40 }).start();
@@ -141,7 +94,7 @@ export function AlertCard({
         {/* Header */}
         <View style={styles.headerRow}>
           <View style={styles.titleCol}>
-            <View style={[styles.statusDot, { backgroundColor: STATUS_STYLES[status || 'aberto'].color }]} />
+            <View style={[styles.statusDot, { backgroundColor: alertStatusStyles[status || 'aberto'].color }]} />
             <Text style={styles.title} numberOfLines={1}>
               {computedTitle}
             </Text>
@@ -149,10 +102,10 @@ export function AlertCard({
 
           <View style={{ flexDirection: 'row', gap: 8 }}>
             {status ? (
-              <View style={[styles.chip, { borderColor: STATUS_STYLES[status].color }]}>
-                <Ionicons name="radio-button-on" size={12} color={STATUS_STYLES[status].color} />
-                <Text style={[styles.chipText, { color: STATUS_STYLES[status].color }]}>
-                  {STATUS_STYLES[status].label}
+              <View style={[styles.chip, { borderColor: alertStatusStyles[status].color }]}>
+                <Ionicons name="radio-button-on" size={12} color={alertStatusStyles[status].color} />
+                <Text style={[styles.chipText, { color: alertStatusStyles[status].color }]}>
+                  {alertStatusStyles[status].label}
                 </Text>
               </View>
             ) : null}

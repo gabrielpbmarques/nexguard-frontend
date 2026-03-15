@@ -1,7 +1,8 @@
+import { formatAlertTimeAgo } from '@/constants/AlertPresentation';
+import { getAlertTypeLabel } from '@/constants/AlertTypes';
 import { NexguardColors } from '@/constants/Colors';
 import { apiService } from '@/services/api';
 import { Alert as ApiAlert } from '@/types/api';
-import { timeAgo } from '@/utils/dateUtils';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -11,17 +12,12 @@ import {
   Text,
   View,
 } from 'react-native';
-import { AlertCard, TYPE_LABELS } from './AlertCard';
+import { AlertCard } from './AlertCard';
 
 type TutoradoAlertsListProps = {
   tutoradoId?: string;
   onBack: () => void;
 };
-
-function getTypeLabel(type?: string): string {
-  if (!type) return 'Alerta';
-  return TYPE_LABELS[type] || 'Alerta';
-}
 
 function getAddress(alert: ApiAlert): string {
   const parts = [
@@ -35,8 +31,7 @@ function getAddress(alert: ApiAlert): string {
 }
 
 function getAlertTime(createdAt?: string | Date): string {
-  if (!createdAt) return 'Agora';
-  return timeAgo(new Date(createdAt));
+  return formatAlertTimeAgo(createdAt) || 'Agora';
 }
 
 export function TutoradoAlertsList({ tutoradoId, onBack }: TutoradoAlertsListProps) {
@@ -70,7 +65,7 @@ export function TutoradoAlertsList({ tutoradoId, onBack }: TutoradoAlertsListPro
 
   const renderItem = ({ item }: { item: ApiAlert }) => (
     <AlertCard
-      title={getTypeLabel(item.alert_details?.type)}
+      title={getAlertTypeLabel(item.alert_details?.type)}
       address={getAddress(item)}
       timeAgo={getAlertTime(item.created_at)}
       status={item.status}

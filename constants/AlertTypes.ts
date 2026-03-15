@@ -11,6 +11,8 @@ interface AlertTypeOption {
   urgent?: boolean;
 }
 
+const ALERT_TYPE_FALLBACK_LABEL = "Alerta";
+
 export const alertTypeOptions: AlertTypeOption[] = [
   {
     type: 'crime-in-progress',
@@ -65,3 +67,18 @@ export const alertTypeOptions: AlertTypeOption[] = [
     color: NexguardColors.gray600,
   },
 ];
+
+const typeLabelsFromOptions = Object.fromEntries(
+  alertTypeOptions.map((option) => [option.type, option.title])
+) as Record<Exclude<AlertType, "unknown" | "urgente">, string>;
+
+export const alertTypeLabels: Record<AlertType, string> = {
+  ...typeLabelsFromOptions,
+  urgente: "Urgente",
+  unknown: ALERT_TYPE_FALLBACK_LABEL,
+};
+
+export function getAlertTypeLabel(type?: string | null): string {
+  if (!type) return ALERT_TYPE_FALLBACK_LABEL;
+  return alertTypeLabels[type as AlertType] || ALERT_TYPE_FALLBACK_LABEL;
+}

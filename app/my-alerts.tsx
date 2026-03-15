@@ -1,6 +1,8 @@
 import { AlertCard } from '@/components/alert/AlertCard';
 import { ScreenContainer } from '@/components/ui';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
+import { formatAlertTimeAgo } from '@/constants/AlertPresentation';
+import { getAlertTypeLabel } from '@/constants/AlertTypes';
 import { NexguardColors } from '@/constants/Colors';
 import { apiService } from '@/services/api';
 import { Alert as AlertType } from '@/types/api';
@@ -59,36 +61,6 @@ export default function MyAlertsScreen() {
     setIsRefreshing(false);
   }, [fetchAlerts]);
 
-  const getAlertTypeLabel = (type: NonNullable<AlertType['alert_details']>['type'] | undefined): string => {
-    const map: Record<string, string> = {
-      'crime-in-progress': 'Crime em Andamento',
-      'traffic-accident': 'Acidente de Trânsito',
-      'domestic-violence': 'Violência Doméstica',
-      disturbance: 'Perturbação da Ordem',
-      'school-security': 'Segurança Escolar',
-      'illegal-event': 'Evento Ilegal',
-      'past-crime': 'Crime Passado',
-      urgente: 'Urgente',
-      unknown: 'Alerta',
-    };
-    return type ? map[type] || 'Alerta' : 'Alerta';
-  };
-
-  const timeAgo = (d?: string | Date) => {
-    if (!d) return undefined;
-    const timezoneOffset = new Date().getTimezoneOffset();
-    const date = new Date(d);
-    const diffMs = Date.now() - date.getTime() + timezoneOffset * 60 * 1000;
-    const s = Math.floor(diffMs / 1000);
-    if (s < 60) return `${s}s atrás`;
-    const m = Math.floor(s / 60);
-    if (m < 60) return `${m}m atrás`;
-    const h = Math.floor(m / 60);
-    if (h < 24) return `${h}h atrás`;
-    const days = Math.floor(h / 24);
-    return `${days}d atrás`;
-  };
-
   const handleAlertPress = (alertId: string) => {
     router.push(`/alert/${alertId}`);
   };
@@ -102,7 +74,7 @@ export default function MyAlertsScreen() {
       <AlertCard
         title={title}
         address={alert.address || undefined}
-        timeAgo={timeAgo(alert.created_at)}
+        timeAgo={formatAlertTimeAgo(alert.created_at)}
         status={alert.status}
         role="citizen"
         onPress={() => handleAlertPress(alert.id || '')}
