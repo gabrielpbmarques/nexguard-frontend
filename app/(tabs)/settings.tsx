@@ -372,7 +372,7 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingHorizontal: 12,
-    paddingBottom: 80,
+    paddingBottom: 100,
   },
   section: {
     flex: 1,
