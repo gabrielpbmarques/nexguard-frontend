@@ -25,6 +25,7 @@ import {
   SignUpDto,
   TutorsResponse,
   UpdateUserLocationDto,
+  UploadAlertAudioResponse,
   ValidateTokenResponse
 } from '@/types/api';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -143,11 +144,16 @@ class ApiService {
     options: RequestInit = {}
   ): Promise<ApiResponse<T>> {
     const url = `${this.baseURL}${endpoint}`;
+    const isFormDataBody =
+      typeof FormData !== 'undefined' && options.body instanceof FormData;
     
     const headers: Record<string, string> = {
-      'Content-Type': 'application/json',
       ...(options.headers as Record<string, string>),
     };
+
+    if (!isFormDataBody) {
+      headers['Content-Type'] = 'application/json';
+    }
 
     if (this.token) {
       headers['Authorization'] = `Bearer ${this.token}`;
@@ -230,6 +236,13 @@ class ApiService {
     return this.request<T>(endpoint, {
       method: 'POST',
       body: data ? JSON.stringify(data) : undefined,
+    });
+  }
+
+  private async postFormData<T>(endpoint: string, formData: FormData): Promise<ApiResponse<T>> {
+    return this.request<T>(endpoint, {
+      method: 'POST',
+      body: formData,
     });
   }
 
@@ -329,6 +342,25 @@ class ApiService {
 
   async createAlert(alertData: CreateAlertDto): Promise<ApiResponse<Alert>> {
     return this.post<Alert>('/alert', alertData);
+  }
+
+  async uploadAlertAudio(
+    alertId: string,
+    audioUri: string,
+    fileName: string,
+  ): Promise<ApiResponse<UploadAlertAudioResponse>> {
+    const formData = new FormData();
+
+    formData.append('file', {
+      uri: audioUri,
+      name: fileName,
+      type: 'audio/mpeg',
+    } as any);
+
+    return this.postFormData<UploadAlertAudioResponse>(
+      `/alert/${alertId}/upload-audio`,
+      formData,
+    );
   }
 
   async getAlerts(filters?: ListAlertsDto): Promise<ApiResponse<Alert[]>> {

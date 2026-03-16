@@ -142,6 +142,7 @@ export interface Alert {
   zip_code?: string;
   number?: string;
   country?: string;
+  audio_url?: string;
   alert_details?: AlertDetails;
   status: AlertStatus;
   created_at?: Date | string;
@@ -150,6 +151,11 @@ export interface Alert {
   priority?: string;
   protocol?: string;
   viewer_role?: UserRole;
+}
+
+export interface UploadAlertAudioResponse {
+  alertId: string;
+  audioUrl: string;
 }
 
 // Based on list-alerts.dto.ts

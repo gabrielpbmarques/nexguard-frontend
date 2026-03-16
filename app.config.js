@@ -43,7 +43,7 @@ export default ({ config }) => ({
       {
         microphonePermission: "Allow $(PRODUCT_NAME) to access your microphone.",
         enableBackgroundPlayback: true,
-        enableBackgroundRecording: false
+        enableBackgroundRecording: true
       }
     ],
     [
