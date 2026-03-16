@@ -1,6 +1,8 @@
-const { withDangerousMod } = require("expo/config-plugins");
-const fs = require("fs");
-const path = require("path");
+import ConfigPlugins from "@expo/config-plugins";
+import * as fs from "fs";
+import * as path from "path";
+
+const { withDangerousMod } = ConfigPlugins;
 
 function applyAppDelegateFixes(source) {
   let output = source;
@@ -20,7 +22,7 @@ function applyAppDelegateFixes(source) {
   return output;
 }
 
-module.exports = function withIosAppDelegateFixes(config) {
+export default function withIosAppDelegateFixes(config) {
   return withDangerousMod(config, [
     "ios",
     async (config) => {
@@ -44,4 +46,4 @@ module.exports = function withIosAppDelegateFixes(config) {
       return config;
     },
   ]);
-};
+}
