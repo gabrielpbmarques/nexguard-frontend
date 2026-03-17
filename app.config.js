@@ -33,15 +33,15 @@ export default ({ config }) => ({
       {
         isBackgroundEnabled: true,
         modes: ["central", "peripheral"],
-        bluetoothAlwaysUsagePermission: "We need Bluetooth access to connect to your devices.",
-        bluetoothPeripheralUsageDescription: "We need Bluetooth access to connect to your devices."
+        bluetoothAlwaysUsagePermission: "Nexguard usa Bluetooth para manter a comunicacao de emergencia via rede mesh.",
+        bluetoothPeripheralUsageDescription: "Nexguard usa Bluetooth para enviar e receber alertas de emergencia entre dispositivos proximos."
       }
     ],
     "@rnmapbox/maps",
     [
       "expo-audio",
       {
-        microphonePermission: "Allow $(PRODUCT_NAME) to access your microphone.",
+        microphonePermission: "Nexguard usa o microfone para gravar 10 segundos de audio em alertas SOS.",
         enableBackgroundPlayback: true,
         enableBackgroundRecording: true
       }
@@ -49,8 +49,8 @@ export default ({ config }) => ({
     [
       "expo-location",
       {
-        locationAlwaysAndWhenInUsePermission: "Allow $(PRODUCT_NAME) to use your location.",
-        locationWhenInUsePermission: "Allow $(PRODUCT_NAME) to access your location while using the app.",
+        locationAlwaysAndWhenInUsePermission: "Nexguard precisa da sua localizacao em segundo plano para monitoramento continuo de seguranca.",
+        locationWhenInUsePermission: "Nexguard precisa da sua localizacao precisa para alertas georreferenciados e monitoramento dos guardioes.",
         isIosBackgroundLocationEnabled: true,
         isAndroidBackgroundLocationEnabled: true,
         isAndroidForegroundServiceEnabled: true
@@ -79,6 +79,11 @@ export default ({ config }) => ({
         ])
       ),
       NSCameraUsageDescription: "Este app precisa acessar a câmera para utilizar a lanterna e o modo SOS.",
+      NSLocationWhenInUseUsageDescription: "Nexguard precisa da sua localizacao precisa para monitoramento e criacao de alertas georreferenciados.",
+      NSLocationAlwaysAndWhenInUseUsageDescription: "Nexguard usa localizacao em segundo plano para manter o monitoramento ativo mesmo com o app fechado.",
+      NSBluetoothAlwaysUsageDescription: "Nexguard usa Bluetooth para manter a comunicacao de emergencia em rede mesh.",
+      NSBluetoothPeripheralUsageDescription: "Nexguard usa Bluetooth para enviar e receber alertas de emergencia entre dispositivos proximos.",
+      NSMicrophoneUsageDescription: "Nexguard usa o microfone para gravar audio curto em alertas SOS.",
       NSAppTransportSecurity: {
         NSAllowsArbitraryLoads: true,
         NSExceptionDomains: {
@@ -102,9 +107,12 @@ export default ({ config }) => ({
       "android.permission.BLUETOOTH_ADMIN",
       "android.permission.ACCESS_COARSE_LOCATION",
       "android.permission.ACCESS_FINE_LOCATION",
+      "android.permission.ACCESS_BACKGROUND_LOCATION",
       "android.permission.BLUETOOTH_SCAN",
       "android.permission.BLUETOOTH_CONNECT",
       "android.permission.BLUETOOTH_ADVERTISE",
+      "android.permission.RECORD_AUDIO",
+      "android.permission.FOREGROUND_SERVICE",
     ],
     adaptiveIcon: {
       foregroundImage: "./assets/images/logo_no_background.png",

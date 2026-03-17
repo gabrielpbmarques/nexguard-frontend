@@ -5,6 +5,7 @@
 
 import { locationService } from '@/services/LocationService';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as Location from 'expo-location';
 import React, { createContext, ReactNode, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { AppState, AppStateStatus } from 'react-native';
 import { useAuth } from './AuthContext';
@@ -64,23 +65,26 @@ export function LocationProvider({ children }: LocationProviderProps) {
         AsyncStorage.getItem(STORAGE_KEYS.BACKGROUND_ENABLED),
       ]);
 
-      const initialized = await Promise.race([
-        locationService.initialize(),
-        new Promise<boolean>((_, reject) => 
-          setTimeout(() => reject(new Error('Location initialization timeout')), 10000)
-        )
+      const [servicesEnabled, foregroundPermission, backgroundPermission] = await Promise.all([
+        Location.hasServicesEnabledAsync(),
+        Location.getForegroundPermissionsAsync(),
+        Location.getBackgroundPermissionsAsync(),
       ]);
+
+      const hasForegroundPermission = foregroundPermission.status === 'granted';
+      const hasBackgroundPermission = backgroundPermission.status === 'granted';
+      const initialized = servicesEnabled;
       
       updateState({
         isInitialized: initialized,
-        hasPermission: initialized,
-        backgroundEnabled: backgroundEnabled === 'true',
+        hasPermission: hasForegroundPermission,
+        backgroundEnabled: backgroundEnabled === 'true' && hasBackgroundPermission,
       });
 
-      if (initialized && isAuthenticated && user) {
+      if (initialized && hasForegroundPermission && isAuthenticated && user) {
         if (trackingEnabled === 'true') {
           await startTrackingInternal();
-          if (backgroundEnabled === 'true') {
+          if (backgroundEnabled === 'true' && hasBackgroundPermission) {
             const bgOk = await locationService.enableBackgroundLocation();
             if (bgOk) {
               updateState({ backgroundEnabled: true });
@@ -280,12 +284,13 @@ export function LocationProvider({ children }: LocationProviderProps) {
       const initialized = await locationService.initialize();
       updateState({
         hasPermission: initialized,
-        isInitialized: initialized,
+        isInitialized: true,
         error: initialized ? null : 'Permissões negadas',
       });
       return initialized;
     } catch (error: any) {
       updateState({
+        isInitialized: true,
         hasPermission: false,
         error: 'Erro ao solicitar permissões',
       });

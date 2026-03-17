@@ -1,6 +1,7 @@
 import * as Haptics from 'expo-haptics';
+import * as Location from 'expo-location';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, PanResponder, Text, TouchableOpacity, View, ViewStyle } from 'react-native';
+import { Alert, Animated, Linking, PanResponder, Text, TouchableOpacity, View, ViewStyle } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
 import { NexguardColors } from '@/constants/Colors';
@@ -39,6 +40,27 @@ const useEmergencyCharge = () => {
   const handleEmergencyActivation = async () => {
     setIsLoading(true);
     try {
+      const foregroundPermission = await Location.getForegroundPermissionsAsync();
+      if (foregroundPermission.status !== 'granted') {
+        Alert.alert(
+          'Permissão obrigatória',
+          'Para acionar o SOS, habilite a localização precisa nas configurações do Nexguard.',
+          [
+            { text: 'Agora não', style: 'cancel' },
+            {
+              text: 'Abrir configurações',
+              onPress: () => {
+                Linking.openSettings().catch(() => {
+                  Alert.alert('Erro', 'Não foi possível abrir as configurações automaticamente.');
+                });
+              },
+            },
+          ],
+          { type: 'warning' },
+        );
+        return;
+      }
+
       await emergencyService.triggerEmergency(audioRecorder);
     } finally {
       setIsLoading(false);

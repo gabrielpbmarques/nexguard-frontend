@@ -190,7 +190,11 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       
       await deviceService.registerDevice()
       await deviceService.ensureInstallationId();
-      await notificationService.registerForPushNotifications()
+
+      const notificationStatus = notificationService.getRegistrationStatus();
+      if (notificationStatus.pushToken && !notificationStatus.backendSynced) {
+        await notificationService.forceSyncWithBackend();
+      }
       
       console.log('✅ Dispositivo registrado com sucesso');
       

@@ -3,11 +3,16 @@ import apiService from '@/services/api';
 import { CreateAlertDto } from '@/types/api';
 import NetInfo from '@react-native-community/netinfo';
 import { Bridgefy, BridgefyOperationMode, BridgefyPropagationProfile, BridgefyTransmissionModeType } from 'bridgefy-react-native';
-import React, { createContext, ReactNode, useContext, useEffect, useState } from 'react';
+import React, { createContext, ReactNode, useCallback, useContext, useEffect, useRef, useState } from 'react';
 
 interface MeshContextData {
     sendAlert: (alertData: CreateAlertDto) => Promise<void>;
     setupBridgefy: (userId: string) => Promise<void>;
+    isMeshActive: boolean;
+    isMeshLoading: boolean;
+    enableMesh: (userId: string) => Promise<boolean>;
+    disableMesh: () => Promise<boolean>;
+    getMeshStatus: () => Promise<boolean>;
 }
 
 interface MeshProviderProps {
@@ -18,67 +23,172 @@ const MeshContext = createContext<MeshContextData>({} as MeshContextData);
 
 export const MeshProvider: React.FC<MeshProviderProps> = ({ children }) => {
     const [hasInternet, setHasInternet] = useState(false);
-    const bridgefy = new Bridgefy();
+    const [isMeshActive, setIsMeshActive] = useState(false);
+    const [isMeshLoading, setIsMeshLoading] = useState(false);
+    const bridgefyRef = useRef<Bridgefy | null>(null);
+    const hasInternetRef = useRef(false);
+    const receiveListenerRef = useRef<{ remove: () => void } | null>(null);
+
+    const getBridgefy = useCallback(() => {
+        if (!bridgefyRef.current) {
+            bridgefyRef.current = new Bridgefy();
+        }
+
+        return bridgefyRef.current;
+    }, []);
 
     useEffect(() => {
         const unsubscribeNet = NetInfo.addEventListener(state => {
-            setHasInternet(state.isConnected?.valueOf()!);
+            const connected = !!state.isConnected?.valueOf();
+            setHasInternet(connected);
+            hasInternetRef.current = connected;
         });
 
         return () => {
             unsubscribeNet();
         };
-    })
+    }, []);
 
-    async function initializeBridgefy() {
-        return bridgefy.initialize(process.env.EXPO_PUBLIC_BRIDGEFY_API_KEY || '', false, BridgefyOperationMode.HYBRID)
-    }
+    useEffect(() => {
+        return () => {
+            if (receiveListenerRef.current) {
+                receiveListenerRef.current.remove();
+                receiveListenerRef.current = null;
+            }
+            if (bridgefyRef.current) {
+                bridgefyRef.current.stop().catch(() => {
+                    // Ignore cleanup error.
+                });
+            }
+        };
+    }, []);
 
-    async function startBridgefy(userId: string) {
+    const initializeBridgefy = useCallback(async () => {
+        const bridgefy = getBridgefy();
+        return bridgefy.initialize(
+            process.env.EXPO_PUBLIC_BRIDGEFY_API_KEY || '',
+            false,
+            BridgefyOperationMode.HYBRID,
+        );
+    }, [getBridgefy]);
+
+    const startBridgefy = useCallback(async (userId: string) => {
+        const bridgefy = getBridgefy();
         return bridgefy.start(
             userId || 'anonymous',
-            BridgefyPropagationProfile.STANDARD
-        )
-    }
+            BridgefyPropagationProfile.STANDARD,
+        );
+    }, [getBridgefy]);
 
-    async function addEventListeners() {
-        bridgefy.onReceiveData(async (event) => {
+    const addEventListeners = useCallback(async () => {
+        if (receiveListenerRef.current) {
+            return;
+        }
+
+        const bridgefy = getBridgefy();
+        receiveListenerRef.current = bridgefy.onReceiveData(async (event) => {
             console.log("Received data via Bridgefy (callback):", event.data);
 
-            if (hasInternet) {
-                await apiService.createAlert(JSON.parse(event.data));
+            if (hasInternetRef.current) {
+                try {
+                    await apiService.createAlert(JSON.parse(event.data));
+                } catch (error) {
+                    console.error('Error processing Bridgefy payload:', error);
+                }
             }
         });
-    }
+    }, [getBridgefy]);
+
+    const getMeshStatus = useCallback(async (): Promise<boolean> => {
+        try {
+            if (!bridgefyRef.current) {
+                return false;
+            }
+            return await bridgefyRef.current.isStarted();
+        } catch {
+            return false;
+        }
+    }, []);
+
+    const enableMesh = useCallback(async (userId: string): Promise<boolean> => {
+        if (!userId) {
+            return false;
+        }
+
+        setIsMeshLoading(true);
+        try {
+            const bridgefy = getBridgefy();
+            const alreadyStarted = await bridgefy.isStarted().catch(() => false);
+
+            if (!alreadyStarted) {
+                const initialized = await bridgefy.isInitialized().catch(() => false);
+                if (!initialized) {
+                    await initializeBridgefy();
+                }
+                await startBridgefy(userId);
+            }
+
+            await addEventListeners();
+            setIsMeshActive(true);
+            return true;
+        } catch (error) {
+            console.error('Error enabling Bridgefy:', error);
+            setIsMeshActive(false);
+            return false;
+        } finally {
+            setIsMeshLoading(false);
+        }
+    }, [addEventListeners, getBridgefy, initializeBridgefy, startBridgefy]);
+
+    const disableMesh = useCallback(async (): Promise<boolean> => {
+        setIsMeshLoading(true);
+        try {
+            if (receiveListenerRef.current) {
+                receiveListenerRef.current.remove();
+                receiveListenerRef.current = null;
+            }
+            if (bridgefyRef.current) {
+                await bridgefyRef.current.stop();
+            }
+            setIsMeshActive(false);
+            return true;
+        } catch (error) {
+            console.error('Error disabling Bridgefy:', error);
+            return false;
+        } finally {
+            setIsMeshLoading(false);
+        }
+    }, []);
 
     async function setupBridgefy(userId: string) {
         try {
             console.log("Setup Bridgefy called with userId:", userId);
-            await initializeBridgefy();
-            console.log("Bridgefy initialized");
-            await startBridgefy(userId);
-            console.log("Bridgefy started");
-            await addEventListeners();
-            console.log("Bridgefy event listeners added");
+            await enableMesh(userId);
         } catch (error) {
             console.error("Error setting up Bridgefy:", error);
         }
     }
 
     async function sendAlert(alertData: CreateAlertDto) {
+        const bridgefy = getBridgefy();
         const currentUserId = await bridgefy.currentUserId();
         await bridgefy.send(
             JSON.stringify(alertData),
             {
                 type: BridgefyTransmissionModeType.BROADCAST,
                 uuid: currentUserId,
-            }
+            },
         );
     }
 
     const contextValue: MeshContextData = {
         sendAlert,
         setupBridgefy,
+        isMeshActive,
+        isMeshLoading,
+        enableMesh,
+        disableMesh,
+        getMeshStatus,
     };
 
     return (

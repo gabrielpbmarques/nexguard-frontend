@@ -28,7 +28,7 @@ export const MapBox: React.FC<MapBoxProps> = ({
     selectedFeatureId,
     centerCoordinate,
     overlayBottomInset = 0,
-    onMarkerPress = () => {},
+    onMarkerPress = () => { },
 }) => {
     const [_, setLocation] = useState<Location>();
     const allFeatureCoordinates = useMemo(() => {
@@ -43,9 +43,15 @@ export const MapBox: React.FC<MapBoxProps> = ({
     }, [data.features]);
 
     const firstFeatureCoordinates = allFeatureCoordinates[0];
-    const cameraCenter = centerCoordinate ?? firstFeatureCoordinates ?? [0, 0];
     const shouldFollowUser = userLocation && !centerCoordinate;
     const hasMultipleCoordinates = allFeatureCoordinates.length > 1;
+
+    const cameraCenter = useMemo(() => {
+        if (shouldFollowUser) {
+            return undefined;
+        }
+        return centerCoordinate ?? firstFeatureCoordinates ?? [0, 0];
+    }, [centerCoordinate, firstFeatureCoordinates, shouldFollowUser]);
 
     const cameraPadding = useMemo(() => {
         const paddingBottom = Math.max(0, Math.round(overlayBottomInset));
@@ -98,20 +104,35 @@ export const MapBox: React.FC<MapBoxProps> = ({
         <MapView style={styles.container} projection='globe'>
             {
                 userLocation && (
-                    <UserLocation onUpdate={(newLocation) => setLocation(newLocation)} animated />
+                    <>
+                        <UserLocation onUpdate={(newLocation) => setLocation(newLocation)} animated />
+                        <Camera
+                            centerCoordinate={cameraCenter}
+                            zoomLevel={16}
+                            bounds={cameraBounds}
+                            padding={cameraPadding}
+                            animationDuration={350}
+                            followUserLocation={true}
+                            followZoomLevel={16}
+                            followPadding={cameraPadding}
+                        />
+                    </>
                 )
             }
-            <Camera
-                centerCoordinate={cameraCenter}
-                zoomLevel={16}
-                bounds={cameraBounds}
-                padding={cameraPadding}
-                animationDuration={350}
-                followUserLocation={shouldFollowUser}
-                followZoomLevel={shouldFollowUser ? 16 : undefined}
-                followPadding={shouldFollowUser ? cameraPadding : undefined}
-            />
-            {renderMarker()}
+            {
+                data.features.length > 0 && (
+                    <>
+                        <Camera
+                            centerCoordinate={cameraCenter}
+                            zoomLevel={16}
+                            bounds={cameraBounds}
+                            padding={cameraPadding}
+                            animationDuration={350}
+                        />
+                        {renderMarker()}
+                    </>
+                )
+            }
         </MapView>
     );
 }

@@ -1,6 +1,6 @@
 import {
-    NotificationPermissionStatus,
-    notificationService
+  NotificationPermissionStatus,
+  notificationService
 } from '@/services/NotificationService';
 import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
@@ -61,10 +61,10 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
   const [userDisabledNotifications, setUserDisabledNotifications] = useState(false);
   
   const autoRegisterAttemptedRef = useRef(false);
-  const syncIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const syncIntervalRef = useRef<any | null>(null);
   const lastSyncAttemptRef = useRef(0);
-  const alertStatusCallbacksRef = useRef<Array<(data: { alertId: string; newStatus: string; timestamp: string }) => void>>([]);
-  const newAlertCallbacksRef = useRef<Array<(data: { alertId?: string; payload?: any }) => void>>([]);
+  const alertStatusCallbacksRef = useRef<((data: { alertId: string; newStatus: string; timestamp: string }) => void)[]>([]);
+  const newAlertCallbacksRef = useRef<((data: { alertId?: string; payload?: any }) => void)[]>([]);
 
   const { user, isAuthenticated } = useAuth();
 
@@ -105,7 +105,7 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
         setPermissions(NotificationPermissionStatus.DENIED);
         return NotificationPermissionStatus.DENIED;
       }
-    } catch (error: any) {
+    } catch {
       setPermissions(NotificationPermissionStatus.DENIED);
       return NotificationPermissionStatus.DENIED;
     } finally {
@@ -156,7 +156,7 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
       await notificationService.unregisterFromPushNotifications();
       setUserDisabledNotifications(true);
       await refreshStatus();
-    } catch (error: any) {
+    } catch {
       // Erro silencioso
     } finally {
       setIsUnregistering(false);
@@ -175,7 +175,7 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
         body: 'Suas notificações estão funcionando corretamente!',
         data: { test: true }
       });
-    } catch (error: any) {
+    } catch {
       // Erro silencioso
     } finally {
       setIsSendingTest(false);
@@ -190,7 +190,7 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
     try {
       setIsClearingBadge(true);
       await notificationService.clearBadge();
-    } catch (error: any) {
+    } catch {
       // Erro silencioso
     } finally {
       setIsClearingBadge(false);
@@ -218,7 +218,7 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
         setBackendSynced(true);
       }
       return success;
-    } catch (error: any) {
+    } catch {
       return false;
     } finally {
       setIsSyncing(false);
@@ -319,7 +319,7 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
         alertStatusCallbacksRef.current.forEach(callback => {
           try {
             callback(alertData);
-          } catch (error: any) {
+          } catch {
             
           }
         });

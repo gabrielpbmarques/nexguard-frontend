@@ -63,9 +63,7 @@ export default function QuickActionsPanel({
   }, [isOpen, panelHeight]);
 
   useEffect(() => {
-    if (isOpen) {
-      ensureCamera();
-    } else {
+    if (!isOpen) {
       if (isStrobing) stopStrobe();
       setManualTorchOn(false);
     }
@@ -103,7 +101,7 @@ export default function QuickActionsPanel({
       if (!mod) {
         Alert.alert(
           "Lanterna indisponível",
-          'Para usar a lanterna, instale o pacote expo-camera. No terminal: "npx expo install expo-camera"',
+          "Para usar a lanterna, habilite a permissão de câmera nas configurações do Nexguard.",
           [{ text: "OK" }]
         );
         onOpenChange?.(true);
@@ -124,7 +122,15 @@ export default function QuickActionsPanel({
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
     } catch {}
     const mod = await ensureCamera();
-    if (!mod) return;
+    if (!mod) {
+      Alert.alert(
+        "Sinal SOS indisponível",
+        "Para emitir o sinal SOS com a lanterna, habilite a permissão de câmera nas configurações do Nexguard.",
+        [{ text: "OK" }]
+      );
+      onOpenChange?.(true);
+      return;
+    }
 
     // Se houver algum strobe antigo por interval, cancela
     if (strobeRef.current) {

@@ -1,10 +1,12 @@
 import { AppCard } from "@/components/ui/AppCard";
 import { ScreenContainer } from "@/components/ui/ScreenContainer";
+import { useMesh } from "@/contexts/MeshContext";
+import { getRecordingPermissionsAsync, requestRecordingPermissionsAsync } from "expo-audio";
 import * as Haptics from "expo-haptics";
 import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import React, { useEffect, useState } from "react";
-import { Alert, ScrollView, StyleSheet, Switch, View } from "react-native";
+import { Alert, PermissionsAndroid, Platform, ScrollView, StyleSheet, Switch, View } from "react-native";
 
 import { NexguardColors } from "@/constants/Colors";
 import { NotificationPermissionStatus } from "@/services/NotificationService";
@@ -14,7 +16,8 @@ import { useNotifications } from "../../contexts/NotificationContext";
 
 export default function SettingsScreen() {
   const router = useRouter();
-  const { logout } = useAuth();
+  const { logout, user } = useAuth();
+  const { isMeshActive, isMeshLoading, enableMesh, disableMesh, getMeshStatus } = useMesh();
   const {
     isRegistered,
     pushToken,
@@ -43,10 +46,213 @@ export default function SettingsScreen() {
   const [isNotificationsEnabled, setIsNotificationsEnabled] = useState(false);
   const [isTogglingNotifications, setIsTogglingNotifications] = useState(false);
   const [isLocationLoading, setIsLocationLoading] = useState(false);
+  const [isMeshEnabled, setIsMeshEnabled] = useState(false);
+  const [isLocalMeshLoading, setIsLocalMeshLoading] = useState(false);
+  const [isMicrophoneEnabled, setIsMicrophoneEnabled] = useState(false);
+  const [isMicrophoneLoading, setIsMicrophoneLoading] = useState(false);
 
   useEffect(() => {
     setIsNotificationsEnabled(isRegistered && !!pushToken);
   }, [isRegistered, pushToken]);
+
+  useEffect(() => {
+    setIsMeshEnabled(isMeshActive);
+  }, [isMeshActive]);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const [meshStatus, micPermission] = await Promise.all([
+          getMeshStatus(),
+          getRecordingPermissionsAsync(),
+        ]);
+        setIsMeshEnabled(meshStatus);
+        setIsMicrophoneEnabled(micPermission.status === 'granted');
+      } catch (error) {
+        console.warn('Falha ao carregar status inicial de permissões', error);
+      }
+    })();
+  }, [getMeshStatus]);
+
+  const openSystemSettings = async (fallbackMessage: string) => {
+    try {
+      const { default: Linking } = await import("expo-linking");
+      await Linking.openSettings();
+    } catch {
+      Alert.alert(
+        "Erro",
+        fallbackMessage,
+        [{ text: "OK" }],
+        { type: 'error' }
+      );
+    }
+  };
+
+  const requestBluetoothForMesh = async (): Promise<{ granted: boolean; blocked: boolean }> => {
+    if (Platform.OS !== 'android') {
+      return { granted: true, blocked: false };
+    }
+
+    if (Platform.Version >= 31) {
+      const result = await PermissionsAndroid.requestMultiple([
+        PermissionsAndroid.PERMISSIONS.BLUETOOTH_SCAN,
+        PermissionsAndroid.PERMISSIONS.BLUETOOTH_CONNECT,
+        PermissionsAndroid.PERMISSIONS.BLUETOOTH_ADVERTISE,
+      ]);
+
+      const granted =
+        result[PermissionsAndroid.PERMISSIONS.BLUETOOTH_SCAN] === PermissionsAndroid.RESULTS.GRANTED &&
+        result[PermissionsAndroid.PERMISSIONS.BLUETOOTH_CONNECT] === PermissionsAndroid.RESULTS.GRANTED;
+      const blocked =
+        result[PermissionsAndroid.PERMISSIONS.BLUETOOTH_SCAN] === PermissionsAndroid.RESULTS.NEVER_ASK_AGAIN ||
+        result[PermissionsAndroid.PERMISSIONS.BLUETOOTH_CONNECT] === PermissionsAndroid.RESULTS.NEVER_ASK_AGAIN;
+
+      return { granted, blocked };
+    }
+
+    const fineLocation = await PermissionsAndroid.request(
+      PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
+    );
+
+    return {
+      granted: fineLocation === PermissionsAndroid.RESULTS.GRANTED,
+      blocked: fineLocation === PermissionsAndroid.RESULTS.NEVER_ASK_AGAIN,
+    };
+  };
+
+  const handleToggleMesh = async () => {
+    if (!user?.id || isLocalMeshLoading || isMeshLoading) {
+      return;
+    }
+
+    setIsLocalMeshLoading(true);
+    try {
+      if (isMeshEnabled) {
+        const success = await disableMesh();
+        if (success) {
+          setIsMeshEnabled(false);
+          Alert.alert(
+            "Rede mesh desativada",
+            "A comunicação de emergência por Bluetooth foi desativada.",
+            [{ text: "OK" }],
+            { type: 'success' },
+          );
+        } else {
+          Alert.alert(
+            "Erro",
+            "Não foi possível desativar a rede mesh. Tente novamente.",
+            [{ text: "OK" }],
+            { type: 'error' },
+          );
+        }
+        return;
+      }
+
+      const bluetoothPermission = await requestBluetoothForMesh();
+      if (!bluetoothPermission.granted) {
+        Alert.alert(
+          "Permissão necessária",
+          "Para ativar a rede mesh, permita o uso de Bluetooth no Nexguard.",
+          bluetoothPermission.blocked
+            ? [
+                { text: "Cancelar", style: "cancel" },
+                {
+                  text: "Abrir Configurações",
+                  onPress: () => {
+                    void openSystemSettings(
+                      "Não foi possível abrir as configurações automaticamente. Abra Configurações > Nexguard manualmente.",
+                    );
+                  },
+                },
+              ]
+            : [{ text: "OK" }],
+          { type: 'warning' },
+        );
+        return;
+      }
+
+      const success = await enableMesh(user.id);
+      if (success) {
+        setIsMeshEnabled(true);
+        Alert.alert(
+          "Rede mesh ativada",
+          "A comunicação de emergência por Bluetooth está ativa.",
+          [{ text: "OK" }],
+          { type: 'success' },
+        );
+      } else {
+        Alert.alert(
+          "Erro",
+          "Não foi possível ativar a rede mesh. Verifique permissões e conexão Bluetooth.",
+          [{ text: "OK" }],
+          { type: 'error' },
+        );
+      }
+    } finally {
+      setIsLocalMeshLoading(false);
+    }
+  };
+
+  const handleToggleMicrophone = async () => {
+    if (isMicrophoneLoading) {
+      return;
+    }
+
+    setIsMicrophoneLoading(true);
+    try {
+      if (isMicrophoneEnabled) {
+        Alert.alert(
+          "Permissão do microfone",
+          "Para desativar o microfone, remova a permissão nas configurações do sistema.",
+          [
+            { text: "Cancelar", style: "cancel" },
+            {
+              text: "Abrir Configurações",
+              onPress: () => {
+                void openSystemSettings(
+                  "Não foi possível abrir as configurações automaticamente. Abra Configurações > Nexguard > Microfone manualmente.",
+                );
+              },
+            },
+          ],
+          { type: 'warning' },
+        );
+        return;
+      }
+
+      const permission = await requestRecordingPermissionsAsync();
+      const granted = permission.status === 'granted';
+      setIsMicrophoneEnabled(granted);
+
+      if (granted) {
+        Alert.alert(
+          "Microfone ativado",
+          "O Nexguard poderá gravar áudio curto ao enviar um SOS.",
+          [{ text: "OK" }],
+          { type: 'success' },
+        );
+      } else {
+        Alert.alert(
+          "Permissão necessária",
+          "Para anexar áudio ao SOS, permita o acesso ao microfone no Nexguard.",
+          [
+            { text: "Cancelar", style: "cancel" },
+            {
+              text: "Abrir Configurações",
+              onPress: () => {
+                void openSystemSettings(
+                  "Não foi possível abrir as configurações automaticamente. Abra Configurações > Nexguard > Microfone manualmente.",
+                );
+              },
+            },
+          ],
+          { type: 'warning' },
+        );
+      }
+    } finally {
+      setIsMicrophoneLoading(false);
+    }
+  };
 
   const handleLogout = () => {
     Alert.alert(
@@ -90,7 +296,7 @@ export default function SettingsScreen() {
                   [{ text: "OK" }],
                   { type: 'success' }
                 );
-              } catch (error: any) {
+              } catch {
                 Alert.alert(
                   "Erro",
                   "Não foi possível desativar as notificações. Tente novamente.",
@@ -293,7 +499,7 @@ export default function SettingsScreen() {
             iconName="bell-outline"
             title="Notificações de Push"
             description={isNotificationsEnabled ? "Você receberá notificações de alertas e atualizações" : "Ative para receber alertas de segurança"}
-            color={isNotificationsEnabled ? NexguardColors.success : NexguardColors.gray600}
+            color={isNotificationsEnabled ? NexguardColors.primary : NexguardColors.gray600}
             right={
               <Switch
                 value={isNotificationsEnabled}
@@ -316,7 +522,7 @@ export default function SettingsScreen() {
             iconName="map-marker-outline"
             title="Compartilhamento de Localização"
             description={isTracking ? "Compartilhando localização com tutores em tempo real" : "Ative para compartilhar sua localização com tutores"}
-            color={isTracking ? NexguardColors.success : NexguardColors.gray600}
+            color={isTracking ? NexguardColors.primary : NexguardColors.gray600}
             right={
               <Switch
                 value={isTracking}
@@ -347,6 +553,38 @@ export default function SettingsScreen() {
           )}
 
           <AppCard
+            iconName="bluetooth"
+            title="Rede Mesh de Emergência"
+            description={isMeshEnabled ? "Comunicação mesh ativa para cenários sem internet" : "Ative para enviar e receber alertas por Bluetooth"}
+            color={isMeshEnabled ? NexguardColors.primary : NexguardColors.gray600}
+            right={
+              <Switch
+                value={isMeshEnabled}
+                onValueChange={handleToggleMesh}
+                disabled={isLocalMeshLoading || isMeshLoading || !user?.id}
+                trackColor={{ false: NexguardColors.gray500, true: NexguardColors.primary + "80" }}
+                thumbColor={isMeshEnabled ? NexguardColors.primary : NexguardColors.gray300}
+              />
+            }
+          />
+
+          <AppCard
+            iconName="microphone-outline"
+            title="Microfone para SOS"
+            description={isMicrophoneEnabled ? "Permissão concedida para anexar áudio no SOS" : "Ative para gravar 10s de áudio em alertas SOS"}
+            color={isMicrophoneEnabled ? NexguardColors.primary : NexguardColors.gray600}
+            right={
+              <Switch
+                value={isMicrophoneEnabled}
+                onValueChange={handleToggleMicrophone}
+                disabled={isMicrophoneLoading}
+                trackColor={{ false: NexguardColors.gray500, true: NexguardColors.primary + "80" }}
+                thumbColor={isMicrophoneEnabled ? NexguardColors.primary : NexguardColors.gray300}
+              />
+            }
+          />
+
+          <AppCard
             iconName="information-outline"
             title="Sobre o App"
             onPress={handleAbout}
@@ -372,7 +610,7 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingHorizontal: 12,
-    paddingBottom: 100,
+    paddingBottom: 140,
   },
   section: {
     flex: 1,

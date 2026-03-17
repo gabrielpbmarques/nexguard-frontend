@@ -1,4 +1,5 @@
 import { DeviceRegistrationStatus } from '@/components/DeviceRegistrationStatus';
+import { PermissionOnboardingDialog } from '@/components/permissions/PermissionOnboardingDialog';
 import StatusBarBackground from '@/components/StatusBarBackground';
 import { AppCard } from '@/components/ui/AppCard';
 import { useQuickActions } from '@/components/ui/QuickActionsContext';
@@ -11,12 +12,12 @@ import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  PanResponder,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
+    PanResponder,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../contexts/AuthContext';
@@ -265,6 +266,8 @@ export default function HomeScreen() {
           </View>
         )}
       </ScrollView>
+
+      <PermissionOnboardingDialog />
     </ScreenContainer>
   );
 }
