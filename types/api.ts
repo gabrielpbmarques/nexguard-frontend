@@ -182,6 +182,15 @@ export interface NearbyAlert {
   created_at: string;
 }
 
+export interface CommunityAlertNotification {
+  id: string;
+  title: string | null;
+  body: string | null;
+  status: 'sent' | 'failed' | 'delivered';
+  created_at: Date | string;
+  alert_id: string | null;
+}
+
 // Location Types (based on location.model.ts)
 export type LocationType = 'igreja' | 'hotel' | 'restaurante' | 'posto_policial';
 

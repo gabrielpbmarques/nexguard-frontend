@@ -5,19 +5,20 @@ import { AppCard } from '@/components/ui/AppCard';
 import { useQuickActions } from '@/components/ui/QuickActionsContext';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { NexguardColors } from '@/constants/Colors';
+import { apiService } from '@/services/api';
 import { formatDate, formatTime } from '@/utils/dateUtils';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-    PanResponder,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  PanResponder,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../contexts/AuthContext';
@@ -113,6 +114,7 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const [currentTime, setCurrentTime] = useState(new Date());
   const [mode, setMode] = useState<Mode>('citizen');
+  const [nearbyNotificationsCount, setNearbyNotificationsCount] = useState(0);
   useEffect(() => {
     if (user?.role === 'security_force') {
       setMode('security');
@@ -148,6 +150,27 @@ export default function HomeScreen() {
   const handleMyAlerts = () => {
     router.push('/my-alerts');
   };
+
+  const handleCommunityNotifications = () => {
+    router.push('/community-alert-notifications');
+  };
+
+  const loadNearbyNotificationsCount = useCallback(async () => {
+    try {
+      const response = await apiService.getMyAlertNotificationsCount();
+      const count = (response as any)?.data?.count ?? 0;
+      setNearbyNotificationsCount(Number(count) || 0);
+    } catch {
+      setNearbyNotificationsCount(0);
+    }
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      loadNearbyNotificationsCount();
+      return () => {};
+    }, [loadNearbyNotificationsCount])
+  );
 
   type Feature = {
     title: string;
@@ -224,6 +247,22 @@ export default function HomeScreen() {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
+        {mode === 'citizen' && (
+          <View style={styles.nearbyCardSection}>
+            <AppCard
+              title="Ocorrências Próximas"
+              description={
+                nearbyNotificationsCount === 1
+                  ? '1 ocorrência próxima nas últimas 24 horas'
+                  : `${nearbyNotificationsCount} ocorrências próximas nas últimas 24 horas`
+              }
+              iconName="map-marker-alert"
+              color={NexguardColors.warning}
+              onPress={handleCommunityNotifications}
+            />
+          </View>
+        )}
+
         {/* Device Registration Status */}
         <DeviceRegistrationStatus />
 
@@ -402,6 +441,10 @@ const styles = StyleSheet.create({
   },
   section: {
     paddingHorizontal: 12,
+  },
+  nearbyCardSection: {
+    paddingHorizontal: 12,
+    paddingTop: 16,
   },
   firstSection: {
     paddingTop: 24,

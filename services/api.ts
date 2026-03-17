@@ -4,29 +4,30 @@
  */
 
 import {
-  AddTutorDto,
-  Alert,
-  ApiResponse,
-  AuthResponse,
-  CheckDeviceStatusDto,
-  CreateAlertDto,
-  CreateUserDeviceDto,
-  DeviceStatusResponse,
-  ListAlertsDto,
-  LoginDto,
-  NearbyAlert,
-  RegisterDeviceDto,
-  RegisterDeviceResponse,
-  RegisterEstablishmentDto,
-  RegisterResponse,
-  RemoveProtectedDto,
-  RemoveTutorDto,
-  RespondTutorInviteDto,
-  SignUpDto,
-  TutorsResponse,
-  UpdateUserLocationDto,
-  UploadAlertAudioResponse,
-  ValidateTokenResponse
+    AddTutorDto,
+    Alert,
+    ApiResponse,
+    AuthResponse,
+    CheckDeviceStatusDto,
+    CommunityAlertNotification,
+    CreateAlertDto,
+    CreateUserDeviceDto,
+    DeviceStatusResponse,
+    ListAlertsDto,
+    LoginDto,
+    NearbyAlert,
+    RegisterDeviceDto,
+    RegisterDeviceResponse,
+    RegisterEstablishmentDto,
+    RegisterResponse,
+    RemoveProtectedDto,
+    RemoveTutorDto,
+    RespondTutorInviteDto,
+    SignUpDto,
+    TutorsResponse,
+    UpdateUserLocationDto,
+    UploadAlertAudioResponse,
+    ValidateTokenResponse
 } from '@/types/api';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { FeatureCollection } from 'geojson';
@@ -498,6 +499,20 @@ class ApiService {
     notificationData?: any;
   }): Promise<ApiResponse> {
     return this.post('/notification/follow-up', responseData);
+  }
+
+  async getMyAlertNotifications(): Promise<
+    ApiResponse<CommunityAlertNotification[]>
+  > {
+    return this.get<CommunityAlertNotification[]>(
+      '/notification/user/my-notifications',
+    );
+  }
+
+  async getMyAlertNotificationsCount(): Promise<ApiResponse<{ count: number }>> {
+    return this.get<{ count: number }>(
+      '/notification/user/my-notifications/count',
+    );
   }
   
   async healthCheck(): Promise<ApiResponse> {
