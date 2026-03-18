@@ -1,12 +1,12 @@
-import type { ExpoConfig } from "expo/config";
 import ConfigPlugins from "@expo/config-plugins";
+import type { ExpoConfig } from "expo/config";
 
 const { withAppBuildGradle } = ConfigPlugins;
 
 export default function withCustomAppBuildGradle(config: ExpoConfig) {
   return withAppBuildGradle(config, async (config) => {
     const desugarDependency =
-      'coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")';
+      'coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")';
 
     if (!config.modResults.contents.includes("coreLibraryDesugaringEnabled true")) {
       config.modResults.contents = config.modResults.contents.replace(
