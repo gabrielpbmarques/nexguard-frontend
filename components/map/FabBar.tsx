@@ -1,7 +1,6 @@
 import { useFabBarTransitions } from '@/animations/useFabBarTransitions';
 import { NexguardColors } from '@/constants/Colors';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { ScreenCornerRadius } from '@iotique/react-native-screen-corner-radius';
 import React, { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { LayoutChangeEvent, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
@@ -347,13 +346,9 @@ const styles = StyleSheet.create({
         flex: 1,
         flexDirection: 'column',
         gap: 12,
-        left: 12,
-        right: 12,
         bottom: 12,
         zIndex: 3,
-        borderRadius: ScreenCornerRadius - 12,
         backgroundColor: NexguardColors.background,
-        paddingHorizontal: 20,
         paddingVertical: 26,
         shadowColor: NexguardColors.gray300,
         shadowOffset: {

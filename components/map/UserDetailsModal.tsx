@@ -1,6 +1,5 @@
 import { NexguardColors } from "@/constants/Colors";
 import apiService from "@/services/api";
-import { ScreenCornerRadius } from '@iotique/react-native-screen-corner-radius';
 import * as Linking from "expo-linking";
 import React, { useEffect, useState } from "react";
 import { Alert, StyleSheet, View } from "react-native";
@@ -181,10 +180,8 @@ const styles = StyleSheet.create({
         gap: 20,
         maxHeight: '50%',
         width: '95%',
-        paddingHorizontal: 20,
         paddingVertical: 20,
         backgroundColor: NexguardColors.background,
-        borderRadius: ScreenCornerRadius - 10,
         marginBottom: 10,
     },
     modalHeader: {

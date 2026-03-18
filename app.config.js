@@ -25,6 +25,7 @@ export default ({ config }) => ({
     "expo-asset",
     "expo-web-browser",
     ["./plugins/add-syntax-desugar.ts"],
+    ["./plugins/add-maven-proxy.ts"],
     ["./plugins/ios-app-delegate-fixes.ts"],
     [
       "react-native-ble-plx",
