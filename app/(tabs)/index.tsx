@@ -254,7 +254,7 @@ export default function HomeScreen() {
               description={
                 nearbyNotificationsCount === 1
                   ? '1 ocorrência próxima nas últimas 24 horas'
-                  : `${nearbyNotificationsCount} ocorrências próximas nas últimas 24 horas`
+                  : `${nearbyNotificationsCount} nas últimas 24 horas`
               }
               iconName="map-marker-alert"
               color={NexguardColors.warning}
