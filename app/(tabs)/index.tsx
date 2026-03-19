@@ -251,11 +251,7 @@ export default function HomeScreen() {
           <View style={styles.nearbyCardSection}>
             <AppCard
               title="Ocorrências Próximas"
-              description={
-                nearbyNotificationsCount === 1
-                  ? '1 ocorrência próxima nas últimas 24 horas'
-                  : `${nearbyNotificationsCount} nas últimas 24 horas`
-              }
+              description={`${nearbyNotificationsCount} nas últimas 24 horas`}
               iconName="map-marker-alert"
               color={NexguardColors.warning}
               onPress={handleCommunityNotifications}
