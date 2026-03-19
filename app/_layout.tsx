@@ -1,7 +1,7 @@
 import {
-    DarkTheme,
-    DefaultTheme,
-    ThemeProvider,
+  DarkTheme,
+  DefaultTheme,
+  ThemeProvider,
 } from "@react-navigation/native";
 import { useFonts } from "expo-font";
 import * as Notifications from "expo-notifications";
@@ -18,10 +18,12 @@ import { QuickActionsProvider } from "@/components/ui/QuickActionsContext";
 import { NexguardColors } from "@/constants/Colors";
 import { MeshProvider } from "@/contexts/MeshContext";
 import { useColorScheme } from "@/hooks/useColorScheme";
+import { alertDeliveryService } from "@/services/AlertDeliveryService";
+import { registerAlertSyncTask } from "@/services/AlertSyncTask";
 import {
-    MD3DarkTheme,
-    MD3LightTheme,
-    Provider as PaperProvider,
+  MD3DarkTheme,
+  MD3LightTheme,
+  Provider as PaperProvider,
 } from "react-native-paper";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AuthProvider, useAuth } from "../contexts/AuthContext";
@@ -286,6 +288,15 @@ export default function RootLayout() {
     }),
     [isQuickOpen]
   );
+
+  useEffect(() => {
+    alertDeliveryService.startConnectivityMonitoring();
+    void registerAlertSyncTask();
+
+    return () => {
+      alertDeliveryService.stopConnectivityMonitoring();
+    };
+  }, []);
 
   if (!loaded) {
     return null;

@@ -127,12 +127,14 @@ export interface CreateAlertDto {
   message?: string;
   reporterType: ReporterType;
   userId?: string;
+  clientAlertId?: string;
 }
 
 // Based on alert.model.ts
 export interface Alert {
   id?: string;
   user_id: string;
+  client_alert_id?: string;
   user_name?: string;
   latitude: number;
   longitude: number;

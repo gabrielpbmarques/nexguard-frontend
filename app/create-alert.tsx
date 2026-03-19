@@ -22,7 +22,7 @@ import { Input } from "@/components/ui/Input";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import { alertDetailsList } from "@/constants/AlertDetails";
 import { NexguardColors } from "@/constants/Colors";
-import apiService from "@/services/api";
+import { alertDeliveryService } from "@/services/AlertDeliveryService";
 import { locationService } from "@/services/LocationService";
 import { AlertType, CreateAlertDto, ReporterType } from "@/types/api";
 import { useAuth } from "../contexts/AuthContext";
@@ -243,24 +243,43 @@ export default function CreateAlertScreen() {
         },
       };
 
-      await apiService.createAlert(alertData);
+      const deliveryResult = await alertDeliveryService.submitAlert(alertData, {
+        attemptMeshWhenOffline: true,
+        enqueueOnFailure: true,
+      });
+
+      if (deliveryResult.alert?.id) {
+        Alert.alert(
+          'ALERTA CRIADO',
+          'Alerta criado com sucesso. Deseja também ligar para 190?',
+          [
+            { text: 'Apenas Alerta', style: 'cancel', onPress: () => router.replace("/(tabs)") },
+            {
+              text: 'Ligar Também',
+              style: 'destructive',
+              onPress: () => {
+                Linking.openURL('tel:190').catch(() => {
+                  Alert.alert('Erro', 'Não foi possível fazer a ligação', [{ text: 'OK', onPress: () => router.replace("/(tabs)") }], { type: 'error' });
+                });
+              }
+            }
+          ],
+          { type: 'emergency' }
+        );
+        return;
+      }
+
+      const queuedMessage = deliveryResult.meshAttempted
+        ? 'Sem internet. Seu alerta foi retransmitido pela rede mesh e salvo para sincronização automática quando houver conexão.'
+        : 'Sem internet. Seu alerta foi salvo e será enviado automaticamente quando houver conexão.';
 
       Alert.alert(
-        'ALERTA CRIADO',
-        'Alerta criado com sucesso. Deseja também ligar para 190?',
+        'ALERTA PENDENTE',
+        queuedMessage,
         [
-          { text: 'Apenas Alerta', style: 'cancel', onPress: () => router.replace("/(tabs)") },
-          {
-            text: 'Ligar Também',
-            style: 'destructive',
-            onPress: () => {
-              Linking.openURL('tel:190').catch(() => {
-                Alert.alert('Erro', 'Não foi possível fazer a ligação', [{ text: 'OK', onPress: () => router.replace("/(tabs)") }], { type: 'error' });
-              });
-            }
-          }
+          { text: 'OK', onPress: () => router.replace("/(tabs)") }
         ],
-        { type: 'emergency' }
+        { type: 'warning' }
       );
     } finally {
       setLoading(false);

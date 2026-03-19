@@ -2,6 +2,7 @@ import { Alert as AlertModel, CreateAlertDto } from '@/types/api';
 import { AudioRecorder, setAudioModeAsync } from 'expo-audio';
 import { LocationObject } from 'expo-location';
 import { Linking, Alert as RNAlert } from 'react-native';
+import { alertDeliveryService } from './AlertDeliveryService';
 import { locationService } from './LocationService';
 import { apiService } from './api';
 
@@ -11,7 +12,11 @@ const EMERGENCY_RECORDING_WAIT_MS =
   EMERGENCY_RECORDING_DURATION_SECONDS * 1000 + 500;
 
 class EmergencyService {
-  async sendAlert(location: LocationObject): Promise<AlertModel | null> {
+  async sendAlert(location: LocationObject): Promise<{
+    alert: AlertModel | null;
+    queued: boolean;
+    meshAttempted: boolean;
+  }> {
     const alertData: CreateAlertDto = {
       latitude: location?.coords.latitude!,
       longitude: location?.coords.longitude!,
@@ -27,8 +32,16 @@ class EmergencyService {
       reporterType: 'victim',
     };
 
-    const response = await apiService.createAlert(alertData);
-    return ((response as any).data || response || null) as AlertModel | null;
+    const result = await alertDeliveryService.submitAlert(alertData, {
+      attemptMeshWhenOffline: true,
+      enqueueOnFailure: true,
+    });
+
+    return {
+      alert: result.alert,
+      queued: result.queued,
+      meshAttempted: result.meshAttempted,
+    };
   }
 
   showEmergencyAlert(): void {
@@ -53,6 +66,35 @@ class EmergencyService {
         },
       ],
       { type: 'emergency' },
+    );
+  }
+
+  showEmergencyQueuedAlert(meshAttempted: boolean): void {
+    const message = meshAttempted
+      ? 'Alerta retransmitido via rede mesh e salvo para sincronizacao automatica quando houver internet. Deseja tambem ligar para emergencia?'
+      : 'Sem internet no momento. O alerta foi salvo e sera enviado automaticamente quando houver cobertura de rede. Deseja tambem ligar para emergencia?';
+
+    RNAlert.alert(
+      'EMERGENCIA REGISTRADA',
+      message,
+      [
+        { text: 'Apenas Alerta', style: 'cancel' },
+        {
+          text: 'Ligar Tambem',
+          style: 'destructive',
+          onPress: () => {
+            Linking.openURL('tel:190').catch(() => {
+              RNAlert.alert(
+                'Erro',
+                'Nao foi possivel fazer a ligacao',
+                [{ text: 'OK' }],
+                { type: 'error' },
+              );
+            });
+          },
+        },
+      ],
+      { type: 'warning' },
     );
   }
 
@@ -136,13 +178,17 @@ class EmergencyService {
         await this.startRecordingAudio(recorder);
       }
 
-      const createdAlert = await this.sendAlert(location!);
+      const alertResult = await this.sendAlert(location!);
 
-      if (createdAlert?.id && recorder) {
-        void this.captureAndUploadAudio(createdAlert.id, recorder);
+      if (alertResult.alert?.id && recorder) {
+        void this.captureAndUploadAudio(alertResult.alert.id, recorder);
       }
 
-      this.showEmergencyAlert();
+      if (alertResult.alert?.id) {
+        this.showEmergencyAlert();
+      } else {
+        this.showEmergencyQueuedAlert(alertResult.meshAttempted);
+      }
     } catch {
       this.showAlertError();
     }
