@@ -24,9 +24,9 @@ export default ({ config }) => ({
     "expo-secure-store",
     "expo-asset",
     "expo-web-browser",
-    ["./plugins/add-maven-proxy.ts"],
-    ["./plugins/add-syntax-desugar.ts"],
-    ["./plugins/ios-app-delegate-fixes.ts"],
+    ["./plugins/add-maven-proxy.js"],
+    ["./plugins/add-syntax-desugar.js"],
+    ["./plugins/ios-app-delegate-fixes.js"],
     [
       "react-native-ble-plx",
       {
