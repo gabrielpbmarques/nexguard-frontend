@@ -38,7 +38,3 @@ yarn-error.*
 
 app-example
 .env
-
-# builds
-ios/
-android/
