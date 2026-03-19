@@ -24,8 +24,8 @@ export default ({ config }) => ({
     "expo-secure-store",
     "expo-asset",
     "expo-web-browser",
-    ["./plugins/add-syntax-desugar.ts"],
     ["./plugins/add-maven-proxy.ts"],
+    ["./plugins/add-syntax-desugar.ts"],
     ["./plugins/ios-app-delegate-fixes.ts"],
     [
       "react-native-ble-plx",
@@ -102,8 +102,6 @@ export default ({ config }) => ({
       "android.permission.CAMERA",
       "android.permission.WAKE_LOCK",
       "android.permission.POST_NOTIFICATIONS",
-      "android.permission.BLUETOOTH",
-      "android.permission.BLUETOOTH_ADMIN",
       "android.permission.ACCESS_COARSE_LOCATION",
       "android.permission.ACCESS_FINE_LOCATION",
       "android.permission.ACCESS_BACKGROUND_LOCATION",

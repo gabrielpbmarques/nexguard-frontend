@@ -15,9 +15,8 @@ export default function withCustomAppBuildGradle(config: ExpoConfig) {
 
     const mavenProxyBlock = `
     maven {
-      url "${bridgefyUrl}"
-    }
-      `;
+      url ${bridgefyUrl}
+    }`;
 
     if (config.modResults.contents.match(jitpackPattern) && !hasBridgefyRepo) {
       config.modResults.contents = config.modResults.contents.replace(

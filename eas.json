@@ -7,7 +7,7 @@
     "development": {
       "developmentClient": true,
       "distribution": "internal",
-      "node": "20.18.0"
+      "node": "24.11.0"
     },
     "preview": {
       "distribution": "internal",
@@ -15,12 +15,12 @@
       "android": {
         "buildType": "apk"
       },
-      "node": "20.18.0"
+      "node": "24.11.0"
     },
     "production": {
       "autoIncrement": true,
       "channel": "production",
-      "node": "20.18.0"
+      "node": "24.11.0"
     }
   },
   "submit": {
