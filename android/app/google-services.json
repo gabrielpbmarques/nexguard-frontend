@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "334634820001",
+    "project_id": "rota-segura-brasil",
+    "storage_bucket": "rota-segura-brasil.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:334634820001:android:78864fe4ad0f8bce40ebe0",
+        "android_client_info": {
+          "package_name": "com.gabriel.butkus.nexguard"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyConZ5w3yzS9aD49HSsBurOPKzOZbBwVEo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
