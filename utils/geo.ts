@@ -1,4 +1,10 @@
 export type LatLng = { latitude: number; longitude: number };
+export type LngLat = [number, number];
+
+export type MapViewport = {
+  center: LngLat;
+  zoomLevel: number;
+};
 
 const toRad = (v: number) => (v * Math.PI) / 180;
 
@@ -40,4 +46,61 @@ export function distanceRemainingFromIndex(cumDist: number[], index: number): nu
   const total = cumDist[cumDist.length - 1];
   const curr = cumDist[Math.min(index, cumDist.length - 1)];
   return Math.max(0, total - curr);
+}
+
+export function calculateMapViewportFromCoordinates(
+  coordinates: LngLat[],
+  options?: {
+    minZoom?: number;
+    maxZoom?: number;
+    singlePointZoom?: number;
+    emptyFallbackCenter?: LngLat;
+  },
+): MapViewport {
+  const minZoom = options?.minZoom ?? 2;
+  const maxZoom = options?.maxZoom ?? 16;
+  const singlePointZoom = options?.singlePointZoom ?? 16;
+  const emptyFallbackCenter = options?.emptyFallbackCenter ?? [0, 0];
+
+  if (!coordinates.length) {
+    return {
+      center: emptyFallbackCenter,
+      zoomLevel: minZoom,
+    };
+  }
+
+  if (coordinates.length === 1) {
+    return {
+      center: coordinates[0],
+      zoomLevel: Math.min(maxZoom, Math.max(minZoom, singlePointZoom)),
+    };
+  }
+
+  let minLon = Number.POSITIVE_INFINITY;
+  let minLat = Number.POSITIVE_INFINITY;
+  let maxLon = Number.NEGATIVE_INFINITY;
+  let maxLat = Number.NEGATIVE_INFINITY;
+
+  coordinates.forEach(([lon, lat]) => {
+    minLon = Math.min(minLon, lon);
+    minLat = Math.min(minLat, lat);
+    maxLon = Math.max(maxLon, lon);
+    maxLat = Math.max(maxLat, lat);
+  });
+
+  const center: LngLat = [
+    (minLon + maxLon) / 2,
+    (minLat + maxLat) / 2,
+  ];
+
+  // Approximate zoom from geographic span. Bigger span => lower zoom.
+  const lonSpan = Math.max(maxLon - minLon, 0.0001);
+  const latSpan = Math.max(maxLat - minLat, 0.0001);
+  const dominantSpan = Math.max(lonSpan, latSpan);
+  const rawZoom = Math.log2(360 / dominantSpan) + 1;
+
+  return {
+    center,
+    zoomLevel: Math.min(maxZoom, Math.max(minZoom, rawZoom)),
+  };
 }

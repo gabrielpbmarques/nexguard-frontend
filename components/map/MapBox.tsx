@@ -1,7 +1,7 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
-import Mapbox, { Camera, Location, MapView, UserLocation } from '@rnmapbox/maps';
+import { calculateMapViewportFromCoordinates } from '@/utils/geo';
+import Mapbox, { Camera, MapView } from '@rnmapbox/maps';
 import { Feature, FeatureCollection } from 'geojson';
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import { StyleSheet } from 'react-native';
 import { Cluster } from './Cluster';
 import { MultiPoint } from './MultiPoint';
@@ -30,7 +30,6 @@ export const MapBox: React.FC<MapBoxProps> = ({
     overlayBottomInset = 0,
     onMarkerPress = () => { },
 }) => {
-    const [_, setLocation] = useState<Location>();
     const allFeatureCoordinates = useMemo(() => {
         return data.features
             .map((feature) => (feature.geometry as any)?.coordinates)
@@ -42,16 +41,26 @@ export const MapBox: React.FC<MapBoxProps> = ({
             ));
     }, [data.features]);
 
-    const firstFeatureCoordinates = allFeatureCoordinates[0];
-    const shouldFollowUser = userLocation && !centerCoordinate;
-    const hasMultipleCoordinates = allFeatureCoordinates.length > 1;
+    const dynamicViewport = useMemo(() => {
+        return calculateMapViewportFromCoordinates(allFeatureCoordinates, {
+            minZoom: 2,
+            maxZoom: 16,
+            singlePointZoom: 16,
+            emptyFallbackCenter: [0, 0],
+        });
+    }, [allFeatureCoordinates]);
 
     const cameraCenter = useMemo(() => {
-        if (shouldFollowUser) {
-            return undefined;
+        return centerCoordinate ?? dynamicViewport.center;
+    }, [centerCoordinate, dynamicViewport.center]);
+
+    const cameraZoom = useMemo(() => {
+        if (centerCoordinate) {
+            return 16;
         }
-        return centerCoordinate ?? firstFeatureCoordinates ?? [0, 0];
-    }, [centerCoordinate, firstFeatureCoordinates, shouldFollowUser]);
+
+        return dynamicViewport.zoomLevel;
+    }, [centerCoordinate, dynamicViewport.zoomLevel]);
 
     const cameraPadding = useMemo(() => {
         const paddingBottom = Math.max(0, Math.round(overlayBottomInset));
@@ -64,75 +73,32 @@ export const MapBox: React.FC<MapBoxProps> = ({
         };
     }, [overlayBottomInset]);
 
-    const cameraBounds = useMemo(() => {
-        if (centerCoordinate || shouldFollowUser || !hasMultipleCoordinates) {
-            return undefined;
-        }
-
-        let minLongitude = Number.POSITIVE_INFINITY;
-        let minLatitude = Number.POSITIVE_INFINITY;
-        let maxLongitude = Number.NEGATIVE_INFINITY;
-        let maxLatitude = Number.NEGATIVE_INFINITY;
-
-        allFeatureCoordinates.forEach(([longitude, latitude]) => {
-            minLongitude = Math.min(minLongitude, longitude);
-            minLatitude = Math.min(minLatitude, latitude);
-            maxLongitude = Math.max(maxLongitude, longitude);
-            maxLatitude = Math.max(maxLatitude, latitude);
-        });
-
-        return {
-            sw: [minLongitude, minLatitude] as [number, number],
-            ne: [maxLongitude, maxLatitude] as [number, number],
-        };
-    }, [allFeatureCoordinates, centerCoordinate, hasMultipleCoordinates, shouldFollowUser]);
-
     const renderMarker = () => {
         switch (type) {
             case 'point':
+                if (!data.features[0]) {
+                    return null;
+                }
+
                 return <Point feature={data.features[0]} type={markerType} />;
             case 'cluster':
                 return <Cluster data={data} />;
             case 'multipoint':
                 return <MultiPoint data={data} type={markerType} selectedFeatureId={selectedFeatureId} onPress={onMarkerPress} />;
             default:
-                break;
+                return null;
         }
     }
 
     return (
         <MapView style={styles.container} projection='globe'>
-            {
-                userLocation && (
-                    <>
-                        <UserLocation onUpdate={(newLocation) => setLocation(newLocation)} animated />
-                        <Camera
-                            centerCoordinate={cameraCenter}
-                            zoomLevel={16}
-                            bounds={cameraBounds}
-                            padding={cameraPadding}
-                            animationDuration={350}
-                            followUserLocation={true}
-                            followZoomLevel={16}
-                            followPadding={cameraPadding}
-                        />
-                    </>
-                )
-            }
-            {
-                data.features.length > 0 && (
-                    <>
-                        <Camera
-                            centerCoordinate={cameraCenter}
-                            zoomLevel={16}
-                            bounds={cameraBounds}
-                            padding={cameraPadding}
-                            animationDuration={350}
-                        />
-                        {renderMarker()}
-                    </>
-                )
-            }
+            <Camera
+                centerCoordinate={cameraCenter}
+                zoomLevel={cameraZoom}
+                padding={cameraPadding}
+                animationDuration={350}
+            />
+            {renderMarker()}
         </MapView>
     );
 }

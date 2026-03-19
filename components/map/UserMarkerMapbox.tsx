@@ -79,7 +79,6 @@ export const UserMarkerMapbox: React.FC<UserMarkerMapboxProps> = ({
     const popScale = useRef(new Animated.Value(1)).current;
     const name = feature.properties?.user?.name || '';
     const onlineStatus = feature.properties?.user?.online_status;
-    const isOnline = onlineStatus === 'online';
     const coordinates = feature.geometry.coordinates;
     const statusColor = onlineStatusColors[onlineStatus as "online" | "offline"];
 
@@ -128,7 +127,7 @@ export const UserMarkerMapbox: React.FC<UserMarkerMapboxProps> = ({
                     isSelected && styles.markerWrapperSelected,
                 ]}
             >
-                {isOnline && <PulseRing size={pulseSize} />}
+                {isSelected && <PulseRing size={pulseSize} />}
                 <Animated.View style={{ transform: [{ scale: popScale }] }}>
                     <View
                         style={[

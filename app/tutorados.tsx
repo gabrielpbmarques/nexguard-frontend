@@ -24,7 +24,7 @@ import { apiService } from '@/services/api';
 import { User } from '@/types/api';
 import { Feature, FeatureCollection } from 'geojson';
 
-const POLLING_INTERVAL = 30_000;
+const POLLING_INTERVAL = 60_000;
 
 export default function TutoradosScreen() {
   const router = useRouter();
