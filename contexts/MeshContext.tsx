@@ -1,7 +1,12 @@
 import { alertDeliveryService } from '@/services/AlertDeliveryService';
 import { CreateAlertDto } from '@/types/api';
 import NetInfo from '@react-native-community/netinfo';
-import { Bridgefy, BridgefyOperationMode, BridgefyPropagationProfile, BridgefyTransmissionModeType } from 'bridgefy-react-native';
+import bridgefySingleton, {
+    Bridgefy,
+    BridgefyOperationMode,
+    BridgefyPropagationProfile,
+    BridgefyTransmissionModeType,
+} from 'bridgefy-react-native';
 import React, { createContext, ReactNode, useCallback, useContext, useEffect, useRef, useState } from 'react';
 
 interface MeshContextData {
@@ -23,14 +28,11 @@ const MeshContext = createContext<MeshContextData>({} as MeshContextData);
 export const MeshProvider: React.FC<MeshProviderProps> = ({ children }) => {
     const [isMeshActive, setIsMeshActive] = useState(false);
     const [isMeshLoading, setIsMeshLoading] = useState(false);
-    const bridgefyRef = useRef<Bridgefy | null>(null);
+    const bridgefyRef = useRef<Bridgefy>(bridgefySingleton);
     const receiveListenerRef = useRef<{ remove: () => void } | null>(null);
+    const enableInFlightRef = useRef<Promise<boolean> | null>(null);
 
     const getBridgefy = useCallback(() => {
-        if (!bridgefyRef.current) {
-            bridgefyRef.current = new Bridgefy();
-        }
-
         return bridgefyRef.current;
     }, []);
 
@@ -54,15 +56,18 @@ export const MeshProvider: React.FC<MeshProviderProps> = ({ children }) => {
                 receiveListenerRef.current.remove();
                 receiveListenerRef.current = null;
             }
-            if (bridgefyRef.current) {
-                bridgefyRef.current.stop().catch(() => {
-                    // Ignore cleanup error.
-                });
-            }
+
+            const bridgefy = getBridgefy();
+            void bridgefy.stop().catch(() => {
+                // Ignore cleanup error.
+            });
+            void bridgefy.destroySession().catch(() => {
+                // Ignore cleanup error.
+            });
 
             alertDeliveryService.setMeshSender(null);
         };
-    }, []);
+    }, [getBridgefy]);
 
     const initializeBridgefy = useCallback(async () => {
         const bridgefy = getBridgefy();
@@ -113,45 +118,70 @@ export const MeshProvider: React.FC<MeshProviderProps> = ({ children }) => {
 
     const getMeshStatus = useCallback(async (): Promise<boolean> => {
         try {
-            if (!bridgefyRef.current) {
-                return false;
-            }
-            return await bridgefyRef.current.isStarted();
+            return await getBridgefy().isStarted();
         } catch {
             return false;
         }
-    }, []);
+    }, [getBridgefy]);
 
     const enableMesh = useCallback(async (userId: string): Promise<boolean> => {
         if (!userId) {
             return false;
         }
 
-        setIsMeshLoading(true);
-        try {
-            const bridgefy = getBridgefy();
-            const alreadyStarted = await bridgefy.isStarted().catch(() => false);
-
-            if (!alreadyStarted) {
-                const initialized = await bridgefy.isInitialized().catch(() => false);
-                if (!initialized) {
-                    await initializeBridgefy();
-                }
-                await startBridgefy(userId);
-            }
-
-            await addEventListeners();
-            setIsMeshActive(true);
-            alertDeliveryService.setMeshSender(sendAlert);
-            return true;
-        } catch (error) {
-            console.error('Error enabling Bridgefy:', error);
-            setIsMeshActive(false);
-            alertDeliveryService.setMeshSender(null);
-            return false;
-        } finally {
-            setIsMeshLoading(false);
+        if (enableInFlightRef.current) {
+            return enableInFlightRef.current;
         }
+
+        enableInFlightRef.current = (async () => {
+            setIsMeshLoading(true);
+            try {
+                const bridgefy = getBridgefy();
+                const alreadyStarted = await bridgefy.isStarted().catch(() => false);
+
+                if (!alreadyStarted) {
+                    const initialized = await bridgefy.isInitialized().catch(() => false);
+                    if (!initialized) {
+                        await initializeBridgefy();
+                    }
+                    await startBridgefy(userId);
+                }
+
+                await addEventListeners();
+                setIsMeshActive(true);
+                alertDeliveryService.setMeshSender(sendAlert);
+                return true;
+            } catch (error: any) {
+                const errorMessage = String(error?.message || error || '');
+
+                if (errorMessage.includes('already exists')) {
+                    console.warn('Bridgefy ja possui instancia ativa. Tentando reaproveitar sessao...');
+                    try {
+                        const bridgefy = getBridgefy();
+                        const isStarted = await bridgefy.isStarted().catch(() => false);
+
+                        if (isStarted) {
+                            await addEventListeners();
+                            setIsMeshActive(true);
+                            alertDeliveryService.setMeshSender(sendAlert);
+                            return true;
+                        }
+                    } catch {
+                        // Fall through to regular error handling.
+                    }
+                }
+
+                console.error('Error enabling Bridgefy:', error);
+                setIsMeshActive(false);
+                alertDeliveryService.setMeshSender(null);
+                return false;
+            } finally {
+                setIsMeshLoading(false);
+                enableInFlightRef.current = null;
+            }
+        })();
+
+        return enableInFlightRef.current;
     }, [addEventListeners, getBridgefy, initializeBridgefy, sendAlert, startBridgefy]);
 
     const disableMesh = useCallback(async (): Promise<boolean> => {
@@ -161,9 +191,11 @@ export const MeshProvider: React.FC<MeshProviderProps> = ({ children }) => {
                 receiveListenerRef.current.remove();
                 receiveListenerRef.current = null;
             }
-            if (bridgefyRef.current) {
-                await bridgefyRef.current.stop();
-            }
+
+            const bridgefy = getBridgefy();
+            await bridgefy.stop().catch(() => undefined);
+            await bridgefy.destroySession().catch(() => undefined);
+
             setIsMeshActive(false);
             alertDeliveryService.setMeshSender(null);
             return true;
@@ -173,7 +205,7 @@ export const MeshProvider: React.FC<MeshProviderProps> = ({ children }) => {
         } finally {
             setIsMeshLoading(false);
         }
-    }, []);
+    }, [getBridgefy]);
 
     async function setupBridgefy(userId: string) {
         try {

@@ -1,16 +1,17 @@
 import * as Haptics from 'expo-haptics';
-import * as Location from 'expo-location';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Animated, Linking, PanResponder, Text, TouchableOpacity, View, ViewStyle } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
 import { NexguardColors } from '@/constants/Colors';
+import { useLocation } from '@/contexts/LocationContext';
 import { emergencyService } from '@/services/EmergencyService';
 import { RecordingPresets, useAudioRecorder } from 'expo-audio';
 
 const useEmergencyCharge = () => {
   const [chargeLevel, setChargeLevel] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
+  const { hasPermission, requestPermissions, getEmergencyLocation } = useLocation();
   const dischargeTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dischargeInterval = useRef<ReturnType<typeof setInterval> | null>(null);
   const audioRecorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
@@ -40,28 +41,42 @@ const useEmergencyCharge = () => {
   const handleEmergencyActivation = async () => {
     setIsLoading(true);
     try {
-      const foregroundPermission = await Location.getForegroundPermissionsAsync();
-      if (foregroundPermission.status !== 'granted') {
-        Alert.alert(
-          'Permissão obrigatória',
-          'Para acionar o SOS, habilite a localização precisa nas configurações do Nexguard.',
-          [
-            { text: 'Agora não', style: 'cancel' },
-            {
-              text: 'Abrir configurações',
-              onPress: () => {
-                Linking.openSettings().catch(() => {
-                  Alert.alert('Erro', 'Não foi possível abrir as configurações automaticamente.');
-                });
+      if (!hasPermission) {
+        const permissionGranted = await requestPermissions();
+
+        if (!permissionGranted) {
+          Alert.alert(
+            'Permissão obrigatória',
+            'Para acionar o SOS, habilite a localização precisa nas configurações do Nexguard.',
+            [
+              { text: 'Agora não', style: 'cancel' },
+              {
+                text: 'Abrir configurações',
+                onPress: () => {
+                  Linking.openSettings().catch(() => {
+                    Alert.alert('Erro', 'Não foi possível abrir as configurações automaticamente.');
+                  });
+                },
               },
-            },
-          ],
+            ],
+            { type: 'warning' },
+          );
+          return;
+        }
+      }
+
+      const emergencyLocation = await getEmergencyLocation();
+      if (!emergencyLocation) {
+        Alert.alert(
+          'Localização indisponível',
+          'Não foi possível obter coordenadas do dispositivo no momento. Tente novamente em alguns segundos.',
+          [{ text: 'OK' }],
           { type: 'warning' },
         );
         return;
       }
 
-      await emergencyService.triggerEmergency(audioRecorder);
+      await emergencyService.triggerEmergency(audioRecorder, emergencyLocation);
     } finally {
       setIsLoading(false);
     }

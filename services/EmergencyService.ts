@@ -17,17 +17,19 @@ class EmergencyService {
     queued: boolean;
     meshAttempted: boolean;
   }> {
+    if (!location?.coords) {
+      throw new Error('LOCALIZACAO_INDISPONIVEL');
+    }
+
     const alertData: CreateAlertDto = {
-      latitude: location?.coords.latitude!,
-      longitude: location?.coords.longitude!,
+      latitude: location.coords.latitude,
+      longitude: location.coords.longitude,
       alertDetails: {
         type: 'urgente',
         life_in_danger: true,
         people_in_danger: true,
         criminal_is_present: false,
-        more_details: location
-          ? 'Alerta de emergência ativado'
-          : 'Alerta de emergência ativado (localização aproximada)',
+        more_details: 'Alerta de emergência ativado',
       },
       reporterType: 'victim',
     };
@@ -123,6 +125,15 @@ class EmergencyService {
     );
   }
 
+  showLocationUnavailableError(): void {
+    RNAlert.alert(
+      'Localização indisponível',
+      'Não foi possível obter coordenadas do dispositivo. Verifique a permissão de localização e tente novamente.',
+      [{ text: 'OK' }],
+      { type: 'warning' },
+    );
+  }
+
   async startRecordingAudio(recorder: AudioRecorder): Promise<void> {
     await setAudioModeAsync({
       playsInSilentMode: true,
@@ -170,15 +181,26 @@ class EmergencyService {
     }
   }
 
-  async triggerEmergency(recorder?: AudioRecorder): Promise<void> {
+  async triggerEmergency(
+    recorder?: AudioRecorder,
+    providedLocation?: LocationObject | null,
+  ): Promise<void> {
     try {
-      const location = await locationService.getCurrentLocation();
+      const location =
+        providedLocation ||
+        (await locationService.getCurrentLocation('emergency')) ||
+        (await locationService.getLastKnownLocation());
+
+      if (!location?.coords) {
+        this.showLocationUnavailableError();
+        return;
+      }
 
       if (recorder) {
         await this.startRecordingAudio(recorder);
       }
 
-      const alertResult = await this.sendAlert(location!);
+      const alertResult = await this.sendAlert(location);
 
       if (alertResult.alert?.id && recorder) {
         void this.captureAndUploadAudio(alertResult.alert.id, recorder);

@@ -23,6 +23,7 @@ interface LocationContextData {
   enableBackground: () => Promise<boolean>;
   disableBackground: () => Promise<boolean>;
   requestPermissions: () => Promise<boolean>;
+  getEmergencyLocation: () => Promise<Location.LocationObject | null>;
   clearError: () => void;
 }
 
@@ -93,7 +94,7 @@ export function LocationProvider({ children }: LocationProviderProps) {
         }
       }
 
-    } catch (error: any) {
+    } catch {
       updateState({
         error: 'Falha ao inicializar localização',
         isInitialized: true,
@@ -288,13 +289,35 @@ export function LocationProvider({ children }: LocationProviderProps) {
         error: initialized ? null : 'Permissões negadas',
       });
       return initialized;
-    } catch (error: any) {
+    } catch {
       updateState({
         isInitialized: true,
         hasPermission: false,
         error: 'Erro ao solicitar permissões',
       });
       return false;
+    }
+  }, [updateState]);
+
+  const getEmergencyLocation = useCallback(async (): Promise<Location.LocationObject | null> => {
+    try {
+      const current = await locationService.getCurrentLocation('emergency');
+
+      if (current) {
+        updateState({ lastUpdate: new Date() });
+        return current;
+      }
+
+      const lastKnown = await locationService.getLastKnownLocation();
+      if (lastKnown) {
+        updateState({ lastUpdate: new Date() });
+        return lastKnown;
+      }
+
+      return null;
+    } catch (error: any) {
+      console.error('❌ Erro ao obter localização de emergência:', error);
+      return null;
     }
   }, [updateState]);
 
@@ -309,6 +332,7 @@ export function LocationProvider({ children }: LocationProviderProps) {
     enableBackground,
     disableBackground,
     requestPermissions,
+    getEmergencyLocation,
     clearError,
   };
 
