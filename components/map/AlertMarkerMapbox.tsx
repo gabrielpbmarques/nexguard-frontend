@@ -82,7 +82,7 @@ export const AlertMarkerMapbox: React.FC<AlertMarkerMapboxProps> = ({
 }) => {
     const alertStatus = feature.properties?.status as AlertStatus;
     const color = alertStatusColors[alertStatus];
-    const iconName = alertTypeOptions.find(option => option.type === feature.properties?.alert_details?.type)?.icon;
+    const iconName = alertTypeOptions.find(option => option.type === feature.properties?.alert_details?.type)?.icon || 'alert-circle-outline';
     const coordinates = feature.geometry.coordinates;
 
     const markerSize = isSelected ? SELECTED_MARKER_SIZE : MARKER_SIZE;

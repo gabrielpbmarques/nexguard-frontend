@@ -399,7 +399,7 @@ const styles = StyleSheet.create({
   },
   userInfoContainer: {
     flex: 1,
-    marginLeft: 16,
+    marginLeft: 28,
   },
   notificationButton: {
     width: 40,
@@ -430,17 +430,19 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   settingsAvatar: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 60,
+    height: 60,
+    borderRadius: 30,
     backgroundColor: NexguardColors.primary,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
     borderColor: NexguardColors.white,
+    marginRight: 12,
+    marginLeft: 12
   },
   settingsInitial: {
-    fontSize: 18,
+    fontSize: 28,
     fontWeight: 'bold',
     color: NexguardColors.white,
   },

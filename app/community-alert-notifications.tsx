@@ -1,12 +1,12 @@
 import { ScreenContainer } from '@/components/ui';
 import { AppCard } from '@/components/ui/AppCard';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
+import { alertStatusLabels } from '@/constants/AlertPresentation';
 import { alertTypeOptions, getAlertTypeLabel } from '@/constants/AlertTypes';
 import { NexguardColors } from '@/constants/Colors';
 import { apiService } from '@/services/api';
 import { NearbyAlert } from '@/types/api';
 import { getAlertStatusColor } from '@/utils/alertStatus';
-import { formatDate, formatTime } from '@/utils/dateUtils';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -55,12 +55,10 @@ export default function CommunityAlertNotificationsScreen() {
   }, [fetchAlerts]);
 
   const renderItem = ({ item }: { item: NearbyAlert }) => {
-    const createdAt = new Date(item.created_at);
-
     return (
       <AppCard
         title={getAlertTypeLabel(item.type)}
-        description={`Status: ${item.status === 'aberto' ? 'Aberto' : item.status === 'em_atendimento' ? 'Em andamento' : 'encerrado'}\n${formatDate(createdAt)} às ${formatTime(createdAt)}`}
+        description={`${alertStatusLabels[item.status]}\n${item.created_at}`}
         iconName={alertTypeOptions.find((option) => option.type === item.type)?.icon || 'alert-circle-outline'}
         color={getAlertStatusColor(item.status)}
         showChevron={false}
