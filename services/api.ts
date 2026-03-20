@@ -4,30 +4,30 @@
  */
 
 import {
-    AddTutorDto,
-    Alert,
-    ApiResponse,
-    AuthResponse,
-    CheckDeviceStatusDto,
-    CommunityAlertNotification,
-    CreateAlertDto,
-    CreateUserDeviceDto,
-    DeviceStatusResponse,
-    ListAlertsDto,
-    LoginDto,
-    NearbyAlert,
-    RegisterDeviceDto,
-    RegisterDeviceResponse,
-    RegisterEstablishmentDto,
-    RegisterResponse,
-    RemoveProtectedDto,
-    RemoveTutorDto,
-    RespondTutorInviteDto,
-    SignUpDto,
-    TutorsResponse,
-    UpdateUserLocationDto,
-    UploadAlertAudioResponse,
-    ValidateTokenResponse
+  AddTutorDto,
+  Alert,
+  ApiResponse,
+  AuthResponse,
+  CheckDeviceStatusDto,
+  CommunityAlertNotification,
+  CreateAlertDto,
+  CreateUserDeviceDto,
+  DeviceStatusResponse,
+  ListAlertsDto,
+  LoginDto,
+  NearbyAlert,
+  RegisterDeviceDto,
+  RegisterDeviceResponse,
+  RegisterEstablishmentDto,
+  RegisterResponse,
+  RemoveProtectedDto,
+  RemoveTutorDto,
+  RespondTutorInviteDto,
+  SignUpDto,
+  TutorsResponse,
+  UpdateUserLocationDto,
+  UploadAlertAudioResponse,
+  ValidateTokenResponse
 } from '@/types/api';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { FeatureCollection } from 'geojson';
@@ -57,6 +57,7 @@ const STORAGE_KEYS = {
 class ApiService {
   private baseURL: string;
   private token: string | null = null;
+  private onUnauthorizedCallback: (() => void) | null = null;
 
   constructor(baseURL: string = API_BASE_URL) {
     this.baseURL = baseURL;
@@ -64,6 +65,10 @@ class ApiService {
     if (__DEV__) {
       console.log('🔗 API Base URL:', this.baseURL);
     }
+  }
+
+  setOnUnauthorizedCallback(callback: () => void) {
+    this.onUnauthorizedCallback = callback;
   }
 
   setAuthToken(token: string) {
@@ -119,8 +124,12 @@ class ApiService {
         
         return true;
       } catch (error: any) {
-        await this.clearAuthData();
-        return false;
+        if (error.status === 401 || (error.message && error.message.includes('401'))) {
+          await this.clearAuthData();
+          return false;
+        }
+        // Se for erro de rede ou outro erro, mantemos conectado localmente
+        return true;
       }
     } catch (error: any) {
       console.error('❌ Erro ao validar autenticação:', error);
@@ -161,15 +170,6 @@ class ApiService {
     }
 
     try {
-      const requiresAuth = this.token && !endpoint.includes('/auth/') && !endpoint.includes('/register');
-      if (requiresAuth) {
-        const isValidAuth = await this.isAuthenticatedWithStorage();
-        if (!isValidAuth) {
-          console.warn('⚠️ Token inválido ou dados de usuário ausentes');
-          throw new Error('Sessão inválida - faça login novamente');
-        }
-      }
-
       if (__DEV__) {
         console.log(`🚀 ${options.method || 'GET'} ${url}`);
         if (options.body && typeof options.body === 'string') {
@@ -206,7 +206,12 @@ class ApiService {
       }
 
       if (!response.ok) {
-        throw new Error(data.message || `HTTP error! status: ${response.status}`);
+        if (response.status === 401 && this.onUnauthorizedCallback) {
+          this.onUnauthorizedCallback();
+        }
+        const error = new Error(data.message || `HTTP error! status: ${response.status}`);
+        (error as any).status = response.status;
+        throw error;
       }
 
       return data;

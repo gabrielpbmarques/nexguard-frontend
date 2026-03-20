@@ -9,16 +9,16 @@ import * as Location from 'expo-location';
 import * as Notifications from 'expo-notifications';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-    ActivityIndicator,
-    FlatList,
-    Linking,
-    Modal,
-    PermissionsAndroid,
-    Platform,
-    Pressable,
-    StyleSheet,
-    Text,
-    View,
+  ActivityIndicator,
+  FlatList,
+  Linking,
+  Modal,
+  PermissionsAndroid,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
 } from 'react-native';
 
 const BLUETOOTH_GRANTED_STORAGE_KEY_PREFIX = '@nexguard:bluetooth:granted:';
@@ -292,11 +292,17 @@ export function PermissionOnboardingDialog() {
 
     if (Platform.OS === 'android') {
       if (Platform.Version >= 31) {
-        const result = await PermissionsAndroid.requestMultiple([
+        const permissions: any[] = [
           PermissionsAndroid.PERMISSIONS.BLUETOOTH_SCAN,
           PermissionsAndroid.PERMISSIONS.BLUETOOTH_CONNECT,
           PermissionsAndroid.PERMISSIONS.BLUETOOTH_ADVERTISE,
-        ]);
+        ];
+        
+        if (Platform.Version >= 33) {
+          permissions.push('android.permission.NEARBY_WIFI_DEVICES');
+        }
+
+        const result = await PermissionsAndroid.requestMultiple(permissions);
 
         const granted =
           result[PermissionsAndroid.PERMISSIONS.BLUETOOTH_SCAN] === PermissionsAndroid.RESULTS.GRANTED &&
@@ -320,6 +326,38 @@ export function PermissionOnboardingDialog() {
             canAskAgain: locationPermission !== PermissionsAndroid.RESULTS.NEVER_ASK_AGAIN,
           };
         }
+      }
+    }
+
+    if (Platform.OS === 'ios') {
+      try {
+        const { BleManager } = await import('react-native-ble-plx');
+        const manager = new BleManager();
+        
+        let currentState = await manager.state();
+        if (currentState === 'Unknown') {
+          await new Promise<void>((resolve) => {
+            const subscription = manager.onStateChange((state) => {
+              if (state !== 'Unknown') {
+                subscription.remove();
+                resolve();
+              }
+            }, true);
+            setTimeout(() => {
+              subscription.remove();
+              resolve();
+            }, 6000);
+          });
+          currentState = await manager.state();
+        }
+        
+        manager.destroy();
+
+        if (currentState === 'Unauthorized' || currentState === 'Unsupported') {
+          return { granted: false, canAskAgain: true };
+        }
+      } catch (e) {
+        console.warn('Error checking iOS Bluetooth state:', e);
       }
     }
 
@@ -371,19 +409,6 @@ export function PermissionOnboardingDialog() {
       if (key === 'location_background') {
         const result = await Location.requestBackgroundPermissionsAsync();
 
-        if (result.status !== 'granted' && result.canAskAgain) {
-          for (let attempt = 0; attempt < 8; attempt++) {
-            await new Promise((resolve) => setTimeout(resolve, 500));
-            const recheck = await Location.getBackgroundPermissionsAsync();
-            if (recheck.status === 'granted') {
-              return {
-                granted: true,
-                canAskAgain: true,
-              };
-            }
-          }
-        }
-
         return {
           granted: result.status === 'granted',
           canAskAgain: result.canAskAgain,
@@ -402,11 +427,15 @@ export function PermissionOnboardingDialog() {
         };
       }
 
-      const result = await requestRecordingPermissionsAsync();
-      return {
-        granted: result.status === 'granted',
-        canAskAgain: result.canAskAgain,
-      };
+      if (key === 'microphone') {
+        const result = await requestRecordingPermissionsAsync();
+        return {
+          granted: result.status === 'granted',
+          canAskAgain: result.canAskAgain,
+        };
+      }
+
+      return { granted: false, canAskAgain: false };
     },
     [requestBluetooth, requestCamera, requestNotifications],
   );

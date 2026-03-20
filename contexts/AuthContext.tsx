@@ -64,6 +64,14 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     }
   }, [token]);
 
+  // Setup unauth callback
+  useEffect(() => {
+    apiService.setOnUnauthorizedCallback(() => {
+      console.warn('⚠️ Sessão expirada (401), deslogando usuário...');
+      logout();
+    });
+  }); // Sem array de dependências para sempre capturar o escopo mais atual de logout
+
   const loadStoredAuth = async () => {
     try {
       setIsLoading(true);

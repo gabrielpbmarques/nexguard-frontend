@@ -110,6 +110,9 @@ export default ({ config }) => ({
       "android.permission.BLUETOOTH_ADVERTISE",
       "android.permission.RECORD_AUDIO",
       "android.permission.FOREGROUND_SERVICE",
+      "android.permission.ACCESS_WIFI_STATE",
+      "android.permission.CHANGE_WIFI_STATE",
+      "android.permission.NEARBY_WIFI_DEVICES",
     ],
     adaptiveIcon: {
       foregroundImage: "./assets/images/logo_no_background.png",
