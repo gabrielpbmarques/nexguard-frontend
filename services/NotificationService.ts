@@ -219,7 +219,6 @@ class NotificationService {
         await Notifications.setNotificationChannelAsync('default', {
           name: 'default',
           importance: Notifications.AndroidImportance.MAX,
-          sound: 'default',
           vibrationPattern: [0, 250, 250, 250],
           lightColor: '#FF231F7C',
         });
