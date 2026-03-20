@@ -1,9 +1,11 @@
 import { ScreenContainer } from '@/components/ui';
 import { AppCard } from '@/components/ui/AppCard';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
+import { alertTypeOptions, getAlertTypeLabel } from '@/constants/AlertTypes';
 import { NexguardColors } from '@/constants/Colors';
 import { apiService } from '@/services/api';
-import { CommunityAlertNotification } from '@/types/api';
+import { NearbyAlert } from '@/types/api';
+import { getAlertStatusColor } from '@/utils/alertStatus';
 import { formatDate, formatTime } from '@/utils/dateUtils';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
@@ -13,24 +15,24 @@ import { FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native
 
 export default function CommunityAlertNotificationsScreen() {
   const router = useRouter();
-  const [notifications, setNotifications] = useState<CommunityAlertNotification[]>([]);
+  const [alerts, setAlerts] = useState<NearbyAlert[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
-  const fetchNotifications = useCallback(async (silent = false) => {
+  const fetchAlerts = useCallback(async (silent = false) => {
     try {
       if (!silent) {
         setLoading(true);
         setError(null);
       }
 
-      const response = await apiService.getMyAlertNotifications();
+      const response = await apiService.getNearbyAlerts();
       const data = (response as any)?.data || [];
-      setNotifications(Array.isArray(data) ? data : []);
+      setAlerts(Array.isArray(data) ? data : []);
     } catch (e: any) {
       if (!silent) {
-        setError(e?.message || 'Erro ao carregar notificações comunitárias');
+        setError(e?.message || 'Erro ao carregar ocorrências próximas');
       }
     } finally {
       if (!silent) {
@@ -41,32 +43,27 @@ export default function CommunityAlertNotificationsScreen() {
 
   useFocusEffect(
     useCallback(() => {
-      fetchNotifications(false);
+      fetchAlerts(false);
       return () => {};
-    }, [fetchNotifications])
+    }, [fetchAlerts])
   );
 
   const handleRefresh = useCallback(async () => {
     setIsRefreshing(true);
-    await fetchNotifications(true);
+    await fetchAlerts(true);
     setIsRefreshing(false);
-  }, [fetchNotifications]);
+  }, [fetchAlerts]);
 
-  const renderItem = ({ item }: { item: CommunityAlertNotification }) => {
+  const renderItem = ({ item }: { item: NearbyAlert }) => {
     const createdAt = new Date(item.created_at);
 
     return (
       <AppCard
-        title={item.title || 'Ocorrência próxima na sua região'}
-        description={`${item.body || 'Mantenha atenção e evite exposição em áreas de risco.'}\n${formatDate(createdAt)} às ${formatTime(createdAt)}`}
-        iconName="map-marker-alert"
-        color={NexguardColors.warning}
-        showChevron={!!item.alert_id}
-        onPress={
-          item.alert_id
-            ? () => router.push(`/alert/${item.alert_id}`)
-            : undefined
-        }
+        title={getAlertTypeLabel(item.type)}
+        description={`Status: ${item.status === 'aberto' ? 'Aberto' : item.status === 'em_atendimento' ? 'Em andamento' : 'encerrado'}\n${formatDate(createdAt)} às ${formatTime(createdAt)}`}
+        iconName={alertTypeOptions.find((option) => option.type === item.type)?.icon || 'alert-circle-outline'}
+        color={getAlertStatusColor(item.status)}
+        showChevron={false}
       />
     );
   };
@@ -82,9 +79,9 @@ export default function CommunityAlertNotificationsScreen() {
       </View>
       <Text style={styles.emptyTitle}>Nenhuma ocorrência próxima</Text>
       <Text style={styles.emptyDescription}>
-        Não há registros de notificações de alertas próximos nas últimas 24 horas.
+        Não há registros de alertas próximos à sua localização no momento.
       </Text>
-      <TouchableOpacity style={styles.refreshButton} onPress={() => fetchNotifications(false)}>
+      <TouchableOpacity style={styles.refreshButton} onPress={() => fetchAlerts(false)}>
         <MaterialCommunityIcons name="refresh" size={20} color={NexguardColors.white} />
         <Text style={styles.refreshButtonText}>Atualizar</Text>
       </TouchableOpacity>
@@ -131,7 +128,7 @@ export default function CommunityAlertNotificationsScreen() {
       <StatusBar style="light" />
       <View style={styles.container}>
         <FlatList
-          data={notifications}
+          data={alerts}
           renderItem={renderItem}
           keyExtractor={(item) => item.id}
           contentContainerStyle={styles.listContent}

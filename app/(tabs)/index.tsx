@@ -2,6 +2,7 @@ import { DeviceRegistrationStatus } from '@/components/DeviceRegistrationStatus'
 import { PermissionOnboardingDialog } from '@/components/permissions/PermissionOnboardingDialog';
 import StatusBarBackground from '@/components/StatusBarBackground';
 import { AppCard } from '@/components/ui/AppCard';
+import { NotificationsModal } from '@/components/ui/NotificationsModal';
 import { useQuickActions } from '@/components/ui/QuickActionsContext';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { NexguardColors } from '@/constants/Colors';
@@ -33,7 +34,9 @@ const HomeHeaderInner: React.FC<{
   currentTime: Date;
   formatDate: (d: Date) => string;
   formatTime: (d: Date) => string;
-}> = ({ user, insets, mode, setMode, currentTime, formatDate, formatTime }) => {
+  unreadNotificationsCount: number;
+  onPressNotifications: () => void;
+}> = ({ user, insets, mode, setMode, currentTime, formatDate, formatTime, unreadNotificationsCount, onPressNotifications }) => {
   const { open } = useQuickActions();
   const hasTriggered = useRef(false);
   const panResponder = useMemo(
@@ -84,6 +87,20 @@ const HomeHeaderInner: React.FC<{
             <Text style={styles.timeText}>{formatTime(currentTime)}</Text>
           </View>
         </View>
+
+        <TouchableOpacity 
+          style={styles.notificationButton} 
+          onPress={onPressNotifications}
+        >
+          <Ionicons name="notifications-outline" size={24} color={NexguardColors.white} />
+          {unreadNotificationsCount > 0 && (
+            <View style={styles.notificationBadge}>
+              <Text style={styles.notificationBadgeText}>
+                {unreadNotificationsCount > 99 ? '99+' : unreadNotificationsCount}
+              </Text>
+            </View>
+          )}
+        </TouchableOpacity>
       </View>
       {user?.role === 'security_force' && (
         <View style={styles.topTabsContainer}>
@@ -114,7 +131,10 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const [currentTime, setCurrentTime] = useState(new Date());
   const [mode, setMode] = useState<Mode>('citizen');
-  const [nearbyNotificationsCount, setNearbyNotificationsCount] = useState(0);
+  const [nearbyAlertsCount, setNearbyAlertsCount] = useState(0);
+  const [unreadNotificationsCount, setUnreadNotificationsCount] = useState(0);
+  const [isNotificationsModalVisible, setIsNotificationsModalVisible] = useState(false);
+
   useEffect(() => {
     if (user?.role === 'security_force') {
       setMode('security');
@@ -155,21 +175,29 @@ export default function HomeScreen() {
     router.push('/community-alert-notifications');
   };
 
-  const loadNearbyNotificationsCount = useCallback(async () => {
+  const loadDashboardData = useCallback(async () => {
     try {
-      const response = await apiService.getMyAlertNotificationsCount();
-      const count = (response as any)?.data?.count ?? 0;
-      setNearbyNotificationsCount(Number(count) || 0);
+      const responses = await Promise.all([
+        apiService.getNearbyAlertsCount().catch(() => ({ data: { count: 0 } })),
+        apiService.getMyAlertNotificationsCount().catch(() => ({ data: { count: 0 } }))
+      ]);
+      
+      const nearbyAlerts = (responses[0] as any)?.data?.count ?? 0;
+      const unreadNotifs = (responses[1] as any)?.data?.count ?? 0;
+      
+      setNearbyAlertsCount(Number(nearbyAlerts) || 0);
+      setUnreadNotificationsCount(Number(unreadNotifs) || 0);
     } catch {
-      setNearbyNotificationsCount(0);
+      setNearbyAlertsCount(0);
+      setUnreadNotificationsCount(0);
     }
   }, []);
 
   useFocusEffect(
     useCallback(() => {
-      loadNearbyNotificationsCount();
+      loadDashboardData();
       return () => {};
-    }, [loadNearbyNotificationsCount])
+    }, [loadDashboardData])
   );
 
   type Feature = {
@@ -240,6 +268,8 @@ export default function HomeScreen() {
         currentTime={currentTime}
         formatDate={formatDate}
         formatTime={formatTime}
+        unreadNotificationsCount={unreadNotificationsCount}
+        onPressNotifications={() => setIsNotificationsModalVisible(true)}
       />
 
       <ScrollView
@@ -251,7 +281,7 @@ export default function HomeScreen() {
           <View style={styles.nearbyCardSection}>
             <AppCard
               title="Ocorrências Próximas"
-              description={`${nearbyNotificationsCount} nas últimas 24 horas`}
+              description={`${nearbyAlertsCount} nas últimas 24 horas`}
               iconName="map-marker-alert"
               color={NexguardColors.warning}
               onPress={handleCommunityNotifications}
@@ -303,6 +333,14 @@ export default function HomeScreen() {
       </ScrollView>
 
       <PermissionOnboardingDialog />
+      
+      <NotificationsModal 
+        visible={isNotificationsModalVisible}
+        onClose={() => {
+          setIsNotificationsModalVisible(false);
+          loadDashboardData(); // Refresh the counter when closing
+        }}
+      />
     </ScreenContainer>
   );
 }
@@ -362,6 +400,34 @@ const styles = StyleSheet.create({
   userInfoContainer: {
     flex: 1,
     marginLeft: 16,
+  },
+  notificationButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: 'rgba(255,255,255,0.15)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    position: 'relative',
+  },
+  notificationBadge: {
+    position: 'absolute',
+    top: -2,
+    right: -2,
+    backgroundColor: NexguardColors.error,
+    borderRadius: 10,
+    minWidth: 20,
+    height: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 4,
+    borderWidth: 1.5,
+    borderColor: NexguardColors.secondary,
+  },
+  notificationBadgeText: {
+    color: NexguardColors.white,
+    fontSize: 10,
+    fontWeight: 'bold',
   },
   settingsAvatar: {
     width: 40,
