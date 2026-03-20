@@ -42,6 +42,7 @@ interface FabBarProps {
     onPageChange?: (pageId: string) => void;
     onNavigationReady?: (navigation: FabBarNavigation) => void;
     onHeightChange?: (height: number) => void;
+    stackBottomAccessory?: ReactNode;
 }
 
 export const FabBar: React.FC<FabBarProps> = ({
@@ -56,6 +57,7 @@ export const FabBar: React.FC<FabBarProps> = ({
     onPageChange,
     onNavigationReady,
     onHeightChange,
+    stackBottomAccessory,
 }) => {
     const {
         containerAnimatedStyle,
@@ -292,6 +294,13 @@ export const FabBar: React.FC<FabBarProps> = ({
                 ) : children}
             </View>
             {
+                navigationMode === 'stack' && stackBottomAccessory && (
+                    <View style={styles.stackAccessoryContainer}>
+                        {stackBottomAccessory}
+                    </View>
+                )
+            }
+            {
                 showLegacyFooter && (
                     <View style={styles.footer}>
                         <Button
@@ -396,6 +405,10 @@ const styles = StyleSheet.create({
         marginTop: 8,
     },
     backFooter: {
+        width: '100%',
+        marginTop: 8,
+    },
+    stackAccessoryContainer: {
         width: '100%',
         marginTop: 8,
     },

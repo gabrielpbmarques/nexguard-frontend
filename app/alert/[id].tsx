@@ -1,3 +1,4 @@
+import { AlertAudioPlayer } from '@/components/alert/AlertAudioPlayer';
 import { AlertMetaInfoRow } from '@/components/alert/AlertMetaInfoRow';
 import { AlertStatusStepperCompact } from '@/components/alert/AlertStatusStepperCompact';
 import { FabBar, FabBarNavigation, FabBarPage } from '@/components/map/FabBar';
@@ -12,9 +13,11 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useAuth } from '../../contexts/AuthContext';
 
 export default function AlertDetailsScreen() {
   const router = useRouter();
+  const { user } = useAuth();
   const params = useLocalSearchParams<{ id: string }>();
   const alertId = useMemo(() => (Array.isArray(params.id) ? params.id[0] : params.id), [params.id]);
 
@@ -72,6 +75,10 @@ export default function AlertDetailsScreen() {
       </ScreenContainer>
     );
   }
+
+  const isCreator = !!user && !!data.user_id && data.user_id === user.id;
+  const isSecurityForce = user?.role === 'security_force' || user?.role === 'security_force_central';
+  const showAudioPlayer = !!data.audio_url && (isCreator || isSecurityForce);
 
   const fabPages: FabBarPage[] = [
     {
@@ -155,6 +162,7 @@ export default function AlertDetailsScreen() {
           navigationMode='stack'
           pages={fabPages}
           initialPageId='summary'
+          stackBottomAccessory={showAudioPlayer ? <AlertAudioPlayer audioUrl={data.audio_url!} /> : null}
           onNavigationReady={(navigation) => {
             fabBarNavigationRef.current = navigation;
           }}
