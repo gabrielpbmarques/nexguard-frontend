@@ -3,13 +3,13 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-    GestureResponderEvent,
-    LayoutChangeEvent,
-    Pressable,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  GestureResponderEvent,
+  LayoutChangeEvent,
+  Pressable,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 
 interface AlertAudioPlayerProps {
@@ -47,18 +47,20 @@ export const AlertAudioPlayer: React.FC<AlertAudioPlayerProps> = ({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   useEffect(() => {
-    void setAudioModeAsync({
+    setAudioModeAsync({
       playsInSilentMode: true,
       allowsRecording: false,
       shouldPlayInBackground: false,
       interruptionMode: 'mixWithOthers',
       shouldRouteThroughEarpiece: false,
+    }).catch((e) => {
+      console.warn('Silent failure setting audio mode:', e);
     });
   }, []);
 
   useEffect(() => {
     if (status.didJustFinish) {
-      void player.seekTo(0);
+      player.seekTo(0).catch((e) => console.warn('Seek failed on finish', e));
     }
   }, [player, status.didJustFinish]);
 
@@ -83,6 +85,8 @@ export const AlertAudioPlayer: React.FC<AlertAudioPlayerProps> = ({
     try {
       setSeeking(true);
       await player.seekTo(nextTime);
+    } catch (e) {
+      console.warn('seekToPosition failed', e);
     } finally {
       setSeeking(false);
     }
@@ -102,7 +106,7 @@ export const AlertAudioPlayer: React.FC<AlertAudioPlayerProps> = ({
 
     const touchX = event.nativeEvent.locationX as number;
     const nextProgress = clamp(touchX / trackWidth, 0, 1);
-    void seekToPosition(nextProgress);
+    seekToPosition(nextProgress).catch(e => console.warn('Seek failed on track press', e));
   }, [duration, seekToPosition, trackWidth]);
 
   const togglePlay = useCallback(async () => {
@@ -115,7 +119,8 @@ export const AlertAudioPlayer: React.FC<AlertAudioPlayerProps> = ({
       }
 
       player.play();
-    } catch {
+    } catch (e) {
+      console.warn('Playback error:', e);
       setErrorMessage('Nao foi possivel reproduzir o audio agora.');
     }
   }, [player, status.playing]);
@@ -125,8 +130,12 @@ export const AlertAudioPlayer: React.FC<AlertAudioPlayerProps> = ({
       return;
     }
 
-    const target = clamp(currentTime + deltaSeconds, 0, duration);
-    await player.seekTo(target);
+    try {
+      const target = clamp(currentTime + deltaSeconds, 0, duration);
+      await player.seekTo(target);
+    } catch (e) {
+      console.warn('seekBy failed:', e);
+    }
   }, [currentTime, duration, player]);
 
   const isSeekDisabled = seeking || status.isBuffering || !status.isLoaded;
@@ -144,7 +153,7 @@ export const AlertAudioPlayer: React.FC<AlertAudioPlayerProps> = ({
       <View style={styles.controlsRow}>
         <TouchableOpacity
           onPress={() => {
-            void seekBy(-SEEK_STEP_SECONDS);
+            seekBy(-SEEK_STEP_SECONDS).catch(e => console.warn('rewind failed', e));
           }}
           disabled={isSeekDisabled}
           style={[styles.secondaryControl, isSeekDisabled && styles.controlDisabled]}
@@ -155,7 +164,7 @@ export const AlertAudioPlayer: React.FC<AlertAudioPlayerProps> = ({
 
         <TouchableOpacity
           onPress={() => {
-            void togglePlay();
+            togglePlay().catch(e => console.warn('toggle play failed', e));
           }}
           disabled={isPlayDisabled}
           style={[styles.playControl, isPlayDisabled && styles.controlDisabled]}
@@ -170,7 +179,7 @@ export const AlertAudioPlayer: React.FC<AlertAudioPlayerProps> = ({
 
         <TouchableOpacity
           onPress={() => {
-            void seekBy(SEEK_STEP_SECONDS);
+            seekBy(SEEK_STEP_SECONDS).catch(e => console.warn('fast forward failed', e));
           }}
           disabled={isSeekDisabled}
           style={[styles.secondaryControl, isSeekDisabled && styles.controlDisabled]}

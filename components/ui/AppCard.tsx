@@ -181,7 +181,7 @@ const styles = StyleSheet.create({
     color: NexguardColors.primary,
   },
   description: {
-    fontSize: 18,
+    fontSize: 16,
     color: NexguardColors.gray600,
     lineHeight: 18,
   },
