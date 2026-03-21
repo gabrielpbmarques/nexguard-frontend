@@ -167,23 +167,16 @@ export default function SettingsScreen() {
         return;
       }
 
-      const success = await enableMesh(user.id);
-      if (success) {
-        setIsMeshEnabled(true);
-        Alert.alert(
-          "Rede mesh ativada",
-          "A comunicação de emergência por Bluetooth está ativa.",
-          [{ text: "OK" }],
-          { type: 'success' },
-        );
-      } else {
-        Alert.alert(
-          "Erro",
-          "Não foi possível ativar a rede mesh. Verifique permissões e conexão Bluetooth.",
-          [{ text: "OK" }],
-          { type: 'error' },
-        );
-      }
+      await enableMesh(user.id);
+
+      setIsMeshEnabled(true);
+
+      Alert.alert(
+        "Rede mesh ativada",
+        "A comunicação de emergência por Bluetooth está ativa.",
+        [{ text: "OK" }],
+        { type: 'success' },
+      );
     } finally {
       setIsLocalMeshLoading(false);
     }

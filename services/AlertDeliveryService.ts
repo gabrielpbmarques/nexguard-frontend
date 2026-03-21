@@ -1,9 +1,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import NetInfo from '@react-native-community/netinfo';
 import { v4 as uuidv4 } from 'uuid';
 
 import { Alert as AlertModel, CreateAlertDto } from '@/types/api';
 
+import { connectivityService } from './ConnectivityService';
 import { apiService } from './api';
 
 const STORAGE_KEY = '@nexguard:alerts:pending';
@@ -30,36 +30,35 @@ export interface AlertDeliveryResult {
 }
 
 type MeshSender = (alertData: CreateAlertDto) => Promise<void>;
+type AlertSyncedListener = (clientAlertId: string, serverAlertId: string) => void;
 
 class AlertDeliveryService {
   private meshSender: MeshSender | null = null;
-  private connectivityUnsubscribe: (() => void) | null = null;
   private flushInFlight: Promise<number> | null = null;
+  private alertSyncedListeners: AlertSyncedListener[] = [];
+
+  addListener(listener: AlertSyncedListener): void {
+    this.alertSyncedListeners.push(listener);
+  }
+
+  removeListener(listener: AlertSyncedListener): void {
+    this.alertSyncedListeners = this.alertSyncedListeners.filter(
+      (l) => l !== listener,
+    );
+  }
+
+  private notifyAlertSynced(clientAlertId: string, serverAlertId: string): void {
+    for (const listener of this.alertSyncedListeners) {
+      try {
+        listener(clientAlertId, serverAlertId);
+      } catch (error) {
+        console.error('Error in AlertSyncedListener:', error);
+      }
+    }
+  }
 
   setMeshSender(sender: MeshSender | null): void {
     this.meshSender = sender;
-  }
-
-  startConnectivityMonitoring(): void {
-    if (this.connectivityUnsubscribe) {
-      return;
-    }
-
-    this.connectivityUnsubscribe = NetInfo.addEventListener((state) => {
-      const hasInternet = !!state.isConnected?.valueOf();
-      if (hasInternet) {
-        void this.flushPendingAlerts();
-      }
-    });
-  }
-
-  stopConnectivityMonitoring(): void {
-    if (!this.connectivityUnsubscribe) {
-      return;
-    }
-
-    this.connectivityUnsubscribe();
-    this.connectivityUnsubscribe = null;
   }
 
   async submitAlert(
@@ -77,8 +76,7 @@ class AlertDeliveryService {
       clientAlertId,
     };
 
-    const netState = await NetInfo.fetch();
-    const hasInternet = !!netState.isConnected?.valueOf();
+    const hasInternet = connectivityService.hasInternetAccess();
 
     if (hasInternet) {
       try {
@@ -144,8 +142,7 @@ class AlertDeliveryService {
       clientAlertId,
     };
 
-    const netState = await NetInfo.fetch();
-    const hasInternet = !!netState.isConnected?.valueOf();
+    const hasInternet = connectivityService.hasInternetAccess();
 
     if (!hasInternet) {
       const pending = this.buildPendingAlert(normalizedPayload, clientAlertId, true);
@@ -154,7 +151,10 @@ class AlertDeliveryService {
     }
 
     try {
-      await this.sendToApi(normalizedPayload);
+      const createdAlert = await this.sendToApi(normalizedPayload);
+      if (createdAlert?.id) {
+        this.notifyAlertSynced(clientAlertId, createdAlert.id);
+      }
       await this.removePendingByClientAlertId(clientAlertId);
     } catch (error: any) {
       const pending = this.buildPendingAlert(
@@ -182,8 +182,7 @@ class AlertDeliveryService {
   }
 
   private async doFlushPendingAlerts(): Promise<number> {
-    const netState = await NetInfo.fetch();
-    const hasInternet = !!netState.isConnected?.valueOf();
+    const hasInternet = connectivityService.hasInternetAccess();
 
     if (!hasInternet) {
       return 0;
@@ -205,7 +204,10 @@ class AlertDeliveryService {
       }
 
       try {
-        await this.sendToApi(pending.data);
+        const createdAlert = await this.sendToApi(pending.data);
+        if (createdAlert?.id) {
+          this.notifyAlertSynced(pending.clientAlertId, createdAlert.id);
+        }
         sentCount += 1;
       } catch (error: any) {
         const attempts = pending.attempts + 1;

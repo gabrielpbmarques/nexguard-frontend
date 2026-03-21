@@ -36,18 +36,7 @@ export default function SecurityAlertsScreen() {
         setLoading(true);
         setError(null);
       }
-      const location = await locationService.getCurrentLocation();
-      if (location) {
-        await apiService.updateUserLocation({
-          latitude: location.coords.latitude,
-          longitude: location.coords.longitude,
-          accuracy: location.coords.accuracy ?? 0,
-          altitude: location.coords.altitude ?? 0,
-          altitudeAccuracy: location.coords.altitudeAccuracy ?? 0,
-          heading: location.coords.heading ?? 0,
-          speed: location.coords.speed ?? 0,
-        });
-      }
+      const location = await locationService.getCurrentLocation('normal');
 
       const filters: ListAlertsDto = location
         ? {
@@ -112,8 +101,6 @@ export default function SecurityAlertsScreen() {
     await fetchAlerts(true);
     setIsRefreshing(false);
   }, [fetchAlerts]);
-
-  // Helpers de label/severidade/timeAgo agora ficam no próprio AlertCard
 
   const handleChangeStatus = async (alertId: string, status: 'em_atendimento' | 'encerrado') => {
     try {

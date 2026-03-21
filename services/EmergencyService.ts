@@ -3,25 +3,19 @@ import { AudioRecorder, setAudioModeAsync } from 'expo-audio';
 import { LocationObject } from 'expo-location';
 import { Linking, Alert as RNAlert } from 'react-native';
 import { alertDeliveryService } from './AlertDeliveryService';
+import { audioSyncService } from './AudioSyncService';
+import { connectivityService } from './ConnectivityService';
 import { locationService } from './LocationService';
 import { apiService } from './api';
 
 const EMERGENCY_NUMBER = '190';
 const EMERGENCY_RECORDING_DURATION_SECONDS = 10;
 const EMERGENCY_RECORDING_WAIT_MS =
-  EMERGENCY_RECORDING_DURATION_SECONDS * 1000 + 500;
+  EMERGENCY_RECORDING_DURATION_SECONDS * 1000 + 400;
 
 class EmergencyService {
-  async sendAlert(location: LocationObject): Promise<{
-    alert: AlertModel | null;
-    queued: boolean;
-    meshAttempted: boolean;
-  }> {
-    if (!location?.coords) {
-      throw new Error('LOCALIZACAO_INDISPONIVEL');
-    }
-
-    const alertData: CreateAlertDto = {
+  private buildEmergencyAlert(location: LocationObject): CreateAlertDto {
+    return {
       latitude: location.coords.latitude,
       longitude: location.coords.longitude,
       alertDetails: {
@@ -33,6 +27,36 @@ class EmergencyService {
       },
       reporterType: 'victim',
     };
+  }
+
+  private async sendAlertOnline(location: LocationObject): Promise<{
+    alert: AlertModel | null;
+    clientAlertId: string;
+    queued: boolean;
+    meshAttempted: boolean;
+  }> {
+    const alertData = this.buildEmergencyAlert(location);
+
+    const result = await alertDeliveryService.submitAlert(alertData, {
+      attemptMeshWhenOffline: false,
+      enqueueOnFailure: true,
+    });
+
+    return {
+      alert: result.alert,
+      clientAlertId: result.clientAlertId,
+      queued: result.queued,
+      meshAttempted: result.meshAttempted,
+    };
+  }
+
+  private async sendAlertOffline(location: LocationObject): Promise<{
+    alert: AlertModel | null;
+    clientAlertId: string;
+    queued: boolean;
+    meshAttempted: boolean;
+  }> {
+    const alertData = this.buildEmergencyAlert(location);
 
     const result = await alertDeliveryService.submitAlert(alertData, {
       attemptMeshWhenOffline: true,
@@ -41,6 +65,7 @@ class EmergencyService {
 
     return {
       alert: result.alert,
+      clientAlertId: result.clientAlertId,
       queued: result.queued,
       meshAttempted: result.meshAttempted,
     };
@@ -142,6 +167,7 @@ class EmergencyService {
     });
 
     await recorder.prepareToRecordAsync();
+
     recorder.record({
       forDuration: EMERGENCY_RECORDING_DURATION_SECONDS,
     });
@@ -153,24 +179,105 @@ class EmergencyService {
     });
   }
 
-  private async captureAndUploadAudio(
-    alertId: string,
+  private async captureAudioUri(
     recorder: AudioRecorder,
-  ): Promise<void> {
-    await this.wait(EMERGENCY_RECORDING_WAIT_MS);
+  ): Promise<string | undefined> {
+    let status = recorder.getStatus();
 
-    const status = recorder.getStatus();
     if (status.isRecording) {
-      await recorder.stop();
+      await this.wait(EMERGENCY_RECORDING_WAIT_MS);
+      status = recorder.getStatus();
     }
 
-    const audioUri = recorder.uri || status.url;
+    if (status.isRecording) {
+      await recorder.stop();
+      status = recorder.getStatus();
+    }
+
+    return recorder.uri || status.url || undefined;
+  }
+
+  private async uploadAudioDirectly(
+    serverAlertId: string,
+    audioUri: string,
+  ): Promise<void> {
+    const fileName = `alert-${serverAlertId}-${Date.now()}.mp3`;
+    await apiService.uploadAlertAudio(serverAlertId, audioUri, fileName);
+  }
+
+  private async handleOnlineAudio(
+    clientAlertId: string,
+    serverAlertId: string | undefined,
+    recorder: AudioRecorder,
+  ): Promise<void> {
+    const audioUri = await this.captureAudioUri(recorder);
     if (!audioUri) {
       return;
     }
 
-    const fileName = `alert-${alertId}-${Date.now()}.mp3`;
-    await apiService.uploadAlertAudio(alertId, audioUri, fileName);
+    if (serverAlertId) {
+      try {
+        await this.uploadAudioDirectly(serverAlertId, audioUri);
+        return;
+      } catch (error) {
+        console.warn('Falha no upload direto do áudio de emergência:', error);
+      }
+    }
+
+    await audioSyncService.queueAudio(clientAlertId, audioUri, serverAlertId);
+  }
+
+  private async handleOfflineAudio(
+    clientAlertId: string,
+    recorder: AudioRecorder,
+  ): Promise<void> {
+    const audioUri = await this.captureAudioUri(recorder);
+    if (!audioUri) {
+      return;
+    }
+
+    await audioSyncService.queueAudio(clientAlertId, audioUri);
+  }
+
+  private async triggerEmergencyOnline(
+    location: LocationObject,
+    recorder?: AudioRecorder,
+  ): Promise<void> {
+    const alertResult = await this.sendAlertOnline(location);
+
+    if (recorder) {
+      void this.handleOnlineAudio(
+        alertResult.clientAlertId,
+        alertResult.alert?.id,
+        recorder,
+      ).catch((error) => {
+        console.warn('Falha ao processar áudio de emergência (online):', error);
+      });
+    }
+
+    if (alertResult.alert?.id) {
+      this.showEmergencyAlert();
+      return;
+    }
+
+    this.showEmergencyQueuedAlert(alertResult.meshAttempted);
+  }
+
+  private async triggerEmergencyOffline(
+    location: LocationObject,
+    recorder?: AudioRecorder,
+  ): Promise<void> {
+    const alertResult = await this.sendAlertOffline(location);
+
+    if (recorder) {
+      void this.handleOfflineAudio(alertResult.clientAlertId, recorder).catch(
+        (error) => {
+          console.warn('Falha ao processar áudio de emergência (offline):', error);
+        },
+      );
+    }
+
+    this.showEmergencyQueuedAlert(alertResult.meshAttempted);
   }
 
   async triggerEmergency(
@@ -192,16 +299,12 @@ class EmergencyService {
         await this.startRecordingAudio(recorder);
       }
 
-      const alertResult = await this.sendAlert(location);
+      const hasConnectivity = connectivityService.hasInternetAccess();
 
-      if (alertResult.alert?.id && recorder) {
-        void this.captureAndUploadAudio(alertResult.alert.id, recorder);
-      }
-
-      if (alertResult.alert?.id) {
-        this.showEmergencyAlert();
+      if (hasConnectivity) {
+        await this.triggerEmergencyOnline(location, recorder);
       } else {
-        this.showEmergencyQueuedAlert(alertResult.meshAttempted);
+        await this.triggerEmergencyOffline(location, recorder);
       }
     } catch {
       this.showAlertError();

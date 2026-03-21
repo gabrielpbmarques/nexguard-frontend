@@ -23,7 +23,6 @@ interface LocationContextData {
   enableBackground: () => Promise<boolean>;
   disableBackground: () => Promise<boolean>;
   requestPermissions: () => Promise<boolean>;
-  getEmergencyLocation: () => Promise<Location.LocationObject | null>;
   clearError: () => void;
 }
 
@@ -55,6 +54,35 @@ export function LocationProvider({ children }: LocationProviderProps) {
   const updateState = useCallback((updates: Partial<typeof state>) => {
     setState(prev => ({ ...prev, ...updates }));
   }, []);
+
+  const startTrackingInternal = useCallback(async (): Promise<boolean> => {
+    if (!isAuthenticated || !user) {
+      updateState({
+        error: 'Usuário não autenticado',
+      });
+      return false;
+    }
+
+    try {
+      const success = await locationService.startLocationMonitoring();
+
+      if (success) {
+        await AsyncStorage.setItem(STORAGE_KEYS.TRACKING_ENABLED, 'true');
+        updateState({
+          isTracking: true,
+          error: null,
+          lastUpdate: new Date(),
+        });
+      }
+
+      return success;
+    } catch {
+      updateState({
+        error: 'Falha ao iniciar monitoramento',
+      });
+      return false;
+    }
+  }, [isAuthenticated, user, updateState]);
 
   const initializeLocationContext = useCallback(async () => {
     if (initializationRef.current) return;
@@ -102,7 +130,23 @@ export function LocationProvider({ children }: LocationProviderProps) {
     } finally {
       initializationRef.current = false;
     }
-  }, [isAuthenticated, user, updateState]);
+  }, [
+    isAuthenticated,
+    user,
+    updateState,
+    startTrackingInternal
+  ]);
+
+
+  const handleLogout = useCallback(async (): Promise<void> => {
+    await locationService.stopLocationMonitoring();
+    await AsyncStorage.setItem(STORAGE_KEYS.TRACKING_ENABLED, 'false');
+
+    updateState({
+      isTracking: false,
+      error: null,
+    });
+  }, [updateState]);
 
   useEffect(() => {
     if (isAuthenticated && user && !state.isInitialized) {
@@ -110,23 +154,14 @@ export function LocationProvider({ children }: LocationProviderProps) {
     } else if (!isAuthenticated && state.isTracking) {
       handleLogout();
     }
-  }, [isAuthenticated, user, state.isInitialized, state.isTracking]);
-
-  useEffect(() => {
-    const handleAppStateChange = (nextAppState: AppStateStatus) => {
-      const currentState = appStateRef.current;
-      appStateRef.current = nextAppState;
-
-      if (currentState === 'background' && nextAppState === 'active') {
-        handleAppBecameActive();
-      } else if (nextAppState === 'background') {
-        handleAppWentToBackground();
-      }
-    };
-
-    const subscription = AppState.addEventListener('change', handleAppStateChange);
-    return () => subscription?.remove();
-  }, []);
+  }, [
+    isAuthenticated,
+    user,
+    state.isInitialized,
+    state.isTracking,
+    handleLogout,
+    initializeLocationContext,
+  ]);
 
   const handleAppBecameActive = useCallback(async () => {
     if (!state.isTracking) return;
@@ -156,34 +191,40 @@ export function LocationProvider({ children }: LocationProviderProps) {
     });
   }, [updateState]);
 
-  const startTrackingInternal = useCallback(async (): Promise<boolean> => {
-    if (!isAuthenticated || !user) {
-      updateState({
-        error: 'Usuário não autenticado',
-      });
-      return false;
-    }
+  useEffect(() => {
+    const handleAppStateChange = (nextAppState: AppStateStatus) => {
+      const currentState = appStateRef.current;
+      appStateRef.current = nextAppState;
 
-    try {
-      const success = await locationService.startLocationMonitoring();
-
-      if (success) {
-        await AsyncStorage.setItem(STORAGE_KEYS.TRACKING_ENABLED, 'true');
-        updateState({
-          isTracking: true,
-          error: null,
-          lastUpdate: new Date(),
-        });
+      if (currentState === 'background' && nextAppState === 'active') {
+        handleAppBecameActive();
+      } else if (nextAppState === 'background') {
+        handleAppWentToBackground();
       }
+    };
 
-      return success;
+    const subscription = AppState.addEventListener('change', handleAppStateChange);
+    return () => subscription?.remove();
+  }, [handleAppBecameActive, handleAppWentToBackground]);
+
+  const requestPermissions = useCallback(async (): Promise<boolean> => {
+    try {
+      const initialized = await locationService.initialize();
+      updateState({
+        hasPermission: initialized,
+        isInitialized: true,
+        error: initialized ? null : 'Permissões negadas',
+      });
+      return initialized;
     } catch {
       updateState({
-        error: 'Falha ao iniciar monitoramento',
+        isInitialized: true,
+        hasPermission: false,
+        error: 'Erro ao solicitar permissões',
       });
       return false;
     }
-  }, [isAuthenticated, user, updateState]);
+  }, [updateState]);
 
   const startTracking = useCallback(async (): Promise<boolean> => {
     if (!isAuthenticated || !user) {
@@ -203,17 +244,14 @@ export function LocationProvider({ children }: LocationProviderProps) {
     }
 
     return await startTrackingInternal();
-  }, [isAuthenticated, user, state.hasPermission, updateState, startTrackingInternal]);
-
-  const handleLogout = useCallback(async (): Promise<void> => {
-    await locationService.stopLocationMonitoring();
-    await AsyncStorage.setItem(STORAGE_KEYS.TRACKING_ENABLED, 'false');
-
-    updateState({
-      isTracking: false,
-      error: null,
-    });
-  }, [updateState]);
+  }, [
+    isAuthenticated,
+    user,
+    state.hasPermission,
+    updateState,
+    startTrackingInternal,
+    requestPermissions,
+  ]);
 
   const stopTracking = useCallback(async (): Promise<void> => {
     try {
@@ -264,46 +302,6 @@ export function LocationProvider({ children }: LocationProviderProps) {
     }
   }, [updateState]);
 
-  const requestPermissions = useCallback(async (): Promise<boolean> => {
-    try {
-      const initialized = await locationService.initialize();
-      updateState({
-        hasPermission: initialized,
-        isInitialized: true,
-        error: initialized ? null : 'Permissões negadas',
-      });
-      return initialized;
-    } catch {
-      updateState({
-        isInitialized: true,
-        hasPermission: false,
-        error: 'Erro ao solicitar permissões',
-      });
-      return false;
-    }
-  }, [updateState]);
-
-  const getEmergencyLocation = useCallback(async (): Promise<Location.LocationObject | null> => {
-    try {
-      const current = await locationService.getCurrentLocation('emergency');
-
-      if (current) {
-        updateState({ lastUpdate: new Date() });
-        return current;
-      }
-
-      const lastKnown = await locationService.getLastKnownLocation();
-      if (lastKnown) {
-        updateState({ lastUpdate: new Date() });
-        return lastKnown;
-      }
-
-      return null;
-    } catch {
-      return null;
-    }
-  }, [updateState]);
-
   const clearError = useCallback(() => {
     updateState({ error: null });
   }, [updateState]);
@@ -315,7 +313,6 @@ export function LocationProvider({ children }: LocationProviderProps) {
     enableBackground,
     disableBackground,
     requestPermissions,
-    getEmergencyLocation,
     clearError,
   };
 

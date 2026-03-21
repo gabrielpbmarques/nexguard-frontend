@@ -105,11 +105,7 @@ export default function CreateAlertScreen() {
     updateLocationState({ isLoading: true, error: null });
 
     try {
-      let location = await locationService.getCurrentLocation(priority);
-
-      if (!location) {
-        location = await locationService.getLastKnownLocation();
-      }
+      let location = (await locationService.getCurrentLocation('emergency')) || (await locationService.getLastKnownLocation());
 
       if (location) {
         updateLocationState({

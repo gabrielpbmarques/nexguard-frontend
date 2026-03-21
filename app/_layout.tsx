@@ -16,10 +16,10 @@ import { QuickActionsPanel } from "@/components/ui";
 import EmergencyButton from "@/components/ui/EmergencyButton";
 import { QuickActionsProvider } from "@/components/ui/QuickActionsContext";
 import { NexguardColors } from "@/constants/Colors";
+import { ConnectivityProvider } from "@/contexts/ConnectivityContext";
+import { EmergencyButtonProvider } from "@/contexts/EmergencyButtonContext";
 import { MeshProvider } from "@/contexts/MeshContext";
 import { useColorScheme } from "@/hooks/useColorScheme";
-import { alertDeliveryService } from "@/services/AlertDeliveryService";
-import { registerAlertSyncTask } from "@/services/AlertSyncTask";
 import {
   MD3DarkTheme,
   MD3LightTheme,
@@ -289,48 +289,43 @@ export default function RootLayout() {
     [isQuickOpen]
   );
 
-  useEffect(() => {
-    alertDeliveryService.startConnectivityMonitoring();
-    void registerAlertSyncTask();
-
-    return () => {
-      alertDeliveryService.stopConnectivityMonitoring();
-    };
-  }, []);
-
   if (!loaded) {
     return null;
   }
 
   return (
     <AuthProvider>
-      <LocationProvider>
+      <ConnectivityProvider>
+        <LocationProvider>
           <NotificationProvider>
             <MeshProvider>
-              <ThemeProvider
-                value={
-                  colorScheme === "dark" ? NexguardNavDarkTheme : NexguardNavTheme
-                }
-              >
-                <PaperProvider
-                  theme={
-                    colorScheme === "dark"
-                      ? NexguardPaperDarkTheme
-                      : NexguardPaperTheme
+              <EmergencyButtonProvider>
+                <ThemeProvider
+                  value={
+                    colorScheme === "dark" ? NexguardNavDarkTheme : NexguardNavTheme
                   }
                 >
-                  <DialogProvider>
-                    <QuickActionsProvider value={controller}>
-                      <AppContent />
-                      <StatusBar style="auto" />
-                      <QuickActionsPanel isOpen={isQuickOpen} onOpenChange={setIsQuickOpen} />
-                    </QuickActionsProvider>
-                  </DialogProvider>
-                </PaperProvider>
-              </ThemeProvider>
+                  <PaperProvider
+                    theme={
+                      colorScheme === "dark"
+                        ? NexguardPaperDarkTheme
+                        : NexguardPaperTheme
+                    }
+                  >
+                    <DialogProvider>
+                      <QuickActionsProvider value={controller}>
+                        <AppContent />
+                        <StatusBar style="auto" />
+                        <QuickActionsPanel isOpen={isQuickOpen} onOpenChange={setIsQuickOpen} />
+                      </QuickActionsProvider>
+                    </DialogProvider>
+                  </PaperProvider>
+                </ThemeProvider>
+              </EmergencyButtonProvider>
             </MeshProvider>
           </NotificationProvider>
-      </LocationProvider>
+        </LocationProvider>
+      </ConnectivityProvider>
     </AuthProvider>
   );
 }

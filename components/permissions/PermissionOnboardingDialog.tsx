@@ -1,6 +1,5 @@
 import { NexguardColors } from '@/constants/Colors';
 import { useAuth } from '@/contexts/AuthContext';
-import { useMesh } from '@/contexts/MeshContext';
 import { useNotifications } from '@/contexts/NotificationContext';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -99,28 +98,9 @@ function mapStatus(
   return { state: 'queued', canAskAgain: true };
 }
 
-function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T> {
-  return new Promise((resolve, reject) => {
-    const timeoutId = setTimeout(() => {
-      reject(new Error('Timeout de permissao excedido'));
-    }, timeoutMs);
-
-    promise
-      .then((result) => {
-        clearTimeout(timeoutId);
-        resolve(result);
-      })
-      .catch((error) => {
-        clearTimeout(timeoutId);
-        reject(error);
-      });
-  });
-}
-
 export function PermissionOnboardingDialog() {
   const { isAuthenticated, user, showDeviceModal } = useAuth();
   const { requestPermissions: requestNotifications } = useNotifications();
-  const { setupBridgefy } = useMesh();
 
   const [items, setItems] = useState<PermissionRuntimeItem[]>(
     PERMISSIONS.map((item) => ({ ...item, state: 'queued', canAskAgain: true })),
@@ -161,9 +141,7 @@ export function PermissionOnboardingDialog() {
       return;
     }
 
-    await withTimeout(setupBridgefy(user.id), 12000);
-    bridgefyStartedRef.current = true;
-  }, [items, setupBridgefy, user?.id]);
+  }, [items, user?.id]);
 
   const checkBluetoothStatus = useCallback(async () => {
     if (Platform.OS === 'android') {
@@ -352,14 +330,12 @@ export function PermissionOnboardingDialog() {
     }
 
     try {
-      await withTimeout(setupBridgefy(user.id), 12000);
-      bridgefyStartedRef.current = true;
       await AsyncStorage.setItem(storageKeyForBluetooth, 'true');
       return { granted: true, canAskAgain: true };
     } catch {
       return { granted: false, canAskAgain: true };
     }
-  }, [setupBridgefy, storageKeyForBluetooth, user?.id]);
+  }, [storageKeyForBluetooth, user?.id]);
 
   const requestCamera = useCallback(async () => {
     try {

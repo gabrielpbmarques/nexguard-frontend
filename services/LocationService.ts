@@ -245,7 +245,6 @@ class LocationService {
     backgroundActive: boolean;
   }> {
     const foreground = await Location.getForegroundPermissionsAsync();
-    const background = await Location.getBackgroundPermissionsAsync();
     const backgroundActive = await this.isBackgroundLocationActive();
 
     return {
