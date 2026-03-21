@@ -61,16 +61,12 @@ export default function SettingsScreen() {
 
   useEffect(() => {
     (async () => {
-      try {
-        const [meshStatus, micPermission] = await Promise.all([
-          getMeshStatus(),
-          getRecordingPermissionsAsync(),
-        ]);
-        setIsMeshEnabled(meshStatus);
-        setIsMicrophoneEnabled(micPermission.status === 'granted');
-      } catch (error) {
-        console.warn('Falha ao carregar status inicial de permissões', error);
-      }
+      const [meshStatus, micPermission] = await Promise.all([
+        getMeshStatus(),
+        getRecordingPermissionsAsync(),
+      ]);
+      setIsMeshEnabled(meshStatus);
+      setIsMicrophoneEnabled(micPermission.status === 'granted');
     })();
   }, [getMeshStatus]);
 
@@ -155,16 +151,16 @@ export default function SettingsScreen() {
           "Para ativar a rede mesh, permita o uso de Bluetooth no Nexguard.",
           bluetoothPermission.blocked
             ? [
-                { text: "Cancelar", style: "cancel" },
-                {
-                  text: "Abrir Configurações",
-                  onPress: () => {
-                    void openSystemSettings(
-                      "Não foi possível abrir as configurações automaticamente. Abra Configurações > Nexguard manualmente.",
-                    );
-                  },
+              { text: "Cancelar", style: "cancel" },
+              {
+                text: "Abrir Configurações",
+                onPress: () => {
+                  void openSystemSettings(
+                    "Não foi possível abrir as configurações automaticamente. Abra Configurações > Nexguard manualmente.",
+                  );
                 },
-              ]
+              },
+            ]
             : [{ text: "OK" }],
           { type: 'warning' },
         );

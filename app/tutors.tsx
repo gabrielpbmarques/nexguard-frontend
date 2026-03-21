@@ -53,8 +53,7 @@ export default function TutorsScreen() {
     try {
       const data = await apiService.getTutors();
       setTutorsData(data);
-    } catch (error: any) {
-      console.error('Error loading tutors:', error);
+    } catch {
       Alert.alert('Erro', 'Não foi possível carregar os tutores', [{ text: 'OK' }], { type: 'error' });
     } finally {
       setIsLoading(false);

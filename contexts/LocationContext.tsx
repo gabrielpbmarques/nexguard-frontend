@@ -17,7 +17,7 @@ interface LocationContextData {
   backgroundEnabled: boolean;
   error: string | null;
   lastUpdate: Date | null;
-  
+
   startTracking: () => Promise<boolean>;
   stopTracking: () => Promise<void>;
   enableBackground: () => Promise<boolean>;
@@ -75,7 +75,7 @@ export function LocationProvider({ children }: LocationProviderProps) {
       const hasForegroundPermission = foregroundPermission.status === 'granted';
       const hasBackgroundPermission = backgroundPermission.status === 'granted';
       const initialized = servicesEnabled;
-      
+
       updateState({
         isInitialized: initialized,
         hasPermission: hasForegroundPermission,
@@ -131,27 +131,23 @@ export function LocationProvider({ children }: LocationProviderProps) {
   const handleAppBecameActive = useCallback(async () => {
     if (!state.isTracking) return;
 
-    try {
-      const serviceStatus = await locationService.getServiceStatus();
-      
-      if (state.isTracking && !serviceStatus.isMonitoring) {
-        await locationService.startLocationMonitoring();
-      }
-      
-      const backgroundActive = await locationService.isBackgroundLocationActive();
-      if (state.backgroundEnabled && !backgroundActive) {
-        await locationService.enableBackgroundLocation();
-      }
-      
-      updateState({
-        isTracking: serviceStatus.isMonitoring,
-        backgroundEnabled: backgroundActive,
-        hasPermission: serviceStatus.hasPermissions,
-        lastUpdate: new Date(),
-      });
-    } catch (error: any) {
-      console.error('Erro ao verificar status:', error);
+    const serviceStatus = await locationService.getServiceStatus();
+
+    if (state.isTracking && !serviceStatus.isMonitoring) {
+      await locationService.startLocationMonitoring();
     }
+
+    const backgroundActive = await locationService.isBackgroundLocationActive();
+    if (state.backgroundEnabled && !backgroundActive) {
+      await locationService.enableBackgroundLocation();
+    }
+
+    updateState({
+      isTracking: serviceStatus.isMonitoring,
+      backgroundEnabled: backgroundActive,
+      hasPermission: serviceStatus.hasPermissions,
+      lastUpdate: new Date(),
+    });
   }, [state.isTracking, state.backgroundEnabled, updateState]);
 
   const handleAppWentToBackground = useCallback(() => {
@@ -162,7 +158,6 @@ export function LocationProvider({ children }: LocationProviderProps) {
 
   const startTrackingInternal = useCallback(async (): Promise<boolean> => {
     if (!isAuthenticated || !user) {
-      console.warn('⚠️ Tentativa de iniciar monitoramento sem autenticação');
       updateState({
         error: 'Usuário não autenticado',
       });
@@ -171,7 +166,7 @@ export function LocationProvider({ children }: LocationProviderProps) {
 
     try {
       const success = await locationService.startLocationMonitoring();
-      
+
       if (success) {
         await AsyncStorage.setItem(STORAGE_KEYS.TRACKING_ENABLED, 'true');
         updateState({
@@ -179,12 +174,10 @@ export function LocationProvider({ children }: LocationProviderProps) {
           error: null,
           lastUpdate: new Date(),
         });
-        console.log('✅ Monitoramento iniciado via contexto');
       }
-      
+
       return success;
-    } catch (error: any) {
-      console.error('❌ Erro ao iniciar monitoramento:', error);
+    } catch {
       updateState({
         error: 'Falha ao iniciar monitoramento',
       });
@@ -201,45 +194,38 @@ export function LocationProvider({ children }: LocationProviderProps) {
     }
 
     updateState({ error: null });
-    
+
     if (!state.hasPermission) {
       const granted = await requestPermissions();
       if (!granted) {
         return false;
       }
     }
-    
+
     return await startTrackingInternal();
   }, [isAuthenticated, user, state.hasPermission, updateState, startTrackingInternal]);
 
   const handleLogout = useCallback(async (): Promise<void> => {
-    try {
-      console.log('🔐 Parando monitoramento devido ao logout');
-      await locationService.stopLocationMonitoring();
-      await AsyncStorage.setItem(STORAGE_KEYS.TRACKING_ENABLED, 'false');
-      
-      updateState({
-        isTracking: false,
-        error: null,
-      });
-    } catch (error: any) {
-      console.error('❌ Erro ao parar monitoramento no logout:', error);
-    }
+    await locationService.stopLocationMonitoring();
+    await AsyncStorage.setItem(STORAGE_KEYS.TRACKING_ENABLED, 'false');
+
+    updateState({
+      isTracking: false,
+      error: null,
+    });
   }, [updateState]);
 
   const stopTracking = useCallback(async (): Promise<void> => {
     try {
       await locationService.stopLocationMonitoring();
       await AsyncStorage.setItem(STORAGE_KEYS.TRACKING_ENABLED, 'false');
-      
+
       updateState({
         isTracking: false,
         error: null,
       });
-      
-      console.log('⏹️ Monitoramento parado via contexto');
-    } catch (error: any) {
-      console.error('❌ Erro ao parar monitoramento:', error);
+
+    } catch {
       updateState({
         error: 'Erro ao parar monitoramento',
       });
@@ -257,8 +243,7 @@ export function LocationProvider({ children }: LocationProviderProps) {
         await AsyncStorage.setItem(STORAGE_KEYS.BACKGROUND_ENABLED, 'true');
       }
       return success;
-    } catch (error: any) {
-      console.error('❌ Erro ao habilitar background:', error);
+    } catch {
       return false;
     }
   }, [updateState]);
@@ -274,8 +259,7 @@ export function LocationProvider({ children }: LocationProviderProps) {
         await AsyncStorage.setItem(STORAGE_KEYS.BACKGROUND_ENABLED, 'false');
       }
       return success;
-    } catch (error: any) {
-      console.error('❌ Erro ao desabilitar background:', error);
+    } catch {
       return false;
     }
   }, [updateState]);
@@ -315,8 +299,7 @@ export function LocationProvider({ children }: LocationProviderProps) {
       }
 
       return null;
-    } catch (error: any) {
-      console.error('❌ Erro ao obter localização de emergência:', error);
+    } catch {
       return null;
     }
   }, [updateState]);
@@ -345,10 +328,10 @@ export function LocationProvider({ children }: LocationProviderProps) {
 
 export function useLocation(): LocationContextData {
   const context = useContext(LocationContext);
-  
+
   if (!context) {
     throw new Error('useLocation deve ser usado dentro de um LocationProvider');
   }
-  
+
   return context;
 }

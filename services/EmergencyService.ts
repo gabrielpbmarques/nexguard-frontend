@@ -157,28 +157,20 @@ class EmergencyService {
     alertId: string,
     recorder: AudioRecorder,
   ): Promise<void> {
-    try {
-      await this.wait(EMERGENCY_RECORDING_WAIT_MS);
+    await this.wait(EMERGENCY_RECORDING_WAIT_MS);
 
-      const status = recorder.getStatus();
-      if (status.isRecording) {
-        await recorder.stop();
-      }
-
-      const audioUri = recorder.uri || status.url;
-      if (!audioUri) {
-        console.warn('Audio URI não disponível para upload do alerta', alertId);
-        return;
-      }
-
-      const fileName = `alert-${alertId}-${Date.now()}.mp3`;
-      await apiService.uploadAlertAudio(alertId, audioUri, fileName);
-    } catch (error: any) {
-      console.error('Falha ao anexar áudio no alerta de emergência', {
-        alertId,
-        message: error?.message,
-      });
+    const status = recorder.getStatus();
+    if (status.isRecording) {
+      await recorder.stop();
     }
+
+    const audioUri = recorder.uri || status.url;
+    if (!audioUri) {
+      return;
+    }
+
+    const fileName = `alert-${alertId}-${Date.now()}.mp3`;
+    await apiService.uploadAlertAudio(alertId, audioUri, fileName);
   }
 
   async triggerEmergency(

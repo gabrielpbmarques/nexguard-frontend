@@ -3,13 +3,13 @@ import * as Location from "expo-location";
 import { router } from "expo-router";
 import React, { useCallback, useEffect, useState } from "react";
 import {
-    Alert,
-    Linking,
-    Platform,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  Alert,
+  Linking,
+  Platform,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -109,9 +109,6 @@ export default function CreateAlertScreen() {
 
       if (!location) {
         location = await locationService.getLastKnownLocation();
-        if (location) {
-          console.log('📍 Usando última localização conhecida');
-        }
       }
 
       if (location) {
@@ -129,8 +126,7 @@ export default function CreateAlertScreen() {
       });
       return null;
 
-    } catch (error: any) {
-      console.error('Erro ao obter localização:', error);
+    } catch {
       updateLocationState({
         error: 'Erro ao obter localização',
         isLoading: false
@@ -176,7 +172,6 @@ export default function CreateAlertScreen() {
     if (locationState.lastKnown) {
       const age = Date.now() - locationState.lastKnown.timestamp;
       if (age < 600000) {
-        console.log('📍 Usando localização em cache');
         return locationState.lastKnown;
       }
     }
@@ -214,8 +209,7 @@ export default function CreateAlertScreen() {
 
       await proceedWithAlert(currentLocation);
 
-    } catch (error: any) {
-      console.error("Erro ao criar alerta:", error);
+    } catch {
       Alert.alert("Erro", "Não foi possível criar o alerta. Tente novamente.", [
         { text: "OK" },
       ], { type: 'error' });

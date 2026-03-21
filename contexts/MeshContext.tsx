@@ -93,7 +93,6 @@ export const MeshProvider: React.FC<MeshProviderProps> = ({ children }) => {
 
         const bridgefy = getBridgefy();
         receiveListenerRef.current = bridgefy.onReceiveData(async (event) => {
-            console.log("Received data via Bridgefy (callback):", event.data);
             await alertDeliveryService.handleIncomingMeshPayload(event.data);
         });
     }, [getBridgefy]);
@@ -155,7 +154,6 @@ export const MeshProvider: React.FC<MeshProviderProps> = ({ children }) => {
                 const errorMessage = String(error?.message || error || '');
 
                 if (errorMessage.includes('already exists')) {
-                    console.warn('Bridgefy ja possui instancia ativa. Tentando reaproveitar sessao...');
                     try {
                         const bridgefy = getBridgefy();
                         const isStarted = await bridgefy.isStarted().catch(() => false);
@@ -171,7 +169,6 @@ export const MeshProvider: React.FC<MeshProviderProps> = ({ children }) => {
                     }
                 }
 
-                console.error('Error enabling Bridgefy:', error);
                 setIsMeshActive(false);
                 alertDeliveryService.setMeshSender(null);
                 return false;
@@ -199,8 +196,7 @@ export const MeshProvider: React.FC<MeshProviderProps> = ({ children }) => {
             setIsMeshActive(false);
             alertDeliveryService.setMeshSender(null);
             return true;
-        } catch (error) {
-            console.error('Error disabling Bridgefy:', error);
+        } catch {
             return false;
         } finally {
             setIsMeshLoading(false);
@@ -208,12 +204,7 @@ export const MeshProvider: React.FC<MeshProviderProps> = ({ children }) => {
     }, [getBridgefy]);
 
     async function setupBridgefy(userId: string) {
-        try {
-            console.log("Setup Bridgefy called with userId:", userId);
-            await enableMesh(userId);
-        } catch (error) {
-            console.error("Error setting up Bridgefy:", error);
-        }
+        await enableMesh(userId);
     }
 
     const contextValue: MeshContextData = {

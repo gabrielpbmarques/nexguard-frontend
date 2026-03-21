@@ -53,14 +53,12 @@ export const AlertAudioPlayer: React.FC<AlertAudioPlayerProps> = ({
       shouldPlayInBackground: false,
       interruptionMode: 'mixWithOthers',
       shouldRouteThroughEarpiece: false,
-    }).catch((e) => {
-      console.warn('Silent failure setting audio mode:', e);
     });
   }, []);
 
   useEffect(() => {
     if (status.didJustFinish) {
-      player.seekTo(0).catch((e) => console.warn('Seek failed on finish', e));
+      player.seekTo(0);
     }
   }, [player, status.didJustFinish]);
 
@@ -85,8 +83,6 @@ export const AlertAudioPlayer: React.FC<AlertAudioPlayerProps> = ({
     try {
       setSeeking(true);
       await player.seekTo(nextTime);
-    } catch (e) {
-      console.warn('seekToPosition failed', e);
     } finally {
       setSeeking(false);
     }
@@ -106,7 +102,7 @@ export const AlertAudioPlayer: React.FC<AlertAudioPlayerProps> = ({
 
     const touchX = event.nativeEvent.locationX as number;
     const nextProgress = clamp(touchX / trackWidth, 0, 1);
-    seekToPosition(nextProgress).catch(e => console.warn('Seek failed on track press', e));
+    seekToPosition(nextProgress);
   }, [duration, seekToPosition, trackWidth]);
 
   const togglePlay = useCallback(async () => {
@@ -119,8 +115,7 @@ export const AlertAudioPlayer: React.FC<AlertAudioPlayerProps> = ({
       }
 
       player.play();
-    } catch (e) {
-      console.warn('Playback error:', e);
+    } catch {
       setErrorMessage('Nao foi possivel reproduzir o audio agora.');
     }
   }, [player, status.playing]);
@@ -130,12 +125,8 @@ export const AlertAudioPlayer: React.FC<AlertAudioPlayerProps> = ({
       return;
     }
 
-    try {
-      const target = clamp(currentTime + deltaSeconds, 0, duration);
-      await player.seekTo(target);
-    } catch (e) {
-      console.warn('seekBy failed:', e);
-    }
+    const target = clamp(currentTime + deltaSeconds, 0, duration);
+    await player.seekTo(target);
   }, [currentTime, duration, player]);
 
   const isSeekDisabled = seeking || status.isBuffering || !status.isLoaded;
@@ -153,7 +144,7 @@ export const AlertAudioPlayer: React.FC<AlertAudioPlayerProps> = ({
       <View style={styles.controlsRow}>
         <TouchableOpacity
           onPress={() => {
-            seekBy(-SEEK_STEP_SECONDS).catch(e => console.warn('rewind failed', e));
+            seekBy(-SEEK_STEP_SECONDS);
           }}
           disabled={isSeekDisabled}
           style={[styles.secondaryControl, isSeekDisabled && styles.controlDisabled]}
@@ -164,7 +155,7 @@ export const AlertAudioPlayer: React.FC<AlertAudioPlayerProps> = ({
 
         <TouchableOpacity
           onPress={() => {
-            togglePlay().catch(e => console.warn('toggle play failed', e));
+            togglePlay();
           }}
           disabled={isPlayDisabled}
           style={[styles.playControl, isPlayDisabled && styles.controlDisabled]}
@@ -179,7 +170,7 @@ export const AlertAudioPlayer: React.FC<AlertAudioPlayerProps> = ({
 
         <TouchableOpacity
           onPress={() => {
-            seekBy(SEEK_STEP_SECONDS).catch(e => console.warn('fast forward failed', e));
+            seekBy(SEEK_STEP_SECONDS);
           }}
           disabled={isSeekDisabled}
           style={[styles.secondaryControl, isSeekDisabled && styles.controlDisabled]}

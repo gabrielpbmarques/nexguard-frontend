@@ -76,7 +76,6 @@ export function useForm<T extends Record<string, any>>({
         await onSubmit(values);
       }
     } catch (error: any) {
-      console.error('Form submission error:', error);
       throw error;
     } finally {
       setIsSubmitting(false);

@@ -72,9 +72,6 @@ export function useLocationWithCache(options: UseLocationOptions = {}): UseLocat
       
       if (!location && enableFallback) {
         location = await locationService.getLastKnownLocation();
-        if (location) {
-          console.log('📍 Hook: Usando última localização conhecida');
-        }
       }
 
       if (location) {
@@ -93,8 +90,7 @@ export function useLocationWithCache(options: UseLocationOptions = {}): UseLocat
       });
       return null;
 
-    } catch (error: any) {
-      console.error('Hook: Erro ao obter localização:', error);
+    } catch {
       updateState({ 
         error: 'Erro ao obter localização',
         isLoading: false 
@@ -116,7 +112,6 @@ export function useLocationWithCache(options: UseLocationOptions = {}): UseLocat
     if (state.lastKnown && enableFallback) {
       const age = Date.now() - state.lastKnown.timestamp;
       if (age < maxAge * 2) {
-        console.log('📍 Hook: Usando localização em cache');
         return state.lastKnown;
       }
     }

@@ -232,8 +232,7 @@ class AlertDeliveryService {
     try {
       await this.meshSender(alertData);
       return true;
-    } catch (error) {
-      console.warn('Falha no envio mesh, alerta continuará em fila local', error);
+    } catch {
       return false;
     }
   }
@@ -245,8 +244,7 @@ class AlertDeliveryService {
       }
 
       return payload;
-    } catch (error) {
-      console.error('Payload mesh inválido recebido', error);
+    } catch {
       return null;
     }
   }
@@ -300,8 +298,7 @@ class AlertDeliveryService {
       }
 
       return parsed;
-    } catch (error) {
-      console.error('Falha ao carregar fila de alertas pendentes', error);
+    } catch {
       return [];
     }
   }
@@ -326,11 +323,7 @@ class AlertDeliveryService {
   }
 
   private async savePendingAlerts(queue: PendingAlert[]): Promise<void> {
-    try {
-      await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(queue));
-    } catch (error) {
-      console.error('Falha ao salvar fila de alertas pendentes', error);
-    }
+    await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(queue));
   }
 }
 

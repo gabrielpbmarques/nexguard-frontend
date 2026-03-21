@@ -13,26 +13,26 @@ interface NotificationContextData {
   pushToken: string | null;
   permissions: NotificationPermissionStatus | null;
   backendSynced: boolean;
-  
+
   isRequestingPermissions: boolean;
   isRegistering: boolean;
   isUnregistering: boolean;
   isSendingTest: boolean;
   isClearingBadge: boolean;
   isSyncing: boolean;
-  
+
   requestPermissions: () => Promise<NotificationPermissionStatus>;
   registerDevice: () => Promise<boolean>;
   unregisterDevice: () => Promise<void>;
   refreshStatus: () => Promise<void>;
-  
+
   sendTestNotification: () => Promise<void>;
   clearBadge: () => Promise<void>;
   forceSyncWithBackend: () => Promise<boolean>;
-  
+
   isInitialized: boolean;
   initializationError: string | null;
-  
+
   onAlertStatusUpdate: (callback: (data: { alertId: string; newStatus: string; timestamp: string }) => void) => () => void;
   onNewAlert: (callback: (data: { alertId?: string; payload?: any }) => void) => () => void;
 }
@@ -48,18 +48,18 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
   const [pushToken, setPushToken] = useState<string | null>(null);
   const [permissions, setPermissions] = useState<NotificationPermissionStatus | null>(null);
   const [backendSynced, setBackendSynced] = useState(false);
-  
+
   const [isRequestingPermissions, setIsRequestingPermissions] = useState(false);
   const [isRegistering, setIsRegistering] = useState(false);
   const [isUnregistering, setIsUnregistering] = useState(false);
   const [isSendingTest, setIsSendingTest] = useState(false);
   const [isClearingBadge, setIsClearingBadge] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
-  
+
   const [isInitialized, setIsInitialized] = useState(false);
   const [initializationError, setInitializationError] = useState<string | null>(null);
   const [userDisabledNotifications, setUserDisabledNotifications] = useState(false);
-  
+
   const autoRegisterAttemptedRef = useRef(false);
   const syncIntervalRef = useRef<any | null>(null);
   const lastSyncAttemptRef = useRef(0);
@@ -73,11 +73,11 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
       const registrationStatus = notificationService.getRegistrationStatus();
       const currentPermissions = await Notifications.getPermissionsAsync();
 
-      const permissionStatus = currentPermissions.status === 'granted' 
+      const permissionStatus = currentPermissions.status === 'granted'
         ? NotificationPermissionStatus.GRANTED
         : currentPermissions.status === 'denied'
-        ? NotificationPermissionStatus.DENIED
-        : NotificationPermissionStatus.UNDETERMINED;
+          ? NotificationPermissionStatus.DENIED
+          : NotificationPermissionStatus.UNDETERMINED;
 
       setPermissions(permissionStatus);
       setIsRegistered(registrationStatus.isRegistered);
@@ -97,7 +97,7 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
     try {
       setIsRequestingPermissions(true);
       const result = await notificationService.requestPermissions();
-      
+
       if (result.granted) {
         setPermissions(NotificationPermissionStatus.GRANTED);
         return NotificationPermissionStatus.GRANTED;
@@ -124,7 +124,7 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
 
     try {
       setIsRegistering(true);
-      
+
       const permissionResult = await requestPermissions();
       if (permissionResult !== NotificationPermissionStatus.GRANTED) {
         throw new Error('Permissão de notificações não concedida.');
@@ -204,14 +204,14 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
 
     const now = Date.now();
     const MIN_SYNC_INTERVAL = 30000;
-    
+
     if (now - lastSyncAttemptRef.current < MIN_SYNC_INTERVAL) {
       return false;
     }
 
     setIsSyncing(true);
     lastSyncAttemptRef.current = now;
-    
+
     try {
       const success = await notificationService.forceSyncWithBackend();
       if (success) {
@@ -258,10 +258,10 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
       if (isRegistering || autoRegisterAttemptedRef.current || userDisabledNotifications) {
         return;
       }
-      
+
       if (isAuthenticated && user) {
         const registrationStatus = notificationService.getRegistrationStatus();
-        
+
         if (registrationStatus.pushToken && !registrationStatus.backendSynced) {
           autoRegisterAttemptedRef.current = true;
           await forceSyncWithBackend();
@@ -308,19 +308,19 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
   useEffect(() => {
     const subscription = Notifications.addNotificationReceivedListener(notification => {
       const data = notification.request.content.data;
-      
+
       if (data?.type === 'alert_status_update') {
         const alertData = {
           alertId: String(data.alertId || ''),
           newStatus: String(data.newStatus || ''),
           timestamp: String(data.timestamp || new Date().toISOString())
         };
-        
+
         alertStatusCallbacksRef.current.forEach(callback => {
           try {
             callback(alertData);
           } catch {
-            
+
           }
         });
       }
@@ -330,11 +330,7 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
           payload: data?.alert || data,
         };
         newAlertCallbacksRef.current.forEach(callback => {
-          try {
-            callback(payload);
-          } catch (error: any) {
-            console.error('Error in new alert callback:', error);
-          }
+          callback(payload);
         });
       }
     });
@@ -367,7 +363,7 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
 
   const onAlertStatusUpdate = useCallback((callback: (data: { alertId: string; newStatus: string; timestamp: string }) => void) => {
     alertStatusCallbacksRef.current.push(callback);
-    
+
     return () => {
       const index = alertStatusCallbacksRef.current.indexOf(callback);
       if (index > -1) {
@@ -391,14 +387,14 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
     pushToken,
     permissions,
     backendSynced,
-    
+
     isRequestingPermissions,
     isRegistering,
     isUnregistering,
     isSendingTest,
     isClearingBadge,
     isSyncing,
-    
+
     requestPermissions,
     registerDevice,
     unregisterDevice,
@@ -406,7 +402,7 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
     sendTestNotification,
     clearBadge,
     forceSyncWithBackend,
-    
+
     isInitialized,
     initializationError,
     onAlertStatusUpdate,

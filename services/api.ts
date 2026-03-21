@@ -42,8 +42,8 @@ function getApiBaseUrl(): string {
     }
     return envUrl;
   }
-  return __DEV__ 
-    ? 'http://localhost:4000/api' 
+  return __DEV__
+    ? 'http://localhost:4000/api'
     : 'https://your-production-api.com/api';
 }
 
@@ -61,10 +61,6 @@ class ApiService {
 
   constructor(baseURL: string = API_BASE_URL) {
     this.baseURL = baseURL;
-    
-    if (__DEV__) {
-      console.log('🔗 API Base URL:', this.baseURL);
-    }
   }
 
   setOnUnauthorizedCallback(callback: () => void) {
@@ -96,7 +92,7 @@ class ApiService {
 
       const hasValidToken = storedToken && storedToken === this.token;
       const hasValidUser = storedUser && JSON.parse(storedUser);
-      
+
       if (!hasValidToken || !hasValidUser) {
         return false;
       }
@@ -105,23 +101,12 @@ class ApiService {
         const response = await this.get<ValidateTokenResponse>('/auth/validate');
         const validateData = response.data || (response as any);
         const isBackendValid = validateData?.valid === true;
-        
-        if (__DEV__) {
-          console.log('🔐 Validação de autenticação:', {
-            hasToken: !!this.token,
-            hasStoredToken: !!storedToken,
-            tokensMatch: storedToken === this.token,
-            hasStoredUser: !!hasValidUser,
-            backendValid: isBackendValid,
-            isValid: isBackendValid
-          });
-        }
-        
+
         if (!isBackendValid) {
           await this.clearAuthData();
           return false;
         }
-        
+
         return true;
       } catch (error: any) {
         if (error.status === 401 || (error.message && error.message.includes('401'))) {
@@ -131,32 +116,27 @@ class ApiService {
         // Se for erro de rede ou outro erro, mantemos conectado localmente
         return true;
       }
-    } catch (error: any) {
-      console.error('❌ Erro ao validar autenticação:', error);
+    } catch {
       return false;
     }
   }
 
   private async clearAuthData(): Promise<void> {
-    try {
-      await Promise.all([
-        AsyncStorage.removeItem(STORAGE_KEYS.TOKEN),
-        AsyncStorage.removeItem(STORAGE_KEYS.USER),
-      ]);
-      this.token = null;
-    } catch (error: any) {
-      console.error('❌ Erro ao limpar dados de autenticação:', error);
-    }
+    await Promise.all([
+      AsyncStorage.removeItem(STORAGE_KEYS.TOKEN),
+      AsyncStorage.removeItem(STORAGE_KEYS.USER),
+    ]);
+    this.token = null;
   }
 
   private async request<T>(
-    endpoint: string, 
+    endpoint: string,
     options: RequestInit = {}
   ): Promise<ApiResponse<T>> {
     const url = `${this.baseURL}${endpoint}`;
     const isFormDataBody =
       typeof FormData !== 'undefined' && options.body instanceof FormData;
-    
+
     const headers: Record<string, string> = {
       ...(options.headers as Record<string, string>),
     };
@@ -170,17 +150,6 @@ class ApiService {
     }
 
     try {
-      if (__DEV__) {
-        console.log(`🚀 ${options.method || 'GET'} ${url}`);
-        if (options.body && typeof options.body === 'string') {
-          try {
-            console.log('📝 Request Body:', JSON.parse(options.body));
-          } catch {
-            console.log('📝 Request Body:', options.body);
-          }
-        }
-      }
-
       const response = await fetch(url, {
         ...options,
         headers,
@@ -188,7 +157,7 @@ class ApiService {
 
       let data;
       const contentType = response.headers.get('content-type');
-      
+
       if (contentType && contentType.includes('application/json')) {
         try {
           data = await response.json();
@@ -199,10 +168,6 @@ class ApiService {
       } else {
         const text = await response.text();
         data = { message: text };
-      }
-
-      if (__DEV__) {
-        console.log(`✅ Response ${response.status}:`, data);
       }
 
       if (!response.ok) {
@@ -216,12 +181,6 @@ class ApiService {
 
       return data;
     } catch (error: any) {
-      if (__DEV__) {
-        console.error('❌ API Request Error:', error);
-        console.error('URL:', url);
-        console.error('Options:', options);
-      }
-      
       if (error instanceof Error) {
         if (error.message.includes('JSON Parse error') || error.message.includes('Unexpected token')) {
           throw new Error('Erro de comunicação com o servidor. Tente novamente.');
@@ -230,7 +189,7 @@ class ApiService {
           throw new Error('Erro de conexão. Verifique sua internet.');
         }
       }
-      
+
       throw error;
     }
   }
@@ -269,12 +228,12 @@ class ApiService {
   async login(credentials: LoginDto): Promise<AuthResponse> {
     const response = await this.post<any>('/auth/login', credentials);
 
-    const loginData = response.data || response; 
-    
+    const loginData = response.data || response;
+
     if (loginData.token) {
       this.setAuthToken(loginData.token);
     }
-    
+
     return {
       status: 200,
       message: 'Login realizado com sucesso',
@@ -288,9 +247,9 @@ class ApiService {
 
   async register(userData: SignUpDto): Promise<RegisterResponse> {
     const response = await this.post<any>('/sign-up', userData);
-    
+
     const registerData = response.data || response;
-    
+
     return {
       status: 200,
       message: registerData.message || 'Cadastro realizado com sucesso',
@@ -312,10 +271,10 @@ class ApiService {
     if (!this.token) {
       throw new Error('Token de autenticação não encontrado');
     }
-    
+
     const tokenPayload = JSON.parse(atob(this.token.split('.')[1]));
     const userId = tokenPayload.sub;
-    
+
     const payload = {
       userId,
       deviceFingerprint: deviceData.deviceFingerprint,
@@ -326,9 +285,9 @@ class ApiService {
     };
 
     const response = await this.post<any>('/auth/register-device', payload);
-    
+
     const deviceResponse = response.data || response;
-    
+
     return {
       status: 200,
       message: 'Dispositivo registrado com sucesso',
@@ -371,21 +330,21 @@ class ApiService {
 
   async getAlerts(filters?: ListAlertsDto): Promise<ApiResponse<Alert[]>> {
     let endpoint = '/alert';
-    
+
     if (filters) {
       const params = new URLSearchParams();
-      
+
       Object.entries(filters).forEach(([key, value]) => {
         if (value !== undefined && value !== null) {
           params.append(key, value.toString());
         }
       });
-      
+
       if (params.toString()) {
         endpoint += `?${params.toString()}`;
       }
     }
-    
+
     return this.get<Alert[]>(endpoint);
   }
 
@@ -420,17 +379,17 @@ class ApiService {
   async checkDeviceStatus(deviceData: CheckDeviceStatusDto): Promise<ApiResponse<DeviceStatusResponse>> {
     return this.post('/user/device/status', deviceData);
   }
-  
+
   async unlinkDevice(): Promise<ApiResponse> {
     return this.delete('/user/devices/unlink');
   }
 
   // Installations (new flow)
-  async installationsRegister(input: { stable_fingerprint: string; platform: 'ios'|'android'; appVersion: string }): Promise<ApiResponse<{ installationId: string }>> {
+  async installationsRegister(input: { stable_fingerprint: string; platform: 'ios' | 'android'; appVersion: string }): Promise<ApiResponse<{ installationId: string }>> {
     return this.post('/installations/register', input);
   }
 
-  async installationsUpdatePushToken(id: string, input: { pushToken: string; provider: 'apns'|'fcm'|'expo' }): Promise<ApiResponse<{ ok: boolean }>> {
+  async installationsUpdatePushToken(id: string, input: { pushToken: string; provider: 'apns' | 'fcm' | 'expo' }): Promise<ApiResponse<{ ok: boolean }>> {
     return this.patch(`/installations/${id}/push-token`, input);
   }
 
@@ -448,16 +407,15 @@ class ApiService {
 
   async getTutors(): Promise<TutorsResponse> {
     const response = await this.get<TutorsResponse>('/user/tutors');
-    console.log('🔍 Debug getTutors response:', response);
-    
+
     if (response && typeof response === 'object' && 'tutors' in response) {
       return response as unknown as TutorsResponse;
     }
-    
+
     if (response.data) {
       return response.data as TutorsResponse;
     }
-    
+
     throw new Error('Resposta inválida da API de tutores');
   }
 
@@ -475,7 +433,7 @@ class ApiService {
 
   async getProtected(): Promise<FeatureCollection> {
     const response = await this.get<FeatureCollection>('/guardian/protected');
-    
+
     return response.data!;
   }
 
@@ -488,11 +446,11 @@ class ApiService {
       latitude: latitude.toString(),
       longitude: longitude.toString(),
     });
-    
+
     if (radius) {
       params.append('radius', radius.toString());
     }
-    
+
     return this.get(`/establishments/nearby?${params.toString()}`);
   }
 
@@ -519,7 +477,7 @@ class ApiService {
       '/notification/user/my-notifications/count',
     );
   }
-  
+
   async healthCheck(): Promise<ApiResponse> {
     return this.get('/health');
   }

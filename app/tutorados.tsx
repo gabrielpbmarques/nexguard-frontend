@@ -57,9 +57,8 @@ export default function TutoradosScreen() {
     try {
       const data = await apiService.getProtected();
       setProtectedData(data);
-    } catch (error: any) {
+    } catch {
       if (!silent) {
-        console.error('Error loading tutorados:', error);
         Alert.alert('Erro', 'Nao foi possivel carregar os tutorados', [{ text: 'OK' }], { type: 'error' });
       }
     } finally {

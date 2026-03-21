@@ -32,7 +32,6 @@ export const DeviceRegistrationStatus: React.FC<DeviceRegistrationStatusProps> =
         );
       }
     } catch (error: any) {
-      console.error('Erro ao registrar dispositivo:', error);
       setHasError(true);
       Alert.alert(
         'Erro no Registro',

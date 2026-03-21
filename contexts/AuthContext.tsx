@@ -67,7 +67,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   // Setup unauth callback
   useEffect(() => {
     apiService.setOnUnauthorizedCallback(() => {
-      console.warn('⚠️ Sessão expirada (401), deslogando usuário...');
       logout();
     });
   }); // Sem array de dependências para sempre capturar o escopo mais atual de logout
@@ -75,7 +74,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const loadStoredAuth = async () => {
     try {
       setIsLoading(true);
-      
+
       const [storedToken, storedUser] = await Promise.all([
         AsyncStorage.getItem(STORAGE_KEYS.TOKEN),
         AsyncStorage.getItem(STORAGE_KEYS.USER),
@@ -88,8 +87,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         apiService.setAuthToken(storedToken);
         await deviceService.ensureInstallationId();
       }
-    } catch (error: any) {
-      console.error('Error loading stored auth:', error);
+    } catch {
       await clearStoredAuth();
     } finally {
       setIsLoading(false);
@@ -102,47 +100,40 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         AsyncStorage.setItem(STORAGE_KEYS.TOKEN, authToken),
         AsyncStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(userData)),
       ]);
-    } catch (error: any) {
-      console.error('Error storing auth:', error);
+    } catch {
       throw new Error('Falha ao salvar dados de autenticação');
     }
   };
 
   const clearStoredAuth = async () => {
-    try {
-      await Promise.all([
-        AsyncStorage.removeItem(STORAGE_KEYS.TOKEN),
-        AsyncStorage.removeItem(STORAGE_KEYS.USER),
-      ]);
-    } catch (error: any) {
-      console.error('Error clearing stored auth:', error);
-    }
+    await Promise.all([
+      AsyncStorage.removeItem(STORAGE_KEYS.TOKEN),
+      AsyncStorage.removeItem(STORAGE_KEYS.USER),
+    ]);
   };
 
   const login = async (email: string, password: string) => {
     try {
       setIsLoading(true);
-      
+
       const deviceFingerprint = await deviceService.generateFingerprint();
-      
-      const response = await apiService.login({ 
-        email, 
-        password, 
-        deviceFingerprint 
+
+      const response = await apiService.login({
+        email,
+        password,
+        deviceFingerprint
       });
-      
+
       if (response.data) {
         const { token: authToken, user: userData, has_to_create_device } = response.data;
-        
+
         await storeAuth(authToken, userData);
         setToken(authToken);
         setUser(userData);
         apiService.setAuthToken(authToken);
         await deviceService.ensureInstallationId();
-        
+
         if (has_to_create_device) {
-          console.log('🔄 Usuário precisa registrar dispositivo');
-          
           const deviceStatus = {
             action: 'require_device_link',
             modal: {
@@ -154,32 +145,27 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
             },
             existing_devices_count: 0
           };
-          
+
           setDeviceStatus(deviceStatus);
           setShowDeviceModal(true);
         } else {
-          try {
-            const deviceStatusResponse = await apiService.checkDeviceStatus({ 
-              device_fingerprint: deviceFingerprint 
-            });
-            
-            if (deviceStatusResponse?.data) {
-              const status = deviceStatusResponse.data;
-              setDeviceStatus(status);
-              
-              if (status.modal?.show) {
-                setShowDeviceModal(true);
-              }
+          const deviceStatusResponse = await apiService.checkDeviceStatus({
+            device_fingerprint: deviceFingerprint
+          });
+
+          if (deviceStatusResponse?.data) {
+            const status = deviceStatusResponse.data;
+            setDeviceStatus(status);
+
+            if (status.modal?.show) {
+              setShowDeviceModal(true);
             }
-          } catch (deviceError) {
-            console.warn('Erro ao verificar status do dispositivo:', deviceError);
           }
         }
       } else {
         throw new Error('Dados de autenticação inválidos');
       }
     } catch (error: any) {
-      console.error('❌ Erro no login:', error);
       throw error;
     } finally {
       setIsLoading(false);
@@ -192,10 +178,10 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       await logout();
       return;
     }
-    
+
     try {
       setIsRegisteringDevice(true);
-      
+
       await deviceService.registerDevice()
       await deviceService.ensureInstallationId();
 
@@ -203,16 +189,13 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       if (notificationStatus.pushToken && !notificationStatus.backendSynced) {
         await notificationService.forceSyncWithBackend();
       }
-      
-      console.log('✅ Dispositivo registrado com sucesso');
-      
+
       setShowDeviceModal(false);
       setDeviceStatus(null);
-      
+
       router.replace('/loading');
-      
+
     } catch (error: any) {
-      console.error('❌ Erro ao processar ação do dispositivo:', error);
       throw error;
     } finally {
       setIsRegisteringDevice(false);
@@ -222,46 +205,34 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const logout = async () => {
     try {
       setIsLoading(true);
-      
-      // Stop location monitoring when user logs out
-      try {
-        await locationService.stopLocationMonitoring();
-        console.log('🔒 Monitoramento de localização parado no logout');
-      } catch (locationError) {
-        console.warn('Erro ao parar monitoramento de localização:', locationError);
-      }
-      
 
-      
+      // Stop location monitoring when user logs out
+      await locationService.stopLocationMonitoring();
+
+
+
       // Clear API service token
       apiService.clearAuthToken();
-      
+
       // Clear stored data
       await clearStoredAuth();
-      
+
       // Clear state
       setToken(null);
       setUser(null);
       setDeviceStatus(null);
       setShowDeviceModal(false);
       setIsRegisteringDevice(false);
-      
+
       // Call logout endpoint if available
-      try {
-        await apiService.logout();
-      } catch (logoutError) {
-        console.warn('Logout endpoint error:', logoutError);
-        // Continue with logout process even if API call fails
-      }
-      
-    } catch (error: any) {
-      console.error('Logout error:', error);
+      await apiService.logout();
+    } catch {
       // Even if logout fails, clear local data
       setToken(null);
       setUser(null);
     } finally {
       setIsLoading(false);
-      
+
       // Redirect to login screen after state is updated
       setTimeout(() => {
         router.replace('/login');
@@ -273,23 +244,18 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     if (user) {
       const updatedUser = { ...user, ...userData };
       setUser(updatedUser);
-      
+
       // Update stored user data
-      AsyncStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(updatedUser))
-        .catch(error => console.error('Error updating stored user:', error));
+      AsyncStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(updatedUser));
     }
   };
 
   const refreshSubscription = async () => {
     if (!token || !user) return;
-    try {
-      const response = await apiService.getSubscriptionStatus();
-      const status = response.data?.subscription_status;
-      if (status && status !== user.subscription_status) {
-        updateUser({ subscription_status: status as SubscriptionStatus });
-      }
-    } catch (error) {
-      console.warn('Erro ao atualizar status da assinatura:', error);
+    const response = await apiService.getSubscriptionStatus();
+    const status = response.data?.subscription_status;
+    if (status && status !== user.subscription_status) {
+      updateUser({ subscription_status: status as SubscriptionStatus });
     }
   };
 
@@ -340,10 +306,10 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
 export const useAuth = (): AuthContextData => {
   const context = useContext(AuthContext);
-  
+
   if (!context) {
     throw new Error('useAuth must be used within an AuthProvider');
   }
-  
+
   return context;
 };

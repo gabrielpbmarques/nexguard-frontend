@@ -20,33 +20,26 @@ interface CachedLocation {
 
 TaskManager.defineTask(LOCATION_TASK_NAME, async ({ data, error }: any) => {
   if (error) {
-    console.error('❌ Erro no background task:', error);
     return;
   }
   if (data) {
     const { locations } = data;
     if (locations && locations.length > 0) {
       const location = locations[0];
-      console.log('📍 Background update:', location.coords);
 
       const isAuthenticated = await apiService.isAuthenticatedWithStorage();
       if (!isAuthenticated) return;
 
-      try {
-        const locationData: UpdateUserLocationDto = {
-          latitude: location.coords.latitude,
-          longitude: location.coords.longitude,
-          accuracy: location.coords.accuracy || 0,
-          altitude: location.coords.altitude || 0,
-          altitudeAccuracy: location.coords.altitudeAccuracy || 0,
-          heading: location.coords.heading || 0,
-          speed: location.coords.speed || 0,
-        };
-        await apiService.updateUserLocation(locationData);
-        console.log('✅ Localização enviada em background');
-      } catch (err) {
-        console.error('❌ Erro ao enviar localização background:', err);
-      }
+      const locationData: UpdateUserLocationDto = {
+        latitude: location.coords.latitude,
+        longitude: location.coords.longitude,
+        accuracy: location.coords.accuracy || 0,
+        altitude: location.coords.altitude || 0,
+        altitudeAccuracy: location.coords.altitudeAccuracy || 0,
+        heading: location.coords.heading || 0,
+        speed: location.coords.speed || 0,
+      };
+      await apiService.updateUserLocation(locationData);
     }
   }
 });
@@ -88,10 +81,10 @@ class LocationService {
 
   async startLocationMonitoring(): Promise<boolean> {
     if (this.isMonitoring) return true;
-  
+
     const ok = await this.initialize();
     if (!ok) return false;
-  
+
     this.watchSubscription = await Location.watchPositionAsync(
       {
         accuracy: Location.Accuracy.Balanced,
@@ -100,7 +93,7 @@ class LocationService {
       },
       this.handleLocationUpdate.bind(this)
     );
-  
+
     this.isMonitoring = true;
     return true;
   }
@@ -134,12 +127,10 @@ class LocationService {
       const cacheKey = `current_${priority}`;
       const cached = this.getCachedLocation(cacheKey, priority);
       if (cached) {
-        console.log(`📍 Usando localização em cache (${priority})`);
         return cached;
       }
 
       if (this.pendingRequests.has(cacheKey)) {
-        console.log(`📍 Aguardando requisição em andamento (${priority})`);
         return await this.pendingRequests.get(cacheKey)!;
       }
 
@@ -170,7 +161,6 @@ class LocationService {
       accuracy: strategy.accuracy,
     });
 
-    console.log(`📍 Obtendo nova localização (accuracy: ${strategy.accuracy})`);
     return await Promise.race([locationPromise, timeoutPromise]);
   }
 
@@ -180,7 +170,7 @@ class LocationService {
 
     const now = Date.now();
     const maxAge = this.CACHE_DURATIONS[priority];
-    
+
     if (now - cached.timestamp > maxAge) {
       this.cachedLocations.delete(key);
       return null;
@@ -216,10 +206,9 @@ class LocationService {
   async enableBackgroundLocation(): Promise<boolean> {
     const { status } = await Location.requestBackgroundPermissionsAsync();
     if (status !== 'granted') {
-      console.log('⚠️ Permissão background negada');
       return false;
     }
-  
+
     const isRunning = await Location.hasStartedLocationUpdatesAsync(LOCATION_TASK_NAME);
     if (!isRunning) {
       await Location.startLocationUpdatesAsync(LOCATION_TASK_NAME, {
@@ -234,7 +223,7 @@ class LocationService {
         }
       });
     }
-  
+
     return true;
   }
 
@@ -243,11 +232,9 @@ class LocationService {
       const isRunning = await Location.hasStartedLocationUpdatesAsync(LOCATION_TASK_NAME);
       if (isRunning) {
         await Location.stopLocationUpdatesAsync(LOCATION_TASK_NAME);
-        console.log('✅ Background location desabilitado');
       }
       return true;
-    } catch (error: any) {
-      console.error('❌ Erro ao desabilitar background location:', error);
+    } catch {
       return false;
     }
   }
@@ -284,22 +271,17 @@ class LocationService {
     const isAuthenticated = await apiService.isAuthenticatedWithStorage();
     if (!isAuthenticated) return;
 
-    try {
-      const locationData: UpdateUserLocationDto = {
-        latitude: location.coords.latitude,
-        longitude: location.coords.longitude,
-        accuracy: location.coords.accuracy || 0,
-        altitude: location.coords.altitude || 0,
-        altitudeAccuracy: location.coords.altitudeAccuracy || 0,
-        heading: location.coords.heading || 0,
-        speed: location.coords.speed || 0,
-      };
-      await apiService.updateUserLocation(locationData);
-      this.lastUpdateTime = now;
-      console.log('📍 Foreground update:', location.coords);
-    } catch (err) {
-      console.error('❌ Erro no foreground update:', err);
-    }
+    const locationData: UpdateUserLocationDto = {
+      latitude: location.coords.latitude,
+      longitude: location.coords.longitude,
+      accuracy: location.coords.accuracy || 0,
+      altitude: location.coords.altitude || 0,
+      altitudeAccuracy: location.coords.altitudeAccuracy || 0,
+      heading: location.coords.heading || 0,
+      speed: location.coords.speed || 0,
+    };
+    await apiService.updateUserLocation(locationData);
+    this.lastUpdateTime = now;
   }
 
   clearCache(): void {

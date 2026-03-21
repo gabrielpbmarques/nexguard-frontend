@@ -78,50 +78,40 @@ export function useLocationTracking(): LocationTrackingState & LocationTrackingC
   const startTracking = useCallback(async (): Promise<boolean> => {
     try {
       setState(prev => ({ ...prev, error: null }));
-      
+
       const success = await locationService.startLocationMonitoring();
-      
+
       setState(prev => ({
         ...prev,
         isTracking: success,
         error: success ? null : 'Falha ao iniciar monitoramento',
       }));
 
-      if (success) {
-        console.log('✅ Monitoramento de localização iniciado');
-      }
-
       return success;
-    } catch (error: any) {
+    } catch {
       const errorMessage = 'Erro ao iniciar monitoramento de localização';
       setState(prev => ({
         ...prev,
         isTracking: false,
         error: errorMessage,
       }));
-      console.error('❌', errorMessage, error);
       return false;
     }
   }, []);
 
   const stopTracking = useCallback(async (): Promise<void> => {
-    try {
-      await locationService.stopLocationMonitoring();
-      setState(prev => ({
-        ...prev,
-        isTracking: false,
-        error: null,
-      }));
-      console.log('⏹️ Monitoramento de localização parado');
-    } catch (error: any) {
-      console.error('❌ Erro ao parar monitoramento:', error);
-    }
+    await locationService.stopLocationMonitoring();
+    setState(prev => ({
+      ...prev,
+      isTracking: false,
+      error: null,
+    }));
   }, []);
 
   const enableBackground = useCallback(async (): Promise<boolean> => {
     try {
       const success = await locationService.enableBackgroundLocation();
-      
+
       setState(prev => ({
         ...prev,
         backgroundEnabled: success,
@@ -145,14 +135,13 @@ export function useLocationTracking(): LocationTrackingState & LocationTrackingC
       }
 
       return success;
-    } catch (error: any) {
+    } catch {
       const errorMessage = 'Erro ao habilitar localização em segundo plano';
       setState(prev => ({
         ...prev,
         backgroundEnabled: false,
         error: errorMessage,
       }));
-      console.error('❌', errorMessage, error);
       return false;
     }
   }, []);
@@ -167,7 +156,7 @@ export function useLocationTracking(): LocationTrackingState & LocationTrackingC
         error: initialized ? null : 'Permissões de localização negadas',
       }));
       return initialized;
-    } catch (error: any) {
+    } catch {
       setState(prev => ({
         ...prev,
         hasPermission: false,
@@ -181,8 +170,7 @@ export function useLocationTracking(): LocationTrackingState & LocationTrackingC
     try {
       const location = await locationService.getCurrentLocation();
       return location;
-    } catch (error: any) {
-      console.error('❌ Erro ao obter localização atual:', error);
+    } catch {
       return null;
     }
   }, []);
@@ -190,7 +178,7 @@ export function useLocationTracking(): LocationTrackingState & LocationTrackingC
   return {
     // State
     ...state,
-    
+
     // Controls
     startTracking,
     stopTracking,

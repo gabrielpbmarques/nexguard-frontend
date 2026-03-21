@@ -161,12 +161,8 @@ export function PermissionOnboardingDialog() {
       return;
     }
 
-    try {
-      await withTimeout(setupBridgefy(user.id), 12000);
-      bridgefyStartedRef.current = true;
-    } catch (error) {
-      console.warn('Falha ao iniciar Bridgefy apos concessao de permissao', error);
-    }
+    await withTimeout(setupBridgefy(user.id), 12000);
+    bridgefyStartedRef.current = true;
   }, [items, setupBridgefy, user?.id]);
 
   const checkBluetoothStatus = useCallback(async () => {
@@ -260,9 +256,7 @@ export function PermissionOnboardingDialog() {
   }, [checkBluetoothStatus, isAuthenticated]);
 
   useEffect(() => {
-    evaluatePermissions().catch((error) => {
-      console.warn('Falha ao avaliar permissoes', error);
-    });
+    evaluatePermissions();
   }, [evaluatePermissions]);
 
   useEffect(() => {
@@ -297,7 +291,7 @@ export function PermissionOnboardingDialog() {
           PermissionsAndroid.PERMISSIONS.BLUETOOTH_CONNECT,
           PermissionsAndroid.PERMISSIONS.BLUETOOTH_ADVERTISE,
         ];
-        
+
         if (Platform.Version >= 33) {
           permissions.push('android.permission.NEARBY_WIFI_DEVICES');
         }
@@ -330,34 +324,30 @@ export function PermissionOnboardingDialog() {
     }
 
     if (Platform.OS === 'ios') {
-      try {
-        const { BleManager } = await import('react-native-ble-plx');
-        const manager = new BleManager();
-        
-        let currentState = await manager.state();
-        if (currentState === 'Unknown') {
-          await new Promise<void>((resolve) => {
-            const subscription = manager.onStateChange((state) => {
-              if (state !== 'Unknown') {
-                subscription.remove();
-                resolve();
-              }
-            }, true);
-            setTimeout(() => {
+      const { BleManager } = await import('react-native-ble-plx');
+      const manager = new BleManager();
+
+      let currentState = await manager.state();
+      if (currentState === 'Unknown') {
+        await new Promise<void>((resolve) => {
+          const subscription = manager.onStateChange((state) => {
+            if (state !== 'Unknown') {
               subscription.remove();
               resolve();
-            }, 6000);
-          });
-          currentState = await manager.state();
-        }
-        
-        manager.destroy();
+            }
+          }, true);
+          setTimeout(() => {
+            subscription.remove();
+            resolve();
+          }, 6000);
+        });
+        currentState = await manager.state();
+      }
 
-        if (currentState === 'Unauthorized' || currentState === 'Unsupported') {
-          return { granted: false, canAskAgain: true };
-        }
-      } catch (e) {
-        console.warn('Error checking iOS Bluetooth state:', e);
+      manager.destroy();
+
+      if (currentState === 'Unauthorized' || currentState === 'Unsupported') {
+        return { granted: false, canAskAgain: true };
       }
     }
 
@@ -477,9 +467,7 @@ export function PermissionOnboardingDialog() {
   }, []);
 
   const onOpenSettings = useCallback(() => {
-    Linking.openSettings().catch(() => {
-      console.warn('Nao foi possivel abrir as configuracoes do sistema');
-    });
+    Linking.openSettings();
   }, []);
 
   const renderStatusIcon = useCallback(

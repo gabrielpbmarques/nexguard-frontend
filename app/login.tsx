@@ -8,15 +8,15 @@ import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useRef, useState } from 'react';
 import {
-    Alert,
-    Image,
-    KeyboardAvoidingView,
-    Platform,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  Alert,
+  Image,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../contexts/AuthContext';
@@ -57,7 +57,6 @@ export default function LoginScreen() {
       await login(formData.email, formData.password);
       router.replace('/loading');
     } catch (error: any) {
-      console.error('Login error:', error);
       Alert.alert(
         'Erro no Login',
         error.message || 'Ocorreu um erro ao fazer login. Tente novamente.',

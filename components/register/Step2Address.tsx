@@ -43,8 +43,7 @@ export const Step2Address = forwardRef<Step2AddressRef, Step2AddressProps>(
           onUpdateField('state', addressData.uf || '');
           setTimeout(() => numberRef.current?.focus(), 80);
         }
-      } catch (error: any) {
-        console.error('Erro ao buscar CEP:', error);
+      } catch {
       } finally {
         setIsLoadingCep(false);
       }
@@ -150,6 +149,8 @@ export const Step2Address = forwardRef<Step2AddressRef, Step2AddressProps>(
     );
   }
 );
+
+Step2Address.displayName = 'Step2Address';
 
 const styles = StyleSheet.create({
   container: { flex: 1 },

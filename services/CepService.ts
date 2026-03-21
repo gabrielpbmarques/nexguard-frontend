@@ -36,8 +36,7 @@ class CepService {
       }
 
       return data;
-    } catch (error: any) {
-      console.error('Erro ao buscar CEP:', error);
+    } catch {
       return null;
     }
   }
