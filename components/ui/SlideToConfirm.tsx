@@ -19,18 +19,20 @@ type SlideToConfirmProps = {
   style?: ViewStyle;
   height?: number;
   knobSize?: number;
-  confirmThreshold?: number; // fração 0..1 (ex: 0.9)
-  magnet?: boolean;          // atrai pro fim ao cruzar o threshold
+  confirmThreshold?: number;
+  magnet?: boolean;
+  baseColor?: string;
 };
 
 export default function SlideToConfirm({
   label = 'Deslize para SOS',
   onConfirm,
   style,
-  height = 60,
+  height = 80,
   knobSize = 60,
   confirmThreshold = 0.9,
   magnet = true,
+  baseColor = NexguardColors.error,
 }: SlideToConfirmProps) {
   const [width, setWidth] = useState(0);
   const rtl = I18nManager.isRTL;
@@ -55,7 +57,7 @@ export default function SlideToConfirm({
     Animated.timing(knobX, {
       toValue: clamp(to),
       duration: dur,
-      useNativeDriver: true, // só transform aqui (ok)
+      useNativeDriver: true,
     }).start();
 
   const triggerConfirm = () => {
@@ -65,7 +67,6 @@ export default function SlideToConfirm({
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     } catch {}
     onConfirm();
-    // reseta depois de um micro intervalo (pra não “cortar” handlers do caller)
     setTimeout(() => animateTo(0, 260), 50);
     setTimeout(() => (confirmedRef.current = false), 400);
   };
@@ -83,20 +84,16 @@ export default function SlideToConfirm({
           });
         },
         onPanResponderMove: (_, g) => {
-          // tolerância vertical
           if (Math.abs(g.dy) > 40 && Math.abs(g.dy) > Math.abs(g.dx) * 1.5)
             return;
 
           const dir = rtl ? -1 : 1;
           const next = clamp(startXRef.current + dir * g.dx);
 
-          // movimenta o knob
           knobX.setValue(next);
 
-          // confirmação imediata ao cruzar o threshold
           if (!confirmedRef.current && max > 0 && next >= max * confirmThreshold) {
             if (magnet) {
-              // “cola” no fim antes de confirmar
               animateTo(max, 120);
               setTimeout(triggerConfirm, 80);
             } else {
@@ -105,7 +102,6 @@ export default function SlideToConfirm({
           }
         },
         onPanResponderRelease: (_, g) => {
-          // fallback: confirma por release se passou do threshold
           let posNow = 0;
           knobX.stopAnimation((val: number) => {
             posNow = val;
@@ -135,11 +131,12 @@ export default function SlideToConfirm({
         {
           height,
           borderRadius: height / 2,
-          backgroundColor: 'rgba(255,255,255,0.08)',
+          backgroundColor: `${baseColor}70`,
           borderWidth: 1,
           borderColor: 'rgba(255,255,255,0.15)',
           overflow: 'hidden',
           justifyContent: 'center',
+          paddingHorizontal: 10,
         },
         style,
       ]}
@@ -176,7 +173,6 @@ export default function SlideToConfirm({
         />
       </View>
 
-      {/* Label central */}
       <Text
         style={{
           position: 'absolute',
@@ -189,14 +185,13 @@ export default function SlideToConfirm({
         {label}
       </Text>
 
-      {/* Knob */}
       <Animated.View
         style={{
           transform: [{ translateX: knobX }],
           width: knobSize,
           height: knobSize,
           borderRadius: knobSize / 2,
-          backgroundColor: NexguardColors.error,
+          backgroundColor: baseColor,
           alignItems: 'center',
           justifyContent: 'center',
           shadowColor: '#000',
@@ -208,9 +203,9 @@ export default function SlideToConfirm({
         hitSlop={{ top: 24, bottom: 24, left: 24, right: 24 }}
       >
         <Ionicons
-          name="arrow-forward"
-          size={22}
-          color={NexguardColors.secondary}
+          name="chevron-forward"
+          size={30}
+          color={NexguardColors.white}
         />
       </Animated.View>
     </View>

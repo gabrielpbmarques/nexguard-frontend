@@ -1,3 +1,4 @@
+import { AlertAcceptSlider } from '@/components/alert/AlertAcceptSlider';
 import { AlertAudioPlayer } from '@/components/alert/AlertAudioPlayer';
 import { AlertMetaInfoRow } from '@/components/alert/AlertMetaInfoRow';
 import { AlertStatusStepperCompact } from '@/components/alert/AlertStatusStepperCompact';
@@ -86,30 +87,54 @@ export default function AlertDetailsScreen() {
       title: 'Resumo do alerta',
       showBackButton: false,
       footerAction: {
-        title: 'Ver descricao',
+        title: 'Ver mais detalhes',
         icon: 'file-document-outline',
         disabled: !data?.alert_details?.more_details,
-        onPress: () => fabBarNavigationRef.current?.push('description'),
+        onPress: () => fabBarNavigationRef.current?.push('details'),
       },
       render: () => (
         <>
-          <AlertStatusStepperCompact
-            alertId={data.id!}
-            currentStatus={data.status}
-            onStatusUpdate={(newStatus, timestamp) => {
-              setData(previous => {
-                if (!previous) {
-                  return previous;
-                }
+          {
+            user?.role === 'citizen' || (user?.role === 'security_force' && data.status === 'encerrado') && (
+              <AlertStatusStepperCompact
+                alertId={data.id!}
+                currentStatus={data.status}
+                onStatusUpdate={(newStatus, timestamp) => {
+                  setData(previous => {
+                    if (!previous) {
+                      return previous;
+                    }
 
-                return {
-                  ...previous,
-                  status: newStatus,
-                  updated_at: timestamp || new Date().toISOString(),
-                };
-              });
-            }}
-          />
+                    return {
+                      ...previous,
+                      status: newStatus,
+                      updated_at: timestamp || new Date().toISOString(),
+                    };
+                  });
+                }}
+              />
+            )
+          }
+          {
+            user?.role === 'security_force' && data.status !== 'encerrado' && (
+              <AlertAcceptSlider
+                alertId={data.id!}
+                alertStatus={data.status}
+                onStatusUpdate={(newStatus) => {
+                  setData(previous => {
+                    if (!previous) {
+                      return previous;
+                    }
+
+                    return {
+                      ...previous,
+                      status: newStatus,
+                    };
+                  });
+                }}
+              />
+            )
+          }
           <AlertMetaInfoRow
             createdAt={data.created_at}
             alertType={data.alert_details?.type}
@@ -123,18 +148,21 @@ export default function AlertDetailsScreen() {
       ),
     },
     {
-      id: 'description',
-      title: 'Descricao do alerta',
+      id: 'details',
+      title: 'Detalhes do alerta',
       render: () => (
-        <View style={styles.descriptionContainer}>
-          <View style={styles.descriptionHeader}>
-            <Ionicons name='document-text-outline' size={18} color={NexguardColors.secondary} />
-            <Text style={styles.descriptionTitle}>Descricao do alerta</Text>
+        <>
+          <View style={styles.descriptionContainer}>
+            <View style={styles.descriptionHeader}>
+              <Ionicons name='document-text-outline' size={18} color={NexguardColors.secondary} />
+              <Text style={styles.descriptionTitle}>Descricao do alerta</Text>
+            </View>
+            <View style={styles.descriptionBody}>
+              <Text style={styles.descriptionText}>{data.alert_details?.more_details?.trim() || 'Sem descricao informada.'}</Text>
+            </View>
           </View>
-          <View style={styles.descriptionBody}>
-            <Text style={styles.descriptionText}>{data.alert_details?.more_details?.trim() || 'Sem descricao informada.'}</Text>
-          </View>
-        </View>
+          {showAudioPlayer ? <AlertAudioPlayer audioUrl={data.audio_url!} /> : null}
+        </>
       ),
     },
   ];
@@ -162,14 +190,11 @@ export default function AlertDetailsScreen() {
           navigationMode='stack'
           pages={fabPages}
           initialPageId='summary'
-          stackBottomAccessory={showAudioPlayer ? <AlertAudioPlayer audioUrl={data.audio_url!} /> : null}
           onNavigationReady={(navigation) => {
             fabBarNavigationRef.current = navigation;
           }}
           onHeightChange={handleFabBarHeightChange}
-        >
-          <></>
-        </FabBar>
+        />
       </ScreenContainer>
     </>
   );

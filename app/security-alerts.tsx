@@ -30,34 +30,26 @@ export default function SecurityAlertsScreen() {
   );
 
   const fetchAlerts = useCallback(async (silent = false) => {
-    let mounted = true;
     try {
       if (!silent) {
         setLoading(true);
         setError(null);
       }
-      const location = await locationService.getCurrentLocation('normal');
+      const location = await locationService.getCurrentLocation('emergency');
 
-      const filters: ListAlertsDto = location
-        ? {
-            latitude: location.coords.latitude,
-            longitude: location.coords.longitude,
-            radius_km: 10,
-            exclude_my_alerts: true,
-          }
-        : ({ exclude_my_alerts: true } as any);
+      const filters: ListAlertsDto = {
+            latitude: location?.coords.latitude,
+            longitude: location?.coords.longitude,
+          };
 
       const response = await apiService.getAlerts(filters);
-      const data = (response as any).data || (response as any) || [];
-      if (mounted) setAlerts(Array.isArray(data) ? data : []);
+
+      setAlerts(response as unknown as Alert[] || []);
     } catch (e: any) {
       if (!silent) setError(e?.message || 'Erro ao carregar alertas próximos');
     } finally {
       if (!silent) setLoading(false);
     }
-    return () => {
-      mounted = false;
-    };
   }, []);
 
   useEffect(() => {
