@@ -1,12 +1,9 @@
-import { NexguardColors } from "@/constants/Colors"; // usa tua paleta enviada
 import {
-  AlertCardRole,
   alertStatusStyles,
-  formatAlertTimeAgo,
-  getAlertCtaGradientColors,
-  getAlertCtaLabel,
+  formatAlertTimeAgo
 } from "@/constants/AlertPresentation";
 import { getAlertTypeLabel } from "@/constants/AlertTypes";
+import { NexguardColors } from "@/constants/Colors"; // usa tua paleta enviada
 import { AlertStatus } from "@/types/api";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
@@ -29,13 +26,11 @@ type Props = {
   timeAgo?: string;
   distanceKm?: number;
   tags?: string[];
-  role?: AlertCardRole;
   alertId?: string;
   alertType?: string;
   status?: AlertStatus;
   createdAt?: string | Date;
   onPress?: () => void;
-  onPrimaryAction?: () => void;
   testID?: string;
   showActions?: boolean;
 };
@@ -47,23 +42,18 @@ export function AlertCard({
   timeAgo,
   distanceKm,
   tags = [],
-  role = "citizen",
   alertId,
   alertType,
   status,
   createdAt,
   onPress,
-  onPrimaryAction,
   testID,
   showActions = true,
 }: Props) {
   const router = useRouter();
   const scale = useRef(new Animated.Value(1)).current;
-  const isSecurity = role === "security_force";
   const computedTitle = title ?? getAlertTypeLabel(alertType);
   const computedTimeAgo = timeAgo ?? formatAlertTimeAgo(createdAt);
-  const ctaLabel = getAlertCtaLabel(status, role);
-  const ctaColors = getAlertCtaGradientColors(status, role);
 
   const pressIn = () =>
     Animated.spring(scale, { toValue: 0.985, useNativeDriver: true, speed: 40 }).start();
@@ -72,12 +62,6 @@ export function AlertCard({
 
   const handleOpen = () => {
     if (onPress) return onPress();
-    if (alertId) router.push(`/alert/${alertId}` as any);
-  };
-
-  const handlePrimary = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    if (onPrimaryAction) return onPrimaryAction();
     if (alertId) router.push(`/alert/${alertId}` as any);
   };
 
@@ -176,32 +160,13 @@ export function AlertCard({
                 }}
                 onPressIn={pressIn}
                 onPressOut={pressOut}
-                style={({ pressed }) => [styles.secondaryBtn, !isSecurity && styles.fullWidth, pressed && styles.btnPressed]}
+                style={({ pressed }) => [styles.secondaryBtn, styles.fullWidth, pressed && styles.btnPressed]}
                 accessibilityRole="button"
                 accessibilityLabel="Abrir detalhes do alerta"
               >
                 <Ionicons name="information-circle-outline" size={18} color={NexguardColors.secondary} />
                 <Text style={styles.secondaryText}>Ver detalhes</Text>
               </Pressable>
-
-              {isSecurity && status !== 'encerrado' ? (
-                <Pressable
-                  onPress={handlePrimary}
-                  style={({ pressed }) => [styles.primaryBtnBase, pressed && styles.btnPressed]}
-                  accessibilityRole="button"
-                  accessibilityLabel={ctaLabel}
-                >
-                  <LinearGradient
-                    colors={ctaColors}
-                    start={{ x: 0, y: 0 }}
-                    end={{ x: 1, y: 1 }}
-                    style={[styles.primaryBtnGradient, { borderColor: NexguardColors.gray300 }]}
-                  >
-                    <Ionicons name="flash" size={18} color={NexguardColors.white} />
-                    <Text style={styles.primaryTextLight}>{ctaLabel}</Text>
-                  </LinearGradient>
-                </Pressable>
-              ) : null}
             </View>
           )
         }

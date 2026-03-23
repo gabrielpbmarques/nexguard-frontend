@@ -166,8 +166,6 @@ export const AlertStatusStepperCompact = React.memo(function AlertStatusStepperC
 const styles = StyleSheet.create({
   container: {
     paddingBottom: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: NexguardColors.gray300,
   },
   title: {
     fontSize: 14,

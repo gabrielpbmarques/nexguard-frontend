@@ -76,9 +76,7 @@ export default function MyAlertsScreen() {
         address={alert.address || undefined}
         timeAgo={formatAlertTimeAgo(alert.created_at)}
         status={alert.status}
-        role="citizen"
         onPress={() => handleAlertPress(alert.id || '')}
-        onPrimaryAction={() => handleAlertPress(alert.id || '')}
         testID={`my-alert-${alert.id}`}
       />
     );

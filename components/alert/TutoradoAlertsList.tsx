@@ -69,7 +69,6 @@ export function TutoradoAlertsList({ tutoradoId, onBack }: TutoradoAlertsListPro
       address={getAddress(item)}
       timeAgo={getAlertTime(item.created_at)}
       status={item.status}
-      role="citizen"
       testID={`tutorado-alert-${item.id}`}
       showActions={false}
     />

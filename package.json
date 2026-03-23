@@ -19,6 +19,7 @@
     "@react-navigation/elements": "^2.3.8",
     "@react-navigation/native": "^7.1.6",
     "@rnmapbox/maps": "^10.2.10",
+    "@shopify/react-native-skia": "2.4.18",
     "bridgefy-react-native": "^1.2.0",
     "expo": "^55.0.0",
     "expo-asset": "~55.0.8",

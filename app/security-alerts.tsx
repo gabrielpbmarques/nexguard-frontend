@@ -8,26 +8,18 @@ import { Alert, ListAlertsDto } from '@/types/api';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { useAuth } from '../contexts/AuthContext';
 import { useNotifications } from '../contexts/NotificationContext';
 
 export default function SecurityAlertsScreen() {
   const router = useRouter();
-  const { user } = useAuth();
   const { onAlertStatusUpdate, onNewAlert } = useNotifications();
 
   const [alerts, setAlerts] = useState<Alert[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
-
-  const isSecurityAuthorized = useMemo(
-    () => user?.role === 'security_force_central' || user?.role === 'security_force' || user?.role === 'admin',
-    [user?.role]
-  );
 
   const fetchAlerts = useCallback(async (silent = false) => {
     try {
@@ -94,43 +86,13 @@ export default function SecurityAlertsScreen() {
     setIsRefreshing(false);
   }, [fetchAlerts]);
 
-  const handleChangeStatus = async (alertId: string, status: 'em_atendimento' | 'encerrado') => {
-    try {
-      setUpdatingId(alertId);
-      await apiService.updateAlertStatus(alertId, status);
-      setAlerts(prev => prev.map(a => (a.id === alertId ? { ...a, status } : a)));
-    } catch (e: any) {
-      setError(e?.message || 'Falha ao atualizar status do alerta');
-    } finally {
-      setUpdatingId(null);
-    }
-  };
-
-  const handleAlertPress = (alertId: string) => {
-    router.push(`/alert/${alertId}`);
-  };
-
   const renderAlert = ({ item: alert }: { item: Alert }) => {
-    const isUpdating = updatingId === alert.id;
-    const role = isSecurityAuthorized ? 'security_force' : 'citizen';
-
     return (
       <AlertCard
         alertId={alert.id!}
         alertType={alert.alert_details?.type || 'unknown'}
         status={alert.status}
         createdAt={alert.created_at}
-        role={role as any}
-        onPrimaryAction={() => {
-          if (!isSecurityAuthorized) {
-            if (alert.id) handleAlertPress(alert.id);
-            return;
-          }
-          if (isUpdating) return;
-          if (alert.id && alert.status === 'aberto') return handleChangeStatus(alert.id, 'em_atendimento');
-          if (alert.id && alert.status === 'em_atendimento') return handleChangeStatus(alert.id, 'encerrado');
-          if (alert.id) handleAlertPress(alert.id);
-        }}
         testID={`nearby-alert-${alert.id ?? 'unknown'}`}
       />
     );

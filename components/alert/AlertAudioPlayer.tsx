@@ -17,22 +17,8 @@ interface AlertAudioPlayerProps {
   title?: string;
 }
 
-const SEEK_STEP_SECONDS = 10;
-
 function clamp(value: number, min: number, max: number) {
   return Math.min(Math.max(value, min), max);
-}
-
-function formatTime(valueInSeconds: number): string {
-  if (!Number.isFinite(valueInSeconds) || valueInSeconds < 0) {
-    return '00:00';
-  }
-
-  const totalSeconds = Math.floor(valueInSeconds);
-  const minutes = Math.floor(totalSeconds / 60);
-  const seconds = totalSeconds % 60;
-
-  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
 }
 
 export const AlertAudioPlayer: React.FC<AlertAudioPlayerProps> = ({
@@ -120,16 +106,7 @@ export const AlertAudioPlayer: React.FC<AlertAudioPlayerProps> = ({
     }
   }, [player, status.playing]);
 
-  const seekBy = useCallback(async (deltaSeconds: number) => {
-    if (!duration || duration <= 0) {
-      return;
-    }
-
-    const target = clamp(currentTime + deltaSeconds, 0, duration);
-    await player.seekTo(target);
-  }, [currentTime, duration, player]);
-
-  const isSeekDisabled = seeking || status.isBuffering || !status.isLoaded;
+  const isTrackDisabled = seeking || status.isBuffering || !status.isLoaded;
   const isPlayDisabled = seeking;
 
   return (
@@ -141,18 +118,7 @@ export const AlertAudioPlayer: React.FC<AlertAudioPlayerProps> = ({
         <Text style={styles.title}>{title}</Text>
       </View>
 
-      <View style={styles.controlsRow}>
-        <TouchableOpacity
-          onPress={() => {
-            seekBy(-SEEK_STEP_SECONDS);
-          }}
-          disabled={isSeekDisabled}
-          style={[styles.secondaryControl, isSeekDisabled && styles.controlDisabled]}
-          activeOpacity={0.85}
-        >
-          <MaterialCommunityIcons name="rewind-10" size={20} color={NexguardColors.secondary} />
-        </TouchableOpacity>
-
+      <View style={styles.playbackRow}>
         <TouchableOpacity
           onPress={() => {
             togglePlay();
@@ -168,28 +134,17 @@ export const AlertAudioPlayer: React.FC<AlertAudioPlayerProps> = ({
           />
         </TouchableOpacity>
 
-        <TouchableOpacity
-          onPress={() => {
-            seekBy(SEEK_STEP_SECONDS);
-          }}
-          disabled={isSeekDisabled}
-          style={[styles.secondaryControl, isSeekDisabled && styles.controlDisabled]}
-          activeOpacity={0.85}
+        <Pressable
+          onLayout={onTrackLayout}
+          onPress={onTrackPress}
+          disabled={isTrackDisabled}
+          style={[styles.trackWrapper, isTrackDisabled && styles.controlDisabled]}
         >
-          <MaterialCommunityIcons name="fast-forward-10" size={20} color={NexguardColors.secondary} />
-        </TouchableOpacity>
-      </View>
-
-      <Pressable onLayout={onTrackLayout} onPress={onTrackPress} style={styles.trackWrapper}>
-        <View style={styles.trackBase}>
-          <View style={[styles.trackFill, { width: `${progress * 100}%` }]} />
-          <View style={[styles.trackThumb, { left: `${progress * 100}%` }]} />
-        </View>
-      </Pressable>
-
-      <View style={styles.timeRow}>
-        <Text style={styles.timeText}>{formatTime(currentTime)}</Text>
-        <Text style={styles.timeText}>{formatTime(duration)}</Text>
+          <View style={styles.trackBase}>
+            <View style={[styles.trackFill, { width: `${progress * 100}%` }]} />
+            <View style={[styles.trackThumb, { left: `${progress * 100}%` }]} />
+          </View>
+        </Pressable>
       </View>
 
       {errorMessage ? (
@@ -207,7 +162,7 @@ const styles = StyleSheet.create({
     backgroundColor: NexguardColors.white,
     paddingHorizontal: 14,
     paddingVertical: 12,
-    gap: 10,
+    gap: 8,
   },
   headerRow: {
     flexDirection: 'row',
@@ -228,26 +183,15 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: NexguardColors.secondary,
   },
-  controlsRow: {
+  playbackRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: 12,
-  },
-  secondaryControl: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    borderWidth: 1,
-    borderColor: NexguardColors.gray300,
-    backgroundColor: NexguardColors.gray100,
-    justifyContent: 'center',
-    alignItems: 'center',
+    gap: 10,
   },
   playControl: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     backgroundColor: NexguardColors.secondary,
     justifyContent: 'center',
     alignItems: 'center',
@@ -260,24 +204,24 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   trackWrapper: {
-    width: '100%',
-    paddingVertical: 6,
+    flex: 1,
+    paddingVertical: 4,
   },
   trackBase: {
     width: '100%',
-    height: 6,
+    height: 5,
     borderRadius: 999,
     backgroundColor: NexguardColors.gray200,
     overflow: 'visible',
   },
   trackFill: {
-    height: 6,
+    height: 5,
     borderRadius: 999,
     backgroundColor: NexguardColors.primary,
   },
   trackThumb: {
     position: 'absolute',
-    top: -4,
+    top: -4.5,
     marginLeft: -7,
     width: 14,
     height: 14,
@@ -286,18 +230,8 @@ const styles = StyleSheet.create({
     borderColor: NexguardColors.white,
     backgroundColor: NexguardColors.primary,
   },
-  timeRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  timeText: {
-    fontSize: 12,
-    color: NexguardColors.gray700,
-    fontWeight: '600',
-  },
   errorText: {
-    marginTop: 2,
+    marginTop: 0,
     fontSize: 12,
     color: NexguardColors.error,
     fontWeight: '600',

@@ -1,10 +1,11 @@
 import { alertDetailsList } from '@/constants/AlertDetails';
-import { getAlertTypeLabel } from '@/constants/AlertTypes';
+import { alertTypeOptions } from '@/constants/AlertTypes';
 import { NexguardColors } from '@/constants/Colors';
 import { AlertDetails } from '@/types/api';
-import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { AlertAudioPlayer } from './AlertAudioPlayer';
 
 interface AlertMetaInfoRowProps {
   createdAt?: string | Date;
@@ -14,6 +15,7 @@ interface AlertMetaInfoRowProps {
   city?: string;
   state?: string;
   alertDetails?: AlertDetails;
+  audioUrl?: string;
 }
 
 const apiFieldByDetailKey = {
@@ -26,35 +28,10 @@ const apiFieldByDetailKey = {
   needsFireDepartment: 'needs_fire_department',
 } as const;
 
-function formatDate(value?: string | Date) {
-  if (!value) {
-    return '--';
-  }
-
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) {
-    return '--';
-  }
-
-  return date.toLocaleString('pt-BR', {
-    dateStyle: 'short',
-    timeStyle: 'short',
-  });
-}
-
-function formatAddress(address?: string, number?: string, city?: string, state?: string) {
-  const parts = [address, number, city, state].filter(Boolean);
-  return parts.length > 0 ? parts.join(', ') : 'Endereco nao informado';
-}
-
 export const AlertMetaInfoRow = React.memo(function AlertMetaInfoRow({
-  createdAt,
   alertType,
-  address,
-  number,
-  city,
-  state,
   alertDetails,
+  audioUrl
 }: AlertMetaInfoRowProps) {
   const activeFactors = alertDetailsList
     .filter((factor) => {
@@ -65,71 +42,43 @@ export const AlertMetaInfoRow = React.memo(function AlertMetaInfoRow({
 
   return (
     <View style={styles.container}>
-      <View style={styles.addressContainer}>
-        <View style={styles.addressHeader}>
-          <Ionicons name="location-outline" size={18} color={NexguardColors.secondary} />
-          <Text style={styles.sectionTitle}>Local da ocorrencia</Text>
-        </View>
-        <Text style={styles.addressValue} numberOfLines={3}>
-          {formatAddress(address, number, city, state)}
-        </Text>
-      </View>
-
-      <View style={styles.secondaryInfoContainer}>
-        <View style={styles.secondaryInfoItem}>
-          <Ionicons name="alert-circle-outline" size={16} color={NexguardColors.secondary} />
-          <View style={styles.secondaryInfoTextGroup}>
-            <Text style={styles.secondaryLabel}>Tipo</Text>
-            <Text style={styles.secondaryValue} numberOfLines={1}>
-              {getAlertTypeLabel(alertType)}
-            </Text>
+      {audioUrl ? <AlertAudioPlayer audioUrl={audioUrl} /> : null}
+      <View style={styles.primaryInfoContainer}>
+        <View style={styles.primaryInfoHeader}>
+          <View style={styles.primaryInfoIconBadge}>
+            <MaterialCommunityIcons name={alertTypeOptions.find(type => type.type === alertType)?.icon || 'alert'} size={16} color={NexguardColors.primary} />
           </View>
-        </View>
-
-        <View style={styles.secondaryInfoItem}>
-          <Ionicons name="time-outline" size={16} color={NexguardColors.secondary} />
-          <View style={styles.secondaryInfoTextGroup}>
-            <Text style={styles.secondaryLabel}>Registrado em</Text>
-            <Text style={styles.secondaryValue} numberOfLines={1}>
-              {formatDate(createdAt)}
-            </Text>
-          </View>
-        </View>
-      </View>
-
-      <View style={styles.aggravatingContainer}>
-        <View style={styles.aggravatingHeader}>
-          <Ionicons name="warning-outline" size={18} color={NexguardColors.error} />
           <Text style={styles.sectionTitle}>Agravantes</Text>
         </View>
-
-        {activeFactors.length > 0 ? (
-          <View style={styles.factorsList}>
-            {activeFactors.map((factor) => (
-              <View
-                key={factor.key}
-                style={[
-                  styles.factorChip,
-                  {
-                    borderColor: `${factor.color}66`,
-                    backgroundColor: `${factor.color}1A`,
-                  },
-                ]}
-              >
-                <MaterialCommunityIcons
-                  name={factor.icon}
-                  size={16}
-                  color={factor.color}
-                />
-                <Text style={[styles.factorChipText, { color: factor.color }]} numberOfLines={1}>
-                  {factor.label}
-                </Text>
-              </View>
-            ))}
-          </View>
-        ) : (
-          <Text style={styles.emptyFactorsText}>Nenhum agravante informado.</Text>
-        )}
+        <View style={styles.aggravatingContainer}>
+          {activeFactors.length > 0 ? (
+            <View style={styles.factorsList}>
+              {activeFactors.map((factor) => (
+                <View
+                  key={factor.key}
+                  style={[
+                    styles.factorChip,
+                    {
+                      borderColor: `${factor.color}66`,
+                      backgroundColor: `${factor.color}1A`,
+                    },
+                  ]}
+                >
+                  <MaterialCommunityIcons
+                    name={factor.icon}
+                    size={16}
+                    color={factor.color}
+                  />
+                  <Text style={[styles.factorChipText, { color: factor.color }]} numberOfLines={1}>
+                    {factor.label}
+                  </Text>
+                </View>
+              ))}
+            </View>
+          ) : (
+            <Text style={styles.emptyFactorsText}>Nenhum agravante informado.</Text>
+          )}
+        </View>
       </View>
     </View>
   );
@@ -141,7 +90,7 @@ const styles = StyleSheet.create({
     gap: 14,
     flexDirection: 'column',
   },
-  addressContainer: {
+  primaryInfoContainer: {
     borderWidth: 1,
     borderColor: NexguardColors.gray300,
     borderRadius: 12,
@@ -150,19 +99,26 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     gap: 6,
   },
-  addressHeader: {
+  primaryInfoHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 8,
+  },
+  primaryInfoIconBadge: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: `${NexguardColors.primary}20`,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   sectionTitle: {
-    fontSize: 13,
-    color: NexguardColors.gray700,
+    flex: 1,
+    fontSize: 14,
     fontWeight: '700',
-    textTransform: 'uppercase',
-    letterSpacing: 0.4,
+    color: NexguardColors.secondary,
   },
-  addressValue: {
+  primaryInfoValue: {
     fontSize: 18,
     lineHeight: 25,
     color: NexguardColors.secondary,

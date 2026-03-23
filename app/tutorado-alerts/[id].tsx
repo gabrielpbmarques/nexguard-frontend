@@ -71,9 +71,7 @@ export default function TutoradoAlertsScreen() {
         title={title}
         address={alert.address || undefined}
         timeAgo={formatAlertTimeAgo(alert.created_at)}
-        role="citizen"
         onPress={() => handleAlertPress(alert.id || '')}
-        onPrimaryAction={() => handleAlertPress(alert.id || '')}
         testID={`tutorado-alert-${alert.id}`}
       />
     );

@@ -1,11 +1,11 @@
 import { AlertAcceptSlider } from '@/components/alert/AlertAcceptSlider';
-import { AlertAudioPlayer } from '@/components/alert/AlertAudioPlayer';
 import { AlertMetaInfoRow } from '@/components/alert/AlertMetaInfoRow';
 import { AlertStatusStepperCompact } from '@/components/alert/AlertStatusStepperCompact';
 import { FabBar, FabBarPage } from '@/components/map/FabBar';
 import { MapBox } from '@/components/map/MapBox';
 import { ScreenContainer } from '@/components/ui';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
+import { alertTypeLabels } from '@/constants/AlertTypes';
 import { NexguardColors } from '@/constants/Colors';
 import { apiService } from '@/services/api';
 import { Alert as AlertType } from '@/types/api';
@@ -75,10 +75,6 @@ export default function AlertDetailsScreen() {
     );
   }
 
-  const isCreator = !!user && !!data.user_id && data.user_id === user.id;
-  const isSecurityForce = user?.role === 'security_force' || user?.role === 'security_force_central';
-  const showAudioPlayer = !!data.audio_url && (isCreator || isSecurityForce);
-
   const fabPages: FabBarPage[] = [
     {
       id: 'summary',
@@ -87,7 +83,7 @@ export default function AlertDetailsScreen() {
       render: () => (
         <>
           {
-            user?.role === 'citizen' || (user?.role === 'security_force' && data.status === 'encerrado') && (
+            (user?.role === 'citizen' || (user?.role === 'security_force' && data.status === 'encerrado')) && (
               <AlertStatusStepperCompact
                 alertId={data.id!}
                 currentStatus={data.status}
@@ -135,8 +131,8 @@ export default function AlertDetailsScreen() {
             city={data.city}
             state={data.state}
             alertDetails={data.alert_details}
+            audioUrl={data.audio_url}
           />
-          {showAudioPlayer ? <AlertAudioPlayer audioUrl={data.audio_url!} /> : null}
         </>
       ),
     },
@@ -144,7 +140,7 @@ export default function AlertDetailsScreen() {
 
   return (
     <>
-      <ScreenContainer title="Detalhes do Alerta" onBackPress={() => router.back()} headerBackgroundColor={NexguardColors.secondary}>
+      <ScreenContainer title={alertTypeLabels[data.alert_details?.type!]} onBackPress={() => router.back()} headerBackgroundColor={NexguardColors.secondary}>
         <StatusBar style="light" />
         <MapBox
           markerType='alert'

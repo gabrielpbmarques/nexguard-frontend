@@ -131,7 +131,7 @@ export default function SlideToConfirm({
         {
           height,
           borderRadius: height / 2,
-          backgroundColor: `${baseColor}70`,
+          backgroundColor: `${NexguardColors.secondary}70`,
           borderWidth: 1,
           borderColor: 'rgba(255,255,255,0.15)',
           overflow: 'hidden',

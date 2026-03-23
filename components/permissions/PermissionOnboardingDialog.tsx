@@ -109,17 +109,18 @@ export function PermissionOnboardingDialog() {
   const [activePermissionKey, setActivePermissionKey] = useState<PermissionKey | null>(
     null,
   );
-  const [dismissedThisSession, setDismissedThisSession] = useState(false);
+
+  const hasDeniedPermissions = useMemo(
+    () => items.some((item) => item.state === 'denied' || item.state === 'blocked'),
+    [items],
+  );
+
+  const [dismissedThisSession, setDismissedThisSession] = useState(!hasDeniedPermissions);
 
   const bridgefyStartedRef = useRef(false);
 
   const hasPendingPermissions = useMemo(
     () => items.some((item) => item.state !== 'granted'),
-    [items],
-  );
-
-  const hasDeniedPermissions = useMemo(
-    () => items.some((item) => item.state === 'denied' || item.state === 'blocked'),
     [items],
   );
 
