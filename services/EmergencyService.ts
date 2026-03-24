@@ -1,6 +1,7 @@
 import { Alert as AlertModel, CreateAlertDto } from '@/types/api';
 import { AudioRecorder, setAudioModeAsync } from 'expo-audio';
 import { LocationObject } from 'expo-location';
+import { router } from 'expo-router';
 import { Linking, Alert as RNAlert } from 'react-native';
 import { alertDeliveryService } from './AlertDeliveryService';
 import { audioSyncService } from './AudioSyncService';
@@ -76,7 +77,13 @@ class EmergencyService {
       'EMERGÊNCIA ATIVADA',
       'Alerta urgente enviado às autoridades. Deseja também ligar para emergência?',
       [
-        { text: 'Apenas Alerta', style: 'cancel' },
+        {
+          text: 'Apenas Alerta',
+          style: 'cancel',
+          onPress: () => {
+            router.push('/');
+          }
+        },
         {
           text: 'Ligar Também',
           style: 'destructive',
@@ -89,6 +96,7 @@ class EmergencyService {
                 { type: 'error' },
               );
             });
+            router.push('/');
           },
         },
       ],
@@ -244,7 +252,7 @@ class EmergencyService {
     recorder?: AudioRecorder,
     alertData?: CreateAlertDto,
   ): Promise<void> {
-    const alertResult = await this.sendAlertOnline(location);
+    const alertResult = await this.sendAlertOnline(location, alertData);
 
     if (recorder) {
       void this.handleOnlineAudio(
