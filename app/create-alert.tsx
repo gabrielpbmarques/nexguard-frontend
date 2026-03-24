@@ -1,10 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
-import * as Location from "expo-location";
 import { router } from "expo-router";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useState } from "react";
 import {
   Alert,
-  Linking,
   Platform,
   StyleSheet,
   Text,
@@ -22,9 +20,9 @@ import { Input } from "@/components/ui/Input";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import { alertDetailsList } from "@/constants/AlertDetails";
 import { NexguardColors } from "@/constants/Colors";
-import { alertDeliveryService } from "@/services/AlertDeliveryService";
-import { locationService } from "@/services/LocationService";
+import { emergencyService } from "@/services/EmergencyService";
 import { AlertType, CreateAlertDto, ReporterType } from "@/types/api";
+import { RecordingPresets, useAudioRecorder } from "expo-audio";
 import { useAuth } from "../contexts/AuthContext";
 import { useInputNavigation } from "../hooks/useInputNavigation";
 import { useKeyboardPadding } from "../hooks/useKeyboardPadding";
@@ -40,13 +38,6 @@ interface AlertDetails {
   hasWeapons: boolean;
   needsAmbulance: boolean;
   needsFireDepartment: boolean;
-}
-
-interface LocationState {
-  current: Location.LocationObject | null;
-  lastKnown: Location.LocationObject | null;
-  isLoading: boolean;
-  error: string | null;
 }
 
 export default function CreateAlertScreen() {
@@ -70,12 +61,6 @@ export default function CreateAlertScreen() {
     needsFireDepartment: false,
   });
   const [description, setDescription] = useState("");
-  const [locationState, setLocationState] = useState<LocationState>({
-    current: null,
-    lastKnown: null,
-    isLoading: false,
-    error: null,
-  });
 
   const {
     scrollViewRef: multiStepScrollViewRef,
@@ -87,6 +72,8 @@ export default function CreateAlertScreen() {
     onStepChange: (step: number) => setCurrentStep(step as Step),
   });
 
+  const audioRecorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
+
   const {
     createInputRef,
     getReturnKeyType,
@@ -96,44 +83,6 @@ export default function CreateAlertScreen() {
   } = useInputNavigation();
 
   const bottomPad = useKeyboardPadding(insets.bottom + 16, insets.bottom + 240);
-
-  const updateLocationState = useCallback((updates: Partial<LocationState>) => {
-    setLocationState(prev => ({ ...prev, ...updates }));
-  }, []);
-
-  const getLocationWithFallback = useCallback(async (priority: 'emergency' | 'normal' = 'emergency'): Promise<Location.LocationObject | null> => {
-    updateLocationState({ isLoading: true, error: null });
-
-    try {
-      let location = (await locationService.getCurrentLocation('emergency')) || (await locationService.getLastKnownLocation());
-
-      if (location) {
-        updateLocationState({
-          current: location,
-          lastKnown: location,
-          isLoading: false
-        });
-        return location;
-      }
-
-      updateLocationState({
-        error: 'Localização não disponível',
-        isLoading: false
-      });
-      return null;
-
-    } catch {
-      updateLocationState({
-        error: 'Erro ao obter localização',
-        isLoading: false
-      });
-      return null;
-    }
-  }, [updateLocationState]);
-
-  useEffect(() => {
-    getLocationWithFallback('normal');
-  }, [getLocationWithFallback]);
 
   const handleSelectType = (type: AlertType) => {
     setSelectedType(type);
@@ -157,24 +106,6 @@ export default function CreateAlertScreen() {
     else router.back();
   };
 
-  const getBestAvailableLocation = useCallback(async (): Promise<Location.LocationObject | null> => {
-    if (locationState.current) {
-      const age = Date.now() - locationState.current.timestamp;
-      if (age < 300000) {
-        return locationState.current;
-      }
-    }
-
-    if (locationState.lastKnown) {
-      const age = Date.now() - locationState.lastKnown.timestamp;
-      if (age < 600000) {
-        return locationState.lastKnown;
-      }
-    }
-
-    return await getLocationWithFallback('emergency');
-  }, [locationState, getLocationWithFallback]);
-
   const handleSubmit = async () => {
     if (!selectedType || !user) {
       Alert.alert("Erro", "Dados incompletos para criar o alerta.", [{ text: "OK" }], { type: 'error' });
@@ -184,26 +115,7 @@ export default function CreateAlertScreen() {
     try {
       setLoading(true);
 
-      const currentLocation = await getBestAvailableLocation();
-
-      if (!currentLocation) {
-        Alert.alert(
-          "Continuar sem GPS?",
-          "Não foi possível obter sua localização precisa. O alerta será enviado com localização aproximada.",
-          [
-            { text: "Cancelar", style: "cancel", onPress: () => setLoading(false) },
-            {
-              text: "Enviar Alerta",
-              style: "default",
-              onPress: () => proceedWithAlert(null)
-            }
-          ],
-          { type: 'warning' }
-        );
-        return;
-      }
-
-      await proceedWithAlert(currentLocation);
+      await proceedWithAlert();
 
     } catch {
       Alert.alert("Erro", "Não foi possível criar o alerta. Tente novamente.", [
@@ -213,11 +125,9 @@ export default function CreateAlertScreen() {
     }
   };
 
-  const proceedWithAlert = async (currentLocation: Location.LocationObject | null) => {
+  const proceedWithAlert = async () => {
     try {
-      const alertData: CreateAlertDto = {
-        latitude: currentLocation?.coords.latitude || -15.7942,
-        longitude: currentLocation?.coords.longitude || -47.8822,
+      const alertData: Partial<CreateAlertDto> = {
         message: description.trim() || `Alerta de ${selectedType}`,
         reporterType,
         alertDetails: {
@@ -233,44 +143,7 @@ export default function CreateAlertScreen() {
         },
       };
 
-      const deliveryResult = await alertDeliveryService.submitAlert(alertData, {
-        attemptMeshWhenOffline: true,
-        enqueueOnFailure: true,
-      });
-
-      if (deliveryResult.alert?.id) {
-        Alert.alert(
-          'ALERTA CRIADO',
-          'Alerta criado com sucesso. Deseja também ligar para 190?',
-          [
-            { text: 'Apenas Alerta', style: 'cancel', onPress: () => router.replace("/(tabs)") },
-            {
-              text: 'Ligar Também',
-              style: 'destructive',
-              onPress: () => {
-                Linking.openURL('tel:190').catch(() => {
-                  Alert.alert('Erro', 'Não foi possível fazer a ligação', [{ text: 'OK', onPress: () => router.replace("/(tabs)") }], { type: 'error' });
-                });
-              }
-            }
-          ],
-          { type: 'emergency' }
-        );
-        return;
-      }
-
-      const queuedMessage = deliveryResult.meshAttempted
-        ? 'Sem internet. Seu alerta foi retransmitido pela rede mesh e salvo para sincronização automática quando houver conexão.'
-        : 'Sem internet. Seu alerta foi salvo e será enviado automaticamente quando houver conexão.';
-
-      Alert.alert(
-        'ALERTA PENDENTE',
-        queuedMessage,
-        [
-          { text: 'OK', onPress: () => router.replace("/(tabs)") }
-        ],
-        { type: 'warning' }
-      );
+      await emergencyService.triggerEmergency(audioRecorder, null, alertData);
     } finally {
       setLoading(false);
     }
@@ -309,52 +182,6 @@ export default function CreateAlertScreen() {
       </View>
     </View>
   );
-
-  const renderLocationStatus = () => {
-    if (locationState.isLoading) {
-      return (
-        <View style={styles.locationStatus}>
-          <Ionicons name="location" size={16} color={NexguardColors.warning} />
-          <Text style={styles.locationText}>Obtendo localização...</Text>
-        </View>
-      );
-    }
-
-    if (locationState.current) {
-      const age = Date.now() - locationState.current.timestamp;
-      const isRecent = age < 60000;
-      return (
-        <View style={styles.locationStatus}>
-          <Ionicons
-            name="location"
-            size={16}
-            color={isRecent ? NexguardColors.success : NexguardColors.warning}
-          />
-          <Text style={[styles.locationText, { color: isRecent ? NexguardColors.success : NexguardColors.warning }]}>
-            {isRecent ? 'Localização atual' : 'Localização aproximada'}
-          </Text>
-        </View>
-      );
-    }
-
-    if (locationState.lastKnown) {
-      return (
-        <View style={styles.locationStatus}>
-          <Ionicons name="location-outline" size={16} color={NexguardColors.warning} />
-          <Text style={styles.locationText}>Localização aproximada disponível</Text>
-        </View>
-      );
-    }
-
-    return (
-      <View style={styles.locationStatus}>
-        <Ionicons name="navigate" size={16} color={NexguardColors.error} />
-        <Text style={[styles.locationText, { color: NexguardColors.error }]}>
-          GPS indisponível
-        </Text>
-      </View>
-    );
-  };
 
   const renderStepIndicator = () => (
     <View style={styles.stepIndicator}>
@@ -450,8 +277,6 @@ export default function CreateAlertScreen() {
         blurOnSubmit={false}
         onFocus={() => adjustScrollForInput('description', 320)}
       />
-
-      {renderLocationStatus()}
 
       <View style={styles.warningContainer}>
         <Ionicons name="warning" size={20} color={NexguardColors.warning} />

@@ -29,15 +29,15 @@ class EmergencyService {
     };
   }
 
-  private async sendAlertOnline(location: LocationObject): Promise<{
+  private async sendAlertOnline(location: LocationObject, alertData?: CreateAlertDto): Promise<{
     alert: AlertModel | null;
     clientAlertId: string;
     queued: boolean;
     meshAttempted: boolean;
   }> {
-    const alertData = this.buildEmergencyAlert(location);
+    let payload = alertData ? alertData : this.buildEmergencyAlert(location);
 
-    const result = await alertDeliveryService.submitAlert(alertData, {
+    const result = await alertDeliveryService.submitAlert(payload, {
       attemptMeshWhenOffline: false,
       enqueueOnFailure: true,
     });
@@ -50,15 +50,15 @@ class EmergencyService {
     };
   }
 
-  private async sendAlertOffline(location: LocationObject): Promise<{
+  private async sendAlertOffline(location: LocationObject, alertData?: CreateAlertDto): Promise<{
     alert: AlertModel | null;
     clientAlertId: string;
     queued: boolean;
     meshAttempted: boolean;
   }> {
-    const alertData = this.buildEmergencyAlert(location);
+    const payload = alertData ? alertData : this.buildEmergencyAlert(location);
 
-    const result = await alertDeliveryService.submitAlert(alertData, {
+    const result = await alertDeliveryService.submitAlert(payload, {
       attemptMeshWhenOffline: true,
       enqueueOnFailure: true,
     });
@@ -242,6 +242,7 @@ class EmergencyService {
   private async triggerEmergencyOnline(
     location: LocationObject,
     recorder?: AudioRecorder,
+    alertData?: CreateAlertDto,
   ): Promise<void> {
     const alertResult = await this.sendAlertOnline(location);
 
@@ -266,8 +267,9 @@ class EmergencyService {
   private async triggerEmergencyOffline(
     location: LocationObject,
     recorder?: AudioRecorder,
+    alertData?: CreateAlertDto,
   ): Promise<void> {
-    const alertResult = await this.sendAlertOffline(location);
+    const alertResult = await this.sendAlertOffline(location, alertData);
 
     if (recorder) {
       void this.handleOfflineAudio(alertResult.clientAlertId, recorder).catch(
@@ -283,6 +285,7 @@ class EmergencyService {
   async triggerEmergency(
     recorder?: AudioRecorder,
     providedLocation?: LocationObject | null,
+    alertData?: Partial<CreateAlertDto>,
   ): Promise<void> {
     try {
       const location =
@@ -295,6 +298,11 @@ class EmergencyService {
         return;
       }
 
+      if (alertData) {
+        alertData.latitude = location.coords.latitude;
+        alertData.longitude = location.coords.longitude;
+      }
+
       if (recorder) {
         await this.startRecordingAudio(recorder);
       }
@@ -302,9 +310,9 @@ class EmergencyService {
       const hasConnectivity = connectivityService.hasInternetAccess();
 
       if (hasConnectivity) {
-        await this.triggerEmergencyOnline(location, recorder);
+        await this.triggerEmergencyOnline(location, recorder, alertData as CreateAlertDto);
       } else {
-        await this.triggerEmergencyOffline(location, recorder);
+        await this.triggerEmergencyOffline(location, recorder, alertData as CreateAlertDto);
       }
     } catch {
       this.showAlertError();
