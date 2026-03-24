@@ -182,7 +182,6 @@ function AppContent() {
             presentation: "card",
           }}
         />
-
         <Stack.Screen
           name="my-alerts"
           options={{
@@ -197,14 +196,6 @@ function AppContent() {
             presentation: "card",
           }}
         />
-        <Stack.Screen
-          name="community-alert-notifications"
-          options={{
-            headerShown: false,
-            presentation: "card",
-          }}
-        />
-
         <Stack.Screen
           name="terms-of-use"
           options={{
