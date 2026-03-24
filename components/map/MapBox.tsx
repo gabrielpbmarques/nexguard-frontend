@@ -4,6 +4,7 @@ import { Feature, FeatureCollection } from 'geojson';
 import React, { useMemo } from 'react';
 import { StyleSheet } from 'react-native';
 import { Cluster } from './Cluster';
+import { Heatmap } from './Heatmap';
 import { MultiPoint } from './MultiPoint';
 import { Point } from './Point';
 
@@ -85,6 +86,8 @@ export const MapBox: React.FC<MapBoxProps> = ({
                 return <Cluster data={data} />;
             case 'multipoint':
                 return <MultiPoint data={data} type={markerType} selectedFeatureId={selectedFeatureId} onPress={onMarkerPress} />;
+            case 'heatmap':
+                return <Heatmap data={data} />;
             default:
                 return null;
         }

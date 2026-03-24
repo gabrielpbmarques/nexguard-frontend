@@ -5,7 +5,7 @@ import {
 } from "@react-navigation/native";
 import { useFonts } from "expo-font";
 import * as Notifications from "expo-notifications";
-import { Stack, usePathname, useRouter, useSegments } from "expo-router";
+import { Stack, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useMemo, useState } from "react";
 import "react-native-get-random-values";
@@ -13,7 +13,6 @@ import "react-native-reanimated";
 
 import { DeviceModal } from "@/components/DeviceModal";
 import { QuickActionsPanel } from "@/components/ui";
-import EmergencyButton from "@/components/ui/EmergencyButton";
 import { QuickActionsProvider } from "@/components/ui/QuickActionsContext";
 import { NexguardColors } from "@/constants/Colors";
 import { ConnectivityProvider } from "@/contexts/ConnectivityContext";
@@ -25,7 +24,6 @@ import {
   MD3LightTheme,
   Provider as PaperProvider,
 } from "react-native-paper";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AuthProvider, useAuth } from "../contexts/AuthContext";
 import { DialogProvider } from "../contexts/DialogContext";
 import { LocationProvider } from "../contexts/LocationContext";
@@ -43,13 +41,6 @@ const NexguardNavTheme = {
     notification: NexguardColors.primary,
   },
 };
-
-const EXCLUDED_ROUTES = new Set([
-  "/login",
-  "/register",
-  "/terms-of-use",
-  "/privacy-policy",
-]);
 
 const NexguardNavDarkTheme = {
   ...DarkTheme,
@@ -94,12 +85,8 @@ function AppContent() {
     showDeviceModal,
     isRegisteringDevice,
     handleDeviceAction,
-    isAuthenticated,
   } = useAuth();
   const router = useRouter();
-  const segments = useSegments();
-  const insets = useSafeAreaInsets();
-  const pathname = usePathname();
 
   useEffect(() => {
     let isHandling = false;
@@ -120,7 +107,7 @@ function AppContent() {
       Notifications.addNotificationResponseReceivedListener(handleResponse);
 
     (async () => {
-      const last = await Notifications.getLastNotificationResponseAsync();
+      const last = Notifications.getLastNotificationResponse();
       if (last) handleResponse(last);
     })();
 
@@ -128,13 +115,6 @@ function AppContent() {
       sub.remove();
     };
   }, [router]);
-
-  const isInTabs = segments.includes("(tabs)");
-  const shouldShowEmergency =
-    isAuthenticated &&
-    !isInTabs &&
-    !EXCLUDED_ROUTES.has(pathname || "") &&
-    false; // temporarily deactivate floating emergency button
 
   return (
     <>
@@ -257,18 +237,6 @@ function AppContent() {
         isLoading={isRegisteringDevice}
         onAction={handleDeviceAction}
       />
-
-      {shouldShowEmergency && (
-        <EmergencyButton
-          variant="floating"
-          containerStyle={{
-            position: "absolute",
-            bottom: insets.bottom + 24,
-            right: 16,
-            zIndex: 1000,
-          }}
-        />
-      )}
     </>
   );
 }

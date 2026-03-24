@@ -1,11 +1,11 @@
 import {
-  NotificationPermissionStatus,
-  notificationService
+    NotificationPermissionStatus,
+    notificationService
 } from '@/services/NotificationService';
 import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { AppState, AppStateStatus } from 'react-native';
+import { AppState, AppStateStatus, Vibration } from 'react-native';
 import { useAuth } from './AuthContext';
 
 interface NotificationContextData {
@@ -67,6 +67,11 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
   const newAlertCallbacksRef = useRef<((data: { alertId?: string; payload?: any }) => void)[]>([]);
 
   const { user, isAuthenticated } = useAuth();
+  const userRef = useRef(user);
+
+  useEffect(() => {
+    userRef.current = user;
+  }, [user]);
 
   const refreshStatus = useCallback(async () => {
     try {
@@ -329,6 +334,12 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
           alertId: data.alertId ? String(data.alertId) : undefined,
           payload: data?.alert || data,
         };
+
+        if (userRef.current?.role === 'security_force' && data.alertId) {
+          Vibration.vibrate([0, 1000, 500, 1000, 500, 1000]);
+          router.push(`/alert/${data.alertId}`);
+        }
+
         newAlertCallbacksRef.current.forEach(callback => {
           callback(payload);
         });

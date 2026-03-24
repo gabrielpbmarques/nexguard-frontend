@@ -18,7 +18,12 @@ export default ({ config }) => ({
     fallbackToCacheTimeout: 0
   },
   plugins: [
-    "expo-notifications",
+    [
+      "expo-notifications",
+      {
+        "sounds": ["./assets/sounds/siren.wav"]
+      }
+    ],
     "expo-font",
     "expo-router",
     "expo-secure-store",
