@@ -13,7 +13,7 @@ class ConnectivityService {
   private snapshot: ConnectivitySnapshot = {
     isConnected: null,
     isInternetReachable: null,
-    connectionType: 'unknown',
+    connectionType: NetInfoStateType.unknown,
     updatedAt: Date.now(),
   };
 
