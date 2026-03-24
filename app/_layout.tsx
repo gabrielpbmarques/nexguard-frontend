@@ -12,6 +12,7 @@ import "react-native-get-random-values";
 import "react-native-reanimated";
 
 import { DeviceModal } from "@/components/DeviceModal";
+import { PermissionOnboardingDialog } from "@/components/permissions/PermissionOnboardingDialog";
 import { QuickActionsPanel } from "@/components/ui";
 import { QuickActionsProvider } from "@/components/ui/QuickActionsContext";
 import { NexguardColors } from "@/constants/Colors";
@@ -228,6 +229,8 @@ function AppContent() {
         isLoading={isRegisteringDevice}
         onAction={handleDeviceAction}
       />
+
+      <PermissionOnboardingDialog />
     </>
   );
 }

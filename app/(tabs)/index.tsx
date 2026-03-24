@@ -1,7 +1,7 @@
+import { CitizenHome } from '@/components/home/CitizenHome';
+import { SecurityForceHome } from '@/components/home/SecurityForceHome';
 import { HomeHeaderInner } from '@/components/HomeHeaderInner';
-import { PermissionOnboardingDialog } from '@/components/permissions/PermissionOnboardingDialog';
 import StatusBarBackground from '@/components/StatusBarBackground';
-import { AppCard } from '@/components/ui/AppCard';
 import { NotificationsModal } from '@/components/ui/NotificationsModal';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { citizenFeatures } from '@/constants/CitizenFeatures';
@@ -14,11 +14,6 @@ import { formatDate, formatTime } from '@/utils/dateUtils';
 import { useFocusEffect } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useCallback, useEffect, useState } from 'react';
-import {
-  ScrollView,
-  StyleSheet,
-  View,
-} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../contexts/AuthContext';
 
@@ -96,33 +91,11 @@ export default function HomeScreen() {
         onPressNotifications={() => setIsNotificationsModalVisible(true)}
       />
 
-      <ScrollView
-        style={styles.content}
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={[styles.section, styles.firstSection]}>
-          <View style={styles.grid}>
-            {features
-              .filter(feature => feature.isActive)
-              .map((feature, index) => (
-                <AppCard
-                  key={index}
-                  title={feature.title}
-                  iconName={feature.icon}
-                  color={feature.color}
-                  onPress={feature.onPress}
-                  urgent={feature.urgent}
-                  mode="square"
-                  showChevron={false}
-                  style={styles.gridItem}
-                />
-              ))}
-          </View>
-        </View>
-      </ScrollView>
-
-      <PermissionOnboardingDialog />
+      {mode === 'citizen' ? (
+        <CitizenHome features={features} />
+      ) : (
+        <SecurityForceHome />
+      )}
 
       <NotificationsModal
         visible={isNotificationsModalVisible}
@@ -134,38 +107,3 @@ export default function HomeScreen() {
     </ScreenContainer>
   );
 }
-
-const styles = StyleSheet.create({
-  content: {
-    flex: 1,
-  },
-  scrollContent: {
-    paddingBottom: 120, // Espaço extra para evitar sobreposição com footer das tabs
-  },
-  section: {
-    paddingHorizontal: 12,
-  },
-  nearbyCardSection: {
-    paddingHorizontal: 12,
-    paddingTop: 16,
-  },
-  firstSection: {
-    paddingTop: 24,
-  },
-  grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    marginTop: 12,
-  },
-  gridItem: {
-    width: '48%',
-    marginBottom: 12,
-  },
-  sectionTitle: {
-    fontSize: 22,
-    fontWeight: 'bold',
-    color: NexguardColors.secondary,
-    marginBottom: 16,
-  }
-});

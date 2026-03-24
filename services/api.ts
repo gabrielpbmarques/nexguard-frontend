@@ -356,8 +356,9 @@ class ApiService {
     return this.get<Alert[]>(`/alert/by-tutorado/${tutoradoId}`);
   }
 
-  async getNearbyAlerts(): Promise<ApiResponse<NearbyAlert[]>> {
-    return this.get<NearbyAlert[]>('/alert/nearby');
+  async getNearbyAlerts(geojson?: boolean): Promise<ApiResponse<NearbyAlert[] | FeatureCollection>> {
+    const url = geojson ? '/alert/nearby?geojson=true' : '/alert/nearby';
+    return this.get<NearbyAlert[] | FeatureCollection>(url);
   }
 
   async updateAlertStatus(alertId: string, status: 'em_atendimento' | 'encerrado'): Promise<ApiResponse> {
