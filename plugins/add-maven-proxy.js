@@ -14,7 +14,7 @@ module.exports = function withCustomAppBuildGradle(config) {
 
     const mavenProxyBlock = `
     maven {
-      url ${bridgefyUrl}
+      url '${bridgefyUrl}'
     }`;
 
     if (config.modResults.contents.match(jitpackPattern) && !hasBridgefyRepo) {
