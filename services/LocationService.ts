@@ -39,7 +39,11 @@ TaskManager.defineTask(LOCATION_TASK_NAME, async ({ data, error }: any) => {
         heading: location.coords.heading || 0,
         speed: location.coords.speed || 0,
       };
-      await apiService.updateUserLocation(locationData);
+      try {
+        await apiService.updateUserLocation(locationData);
+      } catch (error) {
+        console.warn('Background location update failed:', error);
+      }
     }
   }
 });
@@ -279,8 +283,12 @@ class LocationService {
       heading: location.coords.heading || 0,
       speed: location.coords.speed || 0,
     };
-    await apiService.updateUserLocation(locationData);
-    this.lastUpdateTime = now;
+    try {
+      await apiService.updateUserLocation(locationData);
+      this.lastUpdateTime = now;
+    } catch (error) {
+      console.warn('Foreground location update failed:', error);
+    }
   }
 
   clearCache(): void {

@@ -1,6 +1,7 @@
+import { useSecurityForceWebSocket } from '@/hooks/useSecurityForceWebSocket';
 import {
-    NotificationPermissionStatus,
-    notificationService
+  NotificationPermissionStatus,
+  notificationService
 } from '@/services/NotificationService';
 import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
@@ -65,6 +66,7 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
   const lastSyncAttemptRef = useRef(0);
   const alertStatusCallbacksRef = useRef<((data: { alertId: string; newStatus: string; timestamp: string }) => void)[]>([]);
   const newAlertCallbacksRef = useRef<((data: { alertId?: string; payload?: any }) => void)[]>([]);
+  const processedRealtimeEventsRef = useRef<Set<string>>(new Set());
 
   const { user, isAuthenticated } = useAuth();
   const userRef = useRef(user);
@@ -72,6 +74,103 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
   useEffect(() => {
     userRef.current = user;
   }, [user]);
+
+  const rememberProcessedEvent = useCallback((eventKey: string) => {
+    processedRealtimeEventsRef.current.add(eventKey);
+
+    if (processedRealtimeEventsRef.current.size > 200) {
+      const entries = Array.from(processedRealtimeEventsRef.current);
+      processedRealtimeEventsRef.current = new Set(entries.slice(entries.length - 120));
+    }
+  }, []);
+
+  const processAlertStatusUpdate = useCallback((data: {
+    alertId: string;
+    newStatus: string;
+    timestamp?: string;
+    source: 'push' | 'websocket';
+  }) => {
+    if (!data.alertId || !data.newStatus) {
+      return;
+    }
+
+    const eventKey = `status:${data.alertId}:${data.newStatus}`;
+
+    if (data.source === 'push' && processedRealtimeEventsRef.current.has(eventKey)) {
+      return;
+    }
+
+    rememberProcessedEvent(eventKey);
+
+    const alertData = {
+      alertId: data.alertId,
+      newStatus: data.newStatus,
+      timestamp: data.timestamp || new Date().toISOString(),
+    };
+
+    alertStatusCallbacksRef.current.forEach(callback => {
+      try {
+        callback(alertData);
+      } catch {
+        // Evita quebra de fluxo por callback externo.
+      }
+    });
+  }, [rememberProcessedEvent]);
+
+  const processNewAlert = useCallback((data: {
+    alertId?: string;
+    payload?: any;
+    source: 'push' | 'websocket';
+  }) => {
+    const alertId = data.alertId ? String(data.alertId) : undefined;
+    const eventKey = alertId ? `new:${alertId}` : '';
+
+    if (data.source === 'push' && eventKey && processedRealtimeEventsRef.current.has(eventKey)) {
+      return;
+    }
+
+    if (eventKey) {
+      rememberProcessedEvent(eventKey);
+    }
+
+    const payload = {
+      alertId,
+      payload: data.payload,
+    };
+
+    if (userRef.current?.role === 'security_force' && alertId) {
+      Vibration.vibrate([0, 1000, 500, 1000, 500, 1000]);
+      router.push(`/alert/${alertId}`);
+    }
+
+    newAlertCallbacksRef.current.forEach(callback => {
+      try {
+        callback(payload);
+      } catch {
+        // Evita quebra de fluxo por callback externo.
+      }
+    });
+  }, [rememberProcessedEvent]);
+
+  useSecurityForceWebSocket({
+    enabled: !!isAuthenticated && user?.role === 'security_force',
+    userId: user?.id,
+    onNewAlert: (data) => {
+      processNewAlert({
+        alertId: data.alertId || data.alert?.id,
+        payload: data.alert || data,
+        source: 'websocket',
+      });
+    },
+    onAlertStatusUpdate: (data) => {
+      processAlertStatusUpdate({
+        alertId: String(data.alertId || ''),
+        newStatus: String(data.newStatus || ''),
+        timestamp: data.timestamp,
+        source: 'websocket',
+      });
+    },
+  });
 
   const refreshStatus = useCallback(async () => {
     try {
@@ -315,39 +414,24 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
       const data = notification.request.content.data;
 
       if (data?.type === 'alert_status_update') {
-        const alertData = {
+        processAlertStatusUpdate({
           alertId: String(data.alertId || ''),
           newStatus: String(data.newStatus || ''),
-          timestamp: String(data.timestamp || new Date().toISOString())
-        };
-
-        alertStatusCallbacksRef.current.forEach(callback => {
-          try {
-            callback(alertData);
-          } catch {
-
-          }
+          timestamp: String(data.timestamp || new Date().toISOString()),
+          source: 'push',
         });
       }
       if (data?.type === 'new_alert' || data?.type === 'alert_nearby') {
-        const payload = {
+        processNewAlert({
           alertId: data.alertId ? String(data.alertId) : undefined,
           payload: data?.alert || data,
-        };
-
-        if (userRef.current?.role === 'security_force' && data.alertId) {
-          Vibration.vibrate([0, 1000, 500, 1000, 500, 1000]);
-          router.push(`/alert/${data.alertId}`);
-        }
-
-        newAlertCallbacksRef.current.forEach(callback => {
-          callback(payload);
+          source: 'push',
         });
       }
     });
 
     return () => subscription.remove();
-  }, []);
+  }, [processAlertStatusUpdate, processNewAlert]);
 
   useEffect(() => {
     const subscription = Notifications.addNotificationResponseReceivedListener(response => {
