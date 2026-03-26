@@ -1,4 +1,4 @@
-import { AlertAcceptSlider } from '@/components/alert/AlertAcceptSlider';
+import { AlertActionButtons } from '@/components/alert/AlertActionButtons';
 import { AlertMetaInfoRow } from '@/components/alert/AlertMetaInfoRow';
 import { AlertStatusStepperCompact } from '@/components/alert/AlertStatusStepperCompact';
 import { FabBar, FabBarPage } from '@/components/map/FabBar';
@@ -105,7 +105,7 @@ export default function AlertDetailsScreen() {
           }
           {
             user?.role === 'security_force' && data.status !== 'encerrado' && (
-              <AlertAcceptSlider
+              <AlertActionButtons
                 alertId={data.id!}
                 alertStatus={data.status}
                 onStatusUpdate={(newStatus) => {

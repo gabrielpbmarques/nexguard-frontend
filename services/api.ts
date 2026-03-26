@@ -6,6 +6,7 @@
 import {
   AddTutorDto,
   Alert,
+  AlertDeclineReason,
   ApiResponse,
   AuthResponse,
   CheckDeviceStatusDto,
@@ -363,6 +364,10 @@ class ApiService {
 
   async updateAlertStatus(alertId: string, status: 'em_atendimento' | 'encerrado'): Promise<ApiResponse> {
     return this.patch(`/alert/${alertId}/status`, { status });
+  }
+
+  async declineAlert(alertId: string, reason: AlertDeclineReason): Promise<ApiResponse> {
+    return this.post(`/alert/${alertId}/decline`, { reason });
   }
 
   async getMyAlerts(): Promise<ApiResponse<FeatureCollection>> {

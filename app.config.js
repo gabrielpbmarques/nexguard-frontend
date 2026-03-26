@@ -31,6 +31,7 @@ export default ({ config }) => ({
     "expo-web-browser",
     ["./plugins/add-maven-proxy.js"],
     ["./plugins/add-syntax-desugar.js"],
+    ["./plugins/force-okhttp4.js"],
     ["./plugins/ios-app-delegate-fixes.js"],
     [
       "react-native-ble-plx",

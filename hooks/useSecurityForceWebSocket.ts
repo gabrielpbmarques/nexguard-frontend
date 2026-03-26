@@ -68,8 +68,18 @@ export function useSecurityForceWebSocket({
   const socketRef = useRef<SocketLike | null>(null);
   const pingIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const disableLogKeyRef = useRef<string | null>(null);
+  const onNewAlertRef = useRef(onNewAlert);
+  const onAlertStatusUpdateRef = useRef(onAlertStatusUpdate);
   const [isConnected, setIsConnected] = useState(false);
   const [isRegistered, setIsRegistered] = useState(false);
+
+  useEffect(() => {
+    onNewAlertRef.current = onNewAlert;
+  }, [onNewAlert]);
+
+  useEffect(() => {
+    onAlertStatusUpdateRef.current = onAlertStatusUpdate;
+  }, [onAlertStatusUpdate]);
 
   const clearPingInterval = useCallback(() => {
     if (pingIntervalRef.current) {
@@ -143,11 +153,11 @@ export function useSecurityForceWebSocket({
       });
 
       socket.on('new-alert-nearby', (data: NewAlertEvent) => {
-        onNewAlert?.(data);
+        onNewAlertRef.current?.(data);
       });
 
       socket.on('alert-status-updated', (data: AlertStatusUpdatedEvent) => {
-        onAlertStatusUpdate?.(data);
+        onAlertStatusUpdateRef.current?.(data);
       });
 
       socket.on('disconnect', (reason: string) => {
@@ -163,7 +173,7 @@ export function useSecurityForceWebSocket({
       setIsConnected(false);
       setIsRegistered(false);
     }
-  }, [enabled, userId, onNewAlert, onAlertStatusUpdate, clearPingInterval]);
+  }, [enabled, userId, clearPingInterval]);
 
   useEffect(() => {
     if (!enabled || !userId) {

@@ -95,6 +95,15 @@ export interface RegisterResponse {
 // Alert Types (based on alert.model.ts and create-alert.dto.ts)
 export type AlertStatus = 'aberto' | 'em_atendimento' | 'encerrado';
 
+export enum AlertDeclineReason {
+  FORA_DE_AREA = 'fora_de_area',
+  EM_OUTRA_OCORRENCIA = 'em_outra_ocorrencia',
+  INDISPONIVEL = 'indisponivel',
+  FALTA_DE_RECURSOS = 'falta_de_recursos',
+  INFORMACAO_INSUFICIENTE = 'informacao_insuficiente',
+  OUTRO = 'outro',
+}
+
 export type AlertType = 
   | 'domestic-violence'
   | 'disturbance'
