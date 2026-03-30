@@ -1,13 +1,12 @@
 import {
   alertStatusStyles,
-  formatAlertTimeAgo
+  formatAlertTimeAgo,
 } from "@/constants/AlertPresentation";
-import { getAlertTypeLabel } from "@/constants/AlertTypes";
-import { NexguardColors } from "@/constants/Colors"; // usa tua paleta enviada
+import { alertTypeOptions, getAlertTypeLabel } from "@/constants/AlertTypes";
+import { NexguardColors } from "@/constants/Colors";
 import { AlertStatus } from "@/types/api";
-import { Ionicons } from "@expo/vector-icons";
+import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
-import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import React, { useRef } from "react";
 import {
@@ -18,6 +17,17 @@ import {
   Text,
   View,
 } from "react-native";
+
+function getAlertTypeIcon(type?: string): {
+  icon: keyof typeof MaterialCommunityIcons.glyphMap;
+  color: string;
+} {
+  if (type === "urgente")
+    return { icon: "alert-octagon", color: NexguardColors.error };
+  const option = alertTypeOptions.find((o) => o.type === type);
+  if (option) return { icon: option.icon, color: option.color };
+  return { icon: "alert-circle-outline", color: NexguardColors.gray600 };
+}
 
 type Props = {
   title?: string;
@@ -41,296 +51,222 @@ export function AlertCard({
   address,
   timeAgo,
   distanceKm,
-  tags = [],
   alertId,
   alertType,
   status,
   createdAt,
   onPress,
   testID,
-  showActions = true,
 }: Props) {
   const router = useRouter();
   const scale = useRef(new Animated.Value(1)).current;
   const computedTitle = title ?? getAlertTypeLabel(alertType);
   const computedTimeAgo = timeAgo ?? formatAlertTimeAgo(createdAt);
+  const isClosed = status === "encerrado";
+  const { icon, color: iconColor } = getAlertTypeIcon(alertType);
 
   const pressIn = () =>
-    Animated.spring(scale, { toValue: 0.985, useNativeDriver: true, speed: 40 }).start();
+    Animated.spring(scale, {
+      toValue: 0.98,
+      useNativeDriver: true,
+      speed: 40,
+    }).start();
   const pressOut = () =>
-    Animated.spring(scale, { toValue: 1, useNativeDriver: true, speed: 20 }).start();
+    Animated.spring(scale, {
+      toValue: 1,
+      useNativeDriver: true,
+      speed: 20,
+    }).start();
 
   const handleOpen = () => {
+    Haptics.selectionAsync();
     if (onPress) return onPress();
     if (alertId) router.push(`/alert/${alertId}` as any);
   };
 
+  const displayIconColor = isClosed ? NexguardColors.outline : iconColor;
+  const iconBgColor = isClosed
+    ? NexguardColors.surface_container_high
+    : `${iconColor}26`;
+
   return (
-    <Animated.View style={[styles.wrapper, { transform: [{ scale }] }]} testID={testID}>
-      {/* Fundo com gradiente sutil para “papel premium” */}
-      <LinearGradient
-        colors={[NexguardColors.white, NexguardColors.gray300]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={styles.gradient}
+    <Animated.View
+      style={[
+        styles.wrapper,
+        { transform: [{ scale }], opacity: isClosed ? 0.8 : 1 },
+      ]}
+      testID={testID}
+    >
+      <Pressable
+        onPress={handleOpen}
+        onPressIn={pressIn}
+        onPressOut={pressOut}
+        style={styles.card}
+        accessibilityRole="button"
+        accessibilityLabel={`Alerta: ${computedTitle}`}
       >
-        <View style={styles.border} />
-        {/* Header */}
-        <View style={styles.headerRow}>
-          <View style={styles.titleCol}>
-            <View style={[styles.statusDot, { backgroundColor: alertStatusStyles[status || 'aberto'].color }]} />
+        {/* Icon */}
+        <View style={[styles.iconContainer, { backgroundColor: iconBgColor }]}>
+          <MaterialCommunityIcons
+            name={icon}
+            size={24}
+            color={displayIconColor}
+          />
+        </View>
+
+        {/* Content */}
+        <View style={styles.content}>
+          {/* Title + Status Badge */}
+          <View style={styles.headerRow}>
             <Text style={styles.title} numberOfLines={1}>
               {computedTitle}
             </Text>
-          </View>
-
-          <View style={{ flexDirection: 'row', gap: 8 }}>
-            {status ? (
-              <View style={[styles.chip, { borderColor: alertStatusStyles[status].color }]}>
-                <Ionicons name="radio-button-on" size={12} color={alertStatusStyles[status].color} />
-                <Text style={[styles.chipText, { color: alertStatusStyles[status].color }]}>
+            {status && (
+              <View
+                style={[
+                  styles.statusBadge,
+                  { backgroundColor: alertStatusStyles[status].color },
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.statusText,
+                    status === "encerrado" && {
+                      color: NexguardColors.white,
+                    },
+                  ]}
+                >
                   {alertStatusStyles[status].label}
                 </Text>
               </View>
-            ) : null}
+            )}
           </View>
-        </View>
 
-        {/* Sub */}
-        {subtitle ? (
-          <Text style={styles.subtitle} numberOfLines={2}>
-            {subtitle}
-          </Text>
-        ) : null}
-
-        {/* Meta */}
-        <View style={styles.metaRow}>
-          {address ? (
-            <View style={styles.metaItem}>
-              <Ionicons name="location-outline" size={16} color={NexguardColors.gray700} />
-              <Text style={styles.metaText} numberOfLines={1}>
-                {address}
-              </Text>
-            </View>
+          {/* Subtitle */}
+          {subtitle ? (
+            <Text style={styles.subtitle} numberOfLines={2}>
+              {subtitle}
+            </Text>
           ) : null}
-          <View style={styles.metaRight}>
-            {typeof distanceKm === "number" && (
-              <View style={styles.metaItem}>
-                <Ionicons name="navigate-outline" size={16} color={NexguardColors.gray700} />
-                <Text style={styles.metaText}>
-                  {distanceKm.toFixed(distanceKm < 10 ? 1 : 0)} km
-                </Text>
-              </View>
-            )}
-            {computedTimeAgo ? (
-              <View style={[styles.metaItem]}>
-                <Ionicons name="time-outline" size={16} color={NexguardColors.gray700} />
-                <Text style={styles.metaText}>{computedTimeAgo}</Text>
-              </View>
-            ) : null}
-          </View>
-        </View>
 
-        {/* Tags */}
-        {!!tags.length && (
-          <View style={styles.tagsRow}>
-            {tags.slice(0, 4).map((t) => (
-              <View key={t} style={styles.tag}>
-                <Text style={styles.tagText} numberOfLines={1}>
-                  {t}
-                </Text>
-              </View>
-            ))}
-            {tags.length > 4 && (
-              <View style={styles.tagMore}>
-                <Text style={styles.tagMoreText}>+{tags.length - 4}</Text>
-              </View>
-            )}
-          </View>
-        )}
+          {/* Address */}
+          {address ? (
+            <Text style={styles.address} numberOfLines={1}>
+              {address}
+            </Text>
+          ) : null}
 
-        {/* Actions */}
-        {
-          showActions && (
-            <View style={styles.actionsRow}>
-              <Pressable
-                onPress={() => {
-                  Haptics.selectionAsync();
-                  handleOpen();
-                }}
-                onPressIn={pressIn}
-                onPressOut={pressOut}
-                style={({ pressed }) => [styles.secondaryBtn, styles.fullWidth, pressed && styles.btnPressed]}
-                accessibilityRole="button"
-                accessibilityLabel="Abrir detalhes do alerta"
-              >
-                <Ionicons name="information-circle-outline" size={18} color={NexguardColors.secondary} />
-                <Text style={styles.secondaryText}>Ver detalhes</Text>
-              </Pressable>
+          {/* Meta */}
+          {(typeof distanceKm === "number" || computedTimeAgo) && (
+            <View style={styles.metaRow}>
+              {typeof distanceKm === "number" && (
+                <View style={styles.metaItem}>
+                  <Ionicons
+                    name="navigate-outline"
+                    size={14}
+                    color={NexguardColors.outline}
+                  />
+                  <Text style={styles.metaText}>
+                    {distanceKm.toFixed(distanceKm < 10 ? 1 : 0)} km
+                  </Text>
+                </View>
+              )}
+              {computedTimeAgo ? (
+                <View style={styles.metaItem}>
+                  <Ionicons
+                    name="time-outline"
+                    size={14}
+                    color={NexguardColors.outline}
+                  />
+                  <Text style={styles.metaText}>{computedTimeAgo}</Text>
+                </View>
+              ) : null}
             </View>
-          )
-        }
-      </LinearGradient>
+          )}
+        </View>
+      </Pressable>
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
   wrapper: {
-    borderRadius: 18,
+    borderRadius: 24,
     overflow: "hidden",
-    backgroundColor: NexguardColors.white,
-    marginVertical: 8,
+    backgroundColor: NexguardColors.surface_container_lowest,
+    marginVertical: 6,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 4,
+    elevation: 2,
   },
-  gradient: {
-    padding: 14,
-    borderRadius: 18,
-    position: "relative",
+  card: {
+    flexDirection: "row",
+    padding: 20,
+    gap: 16,
+    alignItems: "flex-start",
   },
-  border: {
-    position: "absolute",
-    inset: 0,
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: NexguardColors.gray200,
-    pointerEvents: "none",
+  iconContainer: {
+    width: 48,
+    height: 48,
+    borderRadius: 16,
+    alignItems: "center",
+    justifyContent: "center",
   },
-  blur: {
-    position: "absolute",
-    top: -12,
-    right: -12,
-    width: 160,
-    height: 160,
-    borderRadius: 80,
-    backgroundColor: NexguardColors.white,
-    overflow: "hidden",
+  content: {
+    flex: 1,
+    gap: 6,
   },
-
   headerRow: {
     flexDirection: "row",
-    alignItems: "center",
+    alignItems: "flex-start",
     justifyContent: "space-between",
-    gap: 12,
+    gap: 8,
   },
-  titleCol: { flexDirection: "row", alignItems: "center", flex: 1, gap: 8 },
-  statusDot: { width: 10, height: 10, borderRadius: 999 },
   title: {
-    color: NexguardColors.text,
+    flex: 1,
+    color: NexguardColors.on_surface,
     fontSize: 16,
-    fontWeight: Platform.select({ ios: "600", android: "700" }),
-    letterSpacing: 0.2,
+    fontWeight: Platform.select({ ios: "700", android: "700" }),
+    lineHeight: 20,
   },
-  chip: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    paddingVertical: 4,
+  statusBadge: {
     paddingHorizontal: 10,
+    paddingVertical: 4,
     borderRadius: 999,
-    borderWidth: 1,
-    backgroundColor: NexguardColors.gray100,
   },
-  chipText: { fontSize: 12, fontWeight: "600" },
-
+  statusText: {
+    fontSize: 10,
+    fontWeight: "700",
+    textTransform: "uppercase",
+    letterSpacing: 0.8,
+    color: NexguardColors.on_surface,
+  },
   subtitle: {
-    color: NexguardColors.gray700,
-    marginTop: 6,
+    color: NexguardColors.secondary,
     fontSize: 14,
     lineHeight: 18,
   },
-
-  metaRow: {
-    marginTop: 10,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 8,
-    flexWrap: "wrap",
-  },
-  metaItem: { flexDirection: "row", alignItems: "center", gap: 6, maxWidth: "80%" },
-  metaRight: { flexDirection: "row", alignItems: "center" },
-  metaText: { color: NexguardColors.gray700, fontSize: 13 },
-
-  tagsRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    flexWrap: "wrap",
-    gap: 8,
-    marginTop: 12,
-  },
-  tag: {
-    backgroundColor: NexguardColors.gray100,
-    borderColor: NexguardColors.gray300,
-    borderWidth: 1,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 999,
-  },
-  tagText: { color: NexguardColors.secondary, fontSize: 12 },
-  tagMore: {
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: NexguardColors.gray300,
-    backgroundColor: NexguardColors.gray100,
-  },
-  tagMoreText: { color: NexguardColors.gray700, fontSize: 12 },
-
-  actionsRow: {
-    marginTop: 14,
-    flexDirection: "row",
-    gap: 10,
-  },
-  secondaryBtn: {
-    flex: 1,
-    height: 44,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: NexguardColors.gray300,
-    backgroundColor: NexguardColors.white,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-  },
-  fullWidth: {
-    flex: 1,
-  },
-  secondaryText: {
+  address: {
     color: NexguardColors.secondary,
-    fontSize: 15,
-    fontWeight: "600",
+    fontSize: 14,
+    lineHeight: 18,
   },
-
-  primaryBtnBase: {
-    flex: 1,
-    height: 44,
-    borderRadius: 12,
-    overflow: "hidden",
-  },
-  primaryBtnGradient: {
-    position: "absolute",
-    inset: 0,
-    borderRadius: 12,
-    borderWidth: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
+  metaRow: {
     flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    paddingTop: 4,
   },
-  primaryTextDark: {
-    color: NexguardColors.secondaryDark,
-    fontSize: 15,
-    fontWeight: "800",
-    letterSpacing: 0.2,
+  metaItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
   },
-  primaryTextLight: {
-    color: NexguardColors.white,
-    fontSize: 15,
-    fontWeight: "900",
-    letterSpacing: 0.2,
+  metaText: {
+    color: NexguardColors.outline,
+    fontSize: 11,
+    fontWeight: "500",
   },
-
-  btnPressed: { opacity: 0.9 },
 });

@@ -5,12 +5,12 @@ import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import React, { useMemo, useRef } from "react";
 import {
-    PanResponder,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
-    ViewStyle,
+  PanResponder,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+  ViewStyle,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQuickActions } from "./QuickActionsContext";
@@ -76,22 +76,53 @@ export const SafeHeader: React.FC<SafeHeaderProps> = ({
 
   return (
     <View
-      // aplica o pan no container inteiro apenas se existir onPullDown
       {...panResponder.panHandlers}
       style={[
         styles.header,
         {
           backgroundColor,
           paddingTop: insets.top + 12,
-          paddingBottom: 16,
         },
         style,
       ]}
-      // área extra fora dos componentes para facilitar o gesto
-      hitSlop={
-        { top: 0, bottom: 10, left: 0, right: 0 }
-      }
     >
+      {/* Conteúdo: voltar + título + ação direita */}
+      <View style={styles.contentRow}>
+        {/* Lado esquerdo */}
+        <View style={styles.headerSide}>
+          {onBackPress ? (
+            <TouchableOpacity
+              style={styles.backButton}
+              onPress={handleBackPress}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            >
+              <Ionicons name="arrow-back" size={24} color={textColor} />
+            </TouchableOpacity>
+          ) : (
+            <View style={styles.backButton} />
+          )}
+        </View>
+
+        {/* Título central */}
+        <View style={styles.headerCenter}>
+          <Text
+            style={[styles.headerTitle, { color: textColor }]}
+            numberOfLines={1}
+          >
+            {title}
+          </Text>
+        </View>
+
+        {/* Lado direito */}
+        <View style={styles.headerSide}>
+          {rightComponent ? (
+            <View style={styles.headerRight}>{rightComponent}</View>
+          ) : (
+            <View style={styles.headerRightPlaceholder} />
+          )}
+        </View>
+      </View>
+
       {/* Grabber (também abre por tap) */}
       {onPullDown && showGrabber && (
         <TouchableOpacity
@@ -108,40 +139,6 @@ export const SafeHeader: React.FC<SafeHeaderProps> = ({
           <View style={styles.grabber} />
         </TouchableOpacity>
       )}
-
-      {/* Lado esquerdo */}
-      <View style={styles.headerSide}>
-        {onBackPress ? (
-          <TouchableOpacity
-            style={styles.backButton}
-            onPress={handleBackPress}
-            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-          >
-            <Ionicons name="arrow-back" size={24} color={textColor} />
-          </TouchableOpacity>
-        ) : (
-          <View style={styles.backButton} />
-        )}
-      </View>
-
-      {/* Título central */}
-      <View style={styles.headerCenter}>
-        <Text
-          style={[styles.headerTitle, { color: textColor }]}
-          numberOfLines={1}
-        >
-          {title}
-        </Text>
-      </View>
-
-      {/* Lado direito */}
-      <View style={styles.headerSide}>
-        {rightComponent ? (
-          <View style={styles.headerRight}>{rightComponent}</View>
-        ) : (
-          <View style={styles.headerRightPlaceholder} />
-        )}
-      </View>
     </View>
   );
 };
@@ -151,25 +148,24 @@ const BUTTON_SIZE = 40;
 
 const styles = StyleSheet.create({
   header: {
-    paddingHorizontal: 20,
-    height: 130,
+    paddingHorizontal: 24,
+    paddingBottom: 0,
+    borderBottomLeftRadius: 40,
+    borderBottomRightRadius: 40,
+    overflow: "hidden",
+  },
+  contentRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    // ocupa espaço no layout (sem position absolute)
   },
   grabberWrap: {
-    position: "absolute",
-    bottom: 2,
-    left: SIDE_WIDTH, // não cobre o botão de voltar
-    right: SIDE_WIDTH, // nem o rightComponent
-    height: 28,
     alignItems: "center",
     justifyContent: "center",
-    zIndex: 2,
+    minHeight: 30,
   },
   grabber: {
-    width: 48,
+    width: 42,
     height: 5,
     borderRadius: 3,
     backgroundColor: "rgba(255,255,255,0.35)",
@@ -183,16 +179,15 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    minHeight: BUTTON_SIZE, // garante zona de toque
+    minHeight: BUTTON_SIZE,
   },
   backButton: {
     width: BUTTON_SIZE,
     height: BUTTON_SIZE,
     borderRadius: BUTTON_SIZE / 2,
-    backgroundColor: "rgba(255,255,255,0.1)",
+    backgroundColor: "rgba(255,255,255,0.05)",
     alignItems: "center",
     justifyContent: "center",
-    zIndex: 2,
   },
   headerTitle: {
     fontSize: 20,

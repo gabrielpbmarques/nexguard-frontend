@@ -1,4 +1,5 @@
 import { AlertCard } from '@/components/alert/AlertCard';
+import { AlertsSummaryBento } from '@/components/alert/AlertsSummaryBento';
 import { ScreenContainer } from '@/components/ui';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import { formatAlertTimeAgo } from '@/constants/AlertPresentation';
@@ -73,6 +74,7 @@ export default function MyAlertsScreen() {
     return (
       <AlertCard
         title={title}
+        alertType={alert.alert_details?.type}
         address={alert.address || undefined}
         timeAgo={formatAlertTimeAgo(alert.created_at)}
         status={alert.status}
@@ -140,49 +142,24 @@ export default function MyAlertsScreen() {
     >
       <StatusBar style="light" />
       <View style={styles.container}>
-        {/* Summary Header */}
-        <View style={styles.summaryCard}>
-          <View style={styles.summaryHeader}>
-            <MaterialCommunityIcons name="chart-line" size={24} color={NexguardColors.primary} />
-            <Text style={styles.summaryTitle}>Resumo dos Seus Alertas</Text>
-          </View>
-          <View style={styles.summaryStats}>
-            <View style={styles.statItem}>
-              <Text style={styles.statNumber}>{filteredAlerts.length}</Text>
-              <Text style={styles.statLabel}>Total</Text>
-            </View>
-            <View style={styles.statItem}>
-              <Text style={[styles.statNumber, { color: NexguardColors.warning }]}>
-                {filteredAlerts.filter(a => a.status === 'aberto').length}
-              </Text>
-              <Text style={styles.statLabel}>Abertos</Text>
-            </View>
-            <View style={styles.statItem}>
-              <Text style={[styles.statNumber, { color: NexguardColors.info }]}>
-                {filteredAlerts.filter(a => a.status === 'em_atendimento').length}
-              </Text>
-              <Text style={styles.statLabel}>Em Atendimento</Text>
-            </View>
-            <View style={styles.statItem}>
-              <Text style={[styles.statNumber, { color: NexguardColors.success }]}>
-                {filteredAlerts.filter(a => a.status === 'encerrado').length}
-              </Text>
-              <Text style={styles.statLabel}>Encerrados</Text>
-            </View>
-          </View>
-        </View>
-
-        {/* Alerts List */}
         <FlatList
           data={filteredAlerts}
           renderItem={renderAlert}
           keyExtractor={(item) => item.id || Math.random().toString()}
           contentContainerStyle={styles.listContent}
           showsVerticalScrollIndicator={false}
+          ListHeaderComponent={
+            <>
+              <AlertsSummaryBento alerts={filteredAlerts} />
+              <View style={styles.sectionHeader}>
+                <Text style={styles.sectionTitle}>Atividade Recente</Text>
+              </View>
+            </>
+          }
           ListEmptyComponent={renderEmptyState}
           refreshing={isRefreshing}
           onRefresh={handleRefresh}
-          style={{ flex: 1, flexDirection: 'column' }}
+          style={{ flex: 1 }}
         />
       </View>
     </ScreenContainer>
@@ -218,46 +195,19 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
 
-  // Summary Card
-  summaryCard: {
-    backgroundColor: NexguardColors.white,
-    borderRadius: 16,
-    padding: 20,
-    margin: 16,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 4,
-  },
-  summaryHeader: {
+  // Section Header
+  sectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 16,
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    paddingTop: 24,
+    paddingBottom: 8,
   },
-  summaryTitle: {
+  sectionTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: NexguardColors.secondary,
-    marginLeft: 12,
-  },
-  summaryStats: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-  },
-  statItem: {
-    alignItems: 'center',
-  },
-  statNumber: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: NexguardColors.primary,
-  },
-  statLabel: {
-    fontSize: 12,
-    color: NexguardColors.gray600,
-    marginTop: 4,
-    textAlign: 'center',
+    color: NexguardColors.on_surface,
   },
 
   // List
