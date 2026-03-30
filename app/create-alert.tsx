@@ -87,8 +87,6 @@ export default function CreateAlertScreen() {
 
   const handleSelectType = (type: AlertType) => {
     setSelectedType(type);
-    goToNextStep();
-    setTimeout(() => adjustScrollForStep(), 120);
   };
 
   const handleNext = () => {
