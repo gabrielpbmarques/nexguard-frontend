@@ -3,13 +3,13 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  GestureResponderEvent,
-  LayoutChangeEvent,
-  Pressable,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
+    GestureResponderEvent,
+    LayoutChangeEvent,
+    Pressable,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
 } from 'react-native';
 
 interface AlertAudioPlayerProps {
@@ -21,9 +21,15 @@ function clamp(value: number, min: number, max: number) {
   return Math.min(Math.max(value, min), max);
 }
 
+function formatTime(seconds: number): string {
+  const mins = Math.floor(seconds / 60);
+  const secs = Math.floor(seconds % 60);
+  return `${mins}:${secs.toString().padStart(2, '0')}`;
+}
+
 export const AlertAudioPlayer: React.FC<AlertAudioPlayerProps> = ({
   audioUrl,
-  title = 'Audio do alerta',
+  title = 'Áudio da Ocorrência',
 }) => {
   const player = useAudioPlayer(audioUrl, { updateInterval: 250 });
   const status = useAudioPlayerStatus(player);
@@ -109,30 +115,31 @@ export const AlertAudioPlayer: React.FC<AlertAudioPlayerProps> = ({
   const isTrackDisabled = seeking || status.isBuffering || !status.isLoaded;
   const isPlayDisabled = seeking;
 
+  const formattedCurrent = formatTime(currentTime / 1000);
+  const formattedDuration = formatTime(duration / 1000);
+
   return (
     <View style={styles.container}>
-      <View style={styles.headerRow}>
-        <View style={styles.iconBadge}>
-          <MaterialCommunityIcons name="waveform" size={16} color={NexguardColors.primary} />
-        </View>
-        <Text style={styles.title}>{title}</Text>
-      </View>
+      <TouchableOpacity
+        onPress={() => {
+          togglePlay();
+        }}
+        disabled={isPlayDisabled}
+        style={[styles.playControl, isPlayDisabled && styles.controlDisabled]}
+        activeOpacity={0.9}
+      >
+        <MaterialCommunityIcons
+          name={status.playing ? 'pause' : 'play'}
+          size={24}
+          color={NexguardColors.white}
+        />
+      </TouchableOpacity>
 
-      <View style={styles.playbackRow}>
-        <TouchableOpacity
-          onPress={() => {
-            togglePlay();
-          }}
-          disabled={isPlayDisabled}
-          style={[styles.playControl, isPlayDisabled && styles.controlDisabled]}
-          activeOpacity={0.9}
-        >
-          <MaterialCommunityIcons
-            name={status.playing ? 'pause' : 'play'}
-            size={22}
-            color={NexguardColors.white}
-          />
-        </TouchableOpacity>
+      <View style={styles.contentColumn}>
+        <View style={styles.infoRow}>
+          <Text style={styles.title}>{title}</Text>
+          <Text style={styles.timeText}>{formattedCurrent} / {formattedDuration}</Text>
+        </View>
 
         <Pressable
           onLayout={onTrackLayout}
@@ -142,96 +149,80 @@ export const AlertAudioPlayer: React.FC<AlertAudioPlayerProps> = ({
         >
           <View style={styles.trackBase}>
             <View style={[styles.trackFill, { width: `${progress * 100}%` }]} />
-            <View style={[styles.trackThumb, { left: `${progress * 100}%` }]} />
           </View>
         </Pressable>
-      </View>
 
-      {errorMessage ? (
-        <Text style={styles.errorText}>{errorMessage}</Text>
-      ) : null}
+        {errorMessage ? (
+          <Text style={styles.errorText}>{errorMessage}</Text>
+        ) : null}
+      </View>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    borderWidth: 1,
-    borderColor: NexguardColors.gray300,
-    borderRadius: 14,
-    backgroundColor: NexguardColors.white,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    gap: 8,
-  },
-  headerRow: {
+    backgroundColor: NexguardColors.surface_container_low,
+    borderRadius: 24,
+    padding: 20,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-  },
-  iconBadge: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: `${NexguardColors.primary}20`,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  title: {
-    flex: 1,
-    fontSize: 14,
-    fontWeight: '700',
-    color: NexguardColors.secondary,
-  },
-  playbackRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
+    gap: 16,
   },
   playControl: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: NexguardColors.secondary,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: NexguardColors.primary,
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: NexguardColors.secondary,
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.2,
+    shadowColor: NexguardColors.black,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
     shadowRadius: 6,
+    elevation: 3,
   },
   controlDisabled: {
     opacity: 0.6,
   },
-  trackWrapper: {
+  contentColumn: {
     flex: 1,
-    paddingVertical: 4,
+    gap: 6,
+  },
+  infoRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  title: {
+    fontSize: 10,
+    fontWeight: '600',
+    color: NexguardColors.primary,
+    textTransform: 'uppercase',
+    letterSpacing: 1.5,
+  },
+  timeText: {
+    fontSize: 12,
+    fontWeight: '500',
+    color: NexguardColors.on_surface_variant,
+  },
+  trackWrapper: {
+    paddingVertical: 2,
   },
   trackBase: {
     width: '100%',
-    height: 5,
+    height: 6,
     borderRadius: 999,
-    backgroundColor: NexguardColors.gray200,
-    overflow: 'visible',
+    backgroundColor: `${NexguardColors.outline_variant}4D`,
+    overflow: 'hidden',
   },
   trackFill: {
-    height: 5,
+    height: 6,
     borderRadius: 999,
-    backgroundColor: NexguardColors.primary,
-  },
-  trackThumb: {
-    position: 'absolute',
-    top: -4.5,
-    marginLeft: -7,
-    width: 14,
-    height: 14,
-    borderRadius: 7,
-    borderWidth: 2,
-    borderColor: NexguardColors.white,
     backgroundColor: NexguardColors.primary,
   },
   errorText: {
-    marginTop: 0,
+    marginTop: 2,
     fontSize: 12,
     color: NexguardColors.error,
     fontWeight: '600',

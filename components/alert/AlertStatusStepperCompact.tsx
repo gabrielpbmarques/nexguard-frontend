@@ -1,4 +1,3 @@
-import { alertStatusColors } from '@/constants/AlertStatusColor';
 import { NexguardColors } from '@/constants/Colors';
 import { useNotifications } from '@/contexts/NotificationContext';
 import { AlertStatus } from '@/types/api';
@@ -18,6 +17,12 @@ interface Step {
   icon: keyof typeof Ionicons.glyphMap;
 }
 
+const STEP_COLORS: Record<AlertStatus, string> = {
+  aberto: NexguardColors.error,
+  em_atendimento: NexguardColors.warning,
+  encerrado: NexguardColors.primary_container,
+};
+
 const STEPS: Step[] = [
   { key: 'aberto', label: 'Aberto', icon: 'alert-circle' },
   { key: 'em_atendimento', label: 'Atendimento', icon: 'time' },
@@ -32,14 +37,6 @@ const STATUS_INDEX: Record<AlertStatus, number> = {
 
 function isValidStatus(value: string): value is AlertStatus {
   return value === 'aberto' || value === 'em_atendimento' || value === 'encerrado';
-}
-
-function getStepTextColor(index: number, activeIndex: number, status: AlertStatus) {
-  if (index <= activeIndex) {
-    return alertStatusColors[status];
-  }
-
-  return NexguardColors.gray600;
 }
 
 export const AlertStatusStepperCompact = React.memo(function AlertStatusStepperCompact({
@@ -112,6 +109,7 @@ export const AlertStatusStepperCompact = React.memo(function AlertStatusStepperC
       <View style={styles.stepsRow}>
         {STEPS.map((step, index) => {
           const isActive = index <= activeIndex;
+          const stepColor = STEP_COLORS[step.key];
 
           return (
             <React.Fragment key={step.key}>
@@ -120,24 +118,21 @@ export const AlertStatusStepperCompact = React.memo(function AlertStatusStepperC
                   style={[
                     styles.stepDot,
                     isActive
-                      ? {
-                          backgroundColor: alertStatusColors[animatedStatus],
-                          borderColor: alertStatusColors[animatedStatus],
-                        }
+                      ? { backgroundColor: stepColor }
                       : styles.stepDotPending,
                   ]}
                 >
                   <Ionicons
                     name={step.icon}
-                    size={13}
-                    color={isActive ? NexguardColors.white : NexguardColors.gray500}
+                    size={16}
+                    color={isActive ? NexguardColors.white : NexguardColors.outline}
                   />
                 </View>
 
                 <Text
                   style={[
                     styles.stepLabel,
-                    { color: getStepTextColor(index, activeIndex, animatedStatus) },
+                    { color: isActive ? NexguardColors.on_surface : NexguardColors.outline },
                   ]}
                   numberOfLines={1}
                 >
@@ -150,7 +145,7 @@ export const AlertStatusStepperCompact = React.memo(function AlertStatusStepperC
                   style={[
                     styles.connector,
                     index < activeIndex
-                      ? { backgroundColor: alertStatusColors[animatedStatus] }
+                      ? { borderBottomColor: STEP_COLORS[STEPS[index + 1].key] }
                       : styles.connectorPending,
                   ]}
                 />
@@ -167,15 +162,10 @@ const styles = StyleSheet.create({
   container: {
     paddingBottom: 16,
   },
-  title: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: NexguardColors.secondary,
-    marginBottom: 10,
-  },
   stepsRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
+    paddingHorizontal: 2,
   },
   stepItem: {
     alignItems: 'center',
@@ -183,30 +173,40 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   stepDot: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    borderWidth: 1,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    borderWidth: 4,
+    borderColor: NexguardColors.white,
     alignItems: 'center',
     justifyContent: 'center',
+    shadowColor: NexguardColors.black,
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 3,
+    elevation: 2,
   },
   stepDotPending: {
-    backgroundColor: NexguardColors.gray100,
-    borderColor: NexguardColors.gray300,
+    backgroundColor: NexguardColors.surface_container,
+    borderColor: NexguardColors.white,
   },
   stepLabel: {
     marginTop: 6,
-    fontSize: 12,
-    fontWeight: '600',
+    fontSize: 10,
+    fontWeight: '500',
     textAlign: 'center',
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
   },
   connector: {
     flex: 1,
-    height: 2,
-    borderRadius: 999,
-    marginTop: 12,
+    height: 0,
+    borderBottomWidth: 2,
+    borderBottomColor: NexguardColors.gray300,
+    borderStyle: 'dashed',
+    marginTop: 16,
   },
   connectorPending: {
-    backgroundColor: NexguardColors.gray300,
+    borderBottomColor: NexguardColors.gray300,
   },
 });

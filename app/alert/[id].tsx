@@ -1,9 +1,10 @@
 import { AlertActionButtons } from '@/components/alert/AlertActionButtons';
+import { AlertDescriptionModal } from '@/components/alert/AlertDescriptionModal';
 import { AlertMetaInfoRow } from '@/components/alert/AlertMetaInfoRow';
 import { AlertStatusStepperCompact } from '@/components/alert/AlertStatusStepperCompact';
 import { FabBar, FabBarPage } from '@/components/map/FabBar';
 import { MapBox } from '@/components/map/MapBox';
-import { ScreenContainer } from '@/components/ui';
+import { Button, ScreenContainer } from '@/components/ui';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import { alertTypeLabels } from '@/constants/AlertTypes';
 import { NexguardColors } from '@/constants/Colors';
@@ -25,6 +26,7 @@ export default function AlertDetailsScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [fabBarHeight, setFabBarHeight] = useState(0);
+  const [descriptionModalVisible, setDescriptionModalVisible] = useState(false);
 
   const handleFabBarHeightChange = useCallback((height: number) => {
     setFabBarHeight((previous) => {
@@ -130,8 +132,15 @@ export default function AlertDetailsScreen() {
             number={data.number}
             city={data.city}
             state={data.state}
-            alertDetails={data.alert_details}
             audioUrl={data.audio_url}
+          />
+          <Button
+            title="Ver descrição completa"
+            icon="eye"
+            gradient={[NexguardColors.primary, NexguardColors.primary_container]}
+            size="large"
+            fullWidth
+            onPress={() => setDescriptionModalVisible(true)}
           />
         </>
       ),
@@ -164,6 +173,12 @@ export default function AlertDetailsScreen() {
           onHeightChange={handleFabBarHeightChange}
         />
       </ScreenContainer>
+      <AlertDescriptionModal
+        visible={descriptionModalVisible}
+        description={data.alert_details?.more_details}
+        alertDetails={data.alert_details}
+        onClose={() => setDescriptionModalVisible(false)}
+      />
     </>
   );
 }
