@@ -13,11 +13,12 @@ import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AlertTypeSelector } from "@/components/alert/AlertTypeSelector";
+import { SafeHeader } from "@/components/ui";
 import { AppCard } from "@/components/ui/AppCard";
-import { Button } from "@/components/ui/Button";
 import { FormContainer } from "@/components/ui/FormContainer";
 import { Input } from "@/components/ui/Input";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
+import { StepNavigationFooter } from "@/components/ui/StepNavigationFooter";
 import { alertDetailsList } from "@/constants/AlertDetails";
 import { NexguardColors } from "@/constants/Colors";
 import { emergencyService } from "@/services/EmergencyService";
@@ -183,43 +184,13 @@ export default function CreateAlertScreen() {
     </View>
   );
 
-  const renderStepIndicator = () => (
-    <View style={styles.stepIndicator}>
-      {[1, 2, 3].map((step) => (
-        <View key={step} style={styles.stepContainer}>
-          <View
-            style={[
-              styles.stepCircle,
-              currentStep >= step && styles.stepCircleActive,
-            ]}
-          >
-            <Text
-              style={[
-                styles.stepText,
-                currentStep >= step && styles.stepTextActive,
-              ]}
-            >
-              {step}
-            </Text>
-          </View>
-          {step < 3 && (
-            <View
-              style={[
-                styles.stepLine,
-                currentStep > step && styles.stepLineActive,
-              ]}
-            />
-          )}
-        </View>
-      ))}
-    </View>
-  );
+
 
   const renderStep1 = () => (
     <View style={styles.stepContent}>
-      <Text style={styles.stepTitle}>Tipo de Alerta</Text>
+      <Text style={styles.stepTitle}>O que está acontecendo?</Text>
       <Text style={styles.stepDescription}>
-        Selecione o tipo de situação que você está reportando:
+        Selecione o tipo de ocorrência para priorizarmos o atendimento.
       </Text>
       <AlertTypeSelector
         selectedType={selectedType}
@@ -297,34 +268,34 @@ export default function CreateAlertScreen() {
     );
   }
 
-  const footerComponent =
-    currentStep === 2 ? (
-      <Button
-        title="Continuar"
-        onPress={handleNext}
-        variant="primary"
-      />
-    ) : currentStep === 3 ? (
-      <Button
-        title={loading ? "Enviando..." : "Enviar Alerta"}
-        onPress={handleSubmit}
-        variant="primary"
-        disabled={loading}
-        loading={loading}
-      />
-    ) : undefined;
+  const nextLabel = currentStep === 1 ? 'Próximo' : currentStep === 2 ? 'Continuar' : 'Enviar Alerta';
+
+  const footerComponent = (
+    <StepNavigationFooter
+      currentStep={currentStep}
+      totalSteps={3}
+      onNext={currentStep === 3 ? handleSubmit : handleNext}
+      onBack={handleBack}
+      nextLabel={nextLabel}
+      loading={currentStep === 3 ? loading : false}
+      disabled={currentStep === 3 ? loading : false}
+    />
+  );
 
   return (
-    <FormContainer style={styles.container} footerComponent={footerComponent} useKeyboardAvoiding={false}>
-      <View style={styles.header}>
-        <TouchableOpacity style={styles.backButton} onPress={handleBack}>
-          <Ionicons name="arrow-back" size={24} color={NexguardColors.white} />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Criar Alerta</Text>
-        <View style={styles.headerSpacer} />
-      </View>
-
-      {renderStepIndicator()}
+    <FormContainer style={styles.container} footerComponent={footerComponent} useKeyboardAvoiding={false}
+      footerStyle={{ paddingHorizontal: 0, paddingTop: 0, paddingBottom: 0 }}
+    >
+      <SafeHeader
+        title="Novo Alerta"
+        onBackPress={handleBack}
+        showGrabber
+        rightComponent={
+          <Text style={{ color: NexguardColors.primary_container, fontSize: 13, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 1 }}>
+            Passo {currentStep} de 3
+          </Text>
+        }
+      />
 
       <KeyboardAwareScrollView
         innerRef={(ref: any) => {
@@ -378,32 +349,7 @@ const styles = StyleSheet.create({
   },
   headerSpacer: { width: 40 },
 
-  stepIndicator: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 24,
-    backgroundColor: NexguardColors.white,
-  },
-  stepContainer: { flexDirection: "row", alignItems: "center" },
-  stepCircle: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: NexguardColors.gray300,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  stepCircleActive: { backgroundColor: NexguardColors.primary },
-  stepText: { fontSize: 16, fontWeight: "bold", color: NexguardColors.gray600 },
-  stepTextActive: { color: NexguardColors.white },
-  stepLine: {
-    width: 40,
-    height: 2,
-    backgroundColor: NexguardColors.gray300,
-    marginHorizontal: 8,
-  },
-  stepLineActive: { backgroundColor: NexguardColors.primary },
+
 
   content: { flex: 1 },
   stepContent: { paddingHorizontal: 0, paddingVertical: 24 },
@@ -411,8 +357,8 @@ const styles = StyleSheet.create({
     fontSize: 26,
     fontWeight: "bold",
     color: NexguardColors.secondary,
-    marginBottom: 8,
     marginHorizontal: 12,
+    textAlign: 'center',
   },
   stepDescription: {
     fontSize: 18,
@@ -420,6 +366,7 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     marginBottom: 24,
     marginHorizontal: 12,
+    textAlign: 'center',
   },
 
   reporterTypeContainer: {

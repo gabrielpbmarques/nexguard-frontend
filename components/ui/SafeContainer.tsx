@@ -1,6 +1,6 @@
 import { NexguardColors } from '@/constants/Colors';
 import React from 'react';
-import { StyleSheet, View, ViewStyle } from 'react-native';
+import { View, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 interface SafeContainerProps {
@@ -39,7 +39,3 @@ export function SafeContainer({
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  // Estilos adicionais se necessário
-});

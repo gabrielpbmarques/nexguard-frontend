@@ -7,5 +7,6 @@ export { SafeContainer } from './SafeContainer';
 export { SafeHeader } from './SafeHeader';
 export { ScreenContainer } from './ScreenContainer';
 export { default as SlideToConfirm } from './SlideToConfirm';
+export { StepNavigationFooter } from './StepNavigationFooter';
 export { SubscriptionPaywall } from './SubscriptionPaywall';
 

@@ -41,8 +41,8 @@ export const FormContainer: React.FC<FormContainerProps> = ({
           <View 
             style={[
               styles.footer, 
+              { paddingBottom: insets.bottom },
               footerStyle,
-              { paddingBottom: insets.bottom }
             ]}
           >
             {footerComponent}
@@ -65,8 +65,8 @@ export const FormContainer: React.FC<FormContainerProps> = ({
         <View 
           style={[
             styles.footer, 
+            { paddingBottom: insets.bottom },
             footerStyle,
-            { paddingBottom: insets.bottom }
           ]}
         >
           {footerComponent}
