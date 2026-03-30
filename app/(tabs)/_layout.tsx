@@ -1,4 +1,3 @@
-import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
 import React from "react";
 import { Platform } from "react-native";
@@ -6,21 +5,20 @@ import { Platform } from "react-native";
 import { HapticTab } from "@/components/HapticTab";
 import EmergencyButton from "@/components/ui/EmergencyButton";
 import TabBarBackground from "@/components/ui/TabBarBackground";
-import { NexguardColors } from "@/constants/Colors";
+import { TabIcon } from "@/components/ui/TabIcon";
 
 export default function TabLayout() {
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: NexguardColors.primary,
-        tabBarInactiveTintColor: NexguardColors.gray400,
         headerShown: false,
         tabBarButton: HapticTab,
         tabBarBackground: TabBarBackground,
+        tabBarShowLabel: false,
         tabBarStyle: Platform.select({
           default: {
             position: "absolute",
-            height: 90,
+            height: 100,
             backgroundColor: "transparent",
             borderTopWidth: 0,
             borderTopColor: "transparent",
@@ -31,14 +29,11 @@ export default function TabLayout() {
             shadowRadius: 0,
           },
         }),
-        tabBarLabelStyle: {
-          fontSize: 13,
-          fontWeight: "600",
-          marginTop: -2,
-          marginBottom: 4,
-        },
-        tabBarIconStyle: {
-          marginTop: 4,
+        tabBarItemStyle: {
+          alignItems: 'center',
+          justifyContent: 'center',
+          paddingTop: 12,
+          paddingBottom: 8,
         },
       }}
     >
@@ -46,8 +41,8 @@ export default function TabLayout() {
         name="index"
         options={{
           title: "Início",
-          tabBarIcon: ({ color }) => (
-            <Ionicons name="home" size={24} color={color} />
+          tabBarIcon: ({ focused }) => (
+            <TabIcon name="home" label="Início" focused={focused} />
           ),
         }}
       />
@@ -67,8 +62,8 @@ export default function TabLayout() {
         name="settings"
         options={{
           title: "Configurações",
-          tabBarIcon: ({ color }) => (
-            <Ionicons name="settings" size={24} color={color} />
+          tabBarIcon: ({ focused }) => (
+            <TabIcon name="settings" label="Config" focused={focused} />
           ),
         }}
       />

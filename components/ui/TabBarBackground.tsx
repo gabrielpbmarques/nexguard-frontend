@@ -1,48 +1,10 @@
 import { NexguardColors } from '@/constants/Colors';
 import React from 'react';
-import { Dimensions, StyleSheet, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
+import { StyleSheet, View } from 'react-native';
 
 export default function TabBarBackground() {
-  const screenWidth = Dimensions.get('window').width;
-  const centerX = screenWidth / 2;
-  const cutoutRadius = 45; // Raio maior para acomodar melhor o botão
-  const curveRadius = 10; // Raio das curvas laterais
-  
-  // Criando path SVG com cutout real
-  const createCutoutPath = () => {
-    const leftCurveX = centerX - cutoutRadius - curveRadius;
-    const rightCurveX = centerX + cutoutRadius + curveRadius;
-    
-    return `
-      M 0,0
-      L ${leftCurveX},0
-      Q ${centerX - cutoutRadius},0 ${centerX - cutoutRadius},${curveRadius}
-      A ${cutoutRadius},${cutoutRadius} 0 0,0 ${centerX + cutoutRadius},${curveRadius}
-      Q ${centerX + cutoutRadius},0 ${rightCurveX},0
-      L ${screenWidth},0
-      L ${screenWidth},90
-      L 0,90
-      Z
-    `;
-  };
-
   return (
-    <View style={styles.container}>
-      {/* SVG Footer with real cutout */}
-      <Svg
-        width={screenWidth}
-        height={90}
-        style={StyleSheet.absoluteFill}
-      >
-        <Path
-          d={createCutoutPath()}
-          fill={NexguardColors.secondary}
-          stroke={NexguardColors.secondaryLight}
-          strokeWidth={1}
-        />
-      </Svg>
-    </View>
+    <View style={styles.container} />
   );
 }
 
@@ -56,7 +18,15 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    height: 90,
+    height: 100,
+    backgroundColor: NexguardColors.inverse_surface,
+    borderTopLeftRadius: 40,
+    borderTopRightRadius: 40,
+    shadowColor: NexguardColors.black,
+    shadowOffset: { width: 0, height: -8 },
+    shadowOpacity: 0.15,
+    shadowRadius: 32,
+    elevation: 24,
   },
   shadow: {
     position: 'absolute',

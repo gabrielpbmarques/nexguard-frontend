@@ -223,7 +223,7 @@ class LocationService {
         foregroundService: {
           notificationTitle: 'Nexguard - Monitoramento Ativo',
           notificationBody: 'Compartilhando localização para sua segurança',
-          notificationColor: '#00FF88',
+          notificationColor: '#4BD9AC',
         }
       });
     }

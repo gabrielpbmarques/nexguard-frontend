@@ -1,3 +1,4 @@
+import { RecentActivity } from '@/components/home/RecentActivity';
 import { AppCard } from '@/components/ui/AppCard';
 import { Feature } from '@/types/feature';
 import React from 'react';
@@ -32,6 +33,7 @@ export const CitizenHome: React.FC<CitizenHomeProps> = ({ features }) => {
               />
             ))}
         </View>
+        <RecentActivity />
       </View>
     </ScrollView>
   );

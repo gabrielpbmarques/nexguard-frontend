@@ -1,75 +1,104 @@
 /**
  * Nexguard App Color Palette
- * Based on the official Nexguard logo colors
- * Primary: Nexguard Green (#00FF88)
- * Secondary: Dark Navy (#1A2332)
+ * Material Design token system aligned with the NexGuard Design System.
+ * Reference: .github/agents/DESIGN.md
+ *
+ * Primary:           #006C51 (High-contrast Green — core actions)
+ * Primary Container: #4BD9AC (Vibrant Green — status indicators)
+ * Inverse Surface:   #283140 (Dark Navy — headers)
+ * Surface:           #F9F9FF (Content background)
  */
 
-// Nexguard Brand Colors
 export const NexguardColors = {
-  // Primary Colors
-  primary: '#4BD9AC',       // Novo Nexguard Green
-  primaryDark: '#3CB28A',   // Versão mais escura (pressed states)
-  primaryLight: '#6DE5BE',  // Versão mais clara (highlights)  
-  
-  // Secondary Colors
-  secondary: '#1A2332',      // Dark Navy from logo
-  secondaryLight: '#2A3442', // Lighter navy
-  secondaryDark: '#0F1419',  // Darker navy
-  
-  // Neutral Colors
+  // ── Primary ─────────────────────────────────────────────────────
+  primary: '#006C51',
+  primaryDark: '#005A43',
+  primaryLight: '#008965',
+  primary_container: '#4BD9AC',
+  on_primary: '#FFFFFF',
+  on_primary_container: '#002117',
+
+  // ── Secondary (Navy) ────────────────────────────────────────────
+  secondary: '#283140',
+  secondaryLight: '#3A4556',
+  secondaryDark: '#1A2332',
+
+  // ── Surface Architecture ────────────────────────────────────────
+  surface: '#F9F9FF',
+  surface_container_lowest: '#FFFFFF',
+  surface_container_low: '#F0F3FF',
+  surface_container: '#E8ECF6',
+  surface_container_high: '#E0E4EE',
+  surface_container_highest: '#D8DCE6',
+
+  // ── On Surface ──────────────────────────────────────────────────
+  on_surface: '#283140',
+  on_surface_variant: '#44474F',
+
+  // ── Inverse ─────────────────────────────────────────────────────
+  inverse_surface: '#283140',
+  inverse_on_surface: '#F0F3FF',
+
+  // ── Outline ─────────────────────────────────────────────────────
+  outline: '#74777F',
+  outline_variant: '#C4C6D0',
+
+  // ── Neutral ─────────────────────────────────────────────────────
   white: '#FFFFFF',
-  black: '#000000',
-  background: '#F8F9FA',
-  text: '#212529',
-  gray100: '#F8F9FA',
-  gray200: '#E9ECEF',
-  gray300: '#DEE2E6',
-  gray400: '#CED4DA',
-  gray500: '#ADB5BD',
-  gray600: '#6C757D',
-  gray700: '#495057',
+  background: '#F9F9FF',
+  text: '#283140',
+
+  // ── Neutral Variants (Navy-tinted) ──────────────────────────────
+  gray100: '#F0F3FF',
+  gray200: '#E8ECF6',
+  gray300: '#D8DCE6',
+  gray400: '#C4C6D0',
+  gray500: '#9498A5',
+  gray600: '#74777F',
+  gray700: '#44474F',
   gray800: '#343A40',
-  gray900: '#212529',
-  
-  // Status Colors
+  gray900: '#283140',
+
+  // ── Status ──────────────────────────────────────────────────────
   success: '#28A745',
   warning: '#FFC107',
   warningLight: '#FFF3CD',
   error: '#DC3545',
   errorLight: '#F8D7DA',
   info: '#17A2B8',
-  
-  // Transparency
-  overlay: 'rgba(26, 35, 50, 0.8)',
-  backdrop: 'rgba(0, 0, 0, 0.5)',
+
+  // ── Transparency ────────────────────────────────────────────────
+  overlay: 'rgba(40, 49, 64, 0.8)',
+  backdrop: 'rgba(40, 49, 64, 0.5)',
+
+  // ── System (shadows & native backdrop only — never for text) ───
+  black: '#000000',
 };
 
-// Legacy Colors for compatibility
 const tintColorLight = NexguardColors.primary;
 const tintColorDark = NexguardColors.white;
 
 export const Colors = {
   light: {
-    text: NexguardColors.secondary,
-    background: NexguardColors.white,
+    text: NexguardColors.on_surface,
+    background: NexguardColors.surface_container_lowest,
     tint: tintColorLight,
-    icon: NexguardColors.gray600,
-    tabIconDefault: NexguardColors.gray600,
+    icon: NexguardColors.outline,
+    tabIconDefault: NexguardColors.outline,
     tabIconSelected: tintColorLight,
-    card: NexguardColors.white,
-    border: NexguardColors.gray200,
+    card: NexguardColors.surface_container_lowest,
+    border: NexguardColors.surface_container,
     notification: NexguardColors.primary,
   },
   dark: {
     text: NexguardColors.white,
     background: NexguardColors.secondary,
     tint: tintColorDark,
-    icon: NexguardColors.gray400,
-    tabIconDefault: NexguardColors.gray400,
+    icon: NexguardColors.outline_variant,
+    tabIconDefault: NexguardColors.outline_variant,
     tabIconSelected: tintColorDark,
     card: NexguardColors.secondaryLight,
-    border: NexguardColors.gray700,
+    border: NexguardColors.on_surface_variant,
     notification: NexguardColors.primary,
   },
 };

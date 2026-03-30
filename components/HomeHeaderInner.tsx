@@ -57,43 +57,45 @@ export const HomeHeaderInner: React.FC<HomeHeaderInnerProps> = ({
 
   return (
     <View style={[styles.header, { paddingTop: insets.top + 16 }]}>
-      <View style={styles.headerContent}>
-        <TouchableOpacity style={styles.settingsButton} onPress={() => { /* navegação para settings */ }}>
-          <View style={styles.settingsAvatar}>
-            <Text style={styles.settingsInitial}>
+      {/* Row 1: Avatar + Name + Notification */}
+      <View style={styles.topRow}>
+        <View style={styles.userRow}>
+          <View style={styles.avatar}>
+            <Text style={styles.avatarInitial}>
               {user?.name?.charAt(0).toUpperCase() || 'U'}
             </Text>
           </View>
-        </TouchableOpacity>
-
-        <View style={styles.userInfoContainer}>
-          <Text style={styles.welcomeText}>
-            Olá, <Text style={styles.userName}>{user?.name?.split(' ')[0] || 'Usuário'}</Text>
-          </Text>
-          <View style={styles.dateContainer}>
-            <Ionicons name="calendar-outline" size={16} color={NexguardColors.gray300} />
-            <Text style={styles.dateText}>{formatDate(currentTime)}</Text>
-          </View>
-          <View style={styles.timeContainer}>
-            <View style={styles.liveIndicator} />
-            <Text style={styles.timeText}>{formatTime(currentTime)}</Text>
+          <View>
+            <Text style={styles.welcomeText}>
+              Olá, <Text style={styles.userName}>{user?.name?.split(' ')[0] || 'Usuário'}</Text>
+            </Text>
+            <Text style={styles.subtitle}>NexGuard Sentinel</Text>
           </View>
         </View>
-
         <TouchableOpacity
           style={styles.notificationButton}
           onPress={onPressNotifications}
         >
           <Ionicons name="notifications-outline" size={24} color={NexguardColors.white} />
           {unreadNotificationsCount > 0 && (
-            <View style={styles.notificationBadge}>
-              <Text style={styles.notificationBadgeText}>
-                {unreadNotificationsCount > 99 ? '99+' : unreadNotificationsCount}
-              </Text>
-            </View>
+            <View style={styles.notificationDot} />
           )}
         </TouchableOpacity>
       </View>
+
+      {/* Row 2: Date + Time */}
+      <View style={styles.dateTimeSection}>
+        <View style={styles.dateContainer}>
+          <Ionicons name="calendar-outline" size={14} color={NexguardColors.primary_container} />
+          <Text style={styles.dateText}>{formatDate(currentTime)}</Text>
+        </View>
+        <View style={styles.timeContainer}>
+          <Ionicons name="time-outline" size={14} color="rgba(255,255,255,0.7)" />
+          <Text style={styles.timeText}>{formatTime(currentTime)}</Text>
+        </View>
+      </View>
+
+      {/* Grabber for QuickActions */}
       <View style={styles.homeGrabberWrap} {...panResponder.panHandlers} pointerEvents="box-only">
         <View style={styles.homeGrabber} />
       </View>
@@ -102,155 +104,107 @@ export const HomeHeaderInner: React.FC<HomeHeaderInnerProps> = ({
 };
 
 const styles = StyleSheet.create({
-      header: {
-    backgroundColor: NexguardColors.secondary,
+  header: {
+    backgroundColor: NexguardColors.inverse_surface,
     paddingHorizontal: 24,
     paddingBottom: 0,
-    position: 'relative',
+    borderBottomLeftRadius: 40,
+    borderBottomRightRadius: 40,
+    overflow: 'hidden',
   },
-  topTabsContainer: {
+  topRow: {
     flexDirection: 'row',
-    backgroundColor: NexguardColors.secondaryLight,
-    padding: 4,
-    borderRadius: 12,
-    marginTop: 12,
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 24,
   },
-  topTab: {
-    flex: 1,
-    paddingVertical: 10,
-    borderRadius: 8,
+  userRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  avatar: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: NexguardColors.primary_container,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  topTabActive: {
-    backgroundColor: NexguardColors.white,
+  avatarInitial: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: NexguardColors.on_primary_container,
   },
-  topTabInactive: {
-    backgroundColor: 'transparent',
+  welcomeText: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: NexguardColors.white,
   },
-  topTabText: {
-    fontSize: 14,
-    fontWeight: '600',
+  userName: {
+    color: NexguardColors.primary_container,
+    fontWeight: '700',
   },
-  topTabTextActive: {
-    color: NexguardColors.secondary,
+  subtitle: {
+    fontSize: 10,
+    fontWeight: '500',
+    color: NexguardColors.gray500,
+    letterSpacing: 2,
+    textTransform: 'uppercase',
+    marginTop: 2,
   },
-  topTabTextInactive: {
-    color: NexguardColors.gray200,
+  notificationButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: 'rgba(255,255,255,0.05)',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  headerContent: {
+  notificationDot: {
+    position: 'absolute',
+    top: 8,
+    right: 8,
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: NexguardColors.error,
+    borderWidth: 2,
+    borderColor: NexguardColors.inverse_surface,
+  },
+  dateTimeSection: {
+    gap: 4,
+  },
+  dateContainer: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 8,
+  },
+  dateText: {
+    fontSize: 14,
+    fontWeight: '500',
+    color: NexguardColors.primary_container,
+  },
+  timeContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  timeText: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: 'rgba(255,255,255,0.7)',
+    letterSpacing: -0.5,
   },
   homeGrabberWrap: {
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: 30
+    minHeight: 30,
   },
   homeGrabber: {
     width: 42,
     height: 5,
     borderRadius: 3,
     backgroundColor: 'rgba(255,255,255,0.35)',
-  },
-    userInfoContainer: {
-    flex: 1,
-    marginLeft: 28,
-  },
-  notificationButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: 'rgba(255,255,255,0.15)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    position: 'relative',
-  },
-  notificationBadge: {
-    position: 'absolute',
-    top: -2,
-    right: -2,
-    backgroundColor: NexguardColors.error,
-    borderRadius: 10,
-    minWidth: 20,
-    height: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 4,
-    borderWidth: 1.5,
-    borderColor: NexguardColors.secondary,
-  },
-  notificationBadgeText: {
-    color: NexguardColors.white,
-    fontSize: 10,
-    fontWeight: 'bold',
-  },
-  settingsAvatar: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    backgroundColor: NexguardColors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: NexguardColors.white,
-    marginRight: 12,
-    marginLeft: 12
-  },
-  settingsInitial: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: NexguardColors.white,
-  },
-  userName: {
-    color: NexguardColors.primary,
-    fontWeight: '700',
-  },
-  dateContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    marginTop: 4,
-  },
-  timeContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    marginTop: 4,
-  },
-  liveIndicator: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: NexguardColors.primary,
-    shadowColor: NexguardColors.primary,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.6,
-    shadowRadius: 4,
-    elevation: 2,
-  },
-  settingsButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: NexguardColors.secondaryLight,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  welcomeText: {
-    fontSize: 26,
-    fontWeight: 'bold',
-    color: NexguardColors.white,
-    marginBottom: 4,
-  },
-  dateText: {
-    fontSize: 16,
-    color: NexguardColors.gray400,
-    marginBottom: 2,
-  },
-  timeText: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: NexguardColors.primary,
   },
 });

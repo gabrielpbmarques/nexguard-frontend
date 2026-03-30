@@ -1,7 +1,7 @@
 import {
-  DarkTheme,
-  DefaultTheme,
-  ThemeProvider,
+    DarkTheme,
+    DefaultTheme,
+    ThemeProvider,
 } from "@react-navigation/native";
 import { useFonts } from "expo-font";
 import * as Notifications from "expo-notifications";
@@ -21,9 +21,9 @@ import { EmergencyButtonProvider } from "@/contexts/EmergencyButtonContext";
 import { MeshProvider } from "@/contexts/MeshContext";
 import { useColorScheme } from "@/hooks/useColorScheme";
 import {
-  MD3DarkTheme,
-  MD3LightTheme,
-  Provider as PaperProvider,
+    MD3DarkTheme,
+    MD3LightTheme,
+    Provider as PaperProvider,
 } from "react-native-paper";
 import { AuthProvider, useAuth } from "../contexts/AuthContext";
 import { DialogProvider } from "../contexts/DialogContext";
@@ -35,10 +35,10 @@ const NexguardNavTheme = {
   colors: {
     ...DefaultTheme.colors,
     primary: NexguardColors.primary,
-    background: NexguardColors.white,
-    card: NexguardColors.white,
-    text: NexguardColors.secondary,
-    border: NexguardColors.gray200,
+    background: NexguardColors.surface_container_lowest,
+    card: NexguardColors.surface_container_lowest,
+    text: NexguardColors.on_surface,
+    border: NexguardColors.surface_container,
     notification: NexguardColors.primary,
   },
 };
@@ -51,7 +51,7 @@ const NexguardNavDarkTheme = {
     background: NexguardColors.secondary,
     card: NexguardColors.secondaryLight,
     text: NexguardColors.white,
-    border: NexguardColors.gray700,
+    border: NexguardColors.on_surface_variant,
     notification: NexguardColors.primary,
   },
 };
@@ -61,10 +61,10 @@ const NexguardPaperTheme = {
   colors: {
     ...MD3LightTheme.colors,
     primary: NexguardColors.primary,
-    background: NexguardColors.white,
-    surface: NexguardColors.white,
-    onSurface: NexguardColors.secondary,
-    outline: NexguardColors.gray200,
+    background: NexguardColors.surface_container_lowest,
+    surface: NexguardColors.surface_container_lowest,
+    onSurface: NexguardColors.on_surface,
+    outline: NexguardColors.surface_container,
   },
 };
 
@@ -76,7 +76,7 @@ const NexguardPaperDarkTheme = {
     background: NexguardColors.secondary,
     surface: NexguardColors.secondaryLight,
     onSurface: NexguardColors.white,
-    outline: NexguardColors.gray700,
+    outline: NexguardColors.on_surface_variant,
   },
 };
 

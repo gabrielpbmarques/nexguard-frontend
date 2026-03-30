@@ -45,7 +45,7 @@ export function AppCard({
       {!isSquare && (
         <>
           {(iconName || mode !== 'custom') && (
-            <View style={[styles.iconContainer, { backgroundColor: `${color}20` }]}> 
+            <View style={[styles.iconContainer, { backgroundColor: `${color}18` }]}>
               {iconName && <MaterialCommunityIcons name={iconName} size={24} color={color} />}
             </View>
           )}
@@ -67,7 +67,7 @@ export function AppCard({
             <View style={styles.right}>{right}</View>
           ) : (
             showChevron && (
-              <MaterialCommunityIcons name="chevron-right" size={20} color={NexguardColors.gray400} />
+              <MaterialCommunityIcons name="chevron-right" size={20} color={NexguardColors.outline_variant} />
             )
           )}
         </>
@@ -76,12 +76,12 @@ export function AppCard({
       {isSquare && (
         <View style={styles.squareInner}>
           {!!iconName && (
-            <View style={[styles.squareIconWrapper, { backgroundColor: `${color}20` }]}> 
-              <MaterialCommunityIcons name={iconName} size={40} color={color} />
+            <View style={[styles.squareIconWrapper, { backgroundColor: `${color}18` }]}>
+              <MaterialCommunityIcons name={iconName} size={36} color={color} />
             </View>
           )}
           {!!title && (
-            <Text style={[styles.squareTitle, !!titleColor && { color: titleColor }]} numberOfLines={2}>
+            <Text style={[styles.squareTitle, selected && styles.titleSelected, !!titleColor && { color: titleColor }]} numberOfLines={2}>
               {title}
             </Text>
           )}
@@ -116,11 +116,20 @@ export function AppCard({
   );
 }
 
+const SHADOW_COLOR = '#1A2332';
+
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: NexguardColors.white,
-    borderRadius: 12,
-    padding: 16,
+    backgroundColor: NexguardColors.surface_container_lowest,
+    borderRadius: 24,
+    padding: 20,
+    borderWidth: 1,
+    borderColor: `${NexguardColors.outline_variant}18`,
+    shadowColor: SHADOW_COLOR,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.04,
+    shadowRadius: 16,
+    elevation: 2,
   },
   customCard: {
     padding: 0,
@@ -130,8 +139,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   squareCard: {
-    borderRadius: 20,
-    padding: 12,
+    borderRadius: 32,
+    padding: 24,
   },
   squareContainer: {
     flexDirection: 'column',
@@ -140,20 +149,20 @@ const styles = StyleSheet.create({
     aspectRatio: 1,
   },
   iconContainer: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 12,
-  },
-  squareIconWrapper: {
-    width: 64,
-    height: 64,
+    width: 48,
+    height: 48,
     borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 10,
+    marginRight: 16,
+  },
+  squareIconWrapper: {
+    width: 56,
+    height: 56,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 12,
   },
   content: {
     flex: 1,
@@ -165,34 +174,35 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   title: {
-    fontSize: 20,
-    fontWeight: '600',
-    color: NexguardColors.secondary,
+    fontSize: 16,
+    fontWeight: '700',
+    color: NexguardColors.on_surface,
     marginBottom: 4,
     flexWrap: 'wrap',
   },
   squareTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: NexguardColors.secondary,
+    fontSize: 14,
+    fontWeight: '700',
+    color: NexguardColors.on_surface,
     textAlign: 'center',
+    lineHeight: 18,
   },
   titleSelected: {
     color: NexguardColors.primary,
   },
   description: {
-    fontSize: 16,
-    color: NexguardColors.gray600,
-    lineHeight: 18,
+    fontSize: 14,
+    color: NexguardColors.outline,
+    lineHeight: 20,
   },
   squareDescription: {
     fontSize: 12,
-    color: NexguardColors.gray600,
+    color: NexguardColors.outline,
     textAlign: 'center',
-    marginTop: 6,
+    marginTop: 4,
   },
   descriptionSelected: {
-    color: NexguardColors.gray700,
+    color: NexguardColors.on_surface_variant,
   },
   urgent: {
     borderWidth: 2,
@@ -201,7 +211,7 @@ const styles = StyleSheet.create({
   selected: {
     borderWidth: 2,
     borderColor: NexguardColors.primary,
-    backgroundColor: `${NexguardColors.primary}05`,
+    backgroundColor: `${NexguardColors.primary}08`,
   },
   urgentBadge: {
     backgroundColor: NexguardColors.error,
@@ -216,7 +226,7 @@ const styles = StyleSheet.create({
   urgentText: {
     fontSize: 14,
     fontWeight: 'bold',
-    color: NexguardColors.white,
+    color: NexguardColors.on_primary,
     letterSpacing: 0.5,
   },
   right: {

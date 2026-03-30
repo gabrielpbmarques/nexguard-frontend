@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef } from 'react';
-import { Animated, PanResponder, Text, TouchableOpacity, View, ViewStyle } from 'react-native';
-import Svg, { Circle } from 'react-native-svg';
+import { Animated, PanResponder, StyleSheet, Text, TouchableOpacity, View, ViewStyle } from 'react-native';
+import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
 
 import { NexguardColors } from '@/constants/Colors';
 import { useEmergencyButton } from '@/contexts/EmergencyButtonContext';
@@ -41,108 +41,145 @@ const EmergencyButton = ({ variant = 'tab', containerStyle }: EmergencyButtonPro
     } else {
       loadingAnimation.setValue(0);
     }
-  }, [
-    isLoading,
-    loadingAnimation
-  ]);
+  }, [isLoading, loadingAnimation]);
 
-  const content = (
+  const buttonContent = (
     <TouchableOpacity
-        onPress={handleCharge}
-        disabled={isLoading}
-        style={{
-          top: variant === 'tab' ? -15 : 0,
-          justifyContent: 'center',
-          alignItems: 'center',
-          width: 74,
-          height: 74,
-          borderRadius: 37,
-          backgroundColor: '#E53E3E',
-          shadowColor: NexguardColors.black,
-          shadowOffset: { width: 0, height: 6 },
-          shadowOpacity: 0.25,
-          shadowRadius: 12,
-          elevation: 12,
-          borderWidth: 4,
-          borderColor: NexguardColors.white,
-        }}
-        activeOpacity={0.85}
-      >
-        {chargeLevel > 0 && (
-          <Svg
-            width={74}
-            height={74}
-            style={{ position: 'absolute', top: -4, left: -4 }}
-          >
-            <Circle
-              cx={37}
-              cy={37}
-              r={35}
-              stroke={NexguardColors.primary}
-              strokeWidth={3}
-              fill="transparent"
-              strokeDasharray={2 * Math.PI * 35}
-              strokeDashoffset={2 * Math.PI * 35 * (1 - chargeProgress)}
-              strokeLinecap="round"
-              transform="rotate(-90 37 37)"
-              opacity={0.9}
-            />
-          </Svg>
-        )}
+      onPress={handleCharge}
+      disabled={isLoading}
+      style={styles.button}
+      activeOpacity={0.85}
+    >
+      {/* Gradient background via SVG */}
+      <Svg width={80} height={80} style={StyleSheet.absoluteFill}>
+        <Defs>
+          <LinearGradient id="sosGradient" x1="0" y1="0" x2="1" y2="1">
+            <Stop offset="0" stopColor={NexguardColors.error} />
+            <Stop offset="1" stopColor="#FF6B6B" />
+          </LinearGradient>
+        </Defs>
+        <Circle cx={40} cy={40} r={40} fill="url(#sosGradient)" />
+      </Svg>
 
-        {isLoading ? (
-          <View style={{ alignItems: 'center', justifyContent: 'center' }}>
-            <Animated.View
-              style={{
-                width: 24,
-                height: 24,
-                borderRadius: 12,
-                borderWidth: 3,
-                borderColor: NexguardColors.white,
-                borderTopColor: 'transparent',
+      {/* Charge progress ring */}
+      {chargeLevel > 0 && (
+        <Svg width={80} height={80} style={StyleSheet.absoluteFill}>
+          <Circle
+            cx={40}
+            cy={40}
+            r={37}
+            stroke={NexguardColors.white}
+            strokeWidth={3}
+            fill="transparent"
+            strokeDasharray={2 * Math.PI * 37}
+            strokeDashoffset={2 * Math.PI * 37 * (1 - chargeProgress)}
+            strokeLinecap="round"
+            transform="rotate(-90 40 40)"
+            opacity={0.9}
+          />
+        </Svg>
+      )}
+
+      {isLoading ? (
+        <View style={styles.loadingContainer}>
+          <Animated.View
+            style={[
+              styles.spinner,
+              {
                 transform: [{
                   rotate: loadingAnimation.interpolate({
                     inputRange: [0, 1],
-                    outputRange: ['0deg', '360deg']
-                  })
-                }]
-              }}
-            />
-            <Text style={{ 
-              fontSize: 10, 
-              fontWeight: '600', 
-              color: NexguardColors.white,
-              marginTop: 4,
-              letterSpacing: 0.3,
-            }}>Enviando...</Text>
-          </View>
-        ) : (
-          <Text style={{ 
-            fontSize: 20, 
-            fontWeight: '800', 
-            color: NexguardColors.white,
-            letterSpacing: 0.5,
-          }}>SOS</Text>
-        )}
-      </TouchableOpacity>
+                    outputRange: ['0deg', '360deg'],
+                  }),
+                }],
+              },
+            ]}
+          />
+          <Text style={styles.loadingText}>Enviando...</Text>
+        </View>
+      ) : (
+        <View style={styles.labelContainer}>
+          <Text style={styles.sosText}>SOS</Text>
+        </View>
+      )}
+    </TouchableOpacity>
   );
 
   if (variant === 'floating') {
     return (
       <Animated.View
-        style={[{ alignItems: 'center', justifyContent: 'center', transform: pan.getTranslateTransform() }, containerStyle]}
+        style={[styles.floatingWrap, { transform: pan.getTranslateTransform() }, containerStyle]}
         {...panResponder.panHandlers}
       >
-        {content}
+        {buttonContent}
       </Animated.View>
     );
   }
 
+  // Tab variant: pedestal + button
   return (
-    <View style={{ alignItems: 'center', justifyContent: 'center' }}>
-      {content}
+    <View style={styles.pedestal}>
+      {buttonContent}
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  pedestal: {
+    borderRadius: 48,
+    padding: 4,
+    backgroundColor: NexguardColors.surface_container_lowest,
+    alignItems: 'center',
+    justifyContent: 'center',
+    position: 'absolute',
+    top: -48,
+  },
+  button: {
+    width: 88,
+    height: 88,
+    borderRadius: 44,
+    justifyContent: 'center',
+    shadowColor: NexguardColors.error,
+    shadowOffset: { width: 0, height: 12 },
+    shadowOpacity: 0.25,
+    shadowRadius: 24,
+    elevation: 12,
+    borderWidth: 4,
+    borderColor: NexguardColors.surface,
+  },
+  loadingContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  spinner: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    borderWidth: 3,
+    borderColor: NexguardColors.white,
+    borderTopColor: 'transparent',
+  },
+  loadingText: {
+    fontSize: 10,
+    fontWeight: '600',
+    color: NexguardColors.white,
+    marginTop: 2,
+    letterSpacing: 0.3,
+  },
+  labelContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  sosText: {
+    fontSize: 22,
+    fontWeight: '900',
+    color: NexguardColors.white,
+    letterSpacing: -0.5,
+  },
+  floatingWrap: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});
 
 export default EmergencyButton;
