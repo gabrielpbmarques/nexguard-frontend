@@ -6,6 +6,7 @@ This is a React Native (Expo) mobile app using Expo Router, React Native Paper, 
 
 - **ARCHITECTURE** (`@ARCHITECTURE`): Delegate when creating new screens, components, hooks, services, contexts, or any new file — or when asking about project structure, directory organization, file placement, naming conventions, import patterns, or the provider hierarchy.
 - **UX_UI** (`@UX_UI`): Delegate when designing new screens, creating visual components, choosing colors/spacing/typography/animations, reviewing UI consistency, or translating feature requests into structured UI requirements before code implementation.
+- **DESIGN** (`@DESIGN`): Delegate when defining the design system, including color tokens, typography, spacing, elevation, and component styling guidelines. This agent should create a comprehensive design system document that serves as the single source of truth for all visual and interaction design decisions in the project.
 
 ## Quick Reference
 
