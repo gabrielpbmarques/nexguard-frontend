@@ -1,15 +1,16 @@
+/* eslint-disable react/display-name */
 import { NexguardColors } from '@/constants/Colors';
 import { Ionicons } from '@expo/vector-icons';
 import React, { forwardRef, useState } from 'react';
 import {
-    StyleProp,
-    StyleSheet,
-    Text,
-    TextInput,
-    TextStyle,
-    TouchableOpacity,
-    View,
-    ViewStyle,
+  StyleProp,
+  StyleSheet,
+  Text,
+  TextInput,
+  TextStyle,
+  TouchableOpacity,
+  View,
+  ViewStyle,
 } from 'react-native';
 
 interface InputProps {
@@ -76,31 +77,31 @@ export const Input = forwardRef<TextInput, InputProps>((
   });
 
   const getLabelStyle = (): TextStyle => ({
-    fontSize: 16,
-    fontWeight: '600',
+    fontSize: 18,
+    fontWeight: '700',
     color: NexguardColors.secondary,
   });
 
   const getInputContainerStyle = (): ViewStyle => ({
     flexDirection: 'row',
     alignItems: 'center',
-    borderWidth: 2,
-    borderRadius: 8,
+    borderWidth: 1.5,
+    borderRadius: 16,
     backgroundColor: NexguardColors.white,
     borderColor: error 
       ? NexguardColors.error 
       : isFocused 
         ? NexguardColors.primary 
-        : NexguardColors.gray300,
-    paddingHorizontal: 12,
-    minHeight: multiline ? 140 : 60,
+        : NexguardColors.gray200,
+    paddingHorizontal: 16,
+    minHeight: multiline ? 160 : 60,
   });
 
   const getInputStyle = (): TextStyle => ({
     flex: 1,
     fontSize: 18,
     color: NexguardColors.secondary,
-    paddingVertical: multiline ? 12 : 0,
+    paddingVertical: multiline ? 16 : 0,
     textAlignVertical: 'top',
   });
 

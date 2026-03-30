@@ -44,7 +44,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scrollContent: {
-    paddingBottom: 120, // Espaço extra para evitar sobreposição com footer das tabs
+    paddingBottom: 145,
   },
   section: {
     paddingHorizontal: 12,

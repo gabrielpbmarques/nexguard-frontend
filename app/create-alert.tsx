@@ -157,8 +157,8 @@ export default function CreateAlertScreen() {
 
   const renderReporterTypeSelector = () => (
     <View style={styles.reporterTypeContainer}>
-      <Text style={styles.reporterTypeLabel}>Você é:</Text>
-      <View style={styles.reporterTypeOptions}>
+      <Text style={styles.reporterTypeLabel}>Você é uma vítima ou testemunha?</Text>
+      <View style={styles.reporterTypeTrack}>
         {(['victim', 'witness'] as ReporterType[]).map((type) => (
           <TouchableOpacity
             key={type}
@@ -167,6 +167,7 @@ export default function CreateAlertScreen() {
               reporterType === type && styles.reporterTypeOptionSelected,
             ]}
             onPress={() => setReporterType(type)}
+            activeOpacity={0.8}
           >
             <Text
               style={[
@@ -225,10 +226,6 @@ export default function CreateAlertScreen() {
 
   const renderStep3 = () => (
     <View style={{ ...styles.stepContent, paddingHorizontal: 12 }}>
-      <Text style={styles.stepTitle}>Descrição do Alerta</Text>
-      <Text style={styles.stepDescription}>
-        Descreva a situação com detalhes que possam ajudar as autoridades:
-      </Text>
 
       {renderReporterTypeSelector()}
 
@@ -247,11 +244,10 @@ export default function CreateAlertScreen() {
         onFocus={() => adjustScrollForInput('description', 320)}
       />
 
-      <View style={styles.warningContainer}>
-        <Ionicons name="warning" size={20} color={NexguardColors.warning} />
-        <Text style={styles.warningText}>
-          Ao enviar este alerta, as autoridades competentes serão notificadas
-          imediatamente.
+      <View style={styles.infoContainer}>
+        <Ionicons name="information-circle" size={20} color={NexguardColors.primary} style={{ marginTop: 2 }} />
+        <Text style={styles.infoText}>
+          Suas seleções ajudam os serviços de emergência a priorizar o atendimento e enviar o suporte adequado.
         </Text>
       </View>
     </View>
@@ -369,39 +365,44 @@ const styles = StyleSheet.create({
 
   reporterTypeContainer: {
     marginBottom: 24,
-    paddingHorizontal: 12,
   },
   reporterTypeLabel: {
-    fontSize: 16,
-    color: NexguardColors.gray600,
-    marginBottom: 8,
+    fontSize: 18,
+    fontWeight: '700',
+    color: NexguardColors.secondary,
+    marginBottom: 16,
   },
-  reporterTypeOptions: {
-    flexDirection: "row",
-    gap: 12,
+  reporterTypeTrack: {
+    flexDirection: 'row',
+    padding: 6,
+    backgroundColor: NexguardColors.surface_container_low,
+    borderRadius: 16,
+    gap: 8,
   },
   reporterTypeOption: {
     flex: 1,
-    backgroundColor: NexguardColors.white,
     borderRadius: 12,
     paddingVertical: 12,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 2,
-    borderColor: NexguardColors.gray200,
+    paddingHorizontal: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   reporterTypeOptionSelected: {
-    borderColor: NexguardColors.primary,
-    backgroundColor: NexguardColors.primaryLight,
+    backgroundColor: NexguardColors.primary,
+    shadowColor: NexguardColors.primary,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
+    elevation: 4,
   },
   reporterTypeOptionText: {
     fontSize: 16,
-    color: NexguardColors.gray700,
-    fontWeight: "500",
+    color: NexguardColors.gray600,
+    fontWeight: '600',
   },
   reporterTypeOptionTextSelected: {
-    color: NexguardColors.secondary,
-    fontWeight: "600",
+    color: NexguardColors.white,
+    fontWeight: '600',
   },
 
   locationStatus: {
@@ -479,21 +480,18 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
 
-  warningContainer: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    backgroundColor: NexguardColors.warningLight,
-    borderRadius: 12,
-    padding: 16,
-    borderLeftWidth: 4,
-    borderLeftColor: NexguardColors.warning,
-    display: 'none',
+  infoContainer: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    backgroundColor: NexguardColors.surface_container_low,
+    borderRadius: 24,
+    padding: 24,
+    gap: 16,
   },
-  warningText: {
-    fontSize: 18,
-    color: NexguardColors.warning,
+  infoText: {
+    fontSize: 14,
+    color: NexguardColors.gray700,
     lineHeight: 20,
-    marginLeft: 12,
     flex: 1,
   },
 
