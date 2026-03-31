@@ -32,7 +32,6 @@ export const AlertMetaInfoRow = React.memo(function AlertMetaInfoRow({
 
   return (
     <View style={styles.container}>
-      {audioUrl ? <AlertAudioPlayer audioUrl={audioUrl} /> : null}
       <View style={styles.metadataRow}>
         <View style={styles.metadataLeft}>
           {formattedAddress ? (
@@ -63,6 +62,7 @@ export const AlertMetaInfoRow = React.memo(function AlertMetaInfoRow({
           />
         </View>
       </View>
+      {audioUrl ? <AlertAudioPlayer audioUrl={audioUrl} /> : null}
     </View>
   );
 });
