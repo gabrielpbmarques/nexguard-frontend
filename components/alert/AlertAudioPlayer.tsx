@@ -3,13 +3,13 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-    GestureResponderEvent,
-    LayoutChangeEvent,
-    Pressable,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  GestureResponderEvent,
+  LayoutChangeEvent,
+  Pressable,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 
 interface AlertAudioPlayerProps {
@@ -115,8 +115,8 @@ export const AlertAudioPlayer: React.FC<AlertAudioPlayerProps> = ({
   const isTrackDisabled = seeking || status.isBuffering || !status.isLoaded;
   const isPlayDisabled = seeking;
 
-  const formattedCurrent = formatTime(currentTime / 1000);
-  const formattedDuration = formatTime(duration / 1000);
+  const formattedCurrent = formatTime(currentTime);
+  const formattedDuration = formatTime(duration);
 
   return (
     <View style={styles.container}>

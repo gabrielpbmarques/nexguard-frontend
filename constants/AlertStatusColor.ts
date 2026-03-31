@@ -2,7 +2,7 @@ import { AlertStatus } from "@/types/api";
 import { NexguardColors } from "./Colors";
 
 export const alertStatusColors: Record<AlertStatus, string> = {
-    aberto: NexguardColors.warning,
-    em_atendimento: NexguardColors.info,
+    aberto: NexguardColors.error,
+    em_atendimento: NexguardColors.warning,
     encerrado: NexguardColors.primary_container,
 }
