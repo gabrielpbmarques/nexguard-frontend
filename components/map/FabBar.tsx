@@ -365,8 +365,6 @@ const styles = StyleSheet.create({
         borderTopLeftRadius: 40,
         borderTopRightRadius: 40,
         backgroundColor: NexguardColors.surface_container_lowest,
-        borderTopWidth: StyleSheet.hairlineWidth,
-        borderTopColor: `${NexguardColors.outline_variant}1A`,
         shadowColor: '#1A2332',
         shadowOffset: {
             width: 0,
@@ -392,7 +390,7 @@ const styles = StyleSheet.create({
         overflow: 'hidden',
     },
     stackPageOverlay: {
-        ...StyleSheet.absoluteFillObject,
+        ...StyleSheet.absoluteFill,
         width: '100%',
         flex: 1,
         flexDirection: 'column',

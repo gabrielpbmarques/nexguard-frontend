@@ -24,7 +24,6 @@ export interface MapBoxProps {
 export const MapBox: React.FC<MapBoxProps> = ({
     type = 'point',
     data,
-    userLocation = false,
     markerType,
     selectedFeatureId,
     centerCoordinate,

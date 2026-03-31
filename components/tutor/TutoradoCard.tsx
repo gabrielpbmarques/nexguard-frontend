@@ -45,11 +45,6 @@ const styles = StyleSheet.create({
         padding: 18,
         borderWidth: 1,
         borderColor: `${NexguardColors.outline_variant}26`,
-        shadowColor: NexguardColors.secondary,
-        shadowOffset: { width: 0, height: 6 },
-        shadowOpacity: 0.06,
-        shadowRadius: 16,
-        elevation: 3,
     },
     cardPressed: {
         transform: [{ scale: 0.988 }],

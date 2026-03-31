@@ -59,7 +59,7 @@ export function NxDialog({
     <Portal>
       {/* Glass backdrop */}
       {visible && glass && (
-        <View pointerEvents="none" style={StyleSheet.absoluteFillObject}>
+        <View pointerEvents="none" style={StyleSheet.absoluteFill}>
           <BlurView
             intensity={Platform.OS === 'ios' ? 30 : 20}
             tint="dark"

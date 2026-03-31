@@ -1,7 +1,7 @@
-import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { NexguardColors } from "@/constants/Colors";
 import apiService from "@/services/api";
 import { formatPhone } from "@/utils/validation";
+import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import * as Linking from "expo-linking";
 import React, { useEffect, useState } from "react";
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
