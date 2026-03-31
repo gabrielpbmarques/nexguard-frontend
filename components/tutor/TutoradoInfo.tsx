@@ -1,5 +1,5 @@
 import { NexguardColors } from "@/constants/Colors";
-import { onlineStatusColors } from "@/constants/OnlineStatusColor";
+import { LinearGradient } from "expo-linear-gradient";
 import { timeAgo } from "@/utils/dateUtils";
 import { StyleSheet, Text, View } from "react-native";
 import { Divider } from "react-native-paper";
@@ -15,126 +15,197 @@ interface TutoradoInfoProps {
 export const TutoradoInfo: React.FC<TutoradoInfoProps> = ({ name, onlineStatus, lastUpdate = null, hasDivider = false }) => {
     return (
         <>
+    function getUserInitials(name?: string) {
+        if (!name) {
+            return 'U';
+        }
+
+        const initials = name
+            .trim()
+            .split(/\s+/)
+            .slice(0, 2)
+            .map((part) => part.charAt(0).toUpperCase())
+            .join('');
+
+        return initials || 'U';
+    }
+
+            <View style={styles.columnWrapper}>
+        const isOnline = onlineStatus === 'online';
+        const statusCopy = isOnline
+            ? 'Localizacao em tempo real'
+            : lastUpdate
+                ? `Ultima atualizacao ${timeAgo(lastUpdate)}`
+                : 'Sem atualizacao recente';
+
+                <View style={styles.wrapper}>
             <View style={styles.columnWrapper}>
                 <View style={styles.wrapper}>
-                    <View style={styles.profileIconContainer}>
-                        <View style={[
-                            styles.profileAvatar,
-                            { backgroundColor: onlineStatusColors[onlineStatus] }
-                        ]}>
+                    <View style={styles.avatarFrame}>
+                        <LinearGradient
+                            colors={[NexguardColors.secondary, NexguardColors.secondaryLight]}
+                            start={{ x: 0, y: 0 }}
+                            end={{ x: 1, y: 1 }}
+                            style={styles.profileAvatar}
+                        >
                             <Text style={styles.initial}>
-                                {name?.charAt(0).toUpperCase() || 'U'}
+                                {getUserInitials(name)}
                             </Text>
-                        </View>
+                        </LinearGradient>
+                        <View style={[
+                            styles.avatarStatusDot,
+                            isOnline ? styles.avatarStatusDotOnline : styles.avatarStatusDotOffline,
+                        ]} />
                     </View>
-
+                        <Text style={styles.userName} numberOfLines={2} ellipsizeMode="tail">
                     <View style={styles.userInfoContainer}>
                         <Text style={styles.userName} numberOfLines={2} ellipsizeMode="tail">
-                            {name || 'Usuário'}
+                            {name || 'Usuario'}
                         </Text>
-                        <View style={styles.statusContainer}>
-                            <View style={styles[onlineStatus === 'online' ? 'onlineIndicator' : 'offlineIndicator']} />
-                            <Text style={styles[onlineStatus === 'online' ? 'onlineText' : 'offlineText']}>{onlineStatus}</Text>
-                            {(lastUpdate && onlineStatus === 'offline') && <Text style={styles.dateText}>- {timeAgo(lastUpdate)}</Text>}
-                        </View>
-                    </View>
-                </View>
+                        {!!email && (
+                            <Text style={styles.emailText} numberOfLines={1} ellipsizeMode="tail">
+                                {email}
+                            </Text>
+                        )}
+
+                        <View style={[
+                            styles.statusBadge,
+                            isOnline ? styles.statusBadgeOnline : styles.statusBadgeOffline,
+                        ]}>
+                            <View style={[
+                                styles.statusBadgeDot,
+                                isOnline ? styles.statusBadgeDotOnline : styles.statusBadgeDotOffline,
+                            ]} />
+                            <Text style={[
+                                styles.statusBadgeText,
+                                isOnline ? styles.statusBadgeTextOnline : styles.statusBadgeTextOffline,
+                            ]}>
+                                {isOnline ? 'ONLINE' : 'OFFLINE'}
+                            </Text>
+                {hasDivider && <Divider style={styles.divider} />}
+
+                        <Text style={styles.statusCopy} numberOfLines={2}>
+                            {statusCopy}
+                        </Text>
+            </View>
+    );
                 {hasDivider && <Divider style={styles.divider} />}
             </View>
-        </>
-    );
-}
 
 const styles = StyleSheet.create({
     columnWrapper: {
         flexDirection: 'column',
         gap: 12,
         overflow: 'hidden',
-    },
+            gap: 16,
     wrapper: {
         flexDirection: 'row',
         gap: 12,
         alignItems: 'center',
-    },
+            gap: 16,
     userInfoContainer: {
         overflow: 'hidden',
         flex: 1,
         minWidth: 0,
         flexWrap: 'wrap',
         justifyContent: 'center',
-        gap: 4,
-    },
-    profileAvatar: {
+            justifyContent: 'center',
+            gap: 6,
         width: 60,
+        avatarFrame: {
+            width: 68,
+            height: 68,
+            borderRadius: 22,
+            position: 'relative',
+            shadowColor: NexguardColors.secondary,
+            shadowOffset: { width: 0, height: 8 },
+            shadowOpacity: 0.12,
+            shadowRadius: 14,
+            elevation: 4,
+        },
         height: 60,
-        borderRadius: 30,
-        alignItems: 'center',
-        justifyContent: 'center',
+            width: '100%',
+            height: '100%',
+            borderRadius: 22,
         borderWidth: 4,
         borderColor: NexguardColors.white,
-    },
-    initial: {
+        },
+        avatarStatusDot: {
+            position: 'absolute',
+            right: -2,
+            bottom: -2,
+            width: 18,
+            height: 18,
+            borderRadius: 9,
+            borderWidth: 3,
+            borderColor: NexguardColors.white,
+        },
+        avatarStatusDotOnline: {
+            backgroundColor: NexguardColors.primary_container,
+        },
+        avatarStatusDotOffline: {
+            backgroundColor: NexguardColors.gray500,
         fontSize: 32,
         fontWeight: 'bold',
-        color: NexguardColors.white,
-    },
+            fontSize: 24,
+            fontWeight: '800',
     userName: {
+            letterSpacing: 0.8,
         fontSize: 18,
         fontWeight: 'bold',
-        color: NexguardColors.secondary,
-        flexShrink: 1,
-        maxWidth: '100%',
+            fontSize: 20,
+            fontWeight: '800',
+            color: NexguardColors.on_surface,
     },
     statusContainer: {
         flexDirection: 'row',
-        alignItems: 'center',
+        emailText: {
+            fontSize: 14,
+            color: NexguardColors.outline,
+        },
+        statusBadge: {
+            alignSelf: 'flex-start',
         gap: 6,
     },
     onlineIndicator: {
+            paddingHorizontal: 10,
+            paddingVertical: 7,
+            borderRadius: 999,
         width: 8,
-        height: 8,
+        statusBadgeOnline: {
+            backgroundColor: `${NexguardColors.primary_container}33`,
+        },
+        statusBadgeOffline: {
+            backgroundColor: NexguardColors.surface_container_low,
+        },
+        statusBadgeDot: {
         borderRadius: 4,
         backgroundColor: NexguardColors.primary,
         shadowColor: NexguardColors.primary,
-        shadowOffset: { width: 0, height: 0 },
-        shadowOpacity: 0.6,
-        shadowRadius: 4,
-        elevation: 2,
-    },
-    offlineIndicator: {
         width: 8,
-        height: 8,
-        borderRadius: 4,
-        backgroundColor: NexguardColors.gray600,
-        shadowColor: NexguardColors.gray400,
-        shadowOffset: { width: 0, height: 0 },
-        shadowOpacity: 0.6,
-        shadowRadius: 4,
-        elevation: 2,
-    },
-    profileIconContainer: {
+        statusBadgeDotOnline: {
+            backgroundColor: NexguardColors.primary,
         width: 60,
-        height: 60,
-        borderRadius: 30,
-        backgroundColor: NexguardColors.secondaryLight,
-    },
-    dateText: {
+        statusBadgeDotOffline: {
+            backgroundColor: NexguardColors.gray600,
         fontSize: 14,
-        color: NexguardColors.gray500,
-    },
-    onlineText: {
+        statusBadgeText: {
+            fontSize: 11,
+            fontWeight: '800',
+            letterSpacing: 1,
         fontSize: 14,
-        fontWeight: '600',
-        color: NexguardColors.primary,
-    },
+        statusBadgeTextOnline: {
     offlineText: {
         fontSize: 14,
-        fontWeight: '600',
-        color: NexguardColors.gray600,
-    },
-    divider: {
+        statusBadgeTextOffline: {
+            color: NexguardColors.on_surface_variant,
+        },
+        statusCopy: {
+            fontSize: 13,
+            lineHeight: 18,
+            color: NexguardColors.on_surface_variant,
         width: '100%',
         height: 1,
         backgroundColor: NexguardColors.gray300,
     },
-});
+            backgroundColor: NexguardColors.surface_container,

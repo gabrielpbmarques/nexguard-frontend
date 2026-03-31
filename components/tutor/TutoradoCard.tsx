@@ -1,6 +1,7 @@
 import { NexguardColors } from "@/constants/Colors";
 import { User } from "@/types/api";
-import { StyleSheet, TouchableOpacity, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { Pressable, StyleSheet, View } from "react-native";
 import { TutoradoInfo } from "./TutoradoInfo";
 
 interface TutoradoCardProps {
@@ -10,63 +11,64 @@ interface TutoradoCardProps {
 
 export const TutoradoCard: React.FC<TutoradoCardProps> = ({ tutorado, onPress }) => {
     return (
-        <View key={tutorado.id} style={styles.card}>
-            <TouchableOpacity onPress={() => onPress?.(tutorado)}>
-                <TutoradoInfo
-                    name={tutorado.name}
-                    email={tutorado.email}
-                    onlineStatus={tutorado.online_status}
-                    lastUpdate={new Date(tutorado.last_location_update!) || undefined}
-                    hasDivider={false}
-                />
-            </TouchableOpacity>
-        </View>
+        <Pressable
+            key={tutorado.id}
+            onPress={() => onPress?.(tutorado)}
+            style={({ pressed }) => [
+                styles.card,
+                pressed && styles.cardPressed,
+            ]}
+        >
+            <View style={styles.cardContent}>
+                <View style={styles.infoBlock}>
+                    <TutoradoInfo
+                        name={tutorado.name}
+                        email={tutorado.email}
+                        onlineStatus={tutorado.online_status}
+                        lastUpdate={tutorado.last_location_update ? new Date(tutorado.last_location_update) : undefined}
+                        hasDivider={false}
+                    />
+                </View>
+
+                <View style={styles.chevronBadge}>
+                    <Ionicons name="chevron-forward" size={18} color={NexguardColors.primary} />
+                </View>
+            </View>
+        </Pressable>
     );
 };
 
 const styles = StyleSheet.create({
     card: {
-        backgroundColor: NexguardColors.white,
-        borderRadius: 12,
-        padding: 16,
+        backgroundColor: NexguardColors.surface_container_lowest,
+        borderRadius: 24,
+        padding: 18,
+        borderWidth: 1,
+        borderColor: `${NexguardColors.outline_variant}26`,
+        shadowColor: NexguardColors.secondary,
+        shadowOffset: { width: 0, height: 6 },
+        shadowOpacity: 0.06,
+        shadowRadius: 16,
+        elevation: 3,
     },
-    cardHeader: {
+    cardPressed: {
+        transform: [{ scale: 0.988 }],
+        backgroundColor: NexguardColors.surface_container_low,
+    },
+    cardContent: {
         flexDirection: 'row',
         alignItems: 'center',
+        gap: 12,
     },
-    avatarContainer: {
-        width: 48,
-        height: 48,
-        borderRadius: 24,
-        backgroundColor: NexguardColors.primary,
-        justifyContent: 'center',
-        alignItems: 'center',
-        marginRight: 12,
-    },
-    pendingAvatar: {
-        backgroundColor: NexguardColors.warning + '20',
-    },
-    avatarText: {
-        fontSize: 20,
-        fontWeight: 'bold',
-        color: NexguardColors.white,
-    },
-    tutorInfo: {
+    infoBlock: {
         flex: 1,
     },
-    tutorName: {
-        fontSize: 18,
-        fontWeight: 'bold',
-        color: NexguardColors.text,
-        marginBottom: 4,
-    },
-    tutorEmail: {
-        fontSize: 16,
-        color: NexguardColors.gray600,
-        marginBottom: 4,
-    },
-    addedDate: {
-        fontSize: 14,
-        color: NexguardColors.gray500,
+    chevronBadge: {
+        width: 36,
+        height: 36,
+        borderRadius: 18,
+        backgroundColor: `${NexguardColors.primary}10`,
+        alignItems: 'center',
+        justifyContent: 'center',
     },
 });

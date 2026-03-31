@@ -1,10 +1,8 @@
-import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  ActivityIndicator,
   Alert,
   KeyboardAvoidingView,
   Platform,
@@ -12,22 +10,21 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
 
-import { Button } from '@/components/ui/Button';
-import { Input } from '@/components/ui/Input';
+import { AddTutorForm } from '@/components/tutor/AddTutorForm';
+import { PendingInviteItem } from '@/components/tutor/PendingInviteItem';
+import { TutorCard } from '@/components/tutor/TutorCard';
+import { TutorsEmptyState } from '@/components/tutor/TutorsEmptyState';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { NexguardColors } from '@/constants/Colors';
 import { apiService } from '@/services/api';
 import {
   AddTutorDto,
-  PendingInvite,
   TutorsResponse,
-  TutorSummary
 } from '@/types/api';
 
 export default function TutorsScreen() {
@@ -40,14 +37,24 @@ export default function TutorsScreen() {
   const [newTutorMessage, setNewTutorMessage] = useState('');
   const [isAddingTutor, setIsAddingTutor] = useState(false);
   const [removingTutorId, setRemovingTutorId] = useState<string | null>(null);
-  
-  // Refs para navegação entre campos
-  const emailInputRef = useRef<TextInput>(null);
-  const messageInputRef = useRef<TextInput>(null);
+
+  const scrollViewRef = useRef<ScrollView>(null);
 
   useEffect(() => {
     loadTutors();
   }, []);
+
+  useEffect(() => {
+    if (!showAddForm) {
+      return;
+    }
+
+    const scrollTimer = setTimeout(() => {
+      scrollViewRef.current?.scrollToEnd({ animated: true });
+    }, 150);
+
+    return () => clearTimeout(scrollTimer);
+  }, [showAddForm]);
 
   const loadTutors = async () => {
     try {
@@ -88,16 +95,13 @@ export default function TutorsScreen() {
 
       try {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-        
-        // Limpar formulário e fechar
+
         setNewTutorPhone('');
         setNewTutorMessage('');
         setShowAddForm(false);
-        
-        // Recarregar lista imediatamente com feedback visual
+
         await refreshListWithFeedback();
-        
-        // Mostrar feedback de sucesso após atualizar
+
         Alert.alert('✅ Sucesso', 'Convite enviado! A lista de tutores foi atualizada.', [{ text: 'OK' }], { type: 'success' });
       } catch (error: any) {
         Alert.alert('Erro', error.message || 'Erro ao enviar convite', [{ text: 'OK' }], { type: 'error' });
@@ -121,21 +125,19 @@ export default function TutorsScreen() {
           onPress: async () => {
             try {
               setRemovingTutorId(tutorId);
-              
+
               await apiService.removeTutor({ tutorId });
-              
+
               try {
                 Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-                
-                // Recarregar lista imediatamente com feedback visual
+
                 await refreshListWithFeedback();
-                
-                // Mostrar feedback de sucesso após atualizar
+
                 Alert.alert('🗑️ Sucesso', `${tutorName} foi removido da sua lista de tutores.`, [{ text: 'OK' }], { type: 'success' });
               } catch (error: any) {
                 Alert.alert('Erro', error.message || 'Erro ao remover tutor', [{ text: 'OK' }], { type: 'error' });
               }
-            } catch (error: any) {
+            } catch {
               Alert.alert('Erro', 'Erro ao remover tutor', [{ text: 'OK' }], { type: 'error' });
             } finally {
               setRemovingTutorId(null);
@@ -147,59 +149,16 @@ export default function TutorsScreen() {
     );
   };
 
-
-
-  const renderTutorCard = (tutor: TutorSummary) => (
-    <View key={tutor.id} style={styles.card}>
-      <View style={styles.cardHeader}>
-        <View style={styles.avatarContainer}>
-          <Text style={styles.avatarText}>
-            {tutor.tutor.name.charAt(0).toUpperCase()}
-          </Text>
-        </View>
-        <View style={styles.tutorInfo}>
-          <Text style={styles.tutorName}>{tutor.tutor.name}</Text>
-          <Text style={styles.tutorEmail}>{tutor.tutor.email}</Text>
-          <Text style={styles.addedDate}>
-            Adicionado em {new Date(tutor.addedAt).toLocaleDateString('pt-BR')}
-          </Text>
-        </View>
-        <TouchableOpacity
-          style={[styles.removeButton, removingTutorId === tutor.tutor.id && styles.buttonDisabled]}
-          onPress={() => handleRemoveTutor(tutor.tutor.id, tutor.tutor.name)}
-          disabled={removingTutorId === tutor.tutor.id}
-        >
-          {removingTutorId === tutor.tutor.id ? (
-            <ActivityIndicator size="small" color={NexguardColors.error} />
-          ) : (
-            <Ionicons name="trash-outline" size={20} color={NexguardColors.error} />
-          )}
-        </TouchableOpacity>
-      </View>
-    </View>
-  );
-
-  const renderPendingInvite = (invite: PendingInvite) => (
-    <View key={invite.id} style={[styles.card, styles.pendingCard]}>
-      <View style={styles.cardHeader}>
-        <View style={[styles.avatarContainer, styles.pendingAvatar]}>
-          <Ionicons name="time-outline" size={20} color={NexguardColors.warning} />
-        </View>
-        <View style={styles.tutorInfo}>
-          <Text style={styles.tutorName}>{invite.tutor.email}</Text>
-          <Text style={styles.pendingText}>Convite pendente</Text>
-          <Text style={styles.addedDate}>
-            Enviado em {new Date(invite.sentAt).toLocaleDateString('pt-BR')}
-          </Text>
-        </View>
-      </View>
-    </View>
-  );
+  const tutors = tutorsData?.tutors ?? [];
+  const pendingInvites = tutorsData?.pendingInvites ?? [];
+  const hasTutors = tutors.length > 0;
+  const hasPendingInvites = pendingInvites.length > 0;
+  const shouldShowEmptyState = !!tutorsData && !hasTutors && !hasPendingInvites;
 
   if (isLoading) {
     return (
-      <ScreenContainer 
-        title="Tutores" 
+      <ScreenContainer
+        title="Meus Tutores"
         onBackPress={() => router.back()}
         headerBackgroundColor={NexguardColors.secondary}
       >
@@ -210,148 +169,97 @@ export default function TutorsScreen() {
   }
 
   return (
-    <ScreenContainer 
-      title="Tutores" 
+    <ScreenContainer
+      title="Meus Tutores"
       onBackPress={() => router.back()}
       headerBackgroundColor={NexguardColors.secondary}
     >
       <StatusBar style="light" />
-      
-      <KeyboardAvoidingView 
+
+      <KeyboardAvoidingView
         style={styles.container}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
       >
         <ScrollView
+          ref={scrollViewRef}
           style={styles.content}
-          contentContainerStyle={styles.contentContainer}
+          contentContainerStyle={[
+            styles.contentContainer,
+            !showAddForm && styles.contentContainerWithFabSpacing,
+          ]}
           keyboardShouldPersistTaps="handled"
           refreshControl={
             <RefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} />
           }
         >
-          {/* Summary */}
-          {tutorsData && (
-            <View style={styles.summaryCard}>
-              <Text style={styles.summaryTitle}>Resumo</Text>
-              <View style={styles.summaryRow}>
-                <View style={styles.summaryItem}>
-                  <Text style={styles.summaryNumber}>{tutorsData.summary.totalTutors}</Text>
-                  <Text style={styles.summaryLabel}>Tutores Ativos</Text>
-                </View>
-                <View style={styles.summaryItem}>
-                  <Text style={[styles.summaryNumber, { color: NexguardColors.warning }]}>
-                    {tutorsData.summary.pendingInvitesSent}
+          {/* Tutores Ativos */}
+          {hasTutors && (
+            <View style={styles.section}>
+              <View style={styles.sectionHeader}>
+                <Text style={styles.sectionTitle}>Tutores Ativos</Text>
+                <View style={styles.onlineBadge}>
+                  <Text style={styles.onlineBadgeText}>
+                    {tutorsData?.summary.totalTutors ?? tutors.length} Online
                   </Text>
-                  <Text style={styles.summaryLabel}>Convites Enviados</Text>
                 </View>
               </View>
-            </View>
-          )}
-
-          {/* Add Tutor Form */}
-          {showAddForm && (
-            <View style={styles.addForm}>
-              <Text style={styles.sectionTitle}>Adicionar Tutor</Text>
-              <Input
-                ref={emailInputRef}
-                label="Telefone do Tutor"
-                value={newTutorPhone}
-                onChangeText={setNewTutorPhone}
-                placeholder="(11) 99999-9999"
-                keyboardType="phone-pad"
-                autoCapitalize="none"
-                returnKeyType="next"
-                onSubmitEditing={() => messageInputRef.current?.focus()}
-                blurOnSubmit={false}
-              />
-              <Input
-                ref={messageInputRef}
-                label="Mensagem (opcional)"
-                value={newTutorMessage}
-                onChangeText={setNewTutorMessage}
-                placeholder="Gostaria que você fosse meu tutor..."
-                multiline
-                numberOfLines={3}
-                returnKeyType="done"
-                onSubmitEditing={handleAddTutor}
-              />
-              <View style={styles.formActions}>
-                <Button
-                  title="Cancelar"
-                  onPress={() => setShowAddForm(false)}
-                  variant="outline"
-                  style={styles.cancelButton}
-                />
-                <Button
-                  title="Enviar Convite"
-                  onPress={handleAddTutor}
-                  loading={isAddingTutor}
-                  style={styles.sendButton}
-                />
+              <View style={styles.tutorsList}>
+                {tutors.map((tutor) => (
+                  <TutorCard
+                    key={tutor.id}
+                    tutor={tutor}
+                    isRemoving={removingTutorId === tutor.tutor.id}
+                    onRemove={handleRemoveTutor}
+                  />
+                ))}
               </View>
             </View>
           )}
 
-          {/* Tutors List */}
-          {tutorsData?.tutors && tutorsData.tutors.length > 0 && (
+          {/* Convites Pendentes */}
+          {hasPendingInvites && (
             <View style={styles.section}>
-              <Text style={styles.sectionTitle}>Meus Tutores</Text>
-              {tutorsData.tutors.map(renderTutorCard)}
-            </View>
-          )}
-
-          {/* Pending Invites */}
-          {tutorsData?.pendingInvites && tutorsData.pendingInvites.length > 0 && (
-            <View style={styles.section}>
-              <Text style={styles.sectionTitle}>Convites Enviados</Text>
-              {tutorsData.pendingInvites.map(renderPendingInvite)}
+              <Text style={styles.sectionTitle}>Convites Pendentes</Text>
+              <View style={styles.pendingContainer}>
+                {pendingInvites.map((invite, index) => (
+                  <PendingInviteItem
+                    key={invite.id}
+                    invite={invite}
+                    showDivider={index < pendingInvites.length - 1}
+                  />
+                ))}
+              </View>
             </View>
           )}
 
           {/* Empty State */}
-          {tutorsData && 
-           tutorsData.tutors.length === 0 && 
-           tutorsData.pendingInvites.length === 0 && (
-            <View style={styles.emptyState}>
-              <View style={styles.emptyIconContainer}>
-                <Ionicons name="people-outline" size={64} color={NexguardColors.gray400} />
-              </View>
-              <Text style={styles.emptyTitle}>Nenhum tutor ainda</Text>
-              <Text style={styles.emptyDescription}>
-                Tutores são pessoas de confiança que recebem notificações quando você cria alertas. 
-                Adicione familiares, amigos ou colegas como tutores para maior segurança.
-              </Text>
-              <TouchableOpacity 
-                style={styles.emptyStateButton}
-                onPress={() => setShowAddForm(true)}
-              >
-                <Text style={styles.emptyStateButtonText}>Adicionar Primeiro Tutor</Text>
-              </TouchableOpacity>
-              <TouchableOpacity 
-                style={styles.emptyStateSecondaryButton}
-                onPress={() => {
-                  Alert.alert(
-                    'Como funciona?',
-                    'Tutores são pessoas de confiança que recebem notificações automáticas quando você cria um alerta. Eles podem acompanhar sua localização e status de segurança em tempo real.',
-                    [{ text: 'Entendi', style: 'default' }],
-                    { type: 'default' }
-                  );
-                }}
-              >
-                <Text style={styles.emptyStateSecondaryText}>Como funciona?</Text>
-              </TouchableOpacity>
-            </View>
+          {shouldShowEmptyState && <TutorsEmptyState />}
+
+          {showAddForm && (
+            <AddTutorForm
+              phone={newTutorPhone}
+              message={newTutorMessage}
+              isSubmitting={isAddingTutor}
+              onPhoneChange={setNewTutorPhone}
+              onMessageChange={setNewTutorMessage}
+              onSubmit={handleAddTutor}
+              onClose={() => setShowAddForm(false)}
+            />
           )}
         </ScrollView>
 
-        {/* Floating Action Button */}
         {!showAddForm && (
           <TouchableOpacity
             style={styles.fab}
             onPress={() => setShowAddForm(true)}
+            activeOpacity={0.9}
+            accessibilityRole="button"
+            accessibilityLabel="Adicionar tutor"
           >
-            <Ionicons name="add" size={24} color={NexguardColors.white} />
+            <View style={styles.fabIconContainer}>
+              <Text style={styles.fabPlus}>+</Text>
+            </View>
+            <Text style={styles.fabText}>Adicionar Tutor</Text>
           </TouchableOpacity>
         )}
       </KeyboardAvoidingView>
@@ -365,247 +273,84 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
-    padding: 16,
   },
   contentContainer: {
-    paddingBottom: 100, // Espaço para o FAB
+    padding: 24,
+    gap: 32,
+    paddingBottom: 40,
   },
-  summaryCard: {
-    backgroundColor: NexguardColors.white,
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 16,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  summaryTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: NexguardColors.text,
-    marginBottom: 12,
-  },
-  summaryRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-  },
-  summaryItem: {
-    alignItems: 'center',
-  },
-  summaryNumber: {
-    fontSize: 26,
-    fontWeight: 'bold',
-    color: NexguardColors.primary,
-  },
-  summaryLabel: {
-    fontSize: 14,
-    color: NexguardColors.gray600,
-    marginTop: 4,
-    textAlign: 'center',
+  contentContainerWithFabSpacing: {
+    paddingBottom: 120,
   },
   section: {
-    flex: 1,
-    flexDirection: 'column',
     gap: 16,
-    marginBottom: 24,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
   sectionTitle: {
-    fontSize: 22,
+    fontSize: 20,
     fontWeight: 'bold',
-    color: NexguardColors.text,
+    color: NexguardColors.on_surface,
   },
-  addForm: {
-    backgroundColor: NexguardColors.white,
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 16,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
+  onlineBadge: {
+    backgroundColor: NexguardColors.primary_container,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 9999,
   },
-  formActions: {
-    flexDirection: 'row',
+  onlineBadgeText: {
+    fontSize: 10,
+    fontWeight: 'bold',
+    color: NexguardColors.on_primary_container,
+    textTransform: 'uppercase',
+    letterSpacing: 0.8,
+  },
+  tutorsList: {
     gap: 12,
-    marginTop: 16,
   },
-  cancelButton: {
-    flex: 1,
-  },
-  sendButton: {
-    flex: 1,
-  },
-  card: {
-    backgroundColor: NexguardColors.white,
-    borderRadius: 12,
-    padding: 16,
-  },
-  pendingCard: {
-    borderLeftWidth: 4,
-    borderLeftColor: NexguardColors.warning,
-  },
-  receivedCard: {
-    borderLeftWidth: 4,
-    borderLeftColor: NexguardColors.primary,
-  },
-  cardHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  avatarContainer: {
-    width: 48,
-    height: 48,
+  pendingContainer: {
+    backgroundColor: NexguardColors.surface_container_low,
     borderRadius: 24,
-    backgroundColor: NexguardColors.primary,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 12,
-  },
-  pendingAvatar: {
-    backgroundColor: NexguardColors.warning + '20',
-  },
-  avatarText: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: NexguardColors.white,
-  },
-  tutorInfo: {
-    flex: 1,
-  },
-  tutorName: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: NexguardColors.text,
-    marginBottom: 4,
-  },
-  tutorEmail: {
-    fontSize: 16,
-    color: NexguardColors.gray600,
-    marginBottom: 4,
-  },
-  addedDate: {
-    fontSize: 14,
-    color: NexguardColors.gray500,
-  },
-  pendingText: {
-    fontSize: 16,
-    color: NexguardColors.warning,
-    fontWeight: '600',
-    marginBottom: 4,
-  },
-  receivedText: {
-    fontSize: 16,
-    color: NexguardColors.primary,
-    fontWeight: '600',
-    marginBottom: 4,
-  },
-  messageText: {
-    fontSize: 14,
-    color: NexguardColors.gray600,
-    fontStyle: 'italic',
-    marginTop: 4,
-  },
-  removeButton: {
-    padding: 8,
-  },
-  inviteActions: {
-    flexDirection: 'row',
-    gap: 8,
-    marginTop: 12,
-  },
-  actionButton: {
-    flex: 1,
-    paddingVertical: 8,
-    paddingHorizontal: 16,
-    borderRadius: 8,
-    alignItems: 'center',
-  },
-  acceptButton: {
-    backgroundColor: NexguardColors.success,
-  },
-  rejectButton: {
-    backgroundColor: NexguardColors.gray200,
-  },
-  acceptButtonText: {
-    color: NexguardColors.white,
-    fontWeight: '600',
-    fontSize: 16,
-  },
-  rejectButtonText: {
-    color: NexguardColors.gray700,
-    fontWeight: '600',
-    fontSize: 16,
-  },
-  emptyState: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 48,
-  },
-  emptyIconContainer: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
-    backgroundColor: NexguardColors.gray100,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  emptyTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: NexguardColors.gray600,
-    marginTop: 16,
-    marginBottom: 8,
-  },
-  emptyDescription: {
-    fontSize: 16,
-    color: NexguardColors.gray500,
-    textAlign: 'center',
-    paddingHorizontal: 32,
-    lineHeight: 20,
-    marginBottom: 24,
-  },
-  emptyStateButton: {
-    backgroundColor: NexguardColors.primary,
-    paddingVertical: 12,
-    paddingHorizontal: 24,
-    borderRadius: 8,
-    marginBottom: 12,
-  },
-  emptyStateButtonText: {
-    color: NexguardColors.white,
-    fontWeight: '600',
-    fontSize: 18,
-  },
-  emptyStateSecondaryButton: {
-    paddingVertical: 8,
-    paddingHorizontal: 16,
-  },
-  emptyStateSecondaryText: {
-    color: NexguardColors.primary,
-    fontSize: 16,
-    textDecorationLine: 'underline',
-  },
-  buttonDisabled: {
-    opacity: 0.5,
+    overflow: 'hidden',
   },
   fab: {
     position: 'absolute',
-    bottom: 20,
-    right: 20,
-    width: 56,
-    height: 56,
-    borderRadius: 28,
+    right: 24,
+    bottom: 24,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
     backgroundColor: NexguardColors.primary,
+    borderRadius: 999,
+    paddingVertical: 14,
+    paddingHorizontal: 18,
+    shadowColor: NexguardColors.black,
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.18,
+    shadowRadius: 18,
+    elevation: 10,
+  },
+  fabIconContainer: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: NexguardColors.primary_container,
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 8,
+  },
+  fabPlus: {
+    fontSize: 18,
+    lineHeight: 18,
+    fontWeight: 'bold',
+    color: NexguardColors.primary,
+    marginTop: -1,
+  },
+  fabText: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: NexguardColors.white,
   },
 });
