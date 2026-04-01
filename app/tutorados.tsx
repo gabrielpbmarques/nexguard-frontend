@@ -20,7 +20,6 @@ import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { NexguardColors } from '@/constants/Colors';
 import { apiService } from '@/services/api';
 import { User } from '@/types/api';
-import { timeAgo } from '@/utils/dateUtils';
 import { router } from 'expo-router';
 import { Feature, FeatureCollection } from 'geojson';
 
@@ -217,26 +216,6 @@ export default function TutoradosScreen() {
     loadTutorados,
   ]);
 
-  const selectedTutoradoLastUpdate = useMemo(() => {
-    if (!selectedTutorado?.last_location_update) {
-      return null;
-    }
-
-    return new Date(selectedTutorado.last_location_update);
-  }, [selectedTutorado?.last_location_update]);
-
-  const selectedTutoradoStatusText = useMemo(() => {
-    if (selectedTutorado?.online_status === 'online') {
-      return 'Localizacao sendo atualizada em tempo real';
-    }
-
-    if (selectedTutoradoLastUpdate) {
-      return `Ultima atualizacao ${timeAgo(selectedTutoradoLastUpdate)}`;
-    }
-
-    return 'Sem atualizacao recente';
-  }, [selectedTutorado?.online_status, selectedTutoradoLastUpdate]);
-
   const headerTitle = useMemo(() => {
     switch (currentPageId) {
       case 'details':
@@ -254,15 +233,10 @@ export default function TutoradosScreen() {
       title: 'Tutorados',
       showBackButton: false,
       render: () => (
-        <View style={styles.sheetPage}>
-          <View style={styles.sheetHandleWrap}>
-            <View style={styles.sheetHandle} />
-          </View>
-          <TutoradoList
-            tutorados={protectedData?.features.map(feature => feature.properties?.user) || []}
-            onTutoradoPress={handleTutoradoPress}
-          />
-        </View>
+        <TutoradoList
+          tutorados={protectedData?.features.map(feature => feature.properties?.user) || []}
+          onTutoradoPress={handleTutoradoPress}
+        />
       ),
     },
     {
@@ -272,7 +246,6 @@ export default function TutoradosScreen() {
       render: (navigation) => {
         return <TutoradoDetails
           selectedTutorado={selectedTutorado}
-          selectedTutoradoStatusText={selectedTutoradoStatusText}
           handleFocusTutorado={handleFocusTutorado}
           handleOpenWhatsApp={handleOpenWhatsApp}
           handleDeleteTutorado={handleDeleteTutorado}
@@ -285,18 +258,13 @@ export default function TutoradosScreen() {
       title: 'Alertas do tutorado',
       showBackButton: false,
       render: (navigation) => (
-        <View style={styles.sheetPage}>
-          <View style={styles.sheetHandleWrap}>
-            <View style={styles.sheetHandle} />
-          </View>
-          <TutoradoAlertsList
-            tutoradoId={selectedTutorado?.id}
-            onBack={navigation.goBack}
-          />
-        </View>
+        <TutoradoAlertsList
+          tutoradoId={selectedTutorado?.id}
+          onBack={navigation.goBack}
+        />
       ),
     },
-  ]), [handleDeleteTutorado, handleFocusTutorado, handleOpenWhatsApp, handleTutoradoPress, protectedData?.features, selectedTutorado, selectedTutoradoStatusText]);
+  ]), [handleDeleteTutorado, handleFocusTutorado, handleOpenWhatsApp, handleTutoradoPress, protectedData?.features, selectedTutorado]);
 
   const handleFabBarHeightChange = useCallback((height: number) => {
     setFabBarHeight((previous) => {

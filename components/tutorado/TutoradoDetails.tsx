@@ -13,7 +13,6 @@ interface TutoradoDetailsProps {
     handleOpenWhatsApp: () => void;
     handleDeleteTutorado: () => void;
     navigation: FabBarNavigation;
-    selectedTutoradoStatusText?: string;
 }
 
 export const TutoradoDetails: React.FC<TutoradoDetailsProps> = ({
@@ -22,7 +21,6 @@ export const TutoradoDetails: React.FC<TutoradoDetailsProps> = ({
     handleOpenWhatsApp,
     handleDeleteTutorado,
     navigation,
-    selectedTutoradoStatusText = '',
 }) => {
     if (!selectedTutorado) {
         return null;
@@ -37,10 +35,6 @@ export const TutoradoDetails: React.FC<TutoradoDetailsProps> = ({
             contentContainerStyle={styles.detailsContent}
             showsVerticalScrollIndicator={false}
         >
-            <View style={styles.sheetHandleWrap}>
-                <View style={styles.sheetHandle} />
-            </View>
-
             <View style={styles.profileHeaderCard}>
                 <View style={styles.profileIdentityRow}>
                     <View style={styles.profileIdentityBlock}>
@@ -67,10 +61,6 @@ export const TutoradoDetails: React.FC<TutoradoDetailsProps> = ({
                                     {isOnline ? 'ONLINE' : 'OFFLINE'}
                                 </Text>
                             </View>
-
-                            <Text style={styles.profileSupportText} numberOfLines={2}>
-                                {selectedTutoradoStatusText}
-                            </Text>
                         </View>
                     </View>
 
