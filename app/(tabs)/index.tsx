@@ -1,11 +1,9 @@
 import { CitizenHome } from '@/components/home/CitizenHome';
 import { SecurityForceHome } from '@/components/home/SecurityForceHome';
 import { HomeHeaderInner } from '@/components/HomeHeaderInner';
-import StatusBarBackground from '@/components/StatusBarBackground';
 import { NotificationsModal } from '@/components/ui/NotificationsModal';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { citizenFeatures } from '@/constants/CitizenFeatures';
-import { NexguardColors } from '@/constants/Colors';
 import { securityForceFeatures } from '@/constants/SecurityForceFeatures';
 import { apiService } from '@/services/api';
 import { AccessMode } from '@/types/accessMode';
@@ -77,7 +75,6 @@ export default function HomeScreen() {
   return (
     <ScreenContainer showHeader={false} excludeTop={true}>
       <StatusBar style="light" />
-      <StatusBarBackground backgroundColor={NexguardColors.secondary} />
 
       <HomeHeaderInner
         user={user}

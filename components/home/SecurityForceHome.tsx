@@ -1,13 +1,65 @@
 import { MapBox } from '@/components/map/MapBox';
 import { NexguardColors } from '@/constants/Colors';
+import { useNotifications } from '@/contexts/NotificationContext';
 import { apiService } from '@/services/api';
+import { Alert } from '@/types/api';
+import { setAudioModeAsync, useAudioPlayer } from 'expo-audio';
 import { FeatureCollection } from 'geojson';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { AlertFloatingNotification } from '../alert/AlertFloatingNotification';
+
+const sirenSource = require('@/assets/sounds/siren.wav');
 
 export const SecurityForceHome: React.FC = () => {
   const [data, setData] = useState<FeatureCollection | null>(null);
   const [loading, setLoading] = useState(true);
+  const [incomingAlert, setIncomingAlert] = useState<Alert | null>(null);
+  const { onNewAlert } = useNotifications();
+  const sirenPlayer = useAudioPlayer(sirenSource);
+  const hasMountedRef = useRef(false);
+
+  useEffect(() => {
+    setAudioModeAsync({
+      playsInSilentMode: true,
+      shouldPlayInBackground: false,
+      interruptionMode: 'mixWithOthers',
+    });
+  }, []);
+
+  useEffect(() => {
+    const unsubscribe = onNewAlert((event) => {
+      const alertPayload = event.payload as Alert | undefined;
+      if (!alertPayload) return;
+
+      console.log('[SecurityForceHome] New alert received via onNewAlert:', event.alertId);
+      setIncomingAlert(alertPayload);
+    });
+
+    return unsubscribe;
+  }, [onNewAlert]);
+
+  useEffect(() => {
+    if (!incomingAlert) return;
+    if (!hasMountedRef.current) {
+      hasMountedRef.current = true;
+      return;
+    }
+
+    try {
+      sirenPlayer.seekTo(0);
+      sirenPlayer.play();
+    } catch (err) {
+      console.warn('[SecurityForceHome] Failed to play siren:', err);
+    }
+  }, [incomingAlert, sirenPlayer]);
+
+  const handleDismissNotification = useCallback(() => {
+    setIncomingAlert(null);
+    try {
+      sirenPlayer.pause();
+    } catch {}
+  }, [sirenPlayer]);
 
   useEffect(() => {
     const fetchAlerts = async () => {
@@ -26,6 +78,10 @@ export const SecurityForceHome: React.FC = () => {
     fetchAlerts();
   }, []);
 
+  const displayCoordinates: number[] | null = incomingAlert
+    ? [incomingAlert.latitude, incomingAlert.longitude]
+    : null;
+
   if (loading) {
     return (
       <View style={styles.centerContainer}>
@@ -38,6 +94,13 @@ export const SecurityForceHome: React.FC = () => {
     return (
       <View style={styles.centerContainer}>
         <Text style={styles.emptyText}>Nenhum alerta recente encontrado na sua região.</Text>
+        {incomingAlert && displayCoordinates && (
+          <AlertFloatingNotification
+            alert={incomingAlert}
+            coordinates={displayCoordinates}
+            onClose={handleDismissNotification}
+          />
+        )}
       </View>
     );
   }
@@ -49,6 +112,13 @@ export const SecurityForceHome: React.FC = () => {
         data={data}
         overlayBottomInset={120}
       />
+      {incomingAlert && displayCoordinates && (
+        <AlertFloatingNotification
+          alert={incomingAlert}
+          coordinates={displayCoordinates}
+          onClose={handleDismissNotification}
+        />
+      )}
     </View>
   );
 };

@@ -1,7 +1,7 @@
 import {
-    DarkTheme,
-    DefaultTheme,
-    ThemeProvider,
+  DarkTheme,
+  DefaultTheme,
+  ThemeProvider,
 } from "@react-navigation/native";
 import { useFonts } from "expo-font";
 import * as Notifications from "expo-notifications";
@@ -21,9 +21,9 @@ import { EmergencyButtonProvider } from "@/contexts/EmergencyButtonContext";
 import { MeshProvider } from "@/contexts/MeshContext";
 import { useColorScheme } from "@/hooks/useColorScheme";
 import {
-    MD3DarkTheme,
-    MD3LightTheme,
-    Provider as PaperProvider,
+  MD3DarkTheme,
+  MD3LightTheme,
+  Provider as PaperProvider,
 } from "react-native-paper";
 import { AuthProvider, useAuth } from "../contexts/AuthContext";
 import { DialogProvider } from "../contexts/DialogContext";

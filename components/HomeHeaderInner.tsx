@@ -21,8 +21,6 @@ interface HomeHeaderInnerProps {
 export const HomeHeaderInner: React.FC<HomeHeaderInnerProps> = ({
     user,
     insets,
-    mode,
-    setMode,
     currentTime,
     formatDate,
     formatTime,

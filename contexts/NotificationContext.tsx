@@ -6,7 +6,7 @@ import {
 import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { AppState, AppStateStatus, Vibration } from 'react-native';
+import { AppState, AppStateStatus } from 'react-native';
 import { useAuth } from './AuthContext';
 
 interface NotificationContextData {
@@ -137,11 +137,6 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
       alertId,
       payload: data.payload,
     };
-
-    if (userRef.current?.role === 'security_force' && alertId) {
-      Vibration.vibrate([0, 1000, 500, 1000, 500, 1000]);
-      router.push(`/alert/${alertId}`);
-    }
 
     newAlertCallbacksRef.current.forEach(callback => {
       try {

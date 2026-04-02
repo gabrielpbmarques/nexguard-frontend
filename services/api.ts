@@ -31,8 +31,8 @@ import {
   ValidateTokenResponse
 } from '@/types/api';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { FeatureCollection } from 'geojson';
 import { Platform } from 'react-native';
+import { FeatureCollection } from 'typeorm';
 
 function getApiBaseUrl(): string {
   const envUrl = process.env.EXPO_PUBLIC_API_BASE_URL;
@@ -368,6 +368,10 @@ class ApiService {
 
   async declineAlert(alertId: string, reason: AlertDeclineReason): Promise<ApiResponse> {
     return this.post(`/alert/${alertId}/decline`, { reason });
+  }
+
+  async assignCopToAlert(alertId: string, copId: string): Promise<ApiResponse> {
+    return this.post('/alert/assign-alert', { alert_id: alertId, cop_id: copId });
   }
 
   async getMyAlerts(): Promise<ApiResponse<FeatureCollection>> {
