@@ -30,6 +30,7 @@ export const NexguardColors = {
   surface_container: '#E8ECF6',
   surface_container_high: '#E0E4EE',
   surface_container_highest: '#D8DCE6',
+  surface_light_blue: '#DFE8FD',
 
   // ── On Surface ──────────────────────────────────────────────────
   on_surface: '#283140',
