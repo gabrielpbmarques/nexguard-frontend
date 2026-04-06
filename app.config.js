@@ -29,6 +29,7 @@ export default ({ config }) => ({
     "expo-secure-store",
     "expo-asset",
     "expo-web-browser",
+    "expo-build-properties",
     ["./plugins/add-maven-proxy.js"],
     ["./plugins/add-syntax-desugar.js"],
     ["./plugins/force-okhttp4.js"],
