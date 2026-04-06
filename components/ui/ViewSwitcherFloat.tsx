@@ -1,44 +1,94 @@
 import { NexguardColors } from "@/constants/Colors";
 import { Ionicons } from "@expo/vector-icons";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { GlassView } from 'expo-glass-effect';
+import { useEffect } from "react";
+import { StyleSheet, TouchableOpacity } from "react-native";
+import Animated, {
+    Easing,
+    interpolateColor,
+    useAnimatedStyle,
+    useSharedValue,
+    withTiming,
+} from "react-native-reanimated";
 
 interface ViewSwitcherFloatProps {
     selectedView?: 'map' | 'list';
     onSelectView: (view: 'map' | 'list') => void;
 }
 
+const TIMING_CONFIG = {
+    duration: 280,
+    easing: Easing.out(Easing.cubic),
+};
+
+const AnimatedIonicons = Animated.createAnimatedComponent(Ionicons);
+
+function AnimatedButton({ isSelected, onPress, iconName, label }: {
+    isSelected: boolean;
+    onPress: () => void;
+    iconName: 'map-outline' | 'list-outline';
+    label: string;
+}) {
+    const progress = useSharedValue(isSelected ? 1 : 0);
+
+    useEffect(() => {
+        progress.value = withTiming(isSelected ? 1 : 0, TIMING_CONFIG);
+    }, [isSelected, progress]);
+
+    const backgroundStyle = useAnimatedStyle(() => ({
+        backgroundColor: interpolateColor(
+            progress.value,
+            [0, 1],
+            ['transparent', NexguardColors.primary]
+        ),
+    }));
+
+    const textStyle = useAnimatedStyle(() => ({
+        color: interpolateColor(
+            progress.value,
+            [0, 1],
+            [NexguardColors.secondary, NexguardColors.white]
+        ),
+    }));
+
+    const iconStyle = useAnimatedStyle(() => ({
+        color: interpolateColor(
+            progress.value,
+            [0, 1],
+            [NexguardColors.secondary, NexguardColors.white]
+        ),
+    }));
+
+    return (
+        <TouchableOpacity onPress={onPress} style={{ flex: 1, height: '100%' }} activeOpacity={0.7}>
+            <Animated.View style={[styles.buttonContainer, backgroundStyle]}>
+                <AnimatedIonicons
+                    name={iconName}
+                    size={20}
+                    style={iconStyle}
+                />
+                <Animated.Text style={[styles.buttonText, textStyle]}>{label}</Animated.Text>
+            </Animated.View>
+        </TouchableOpacity>
+    );
+}
+
 export function ViewSwitcherFloat({ selectedView = 'map', onSelectView }: ViewSwitcherFloatProps) {
     return (
-        <View style={styles.container}>
-            <TouchableOpacity
-                style={{
-                    ...styles.buttonContainer,
-                    ...(selectedView === 'map' ? styles.buttonContainerSelected : {})
-                }}
+        <GlassView style={styles.container} glassEffectStyle='clear'>
+            <AnimatedButton
+                isSelected={selectedView === 'map'}
                 onPress={() => onSelectView('map')}
-            >
-                <Ionicons
-                    name="map-outline"
-                    size={20}
-                    color={selectedView === 'map' ? NexguardColors.white : NexguardColors.secondary}
-                />
-                <Text style={{ ...styles.buttonText, ...(selectedView === 'map' ? styles.buttonTextSelected : {}) }}>Mapa</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-                style={{
-                    ...styles.buttonContainer,
-                    ...(selectedView === 'list' ? styles.buttonContainerSelected : {})
-                }}
+                iconName="map-outline"
+                label="Mapa"
+            />
+            <AnimatedButton
+                isSelected={selectedView === 'list'}
                 onPress={() => onSelectView('list')}
-            >
-                <Ionicons
-                    name="list-outline"
-                    size={20}
-                    color={selectedView === 'list' ? NexguardColors.white : NexguardColors.secondary}
-                />
-                <Text style={{ ...styles.buttonText, ...(selectedView === 'list' ? styles.buttonTextSelected : {}) }}>Lista</Text>
-            </TouchableOpacity>
-        </View>
+                iconName="list-outline"
+                label="Lista"
+            />
+        </GlassView>
     );
 }
 
@@ -55,7 +105,6 @@ const styles = StyleSheet.create({
         borderRadius: 30,
         alignItems: 'center',
         justifyContent: 'space-around',
-        backgroundColor: NexguardColors.surface_light_blue,
         zIndex: 1000,
     },
     buttonContainer: {
@@ -70,24 +119,9 @@ const styles = StyleSheet.create({
         paddingVertical: 8,
         gap: 8,
     },
-    buttonContainerSelected: {
-        backgroundColor: NexguardColors.primary,
-    },
     buttonText: {
         fontSize: 18,
         textTransform: 'uppercase',
         fontWeight: 600,
-        color: NexguardColors.secondary
-    },
-    buttonIcon: {
-        width: 20,
-        height: 20,
-        color: NexguardColors.secondary,
-    },
-    buttonTextSelected: {
-        color: NexguardColors.white
-    },
-    buttonIconSelected: {
-        color: NexguardColors.white,
     },
 })
