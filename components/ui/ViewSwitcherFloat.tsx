@@ -1,8 +1,9 @@
 import { NexguardColors } from "@/constants/Colors";
 import { Ionicons } from "@expo/vector-icons";
-import { GlassView } from 'expo-glass-effect';
+import { BlurView } from "expo-blur";
+import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
 import { useEffect } from "react";
-import { StyleSheet, TouchableOpacity } from "react-native";
+import { StyleSheet, TouchableOpacity, View } from "react-native";
 import Animated, {
     Easing,
     interpolateColor,
@@ -73,9 +74,37 @@ function AnimatedButton({ isSelected, onPress, iconName, label }: {
     );
 }
 
+function ContainerComponent({ children }: { children: React.ReactNode }) {
+    const isGlassAvailable = isLiquidGlassAvailable();
+
+    if (isGlassAvailable) {
+        return (
+            <GlassView
+                style={styles.glassContainer}
+                glassEffectStyle='clear'
+                tintColor={`${NexguardColors.secondaryLight}50`}
+            >
+                {children}
+            </GlassView>
+        )
+    }
+
+    return (
+        <View style={styles.container}>
+            <BlurView
+                style={[StyleSheet.absoluteFill]}
+                intensity={50}
+                tint="systemThickMaterialDark"
+                blurMethod="dimezisBlurView"
+            />
+            {children}
+        </View>
+    )
+}
+
 export function ViewSwitcherFloat({ selectedView = 'map', onSelectView }: ViewSwitcherFloatProps) {
     return (
-        <GlassView style={styles.container} glassEffectStyle='clear' tintColor={`${NexguardColors.secondaryLight}50`}>
+        <ContainerComponent>
             <AnimatedButton
                 isSelected={selectedView === 'map'}
                 onPress={() => onSelectView('map')}
@@ -88,12 +117,28 @@ export function ViewSwitcherFloat({ selectedView = 'map', onSelectView }: ViewSw
                 iconName="list-outline"
                 label="Lista"
             />
-        </GlassView>
+        </ContainerComponent>
     );
 }
 
 const styles = StyleSheet.create({
     container: {
+        flex: 1,
+        flexDirection: 'row',
+        position: 'absolute',
+        top: 20,
+        alignSelf: 'center',
+        width: '95%',
+        marginHorizontal: 24,
+        padding: 4,
+        alignItems: 'center',
+        justifyContent: 'space-around',
+        zIndex: 1000,
+        height: 60,
+        borderRadius: 30,
+        overflow: 'hidden',
+    },
+    glassContainer: {
         flex: 1,
         flexDirection: 'row',
         position: 'absolute',

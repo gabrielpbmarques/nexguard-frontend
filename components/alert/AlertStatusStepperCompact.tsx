@@ -20,7 +20,7 @@ interface Step {
 const STEP_COLORS: Record<AlertStatus, string> = {
   aberto: NexguardColors.error,
   em_atendimento: NexguardColors.warning,
-  encerrado: NexguardColors.primary_container,
+  encerrado: NexguardColors.primary,
 };
 
 const STEP_ICON_COLORS: Record<AlertStatus, string> = {
