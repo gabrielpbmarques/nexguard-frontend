@@ -75,7 +75,7 @@ function AnimatedButton({ isSelected, onPress, iconName, label }: {
 
 export function ViewSwitcherFloat({ selectedView = 'map', onSelectView }: ViewSwitcherFloatProps) {
     return (
-        <GlassView style={styles.container} glassEffectStyle='clear'>
+        <GlassView style={styles.container} glassEffectStyle='clear' tintColor={`${NexguardColors.secondaryLight}50`}>
             <AnimatedButton
                 isSelected={selectedView === 'map'}
                 onPress={() => onSelectView('map')}

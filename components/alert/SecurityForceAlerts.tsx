@@ -1,4 +1,3 @@
-import LoadingScreen from "@/app/loading";
 import { NexguardColors } from "@/constants/Colors";
 import apiService from "@/services/api";
 import { locationService } from "@/services/LocationService";
@@ -7,6 +6,7 @@ import { LocationObject } from "expo-location";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { LoadingSpinner } from "../ui";
 import { SecurityForceAlertCard } from "./SecurityForceAlertCard";
 
 export function SecurityForceAlerts() {
@@ -53,7 +53,11 @@ export function SecurityForceAlerts() {
     ]);
 
     if (loading) {
-        return <LoadingScreen />;
+        return (
+            <View style={styles.center}>
+                <LoadingSpinner />
+            </View>
+        );
     }
 
     if (error) {

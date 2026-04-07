@@ -4,7 +4,7 @@ import { AlertStatus, NearbyAlert } from "@/types/api";
 import { haversineMeters } from "@/utils/geo";
 import { Ionicons } from "@expo/vector-icons";
 import { memo, useMemo } from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { AlertActionButtons } from "./AlertActionButtons";
 
 interface SecurityForceAlertCardProps {
@@ -36,9 +36,8 @@ export const SecurityForceAlertCard = memo(function SecurityForceAlertCard({ ale
     }, [alert.latitude, alert.longitude, currentLocation]);
 
     return (
-        <TouchableOpacity
+        <View
             style={styles.alertCard}
-            onPress={() => console.log("Alert pressed")}
         >
             <View style={styles.alertHeader}>
                 <Text style={{
@@ -67,7 +66,7 @@ export const SecurityForceAlertCard = memo(function SecurityForceAlertCard({ ale
                 alertStatus={alert.status as AlertStatus}
                 showDecline={false}
             />
-        </TouchableOpacity>
+        </View>
     );
 });
 
