@@ -1,21 +1,24 @@
-import { NexguardColors } from '@/constants/Colors';
 import apiService from '@/services/api';
 import { AlertDeclineReason, AlertStatus } from '@/types/api';
 import { useRouter } from 'expo-router';
 import React, { useCallback, useState } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { getAlertCtaLabel } from '@/constants/AlertPresentation';
+import { Button } from '../ui';
 import { DeclineReasonModal } from './DeclineReasonModal';
 
 interface AlertActionButtonsProps {
   alertId: string;
   alertStatus: AlertStatus;
+  showDecline?: boolean;
   onStatusUpdate?: (newStatus: AlertStatus) => void;
 }
 
 export const AlertActionButtons: React.FC<AlertActionButtonsProps> = ({
   alertId,
   alertStatus,
+  showDecline = true,
   onStatusUpdate,
 }) => {
   const router = useRouter();
@@ -50,21 +53,29 @@ export const AlertActionButtons: React.FC<AlertActionButtonsProps> = ({
   }, [alertId, router]);
 
   if (alertStatus === 'encerrado') {
-    return null;
+    return (
+      <View style={styles.container}>
+        <Button
+          icon='information-outline'
+          title={getAlertCtaLabel(alertStatus, 'security_force')}
+          variant='primary'
+          onPress={() => router.push(`/alert/${alertId}`)}
+          disabled={loading}
+        />
+      </View>
+    );
   }
 
   if (alertStatus === 'em_atendimento') {
     return (
       <View style={styles.container}>
-        <TouchableOpacity
-          style={[styles.button, styles.resolveButton, loading && styles.disabled]}
+        <Button
+          icon='check-circle-outline'
+          title={getAlertCtaLabel(alertStatus, 'security_force')}
+          variant='primary'
           onPress={handleAccept}
           disabled={loading}
-        >
-          <Text style={styles.resolveButtonText}>
-            {loading ? 'Encerrando...' : 'Resolver ocorrência'}
-          </Text>
-        </TouchableOpacity>
+        />
       </View>
     );
   }
@@ -72,23 +83,23 @@ export const AlertActionButtons: React.FC<AlertActionButtonsProps> = ({
   return (
     <>
       <View style={styles.container}>
-        <TouchableOpacity
-          style={[styles.button, styles.acceptButton, loading && styles.disabled]}
+        <Button
+          icon='directions'
+          title={getAlertCtaLabel(alertStatus, 'security_force')}
           onPress={handleAccept}
           disabled={loading || decliningLoading}
-        >
-          <Text style={styles.acceptButtonText}>
-            {loading ? 'Atendendo...' : 'Atender ocorrência'}
-          </Text>
-        </TouchableOpacity>
+          variant='primary'
+        />
 
-        <TouchableOpacity
-          style={[styles.button, styles.declineButton, decliningLoading && styles.disabled]}
-          onPress={() => setDeclineModalVisible(true)}
-          disabled={loading || decliningLoading}
-        >
-          <Text style={styles.declineButtonText}>Recusar</Text>
-        </TouchableOpacity>
+        {showDecline && (
+          <Button
+            icon='close-circle-outline'
+            title='Recusar'
+            variant='primary'
+            onPress={() => setDeclineModalVisible(true)}
+            disabled={loading || decliningLoading}
+          />
+        )}
       </View>
 
       <DeclineReasonModal
@@ -103,44 +114,6 @@ export const AlertActionButtons: React.FC<AlertActionButtonsProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    flexDirection: 'row',
-    gap: 12,
-    paddingVertical: 8,
-  },
-  button: {
     flex: 1,
-    paddingVertical: 14,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  disabled: {
-    opacity: 0.6,
-  },
-  acceptButton: {
-    backgroundColor: NexguardColors.success,
-  },
-  acceptButtonText: {
-    color: NexguardColors.white,
-    fontSize: 16,
-    fontWeight: '700',
-  },
-  declineButton: {
-    backgroundColor: 'transparent',
-    borderWidth: 2,
-    borderColor: NexguardColors.error,
-  },
-  declineButtonText: {
-    color: NexguardColors.error,
-    fontSize: 16,
-    fontWeight: '700',
-  },
-  resolveButton: {
-    backgroundColor: NexguardColors.info,
-  },
-  resolveButtonText: {
-    color: NexguardColors.white,
-    fontSize: 16,
-    fontWeight: '700',
-  },
+  }
 });

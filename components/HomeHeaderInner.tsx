@@ -16,16 +16,18 @@ interface HomeHeaderInnerProps {
   formatTime: (d: Date) => string;
   unreadNotificationsCount: number;
   onPressNotifications: () => void;
+  showDateRow?: boolean;
 }
 
 export const HomeHeaderInner: React.FC<HomeHeaderInnerProps> = ({
-    user,
-    insets,
-    currentTime,
-    formatDate,
-    formatTime,
-    unreadNotificationsCount,
-    onPressNotifications
+  user,
+  insets,
+  currentTime,
+  formatDate,
+  formatTime,
+  unreadNotificationsCount,
+  onPressNotifications,
+  showDateRow = true,
 }) => {
   const { open } = useQuickActions();
   const hasTriggered = useRef(false);
@@ -82,16 +84,18 @@ export const HomeHeaderInner: React.FC<HomeHeaderInnerProps> = ({
       </View>
 
       {/* Row 2: Date + Time */}
-      <View style={styles.dateTimeSection}>
-        <View style={styles.dateContainer}>
-          <Ionicons name="calendar-outline" size={14} color={NexguardColors.primary_container} />
-          <Text style={styles.dateText}>{formatDate(currentTime)}</Text>
+      {showDateRow && (
+        <View style={styles.dateTimeSection}>
+          <View style={styles.dateContainer}>
+            <Ionicons name="calendar-outline" size={14} color={NexguardColors.primary_container} />
+            <Text style={styles.dateText}>{formatDate(currentTime)}</Text>
+          </View>
+          <View style={styles.timeContainer}>
+            <Ionicons name="time-outline" size={14} color="rgba(255,255,255,0.7)" />
+            <Text style={styles.timeText}>{formatTime(currentTime)}</Text>
+          </View>
         </View>
-        <View style={styles.timeContainer}>
-          <Ionicons name="time-outline" size={14} color="rgba(255,255,255,0.7)" />
-          <Text style={styles.timeText}>{formatTime(currentTime)}</Text>
-        </View>
-      </View>
+      )}
 
       {/* Grabber for QuickActions */}
       <View style={styles.homeGrabberWrap} {...panResponder.panHandlers} pointerEvents="box-only">
@@ -114,7 +118,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 24,
   },
   userRow: {
     flexDirection: 'row',
@@ -172,6 +175,7 @@ const styles = StyleSheet.create({
   },
   dateTimeSection: {
     gap: 4,
+    marginTop: 24,
   },
   dateContainer: {
     flexDirection: 'row',

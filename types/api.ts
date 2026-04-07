@@ -191,6 +191,11 @@ export interface NearbyAlert {
   longitude: number;
   status: AlertStatus;
   created_at: string;
+  alert_details?: AlertDetails;
+  address?: string;
+  number?: string;
+  city?: string;
+  state?: string;
 }
 
 export interface CommunityAlertNotification {

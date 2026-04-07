@@ -8,6 +8,7 @@ import { FeatureCollection } from 'geojson';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { AlertFloatingNotification } from '../alert/AlertFloatingNotification';
+import { SecurityForceAlerts } from '../alert/SecurityForceAlerts';
 import { ViewSwitcherFloat } from '../ui/ViewSwitcherFloat';
 
 
@@ -95,7 +96,7 @@ export const SecurityForceHome: React.FC = () => {
   return (
     <View style={styles.container}>
       <ViewSwitcherFloat
-      selectedView={selectedView}
+        selectedView={selectedView}
         onSelectView={(view) => {
           setSelectedView(view)
         }}
@@ -107,6 +108,10 @@ export const SecurityForceHome: React.FC = () => {
           data={data}
           overlayBottomInset={120}
         />
+      )}
+
+      {selectedView === 'list' && (
+        <SecurityForceAlerts />
       )}
 
       {incomingAlert && displayCoordinates && (

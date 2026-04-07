@@ -86,6 +86,7 @@ export default function HomeScreen() {
         formatTime={formatTime}
         unreadNotificationsCount={unreadNotificationsCount}
         onPressNotifications={() => setIsNotificationsModalVisible(true)}
+        showDateRow={mode === 'citizen'}
       />
 
       {mode === 'citizen' ? (

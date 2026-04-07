@@ -41,7 +41,7 @@ export const Button: React.FC<ButtonProps> = ({
 }) => {
   const getButtonStyle = (): ViewStyle => {
     const baseStyle: ViewStyle = {
-      borderRadius: 8,
+      borderRadius: 16,
       alignItems: 'center',
       justifyContent: 'center',
       flexDirection: 'row',

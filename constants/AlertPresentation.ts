@@ -23,8 +23,8 @@ export const alertStatusStyles: Record<
 };
 
 export const alertCtaLabelsByStatus: Record<AlertStatus, string> = {
-  aberto: "Atender alerta",
-  em_atendimento: "Encerrar alerta",
+  aberto: "Atender",
+  em_atendimento: "Encerrar",
   encerrado: "Ver detalhes",
 };
 
