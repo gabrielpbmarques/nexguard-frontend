@@ -1,5 +1,3 @@
-import { useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import React from 'react';
 import {
   ScrollView,
@@ -8,25 +6,11 @@ import {
   View,
 } from 'react-native';
 
-import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { NexguardColors } from '@/constants/Colors';
 
 export default function PrivacyPolicyScreen() {
-  const router = useRouter();
-
-  const handleBack = () => {
-    router.back();
-  };
-
   return (
-    <ScreenContainer 
-      title="Política de Privacidade" 
-      onBackPress={handleBack}
-      backgroundColor={NexguardColors.white}
-    >
-      <StatusBar style="dark" />
-      
-      <ScrollView style={styles.scrollView} contentContainerStyle={styles.content}>
+      <ScrollView style={styles.scrollView} contentContainerStyle={styles.content} contentInsetAdjustmentBehavior="automatic">
         <Text style={styles.title}>Política de Privacidade</Text>
         <Text style={styles.lastUpdated}>Última atualização: 03 de agosto de 2025</Text>
 
@@ -128,7 +112,6 @@ export default function PrivacyPolicyScreen() {
           <Text style={styles.email}>privacidade@nexguard.app</Text>
         </View>
       </ScrollView>
-    </ScreenContainer>
   );
 }
 

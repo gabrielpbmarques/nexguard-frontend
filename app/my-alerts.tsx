@@ -1,6 +1,5 @@
 import { AlertCard } from '@/components/alert/AlertCard';
 import { AlertsSummaryBento } from '@/components/alert/AlertsSummaryBento';
-import { ScreenContainer } from '@/components/ui';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import { formatAlertTimeAgo } from '@/constants/AlertPresentation';
 import { getAlertTypeLabel } from '@/constants/AlertTypes';
@@ -9,7 +8,6 @@ import { apiService } from '@/services/api';
 import { Alert as AlertType } from '@/types/api';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import React, { useCallback, useEffect, useState } from 'react';
 import { FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useAuth } from '../contexts/AuthContext';
@@ -105,42 +103,22 @@ export default function MyAlertsScreen() {
 
   if (loading) {
     return (
-      <ScreenContainer 
-        title="Meus Alertas"
-        onBackPress={() => router.back()}
-        headerBackgroundColor={NexguardColors.secondary}
-      >
-        <StatusBar style="light" />
         <LoadingSpinner />
-      </ScreenContainer>
     );
   }
 
   if (error) {
     return (
-      <ScreenContainer 
-        title="Meus Alertas"
-        onBackPress={() => router.back()}
-        headerBackgroundColor={NexguardColors.secondary}
-      >
-        <StatusBar style="light" />
         <View style={styles.center}>
           <Text style={styles.errorText}>{error}</Text>
           <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
             <Text style={styles.backButtonText}>Voltar</Text>
           </TouchableOpacity>
         </View>
-      </ScreenContainer>
     );
   }
 
   return (
-    <ScreenContainer 
-      title="Meus Alertas"
-      onBackPress={() => router.back()}
-      headerBackgroundColor={NexguardColors.secondary}
-    >
-      <StatusBar style="light" />
       <View style={styles.container}>
         <FlatList
           data={filteredAlerts}
@@ -162,7 +140,6 @@ export default function MyAlertsScreen() {
           style={{ flex: 1 }}
         />
       </View>
-    </ScreenContainer>
   );
 }
 
@@ -201,7 +178,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
-    paddingTop: 24,
     paddingBottom: 8,
   },
   sectionTitle: {

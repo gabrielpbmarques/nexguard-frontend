@@ -1,19 +1,17 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import React, { useState } from "react";
+import React, { useCallback, useState } from "react";
 import {
   Alert,
-  Platform,
+  ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AlertTypeSelector } from "@/components/alert/AlertTypeSelector";
-import { SafeHeader } from "@/components/ui";
 import { AppCard } from "@/components/ui/AppCard";
 import { FormContainer } from "@/components/ui/FormContainer";
 import { Input } from "@/components/ui/Input";
@@ -26,7 +24,6 @@ import { AlertType, CreateAlertDto, ReporterType } from "@/types/api";
 import { RecordingPresets, useAudioRecorder } from "expo-audio";
 import { useAuth } from "../contexts/AuthContext";
 import { useInputNavigation } from "../hooks/useInputNavigation";
-import { useKeyboardPadding } from "../hooks/useKeyboardPadding";
 import { useMultiStepForm } from "../hooks/useMultiStepForm";
 
 type Step = 1 | 2 | 3;
@@ -42,7 +39,6 @@ interface AlertDetails {
 }
 
 export default function CreateAlertScreen() {
-  const insets = useSafeAreaInsets();
   const { user } = useAuth();
 
   const [currentStep, setCurrentStep] = useState<Step>(1);
@@ -83,8 +79,6 @@ export default function CreateAlertScreen() {
     adjustScrollForInput,
   } = useInputNavigation();
 
-  const bottomPad = useKeyboardPadding(insets.bottom + 16, insets.bottom + 240);
-
   const handleSelectType = (type: AlertType) => {
     setSelectedType(type);
   };
@@ -100,10 +94,10 @@ export default function CreateAlertScreen() {
     }
   };
 
-  const handleBack = () => {
+  const handleBack = useCallback(() => {
     if (currentStep > 1) goToPreviousStep();
     else router.back();
-  };
+  }, [currentStep, goToPreviousStep]);
 
   const handleSubmit = async () => {
     if (!selectedType || !user) {
@@ -186,7 +180,7 @@ export default function CreateAlertScreen() {
 
 
   const renderStep1 = () => (
-    <View style={styles.stepContent}>
+    <ScrollView>
       <Text style={styles.stepTitle}>O que está acontecendo?</Text>
       <Text style={styles.stepDescription}>
         Selecione o tipo de ocorrência para priorizarmos o atendimento.
@@ -195,11 +189,11 @@ export default function CreateAlertScreen() {
         selectedType={selectedType}
         onSelectType={handleSelectType}
       />
-    </View>
+    </ScrollView>
   );
 
   const renderStep2 = () => (
-    <View style={styles.stepContent}>
+    <ScrollView>
       <Text style={styles.stepTitle}>Detalhes da Situação</Text>
       <Text style={styles.stepDescription}>
         Marque as opções que se aplicam à situação:
@@ -221,11 +215,11 @@ export default function CreateAlertScreen() {
           />
         ))}
       </View>
-    </View>
+    </ScrollView>
   );
 
   const renderStep3 = () => (
-    <View style={{ ...styles.stepContent, paddingHorizontal: 12 }}>
+    <ScrollView style={{ paddingHorizontal: 12 }}>
 
       {renderReporterTypeSelector()}
 
@@ -250,7 +244,7 @@ export default function CreateAlertScreen() {
           Suas seleções ajudam os serviços de emergência a priorizar o atendimento e enviar o suporte adequado.
         </Text>
       </View>
-    </View>
+    </ScrollView>
   );
 
   if (loading) {
@@ -280,17 +274,6 @@ export default function CreateAlertScreen() {
     <FormContainer style={styles.container} footerComponent={footerComponent} useKeyboardAvoiding={false}
       footerStyle={{ paddingHorizontal: 0, paddingTop: 0, paddingBottom: 0 }}
     >
-      <SafeHeader
-        title="Novo Alerta"
-        onBackPress={handleBack}
-        showGrabber
-        rightComponent={
-          <Text style={{ color: NexguardColors.primary_container, fontSize: 13, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 1 }}>
-            Passo {currentStep} de 3
-          </Text>
-        }
-      />
-
       <KeyboardAwareScrollView
         innerRef={(ref: any) => {
           if (multiStepScrollViewRef) multiStepScrollViewRef.current = ref;
@@ -305,7 +288,6 @@ export default function CreateAlertScreen() {
         keyboardDismissMode="on-drag"
         enableAutomaticScroll
         automaticallyAdjustKeyboardInsets
-        contentContainerStyle={{ paddingBottom: bottomPad }}
         showsVerticalScrollIndicator={false}
         style={styles.content}
       >
@@ -319,34 +301,7 @@ export default function CreateAlertScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: NexguardColors.gray100 },
-  header: {
-    backgroundColor: NexguardColors.secondary,
-    paddingHorizontal: 20,
-    paddingTop: Platform.OS === "ios" ? 60 : 60,
-    paddingBottom: 16,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  backButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: NexguardColors.secondaryLight,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  headerTitle: {
-    fontSize: 20,
-    fontWeight: "bold",
-    color: NexguardColors.white,
-  },
-  headerSpacer: { width: 40 },
-
-
-
   content: { flex: 1 },
-  stepContent: { paddingHorizontal: 0, paddingVertical: 24 },
   stepTitle: {
     fontSize: 26,
     fontWeight: "bold",
@@ -362,7 +317,6 @@ const styles = StyleSheet.create({
     marginHorizontal: 12,
     textAlign: 'center',
   },
-
   reporterTypeContainer: {
     marginBottom: 24,
   },
@@ -404,24 +358,6 @@ const styles = StyleSheet.create({
     color: NexguardColors.white,
     fontWeight: '600',
   },
-
-  locationStatus: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: NexguardColors.gray100,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 8,
-    marginBottom: 16,
-  },
-  locationText: {
-    fontSize: 14,
-    color: NexguardColors.gray600,
-    marginLeft: 8,
-    fontWeight: '500',
-  },
-
-  detailsContainer: { gap: 12, paddingHorizontal: 12 },
   detailsGrid: {
     paddingHorizontal: 12,
     flexDirection: "row",
@@ -475,11 +411,9 @@ const styles = StyleSheet.create({
     color: NexguardColors.white,
     letterSpacing: 0.5,
   },
-
   descriptionInput: {
     marginBottom: 24,
   },
-
   infoContainer: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -494,19 +428,16 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     flex: 1,
   },
-
   footer: {
     padding: 24,
     backgroundColor: NexguardColors.white,
     borderTopWidth: 1,
     borderTopColor: NexguardColors.gray200,
   },
-
   stepButtonContainer: {
     paddingHorizontal: 12,
     paddingTop: 24,
   },
-
   loadingContainer: {
     flex: 1,
     justifyContent: "center",

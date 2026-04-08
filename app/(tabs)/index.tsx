@@ -1,26 +1,17 @@
 import { CitizenHome } from '@/components/home/CitizenHome';
 import { SecurityForceHome } from '@/components/home/SecurityForceHome';
 import { NotificationsModal } from '@/components/ui/NotificationsModal';
-import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { citizenFeatures } from '@/constants/CitizenFeatures';
 import { securityForceFeatures } from '@/constants/SecurityForceFeatures';
-import { apiService } from '@/services/api';
 import { AccessMode } from '@/types/accessMode';
 import { Feature } from '@/types/feature';
-import { formatDate, formatTime } from '@/utils/dateUtils';
-import { useFocusEffect } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import React, { useCallback, useEffect, useState } from 'react';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import React, { useEffect, useState } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 
 export default function HomeScreen() {
   const { user } = useAuth();
-  const insets = useSafeAreaInsets();
-  const [currentTime, setCurrentTime] = useState(new Date());
   const [mode, setMode] = useState<AccessMode>('citizen');
   const [features, setFeatures] = useState<Feature[]>([]);
-  const [unreadNotificationsCount, setUnreadNotificationsCount] = useState(0);
   const [isNotificationsModalVisible, setIsNotificationsModalVisible] = useState(false);
 
   useEffect(() => {
@@ -30,14 +21,6 @@ export default function HomeScreen() {
       setMode('citizen');
     }
   }, [user?.role]);
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrentTime(new Date());
-    }, 1000);
-
-    return () => clearInterval(timer);
-  }, []);
 
   useEffect(() => {
     switch (mode) {
@@ -53,43 +36,8 @@ export default function HomeScreen() {
     }
   }, [mode]);
 
-  const loadNotifications = useCallback(async () => {
-    try {
-      const responses = await apiService.getMyAlertNotificationsCount().catch(() => ({ data: { count: 0 } }))
-      const unreadNotifs = responses?.data?.count ?? 0;
-
-      setUnreadNotificationsCount(Number(unreadNotifs) || 0);
-    } catch {
-      setUnreadNotificationsCount(0);
-    }
-  }, []);
-
-  useFocusEffect(
-    useCallback(() => {
-      loadNotifications();
-      return () => { };
-    }, [loadNotifications])
-  );
-
   return (
     <>
-      <ScreenContainer
-        showHeader={true}
-        excludeTop={true}
-        homeHeader
-        headerData={{
-          user,
-          insets,
-          mode,
-          currentTime,
-          formatDate,
-          formatTime,
-          unreadNotificationsCount,
-          onPressNotifications: () => setIsNotificationsModalVisible(true)
-        }}
-      >
-        <StatusBar style="light" />
-
         {mode === 'citizen' ? (
           <CitizenHome features={features} />
         ) : (
@@ -100,10 +48,8 @@ export default function HomeScreen() {
           visible={isNotificationsModalVisible}
           onClose={() => {
             setIsNotificationsModalVisible(false);
-            loadNotifications();
           }}
         />
-      </ScreenContainer>
     </>
   );
 }

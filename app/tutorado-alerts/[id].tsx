@@ -1,5 +1,5 @@
 import { AlertCard } from '@/components/alert/AlertCard';
-import { ScreenContainer } from '@/components/ui';
+import { SafeHeader } from '@/components/ui';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import { formatAlertTimeAgo } from '@/constants/AlertPresentation';
 import { getAlertTypeLabel } from '@/constants/AlertTypes';
@@ -7,16 +7,26 @@ import { NexguardColors } from '@/constants/Colors';
 import { apiService } from '@/services/api';
 import { Alert as AlertType } from '@/types/api';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 export default function TutoradoAlertsScreen() {
   const router = useRouter();
+  const navigation = useNavigation();
   const params = useLocalSearchParams<{ id: string; name?: string }>();
   const tutoradoId = useMemo(() => (Array.isArray(params.id) ? params.id[0] : params.id), [params.id]);
   const tutoradoName = useMemo(() => (Array.isArray(params.name) ? params.name[0] : params.name), [params.name]);
+
+  const dynamicTitle = `Alertas ${tutoradoName ? `de ${tutoradoName}` : 'do Tutorado'}`;
+
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      header: () => (
+        <SafeHeader title={dynamicTitle} onBackPress={() => router.back()} />
+      ),
+    });
+  }, [navigation, dynamicTitle, router]);
 
   const [alerts, setAlerts] = useState<AlertType[]>([]);
   const [loading, setLoading] = useState(true);
@@ -91,42 +101,22 @@ export default function TutoradoAlertsScreen() {
 
   if (loading) {
     return (
-      <ScreenContainer 
-        title={`Alertas ${tutoradoName ? `de ${tutoradoName}` : 'do Tutorado'}`}
-        onBackPress={() => router.back()}
-        headerBackgroundColor={NexguardColors.secondary}
-      >
-        <StatusBar style="light" />
         <LoadingSpinner />
-      </ScreenContainer>
     );
   }
 
   if (error) {
     return (
-      <ScreenContainer 
-        title={`Alertas ${tutoradoName ? `de ${tutoradoName}` : 'do Tutorado'}`}
-        onBackPress={() => router.back()}
-        headerBackgroundColor={NexguardColors.secondary}
-      >
-        <StatusBar style="light" />
         <View style={styles.center}>
           <Text style={styles.errorText}>{error}</Text>
           <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
             <Text style={styles.backButtonText}>Voltar</Text>
           </TouchableOpacity>
         </View>
-      </ScreenContainer>
     );
   }
 
   return (
-    <ScreenContainer 
-      title={`Alertas ${tutoradoName ? `de ${tutoradoName}` : 'do Tutorado'}`}
-      onBackPress={() => router.back()}
-      headerBackgroundColor={NexguardColors.secondary}
-    >
-      <StatusBar style="light" />
       <View style={styles.container}>
         {/* Summary Header */}
         <View style={styles.summaryCard}>
@@ -172,7 +162,6 @@ export default function TutoradoAlertsScreen() {
           onRefresh={handleRefresh}
         />
       </View>
-    </ScreenContainer>
   );
 }
 

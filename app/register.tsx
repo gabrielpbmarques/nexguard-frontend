@@ -1,6 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import React, { useRef } from 'react';
 import {
   KeyboardAvoidingView,
@@ -121,8 +120,6 @@ function RegisterScreen() {
 
   return (
     <KeyboardAvoidingView style={styles.container} behavior={undefined} keyboardVerticalOffset={0}>
-      <StatusBar style="light" />
-
       <KeyboardAwareScrollView
         innerRef={(ref: any) => { scrollViewRef.current = ref; }}
         enableOnAndroid

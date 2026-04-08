@@ -12,10 +12,10 @@ export const CitizenHome: React.FC<CitizenHomeProps> = ({ features }) => {
   return (
     <ScrollView
       style={styles.content}
-      contentContainerStyle={styles.scrollContent}
       showsVerticalScrollIndicator={false}
+      contentInsetAdjustmentBehavior="automatic"
     >
-      <View style={[styles.section, styles.firstSection]}>
+      <View style={[styles.section]}>
         <View style={styles.grid}>
           {features
             .filter(feature => feature.isActive)
@@ -43,20 +43,13 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
   },
-  scrollContent: {
-    paddingBottom: 145,
-  },
   section: {
     paddingHorizontal: 12,
-  },
-  firstSection: {
-    paddingTop: 24,
   },
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-between',
-    marginTop: 12,
   },
   gridItem: {
     width: '48%',

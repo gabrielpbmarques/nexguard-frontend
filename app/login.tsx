@@ -1,11 +1,9 @@
-import StatusBarBackground from '@/components/StatusBarBackground';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import { NexguardColors } from '@/constants/Colors';
 import { LoginDto } from '@/types/api';
 import { useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import React, { useRef, useState } from 'react';
 import {
   Alert,
@@ -85,9 +83,6 @@ export default function LoginScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0} // ajuste fino se precisar (56/72)
     >
-      <StatusBar style="light" />
-      <StatusBarBackground backgroundColor={NexguardColors.secondary} />
-
       <ScrollView
         ref={(ref) => {
           if (scrollViewRef) scrollViewRef.current = ref;
@@ -98,6 +93,7 @@ export default function LoginScreen() {
         showsVerticalScrollIndicator={false}
         keyboardDismissMode="on-drag"
         automaticallyAdjustKeyboardInsets
+        contentInsetAdjustmentBehavior="automatic"
       >
         <View style={styles.header}>
           <View style={styles.logoContainer}>

@@ -76,6 +76,7 @@ export function SecurityForceAlerts() {
             style={styles.content}
             contentContainerStyle={[styles.scrollContent]}
             showsVerticalScrollIndicator={false}
+            contentInsetAdjustmentBehavior="automatic"
         >
             {alerts.map(alert => (
                 <SecurityForceAlertCard key={alert.id} alert={alert} currentLocation={currentLocation?.coords!} />
@@ -91,7 +92,6 @@ const styles = StyleSheet.create({
     },
     scrollContent: {
         paddingHorizontal: 12,
-        paddingBottom: 240,
         gap: 16,
     },
     center: {

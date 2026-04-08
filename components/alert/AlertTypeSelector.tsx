@@ -26,6 +26,7 @@ export const AlertTypeSelector: React.FC<AlertTypeSelectorProps> = ({
         style={styles.scrollView}
         contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
+        contentInsetAdjustmentBehavior="automatic"
       >
         <View style={styles.grid}>
           {alertTypeOptions.map((option) => (

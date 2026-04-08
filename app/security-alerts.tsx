@@ -1,5 +1,4 @@
 import { AlertCard } from '@/components/alert/AlertCard';
-import { ScreenContainer } from '@/components/ui';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import { NexguardColors } from '@/constants/Colors';
 import { locationService } from '@/services/LocationService';
@@ -7,7 +6,6 @@ import { apiService } from '@/services/api';
 import { Alert, ListAlertsDto } from '@/types/api';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import React, { useCallback, useEffect, useState } from 'react';
 import { FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useNotifications } from '../contexts/NotificationContext';
@@ -121,42 +119,22 @@ export default function SecurityAlertsScreen() {
 
   if (loading) {
     return (
-      <ScreenContainer 
-        title="Alertas Próximos"
-        onBackPress={() => router.back()}
-        headerBackgroundColor={NexguardColors.secondary}
-      >
-        <StatusBar style="light" />
         <LoadingSpinner />
-      </ScreenContainer>
     );
   }
 
   if (error) {
     return (
-      <ScreenContainer 
-        title="Alertas Próximos"
-        onBackPress={() => router.back()}
-        headerBackgroundColor={NexguardColors.secondary}
-      >
-        <StatusBar style="light" />
         <View style={styles.center}>
           <Text style={styles.errorText}>{error}</Text>
           <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
             <Text style={styles.backButtonText}>Voltar</Text>
           </TouchableOpacity>
         </View>
-      </ScreenContainer>
     );
   }
 
   return (
-    <ScreenContainer 
-      title="Alertas Próximos"
-      onBackPress={() => router.back()}
-      headerBackgroundColor={NexguardColors.secondary}
-    >
-      <StatusBar style="light" />
       <View style={styles.container}>
         <FlatList
           data={alerts}
@@ -169,7 +147,6 @@ export default function SecurityAlertsScreen() {
           onRefresh={handleRefresh}
         />
       </View>
-    </ScreenContainer>
   );
 }
 

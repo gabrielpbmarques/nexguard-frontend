@@ -112,7 +112,7 @@ export function AlertFloatingNotification({ alert, coordinates, onClose }: Alert
                     )}
                 </View>
 
-                <ScrollView style={styles.scrollBody} contentContainerStyle={styles.scrollContent} nestedScrollEnabled>
+                <ScrollView style={styles.scrollBody} contentContainerStyle={styles.scrollContent} nestedScrollEnabled contentInsetAdjustmentBehavior="automatic">
                     {/* Description — tap to expand/collapse */}
                     {description ? (
                         <Pressable onPress={() => setDescriptionExpanded((prev) => !prev)}>

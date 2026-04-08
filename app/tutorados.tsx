@@ -1,7 +1,5 @@
 import * as Linking from 'expo-linking';
-// import { useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
   AppState,
@@ -15,18 +13,19 @@ import { FabBar, FabBarNavigation, FabBarPage } from '@/components/map/FabBar';
 import { MapBox } from '@/components/map/MapBox';
 import { TutoradoList } from '@/components/tutor/TutoradoList';
 import { TutoradoDetails } from '@/components/tutorado/TutoradoDetails';
+import { SafeHeader } from '@/components/ui';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
-import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { NexguardColors } from '@/constants/Colors';
 import { apiService } from '@/services/api';
 import { User } from '@/types/api';
-import { router } from 'expo-router';
+import { router, useNavigation } from 'expo-router';
 import { Feature, FeatureCollection } from 'geojson';
 
 const POLLING_INTERVAL = 60_000;
 const EMPTY_FEATURE_COLLECTION: FeatureCollection = { type: 'FeatureCollection', features: [] };
 
 export default function TutoradosScreen() {
+  const navigation = useNavigation();
   const [protectedData, setProtectedData] = useState<FeatureCollection | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [selectedTutorado, setSelectedTutorado] = useState<User | null>(null);
@@ -227,6 +226,15 @@ export default function TutoradosScreen() {
     }
   }, [currentPageId]);
 
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      headerShown: true,
+      header: () => (
+        <SafeHeader onBackPress={handleHeaderActionPress} />
+      ),
+    });
+  }, [navigation, headerTitle, handleHeaderActionPress]);
+
   const fabPages = useMemo<FabBarPage[]>(() => ([
     {
       id: 'list',
@@ -277,13 +285,6 @@ export default function TutoradosScreen() {
   }, []);
 
   return (
-    <ScreenContainer
-      title={headerTitle}
-      onBackPress={handleHeaderActionPress}
-      showHeader={true}
-    >
-      <StatusBar style="light" />
-
       <View style={styles.screen}>
         <View style={styles.mapStage}>
           {isLoading ? (
@@ -326,7 +327,6 @@ export default function TutoradosScreen() {
           )}
         </View>
       </View>
-    </ScreenContainer>
   );
 }
 

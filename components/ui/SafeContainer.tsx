@@ -15,26 +15,21 @@ interface SafeContainerProps {
 
 export function SafeContainer({
   children,
-  style,
   backgroundColor = NexguardColors.background,
-  excludeTop = false,
-  excludeBottom = false,
-  excludeLeft = false,
-  excludeRight = false,
 }: SafeContainerProps) {
   const insets = useSafeAreaInsets();
 
   const containerStyle: ViewStyle = {
     flex: 1,
     backgroundColor,
-    paddingTop: excludeTop ? 0 : insets.top,
-    paddingBottom: excludeBottom ? 0 : insets.bottom,
-    paddingLeft: excludeLeft ? 0 : insets.left,
-    paddingRight: excludeRight ? 0 : insets.right,
+    paddingTop: insets.top,
+    paddingBottom: insets.bottom,
+    paddingLeft: insets.left,
+    paddingRight: insets.right,
   };
 
   return (
-    <View style={[containerStyle, style]}>
+    <View style={[containerStyle]}>
       {children}
     </View>
   );

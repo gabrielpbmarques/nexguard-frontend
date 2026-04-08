@@ -6,20 +6,20 @@ import {
 import { useFonts } from "expo-font";
 import * as Notifications from "expo-notifications";
 import { Stack, useRouter } from "expo-router";
-import { StatusBar } from "expo-status-bar";
 import { useEffect, useMemo, useState } from "react";
 import "react-native-get-random-values";
 import "react-native-reanimated";
 
 import { DeviceModal } from "@/components/DeviceModal";
 import { PermissionOnboardingDialog } from "@/components/permissions/PermissionOnboardingDialog";
-import { QuickActionsPanel } from "@/components/ui";
+import { QuickActionsPanel, SafeHeader } from "@/components/ui";
 import { QuickActionsProvider } from "@/components/ui/QuickActionsContext";
 import { NexguardColors } from "@/constants/Colors";
 import { ConnectivityProvider } from "@/contexts/ConnectivityContext";
 import { EmergencyButtonProvider } from "@/contexts/EmergencyButtonContext";
 import { MeshProvider } from "@/contexts/MeshContext";
 import { useColorScheme } from "@/hooks/useColorScheme";
+import { StatusBar } from 'expo-status-bar';
 import {
   MD3DarkTheme,
   MD3LightTheme,
@@ -119,7 +119,20 @@ function AppContent() {
 
   return (
     <>
-      <Stack>
+      <Stack screenOptions={{
+        headerShown: true,
+        headerTransparent: true,
+        header: ({ navigation }) => (
+          <SafeHeader
+            onLayout={(event) => navigation.setOptions({
+              contentStyle: {
+                paddingTop: event.nativeEvent.layout.height + 16
+              }
+            })}
+          />
+        )
+      }}>
+        {/* Pre-auth screens — no header */}
         <Stack.Screen
           name="index"
           options={{
@@ -145,80 +158,81 @@ function AppContent() {
           name="register"
           options={{
             headerShown: false,
-            presentation: "modal",
+            gestureEnabled: false,
+            presentation: "pageSheet",
           }}
         />
+
+        {/* Tabs — tab navigator manages its own headers */}
         <Stack.Screen
           name="(tabs)"
           options={{
             headerShown: false,
-            presentation: "card",
+            presentation: "pageSheet",
           }}
         />
+
+        {/* Post-auth screens — SafeHeader managed per-screen via navigation.setOptions or static config */}
         <Stack.Screen
           name="tutorados"
           options={{
             headerShown: false,
-            presentation: "card",
+            presentation: "pageSheet",
           }}
         />
         <Stack.Screen
           name="tutors"
           options={{
-            headerShown: false,
-            presentation: "card",
+            presentation: "pageSheet",
           }}
         />
         <Stack.Screen
           name="create-alert"
           options={{
-            headerShown: false,
-            presentation: "card",
+            presentation: "pageSheet",
           }}
         />
         <Stack.Screen
           name="alert/[id]"
           options={{
-            headerShown: false,
-            presentation: "card",
+            presentation: "pageSheet",
           }}
         />
         <Stack.Screen
           name="my-alerts"
           options={{
-            headerShown: false,
-            presentation: "card",
+            presentation: "pageSheet",
           }}
         />
         <Stack.Screen
           name="security-alerts"
           options={{
-            headerShown: false,
-            presentation: "card",
+            presentation: "pageSheet",
           }}
         />
         <Stack.Screen
           name="terms-of-use"
           options={{
-            title: "Termos de Uso",
-            headerShown: false,
-            presentation: "card",
+            presentation: "pageSheet",
           }}
         />
         <Stack.Screen
           name="privacy-policy"
           options={{
-            title: "Política de Privacidade",
-            headerShown: false,
-            presentation: "card",
+            presentation: "pageSheet",
           }}
         />
-
+        <Stack.Screen
+          name="tutorado-alerts/[id]"
+          options={{
+            headerShown: false,
+            presentation: "pageSheet",
+          }}
+        />
         <Stack.Screen
           name="+not-found"
           options={{
-            title: "Página não encontrada",
-            headerShown: false,
+            presentation: "pageSheet",
           }}
         />
       </Stack>
@@ -276,8 +290,8 @@ export default function RootLayout() {
                   >
                     <DialogProvider>
                       <QuickActionsProvider value={controller}>
-                        <AppContent />
                         <StatusBar style="auto" />
+                        <AppContent />
                         <QuickActionsPanel isOpen={isQuickOpen} onOpenChange={setIsQuickOpen} />
                       </QuickActionsProvider>
                     </DialogProvider>

@@ -34,6 +34,7 @@ export const TutoradoDetails: React.FC<TutoradoDetailsProps> = ({
             style={styles.detailsScroll}
             contentContainerStyle={styles.detailsContent}
             showsVerticalScrollIndicator={false}
+            contentInsetAdjustmentBehavior="automatic"
         >
             <View style={styles.profileHeaderCard}>
                 <View style={styles.profileIdentityRow}>

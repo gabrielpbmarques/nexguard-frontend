@@ -18,7 +18,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    height: 100,
+    height: 90,
     backgroundColor: NexguardColors.inverse_surface,
     borderTopLeftRadius: 40,
     borderTopRightRadius: 40,

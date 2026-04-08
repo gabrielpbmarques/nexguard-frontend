@@ -4,20 +4,20 @@ import { AlertMetaInfoRow } from '@/components/alert/AlertMetaInfoRow';
 import { AlertStatusStepperCompact } from '@/components/alert/AlertStatusStepperCompact';
 import { FabBar, FabBarPage } from '@/components/map/FabBar';
 import { MapBox } from '@/components/map/MapBox';
-import { Button, ScreenContainer } from '@/components/ui';
+import { Button, SafeHeader } from '@/components/ui';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import { alertTypeLabels } from '@/constants/AlertTypes';
 import { NexguardColors } from '@/constants/Colors';
 import { apiService } from '@/services/api';
 import { Alert as AlertType } from '@/types/api';
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useAuth } from '../../contexts/AuthContext';
 
 export default function AlertDetailsScreen() {
   const router = useRouter();
+  const navigation = useNavigation();
   const { user } = useAuth();
   const params = useLocalSearchParams<{ id: string }>();
   const alertId = useMemo(() => (Array.isArray(params.id) ? params.id[0] : params.id), [params.id]);
@@ -54,26 +54,32 @@ export default function AlertDetailsScreen() {
     load();
   }, [alertId]);
 
+  const headerTitle = data?.alert_details?.type
+    ? alertTypeLabels[data.alert_details.type]
+    : 'Detalhes do Alerta';
+
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      header: () => (
+        <SafeHeader title={headerTitle} onBackPress={() => router.back()} />
+      ),
+    });
+  }, [navigation, headerTitle, router]);
+
   if (loading) {
     return (
-      <ScreenContainer title="Detalhes do Alerta" onBackPress={() => router.back()} headerBackgroundColor={NexguardColors.secondary}>
-        <StatusBar style="light" />
         <LoadingSpinner />
-      </ScreenContainer>
     );
   }
 
   if (error || !data) {
     return (
-      <ScreenContainer title="Detalhes do Alerta" onBackPress={() => router.back()} headerBackgroundColor={NexguardColors.secondary}>
-        <StatusBar style="light" />
         <View style={styles.center}>
           <Text style={styles.errorText}>{error || 'Alerta não encontrado'}</Text>
           <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
             <Text style={styles.backButtonText}>Voltar</Text>
           </TouchableOpacity>
         </View>
-      </ScreenContainer>
     );
   }
 
@@ -149,8 +155,6 @@ export default function AlertDetailsScreen() {
 
   return (
     <>
-      <ScreenContainer title={alertTypeLabels[data.alert_details?.type!]} onBackPress={() => router.back()} headerBackgroundColor={NexguardColors.secondary}>
-        <StatusBar style="light" />
         <MapBox
           markerType='alert'
           overlayBottomInset={fabBarHeight + 12}
@@ -172,7 +176,6 @@ export default function AlertDetailsScreen() {
           initialPageId='summary'
           onHeightChange={handleFabBarHeightChange}
         />
-      </ScreenContainer>
       <AlertDescriptionModal
         visible={descriptionModalVisible}
         description={data.alert_details?.more_details}

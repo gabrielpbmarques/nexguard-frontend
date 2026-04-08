@@ -59,6 +59,7 @@ export const AlertDescriptionModal: React.FC<AlertDescriptionModalProps> = ({
                     style={styles.scrollView}
                     contentContainerStyle={styles.scrollContent}
                     showsVerticalScrollIndicator={false}
+                    contentInsetAdjustmentBehavior="automatic"
                 >
                     {activeFactors.length > 0 && (
                         <View style={styles.factorsSection}>

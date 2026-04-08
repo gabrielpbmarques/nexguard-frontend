@@ -1,6 +1,4 @@
 import * as Haptics from 'expo-haptics';
-import { useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Alert,
@@ -19,7 +17,6 @@ import { PendingInviteItem } from '@/components/tutor/PendingInviteItem';
 import { TutorCard } from '@/components/tutor/TutorCard';
 import { TutorsEmptyState } from '@/components/tutor/TutorsEmptyState';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
-import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { NexguardColors } from '@/constants/Colors';
 import { apiService } from '@/services/api';
 import {
@@ -28,7 +25,6 @@ import {
 } from '@/types/api';
 
 export default function TutorsScreen() {
-  const router = useRouter();
   const [tutorsData, setTutorsData] = useState<TutorsResponse | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -157,25 +153,11 @@ export default function TutorsScreen() {
 
   if (isLoading) {
     return (
-      <ScreenContainer
-        title="Meus Tutores"
-        onBackPress={() => router.back()}
-        headerBackgroundColor={NexguardColors.secondary}
-      >
-        <StatusBar style="light" />
         <LoadingSpinner />
-      </ScreenContainer>
     );
   }
 
   return (
-    <ScreenContainer
-      title="Meus Tutores"
-      onBackPress={() => router.back()}
-      headerBackgroundColor={NexguardColors.secondary}
-    >
-      <StatusBar style="light" />
-
       <KeyboardAvoidingView
         style={styles.container}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -185,12 +167,12 @@ export default function TutorsScreen() {
           style={styles.content}
           contentContainerStyle={[
             styles.contentContainer,
-            !showAddForm && styles.contentContainerWithFabSpacing,
           ]}
           keyboardShouldPersistTaps="handled"
           refreshControl={
             <RefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} />
           }
+          contentInsetAdjustmentBehavior="automatic"
         >
           {/* Tutores Ativos */}
           {hasTutors && (
@@ -263,7 +245,6 @@ export default function TutorsScreen() {
           </TouchableOpacity>
         )}
       </KeyboardAvoidingView>
-    </ScreenContainer>
   );
 }
 
@@ -275,12 +256,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   contentContainer: {
-    padding: 24,
+    paddingHorizontal: 16,
     gap: 32,
     paddingBottom: 40,
-  },
-  contentContainerWithFabSpacing: {
-    paddingBottom: 120,
   },
   section: {
     gap: 16,

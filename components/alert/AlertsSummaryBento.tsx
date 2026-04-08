@@ -72,7 +72,6 @@ export function AlertsSummaryBento({ alerts }: Props) {
 
 const styles = StyleSheet.create({
   grid: {
-    paddingTop: 16,
     gap: 12,
   },
   totalCard: {

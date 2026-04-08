@@ -1,10 +1,7 @@
 import { AppCard } from "@/components/ui/AppCard";
-import { ScreenContainer } from "@/components/ui/ScreenContainer";
 import { useMesh } from "@/contexts/MeshContext";
 import { getRecordingPermissionsAsync, requestRecordingPermissionsAsync } from "expo-audio";
 import * as Haptics from "expo-haptics";
-import { useRouter } from "expo-router";
-import { StatusBar } from "expo-status-bar";
 import React, { useEffect, useState } from "react";
 import { Alert, PermissionsAndroid, Platform, ScrollView, StyleSheet, Switch, View } from "react-native";
 
@@ -15,7 +12,6 @@ import { useLocation } from "../../contexts/LocationContext";
 import { useNotifications } from "../../contexts/NotificationContext";
 
 export default function SettingsScreen() {
-  const router = useRouter();
   const { logout, user } = useAuth();
   const { isMeshActive, isMeshLoading, enableMesh, disableMesh, getMeshStatus } = useMesh();
   const {
@@ -470,126 +466,119 @@ export default function SettingsScreen() {
   };
 
   return (
-    <ScreenContainer
-      title="Configurações"
-      onBackPress={() => router.back()}
-      headerBackgroundColor={NexguardColors.secondary}
+    <ScrollView
+      style={styles.content}
+      contentContainerStyle={[styles.scrollContent]}
+      showsVerticalScrollIndicator={false}
+      contentInsetAdjustmentBehavior="automatic"
     >
-      <StatusBar style="light" />
-
-      <ScrollView
-        style={styles.content}
-        contentContainerStyle={[styles.scrollContent]}
-        showsVerticalScrollIndicator={false}
-      >
-        {/* Account Section */}
-        <View style={styles.section}>
-          <AppCard
-            iconName="bell-outline"
-            title="Notificações de Push"
-            description={isNotificationsEnabled ? "Você receberá notificações de alertas e atualizações" : "Ative para receber alertas de segurança"}
-            color={isNotificationsEnabled ? NexguardColors.primary : NexguardColors.gray600}
-            right={
-              <Switch
-                value={isNotificationsEnabled}
-                onValueChange={handleToggleNotifications}
-                trackColor={{ false: NexguardColors.gray500, true: NexguardColors.primary + "80" }}
-                thumbColor={isNotificationsEnabled ? NexguardColors.primary : NexguardColors.gray300}
-                disabled={
-                  isTogglingNotifications ||
-                  !notificationsInitialized ||
-                  isRequestingPermissions ||
-                  isRegistering ||
-                  isUnregistering ||
-                  isSendingTest
-                }
-              />
-            }
-          />
-
-          <AppCard
-            iconName="map-marker-outline"
-            title="Compartilhamento de Localização"
-            description={isTracking ? "Compartilhando localização com tutores em tempo real" : "Ative para compartilhar sua localização com tutores"}
-            color={isTracking ? NexguardColors.primary : NexguardColors.gray600}
-            right={
-              <Switch
-                value={isTracking}
-                onValueChange={handleToggleTracking}
-                disabled={isLocationLoading || !locationInitialized}
-                trackColor={{ false: NexguardColors.gray500, true: NexguardColors.primary + "80" }}
-                thumbColor={isTracking ? NexguardColors.primary : NexguardColors.gray300}
-              />
-            }
-          />
-
-          {isTracking && (
-            <AppCard
-              iconName="timer-outline"
-              title="Localização em Segundo Plano"
-              description="Continuar compartilhando quando o app estiver fechado"
-              color={backgroundEnabled ? NexguardColors.primary : NexguardColors.gray600}
-              right={
-                <Switch
-                  value={backgroundEnabled}
-                  onValueChange={handleToggleBackground}
-                  disabled={isLocationLoading || !locationInitialized}
-                  trackColor={{ false: NexguardColors.gray500, true: NexguardColors.primary + "80" }}
-                  thumbColor={backgroundEnabled ? NexguardColors.primary : NexguardColors.gray300}
-                />
+      {/* Account Section */}
+      <View style={styles.section}>
+        <AppCard
+          iconName="bell-outline"
+          title="Notificações de Push"
+          description={isNotificationsEnabled ? "Você receberá notificações de alertas e atualizações" : "Ative para receber alertas de segurança"}
+          color={isNotificationsEnabled ? NexguardColors.primary : NexguardColors.gray600}
+          right={
+            <Switch
+              value={isNotificationsEnabled}
+              onValueChange={handleToggleNotifications}
+              trackColor={{ false: NexguardColors.gray500, true: NexguardColors.primary + "80" }}
+              thumbColor={isNotificationsEnabled ? NexguardColors.primary : NexguardColors.gray300}
+              disabled={
+                isTogglingNotifications ||
+                !notificationsInitialized ||
+                isRequestingPermissions ||
+                isRegistering ||
+                isUnregistering ||
+                isSendingTest
               }
             />
-          )}
+          }
+        />
 
+        <AppCard
+          iconName="map-marker-outline"
+          title="Compartilhamento de Localização"
+          description={isTracking ? "Compartilhando localização com tutores em tempo real" : "Ative para compartilhar sua localização com tutores"}
+          color={isTracking ? NexguardColors.primary : NexguardColors.gray600}
+          right={
+            <Switch
+              value={isTracking}
+              onValueChange={handleToggleTracking}
+              disabled={isLocationLoading || !locationInitialized}
+              trackColor={{ false: NexguardColors.gray500, true: NexguardColors.primary + "80" }}
+              thumbColor={isTracking ? NexguardColors.primary : NexguardColors.gray300}
+            />
+          }
+        />
+
+        {isTracking && (
           <AppCard
-            iconName="bluetooth"
-            title="Rede Mesh de Emergência"
-            description={isMeshEnabled ? "Comunicação mesh ativa para cenários sem internet" : "Ative para enviar e receber alertas por Bluetooth"}
-            color={isMeshEnabled ? NexguardColors.primary : NexguardColors.gray600}
+            iconName="timer-outline"
+            title="Localização em Segundo Plano"
+            description="Continuar compartilhando quando o app estiver fechado"
+            color={backgroundEnabled ? NexguardColors.primary : NexguardColors.gray600}
             right={
               <Switch
-                value={isMeshEnabled}
-                onValueChange={handleToggleMesh}
-                disabled={isLocalMeshLoading || isMeshLoading || !user?.id}
+                value={backgroundEnabled}
+                onValueChange={handleToggleBackground}
+                disabled={isLocationLoading || !locationInitialized}
                 trackColor={{ false: NexguardColors.gray500, true: NexguardColors.primary + "80" }}
-                thumbColor={isMeshEnabled ? NexguardColors.primary : NexguardColors.gray300}
+                thumbColor={backgroundEnabled ? NexguardColors.primary : NexguardColors.gray300}
               />
             }
           />
+        )}
 
-          <AppCard
-            iconName="microphone-outline"
-            title="Microfone para SOS"
-            description={isMicrophoneEnabled ? "Permissão concedida para anexar áudio no SOS" : "Ative para gravar 10s de áudio em alertas SOS"}
-            color={isMicrophoneEnabled ? NexguardColors.primary : NexguardColors.gray600}
-            right={
-              <Switch
-                value={isMicrophoneEnabled}
-                onValueChange={handleToggleMicrophone}
-                disabled={isMicrophoneLoading}
-                trackColor={{ false: NexguardColors.gray500, true: NexguardColors.primary + "80" }}
-                thumbColor={isMicrophoneEnabled ? NexguardColors.primary : NexguardColors.gray300}
-              />
-            }
-          />
+        <AppCard
+          iconName="bluetooth"
+          title="Rede Mesh de Emergência"
+          description={isMeshEnabled ? "Comunicação mesh ativa para cenários sem internet" : "Ative para enviar e receber alertas por Bluetooth"}
+          color={isMeshEnabled ? NexguardColors.primary : NexguardColors.gray600}
+          right={
+            <Switch
+              value={isMeshEnabled}
+              onValueChange={handleToggleMesh}
+              disabled={isLocalMeshLoading || isMeshLoading || !user?.id}
+              trackColor={{ false: NexguardColors.gray500, true: NexguardColors.primary + "80" }}
+              thumbColor={isMeshEnabled ? NexguardColors.primary : NexguardColors.gray300}
+            />
+          }
+        />
 
-          <AppCard
-            iconName="information-outline"
-            title="Sobre o App"
-            onPress={handleAbout}
-          />
+        <AppCard
+          iconName="microphone-outline"
+          title="Microfone para SOS"
+          description={isMicrophoneEnabled ? "Permissão concedida para anexar áudio no SOS" : "Ative para gravar 10s de áudio em alertas SOS"}
+          color={isMicrophoneEnabled ? NexguardColors.primary : NexguardColors.gray600}
+          right={
+            <Switch
+              value={isMicrophoneEnabled}
+              onValueChange={handleToggleMicrophone}
+              disabled={isMicrophoneLoading}
+              trackColor={{ false: NexguardColors.gray500, true: NexguardColors.primary + "80" }}
+              thumbColor={isMicrophoneEnabled ? NexguardColors.primary : NexguardColors.gray300}
+            />
+          }
+        />
 
-          <AppCard
-            iconName="logout"
-            title="Sair da Conta"
-            onPress={handleLogout}
-            showChevron={false}
-            color={NexguardColors.error}
-            titleColor={NexguardColors.error}
-          />
-        </View>
-      </ScrollView>
-    </ScreenContainer>
+        <AppCard
+          iconName="information-outline"
+          title="Sobre o App"
+          onPress={handleAbout}
+        />
+
+        <AppCard
+          iconName="logout"
+          title="Sair da Conta"
+          onPress={handleLogout}
+          showChevron={false}
+          color={NexguardColors.error}
+          titleColor={NexguardColors.error}
+        />
+      </View>
+    </ScrollView>
   );
 }
 
@@ -599,13 +588,11 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingHorizontal: 12,
-    paddingBottom: 140,
   },
   section: {
     flex: 1,
     flexDirection: 'column',
     gap: 16,
-    marginTop: 16,
   },
 });
 

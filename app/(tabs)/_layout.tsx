@@ -1,8 +1,8 @@
 import { Tabs } from "expo-router";
 import React from "react";
-import { Platform } from "react-native";
 
 import { HapticTab } from "@/components/HapticTab";
+import { HomeHeader } from "@/components/HomeHeader";
 import EmergencyButton from "@/components/ui/EmergencyButton";
 import TabBarBackground from "@/components/ui/TabBarBackground";
 import { TabIcon } from "@/components/ui/TabIcon";
@@ -11,30 +11,31 @@ export default function TabLayout() {
   return (
     <Tabs
       screenOptions={{
-        headerShown: false,
+        tabBarHideOnKeyboard: true,
         tabBarButton: HapticTab,
         tabBarBackground: TabBarBackground,
         tabBarShowLabel: false,
-        tabBarStyle: Platform.select({
-          default: {
-            position: "absolute",
-            height: 100,
-            backgroundColor: "transparent",
-            borderTopWidth: 0,
-            borderTopColor: "transparent",
-            elevation: 0,
-            shadowOpacity: 0,
-            shadowColor: "transparent",
-            shadowOffset: { width: 0, height: 0 },
-            shadowRadius: 0,
-          },
-        }),
+        tabBarStyle: {
+          position: "absolute",
+          backgroundColor: "transparent",
+          borderTopWidth: 0,
+          borderTopColor: "transparent",
+        },
         tabBarItemStyle: {
           alignItems: 'center',
           justifyContent: 'center',
-          paddingTop: 12,
-          paddingBottom: 8,
         },
+        headerShown: true,
+        headerTransparent: true,
+        header: ({ navigation }) => (
+          <HomeHeader
+            onLayout={(event) => navigation.setOptions({
+              sceneStyle: {
+                paddingTop: event.nativeEvent.layout.height + 16
+              }
+            })}
+          />
+        )
       }}
     >
       <Tabs.Screen

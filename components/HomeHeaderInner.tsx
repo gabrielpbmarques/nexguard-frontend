@@ -3,32 +3,34 @@ import { AccessMode } from "@/types/accessMode";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from 'expo-haptics';
 import { useMemo, useRef } from "react";
-import { PanResponder, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { LayoutChangeEvent, PanResponder, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQuickActions } from "./ui/QuickActionsContext";
 
 interface HomeHeaderInnerProps {
   user: any;
-  insets: { top: number };
   mode: AccessMode;
-  setMode: (m: AccessMode) => void;
   currentTime: Date;
   formatDate: (d: Date) => string;
   formatTime: (d: Date) => string;
   unreadNotificationsCount: number;
   onPressNotifications: () => void;
   showDateRow?: boolean;
+  onLayout?: (e: LayoutChangeEvent) => void;
 }
 
 export const HomeHeaderInner: React.FC<HomeHeaderInnerProps> = ({
   user,
-  insets,
   currentTime,
   formatDate,
   formatTime,
   unreadNotificationsCount,
   onPressNotifications,
   showDateRow = true,
+  onLayout,
 }) => {
+  const insets = useSafeAreaInsets();
+
   const { open } = useQuickActions();
   const hasTriggered = useRef(false);
   const panResponder = useMemo(
@@ -56,7 +58,7 @@ export const HomeHeaderInner: React.FC<HomeHeaderInnerProps> = ({
   );
 
   return (
-    <View style={[styles.header, { paddingTop: insets.top + 16 }]}>
+    <View onLayout={onLayout} style={[styles.header, { paddingTop: insets.top }]}>
       {/* Row 1: Avatar + Name + Notification */}
       <View style={styles.topRow}>
         <View style={styles.userRow}>
@@ -69,7 +71,7 @@ export const HomeHeaderInner: React.FC<HomeHeaderInnerProps> = ({
             <Text style={styles.welcomeText}>
               Olá, <Text style={styles.userName}>{user?.name?.split(' ')[0] || 'Usuário'}</Text>
             </Text>
-            <Text style={styles.subtitle}>NexGuard Sentinel</Text>
+            <Text style={styles.subtitle}>NexGuard</Text>
           </View>
         </View>
         <TouchableOpacity
@@ -107,15 +109,11 @@ export const HomeHeaderInner: React.FC<HomeHeaderInnerProps> = ({
 
 const styles = StyleSheet.create({
   header: {
-    position: 'absolute',
-    width: '100%',
     backgroundColor: NexguardColors.inverse_surface,
     paddingHorizontal: 24,
-    paddingBottom: 0,
     borderBottomLeftRadius: 40,
     borderBottomRightRadius: 40,
     overflow: 'hidden',
-    zIndex: 500,
   },
   topRow: {
     flexDirection: 'row',

@@ -2,9 +2,12 @@
 
 import { NexguardColors } from "@/constants/Colors";
 import { Ionicons } from "@expo/vector-icons";
+import { useNavigation } from "@react-navigation/native";
 import * as Haptics from "expo-haptics";
+import { router } from "expo-router";
 import React, { useMemo, useRef } from "react";
 import {
+  LayoutChangeEvent,
   PanResponder,
   StyleSheet,
   Text,
@@ -16,7 +19,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQuickActions } from "./QuickActionsContext";
 
 interface SafeHeaderProps {
-  title: string;
   onBackPress?: () => void;
   rightComponent?: React.ReactNode;
   backgroundColor?: string;
@@ -24,17 +26,19 @@ interface SafeHeaderProps {
   style?: ViewStyle;
   onPullDown?: () => void;
   showGrabber?: boolean;
+  onLayout?: (e: LayoutChangeEvent) => void;
 }
 
 export const SafeHeader: React.FC<SafeHeaderProps> = ({
-  title,
   onBackPress,
   rightComponent,
   backgroundColor = NexguardColors.secondary,
   textColor = NexguardColors.white,
   style,
   showGrabber = true,
+  onLayout,
 }) => {
+  const { getState } = useNavigation();
   const insets = useSafeAreaInsets();
 
   const { open: onPullDown } = useQuickActions();
@@ -71,17 +75,21 @@ export const SafeHeader: React.FC<SafeHeaderProps> = ({
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       } catch { }
       onBackPress();
+      return;
     }
+
+    router.back();
   };
 
   return (
     <View
       {...panResponder.panHandlers}
+      onLayout={onLayout}
       style={[
         styles.header,
         {
           backgroundColor,
-          paddingTop: insets.top + 12,
+          paddingTop: insets.top,
         },
         style,
       ]}
@@ -90,17 +98,13 @@ export const SafeHeader: React.FC<SafeHeaderProps> = ({
       <View style={styles.contentRow}>
         {/* Lado esquerdo */}
         <View style={styles.headerSide}>
-          {onBackPress ? (
-            <TouchableOpacity
-              style={styles.backButton}
-              onPress={handleBackPress}
-              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-            >
-              <Ionicons name="arrow-back" size={24} color={textColor} />
-            </TouchableOpacity>
-          ) : (
-            <View style={styles.backButton} />
-          )}
+          <TouchableOpacity
+            style={styles.backButton}
+            onPress={handleBackPress}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          >
+            <Ionicons name="arrow-back" size={24} color={textColor} />
+          </TouchableOpacity>
         </View>
 
         {/* Título central */}
@@ -109,7 +113,7 @@ export const SafeHeader: React.FC<SafeHeaderProps> = ({
             style={[styles.headerTitle, { color: textColor }]}
             numberOfLines={1}
           >
-            {title}
+            {getState()?.routes.slice(-1)[0].name.split("-")[0] || ""}
           </Text>
         </View>
 
@@ -148,15 +152,11 @@ const BUTTON_SIZE = 40;
 
 const styles = StyleSheet.create({
   header: {
-    position: 'absolute',
-    width: '100%',
+    marginBottom: 16,
     paddingHorizontal: 24,
-    paddingBottom: 0,
     borderBottomLeftRadius: 40,
     borderBottomRightRadius: 40,
     overflow: 'hidden',
-    zIndex: 500,
-    marginBottom: -40
   },
   contentRow: {
     flexDirection: "row",
@@ -197,6 +197,8 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: "bold",
     textAlign: "center",
+    textTransform: "capitalize",
+    letterSpacing: 1,
   },
   headerRight: {
     minWidth: BUTTON_SIZE,

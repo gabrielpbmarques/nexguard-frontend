@@ -128,7 +128,7 @@ export const UserDetailsModal: React.FC<UserDetailsModalProps> = ({ user, open, 
                         />
                     </View>
                 ) : (
-                    <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+                    <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false} contentInsetAdjustmentBehavior="automatic">
                         <TutoradoInfo
                             name={user.name}
                             email={user.email}
