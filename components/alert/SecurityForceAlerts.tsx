@@ -91,7 +91,7 @@ const styles = StyleSheet.create({
     },
     scrollContent: {
         paddingHorizontal: 12,
-        paddingBottom: 140,
+        paddingBottom: 240,
         gap: 16,
     },
     center: {

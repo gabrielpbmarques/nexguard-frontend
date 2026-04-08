@@ -107,12 +107,15 @@ export const HomeHeaderInner: React.FC<HomeHeaderInnerProps> = ({
 
 const styles = StyleSheet.create({
   header: {
+    position: 'absolute',
+    width: '100%',
     backgroundColor: NexguardColors.inverse_surface,
     paddingHorizontal: 24,
     paddingBottom: 0,
     borderBottomLeftRadius: 40,
     borderBottomRightRadius: 40,
     overflow: 'hidden',
+    zIndex: 500,
   },
   topRow: {
     flexDirection: 'row',

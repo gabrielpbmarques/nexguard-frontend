@@ -93,7 +93,7 @@ export const MapBox: React.FC<MapBoxProps> = ({
     }
 
     return (
-        <MapView style={styles.container} projection='globe' scaleBarEnabled={false} compassEnabled={true} compassPosition={{ top: 100, right: 12 }}>
+        <MapView style={styles.container} projection='globe' scaleBarEnabled={false} styleURL='mapbox://styles/gabrielbutkus/cmnpfg9j6004801ry742j1v4s'>
             <Camera
                 centerCoordinate={cameraCenter}
                 zoomLevel={cameraZoom}

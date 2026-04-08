@@ -1,6 +1,8 @@
 import { NexguardColors } from "@/constants/Colors";
 import React from "react";
 import { StyleSheet, View, ViewStyle } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { HomeHeaderInner } from "../HomeHeaderInner";
 import { SafeContainer } from "./SafeContainer";
 import { SafeHeader } from "./SafeHeader";
 
@@ -14,6 +16,8 @@ interface ScreenContainerProps {
   backgroundColor?: string;
   headerBackgroundColor?: string;
   excludeTop?: boolean;
+  homeHeader?: boolean;
+  headerData?: any;
 }
 
 export function ScreenContainer({
@@ -26,14 +30,14 @@ export function ScreenContainer({
   backgroundColor = NexguardColors.background,
   headerBackgroundColor,
   excludeTop,
+  homeHeader = false,
+  headerData
 }: ScreenContainerProps) {
+  const insets = useSafeAreaInsets();
+
   return (
-    <SafeContainer
-      backgroundColor={backgroundColor}
-      excludeTop={excludeTop ?? (showHeader && !!title)}
-      excludeBottom={true}
-    >
-      {showHeader && title && (
+    <>
+      {showHeader && title && !homeHeader && (
         <SafeHeader
           title={title}
           onBackPress={onBackPress}
@@ -41,8 +45,27 @@ export function ScreenContainer({
           backgroundColor={headerBackgroundColor}
         />
       )}
-      <View style={[styles.content, contentStyle]}>{children}</View>
-    </SafeContainer>
+      {showHeader && homeHeader && (
+        <HomeHeaderInner
+          user={headerData.user}
+          insets={insets}
+          mode={headerData.mode}
+          setMode={headerData.setMode}
+          currentTime={headerData.currentTime}
+          formatDate={headerData.formatDate}
+          formatTime={headerData.formatTime}
+          unreadNotificationsCount={headerData.unreadNotificationsCount}
+          onPressNotifications={headerData.onPressNotifications}
+        />
+      )}
+      <SafeContainer
+        backgroundColor={backgroundColor}
+        excludeTop={excludeTop ?? (showHeader && !!title)}
+        excludeBottom={true}
+      >
+        <View style={[styles.content, { paddingTop: insets.top + (homeHeader ? 160 : 80) }]}>{children}</View>
+      </SafeContainer>
+    </>
   );
 }
 

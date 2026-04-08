@@ -51,7 +51,7 @@ export const SafeHeader: React.FC<SafeHeaderProps> = ({
             hasTriggered.current = true;
             try {
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-            } catch {}
+            } catch { }
             onPullDown?.();
           }
         },
@@ -69,7 +69,7 @@ export const SafeHeader: React.FC<SafeHeaderProps> = ({
     if (onBackPress) {
       try {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-      } catch {}
+      } catch { }
       onBackPress();
     }
   };
@@ -130,7 +130,7 @@ export const SafeHeader: React.FC<SafeHeaderProps> = ({
           onPress={() => {
             try {
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-            } catch {}
+            } catch { }
             onPullDown?.();
           }}
           style={styles.grabberWrap}
@@ -148,11 +148,15 @@ const BUTTON_SIZE = 40;
 
 const styles = StyleSheet.create({
   header: {
+    position: 'absolute',
+    width: '100%',
     paddingHorizontal: 24,
     paddingBottom: 0,
     borderBottomLeftRadius: 40,
     borderBottomRightRadius: 40,
-    overflow: "hidden",
+    overflow: 'hidden',
+    zIndex: 500,
+    marginBottom: -40
   },
   contentRow: {
     flexDirection: "row",

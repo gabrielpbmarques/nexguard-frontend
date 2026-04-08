@@ -55,8 +55,8 @@ export default function TutoradosScreen() {
 
   const loadTutorados = useCallback(async (silent = false) => {
     try {
-      const data = await apiService.getProtected();
-      setProtectedData(data);
+      const data = await apiService.getProtected(true);
+      setProtectedData(data as FeatureCollection);
     } catch {
       if (!silent) {
         Alert.alert('Erro', 'Nao foi possivel carregar os tutorados', [{ text: 'OK' }], { type: 'error' });

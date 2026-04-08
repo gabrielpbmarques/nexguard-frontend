@@ -1,6 +1,5 @@
 import { CitizenHome } from '@/components/home/CitizenHome';
 import { SecurityForceHome } from '@/components/home/SecurityForceHome';
-import { HomeHeaderInner } from '@/components/HomeHeaderInner';
 import { NotificationsModal } from '@/components/ui/NotificationsModal';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { citizenFeatures } from '@/constants/CitizenFeatures';
@@ -73,35 +72,38 @@ export default function HomeScreen() {
   );
 
   return (
-    <ScreenContainer showHeader={false} excludeTop={true}>
-      <StatusBar style="light" />
-
-      <HomeHeaderInner
-        user={user}
-        insets={insets}
-        mode={mode}
-        setMode={setMode}
-        currentTime={currentTime}
-        formatDate={formatDate}
-        formatTime={formatTime}
-        unreadNotificationsCount={unreadNotificationsCount}
-        onPressNotifications={() => setIsNotificationsModalVisible(true)}
-        showDateRow={mode === 'citizen'}
-      />
-
-      {mode === 'citizen' ? (
-        <CitizenHome features={features} />
-      ) : (
-        <SecurityForceHome />
-      )}
-
-      <NotificationsModal
-        visible={isNotificationsModalVisible}
-        onClose={() => {
-          setIsNotificationsModalVisible(false);
-          loadNotifications();
+    <>
+      <ScreenContainer
+        showHeader={true}
+        excludeTop={true}
+        homeHeader
+        headerData={{
+          user,
+          insets,
+          mode,
+          currentTime,
+          formatDate,
+          formatTime,
+          unreadNotificationsCount,
+          onPressNotifications: () => setIsNotificationsModalVisible(true)
         }}
-      />
-    </ScreenContainer>
+      >
+        <StatusBar style="light" />
+
+        {mode === 'citizen' ? (
+          <CitizenHome features={features} />
+        ) : (
+          <SecurityForceHome />
+        )}
+
+        <NotificationsModal
+          visible={isNotificationsModalVisible}
+          onClose={() => {
+            setIsNotificationsModalVisible(false);
+            loadNotifications();
+          }}
+        />
+      </ScreenContainer>
+    </>
   );
 }

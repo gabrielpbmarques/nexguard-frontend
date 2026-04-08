@@ -28,6 +28,7 @@ import {
   TutorsResponse,
   UpdateUserLocationDto,
   UploadAlertAudioResponse,
+  User,
   ValidateTokenResponse
 } from '@/types/api';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -441,8 +442,9 @@ class ApiService {
     return this.delete('/user/protected', protectedData);
   }
 
-  async getProtected(): Promise<FeatureCollection> {
-    const response = await this.get<FeatureCollection>('/guardian/protected');
+  async getProtected(geojson?: boolean): Promise<FeatureCollection | User> {
+    const url = geojson ? '/guardian/protected?geojson=true' : '/guardian/protected';
+    const response = await this.get<FeatureCollection | User>(url);
 
     return response.data!;
   }
