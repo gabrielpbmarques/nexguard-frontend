@@ -166,7 +166,7 @@ const styles = StyleSheet.create({
   },
   retryButton: {
     paddingVertical: 8,
-    paddingHorizontal: 16,
+    paddingHorizontal: 12,
     backgroundColor: NexguardColors.primary,
     borderRadius: 8,
   },

@@ -88,9 +88,10 @@ export function SecurityForceAlerts() {
 const styles = StyleSheet.create({
     content: {
         flex: 1,
-        paddingTop: 100,
     },
     scrollContent: {
+        paddingTop: 260,
+        paddingBottom: 100,
         paddingHorizontal: 12,
         gap: 16,
     },
@@ -107,7 +108,7 @@ const styles = StyleSheet.create({
         textAlign: 'center',
     },
     backButton: {
-        paddingHorizontal: 16,
+        paddingHorizontal: 12,
         paddingVertical: 10,
         backgroundColor: NexguardColors.primary,
         borderRadius: 8,

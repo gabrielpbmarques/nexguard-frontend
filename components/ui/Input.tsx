@@ -3,14 +3,14 @@ import { NexguardColors } from '@/constants/Colors';
 import { Ionicons } from '@expo/vector-icons';
 import React, { forwardRef, useState } from 'react';
 import {
-  StyleProp,
-  StyleSheet,
-  Text,
-  TextInput,
-  TextStyle,
-  TouchableOpacity,
-  View,
-  ViewStyle,
+    StyleProp,
+    StyleSheet,
+    Text,
+    TextInput,
+    TextStyle,
+    TouchableOpacity,
+    View,
+    ViewStyle,
 } from 'react-native';
 
 interface InputProps {
@@ -93,7 +93,7 @@ export const Input = forwardRef<TextInput, InputProps>((
       : isFocused 
         ? NexguardColors.primary 
         : NexguardColors.gray200,
-    paddingHorizontal: 16,
+    paddingHorizontal: 12,
     minHeight: multiline ? 160 : 60,
   });
 

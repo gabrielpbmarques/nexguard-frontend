@@ -3,11 +3,11 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import React from 'react';
 import {
-  ActivityIndicator,
-  Text,
-  TextStyle,
-  TouchableOpacity,
-  ViewStyle,
+    ActivityIndicator,
+    Text,
+    TextStyle,
+    TouchableOpacity,
+    ViewStyle,
 } from 'react-native';
 
 interface ButtonProps {
@@ -51,7 +51,7 @@ export const Button: React.FC<ButtonProps> = ({
     const sizeStyles: Record<string, ViewStyle> = {
       small: {
         paddingVertical: 8,
-        paddingHorizontal: 16,
+        paddingHorizontal: 12,
         minHeight: 36,
       },
       medium: {

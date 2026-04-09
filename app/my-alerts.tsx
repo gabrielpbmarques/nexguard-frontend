@@ -161,7 +161,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   backButton: {
-    paddingHorizontal: 16,
+    paddingHorizontal: 12,
     paddingVertical: 10,
     backgroundColor: NexguardColors.primary,
     borderRadius: 8,
@@ -177,7 +177,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 16,
+    paddingHorizontal: 12,
     paddingBottom: 8,
   },
   sectionTitle: {
@@ -188,7 +188,8 @@ const styles = StyleSheet.create({
 
   // List
   listContent: {
-    paddingHorizontal: 16,
+    paddingHorizontal: 12,
+    paddingTop: 160,
     paddingBottom: 32,
   },
 
@@ -231,7 +232,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   alertDetails: {
-    paddingHorizontal: 16,
+    paddingHorizontal: 12,
     paddingBottom: 16,
     gap: 8,
   },

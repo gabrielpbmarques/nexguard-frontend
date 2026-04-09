@@ -256,9 +256,10 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   contentContainer: {
-    paddingHorizontal: 16,
+    paddingTop: 120,
+    paddingHorizontal: 12,
+    paddingBottom: 32,
     gap: 32,
-    paddingBottom: 40,
   },
   section: {
     gap: 16,

@@ -169,7 +169,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   backButton: {
-    paddingHorizontal: 16,
+    paddingHorizontal: 12,
     paddingVertical: 10,
     backgroundColor: NexguardColors.primary,
     borderRadius: 8,
@@ -180,7 +180,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   listContent: {
-    paddingHorizontal: 16,
+    paddingHorizontal: 12,
     paddingBottom: 32,
   },
   alertCard: {
@@ -221,7 +221,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   alertDetails: {
-    paddingHorizontal: 16,
+    paddingHorizontal: 12,
     paddingBottom: 16,
     gap: 8,
   },
@@ -283,7 +283,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    paddingHorizontal: 16,
+    paddingHorizontal: 12,
     paddingBottom: 16,
   },
   actionButton: {

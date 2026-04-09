@@ -88,7 +88,7 @@ export default function LoginScreen() {
           if (scrollViewRef) scrollViewRef.current = ref;
           setScrollViewRef(ref);
         }}
-        contentContainerStyle={[styles.scrollContent, { paddingBottom: bottomPad }]}
+        contentContainerStyle={[styles.scrollContent]}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         keyboardDismissMode="on-drag"
@@ -206,13 +206,10 @@ const styles = StyleSheet.create({
     backgroundColor: NexguardColors.secondary,
   },
   scrollContent: {
-    flexGrow: 1,
-    padding: 24,
-    paddingBottom: 0,
+    paddingHorizontal: 24,
   },
   header: {
     alignItems: 'center',
-    marginTop: 20,
     marginBottom: 20,
   },
   logoContainer: {
@@ -265,8 +262,8 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
   },
   footer: {
-    marginTop: 32,
     alignItems: 'center',
+    marginTop: 32,
   },
   footerTextContainer: {
     flexDirection: 'row',

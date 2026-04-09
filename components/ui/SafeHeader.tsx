@@ -89,7 +89,7 @@ export const SafeHeader: React.FC<SafeHeaderProps> = ({
         styles.header,
         {
           backgroundColor,
-          paddingTop: insets.top,
+          paddingTop: insets.top + 16,
         },
         style,
       ]}

@@ -12,6 +12,7 @@ export const CitizenHome: React.FC<CitizenHomeProps> = ({ features }) => {
   return (
     <ScrollView
       style={styles.content}
+      contentContainerStyle={styles.scrollContent}
       showsVerticalScrollIndicator={false}
       contentInsetAdjustmentBehavior="automatic"
     >
@@ -42,6 +43,10 @@ export const CitizenHome: React.FC<CitizenHomeProps> = ({ features }) => {
 const styles = StyleSheet.create({
   content: {
     flex: 1,
+  },
+  scrollContent: {
+    paddingTop: 200,
+    paddingBottom: 100,
   },
   section: {
     paddingHorizontal: 12,

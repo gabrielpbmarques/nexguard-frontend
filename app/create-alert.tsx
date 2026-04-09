@@ -3,11 +3,10 @@ import { router } from "expo-router";
 import React, { useCallback, useState } from "react";
 import {
   Alert,
-  ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
-  View,
+  View
 } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 
@@ -60,7 +59,6 @@ export default function CreateAlertScreen() {
   const [description, setDescription] = useState("");
 
   const {
-    scrollViewRef: multiStepScrollViewRef,
     goToNextStep,
     goToPreviousStep,
   } = useMultiStepForm({
@@ -74,7 +72,6 @@ export default function CreateAlertScreen() {
   const {
     createInputRef,
     getReturnKeyType,
-    setScrollViewRef,
     adjustScrollForStep,
     adjustScrollForInput,
   } = useInputNavigation();
@@ -180,7 +177,7 @@ export default function CreateAlertScreen() {
 
 
   const renderStep1 = () => (
-    <ScrollView>
+    <>
       <Text style={styles.stepTitle}>O que está acontecendo?</Text>
       <Text style={styles.stepDescription}>
         Selecione o tipo de ocorrência para priorizarmos o atendimento.
@@ -189,11 +186,11 @@ export default function CreateAlertScreen() {
         selectedType={selectedType}
         onSelectType={handleSelectType}
       />
-    </ScrollView>
+    </>
   );
 
   const renderStep2 = () => (
-    <ScrollView>
+    <>
       <Text style={styles.stepTitle}>Detalhes da Situação</Text>
       <Text style={styles.stepDescription}>
         Marque as opções que se aplicam à situação:
@@ -215,12 +212,11 @@ export default function CreateAlertScreen() {
           />
         ))}
       </View>
-    </ScrollView>
+    </>
   );
 
   const renderStep3 = () => (
-    <ScrollView style={{ paddingHorizontal: 12 }}>
-
+    <>
       {renderReporterTypeSelector()}
 
       <Input
@@ -244,7 +240,7 @@ export default function CreateAlertScreen() {
           Suas seleções ajudam os serviços de emergência a priorizar o atendimento e enviar o suporte adequado.
         </Text>
       </View>
-    </ScrollView>
+    </>
   );
 
   if (loading) {
@@ -275,21 +271,14 @@ export default function CreateAlertScreen() {
       footerStyle={{ paddingHorizontal: 0, paddingTop: 0, paddingBottom: 0 }}
     >
       <KeyboardAwareScrollView
-        innerRef={(ref: any) => {
-          if (multiStepScrollViewRef) multiStepScrollViewRef.current = ref;
-          setScrollViewRef(ref);
-        }}
+        style={styles.content}
+        contentContainerStyle={[styles.scrollContent]}
         enableOnAndroid
-        extraHeight={120}
-        extraScrollHeight={220}
         keyboardOpeningTime={0}
         enableResetScrollToCoords={false}
-        keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
-        enableAutomaticScroll
-        automaticallyAdjustKeyboardInsets
         showsVerticalScrollIndicator={false}
-        style={styles.content}
+        contentInsetAdjustmentBehavior="automatic"
       >
         {currentStep === 1 && renderStep1()}
         {currentStep === 2 && renderStep2()}
@@ -301,7 +290,11 @@ export default function CreateAlertScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: NexguardColors.gray100 },
-  content: { flex: 1 },
+  content: { flex: 1, paddingHorizontal: 12 },
+  scrollContent: {
+    paddingTop: 120,
+    paddingBottom: 10,
+  },
   stepTitle: {
     fontSize: 26,
     fontWeight: "bold",
@@ -359,7 +352,6 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   detailsGrid: {
-    paddingHorizontal: 12,
     flexDirection: "row",
     flexWrap: "wrap",
     justifyContent: "space-between",

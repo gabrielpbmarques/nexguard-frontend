@@ -233,7 +233,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: 12,
     gap: 12,                 // RN 0.71+; se usar <0.71, trocamos por margins
-    paddingHorizontal: 16,
+    paddingHorizontal: 12,
     paddingVertical: 12,
   } as any,
   actionBtn: {

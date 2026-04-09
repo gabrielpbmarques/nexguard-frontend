@@ -27,14 +27,8 @@ export default function TabLayout() {
         },
         headerShown: true,
         headerTransparent: true,
-        header: ({ navigation }) => (
-          <HomeHeader
-            onLayout={(event) => navigation.setOptions({
-              sceneStyle: {
-                paddingTop: event.nativeEvent.layout.height + 16
-              }
-            })}
-          />
+        header: () => (
+          <HomeHeader />
         )
       }}
     >

@@ -3,9 +3,8 @@ import { NexguardColors } from '@/constants/Colors';
 import { AlertType } from '@/types/api';
 import React from 'react';
 import {
-  ScrollView,
   StyleSheet,
-  View,
+  View
 } from 'react-native';
 import { AppCard } from '../ui/AppCard';
 
@@ -22,29 +21,22 @@ export const AlertTypeSelector: React.FC<AlertTypeSelectorProps> = ({
 }) => {
   return (
     <View style={[styles.container, style]}>
-      <ScrollView 
-        style={styles.scrollView}
-        contentContainerStyle={styles.listContent}
-        showsVerticalScrollIndicator={false}
-        contentInsetAdjustmentBehavior="automatic"
-      >
-        <View style={styles.grid}>
-          {alertTypeOptions.map((option) => (
-            <AppCard
-              key={option.type}
-              title={option.title}
-              iconName={option.icon}
-              color={option.color}
-              urgent={option.urgent}
-              selected={selectedType === option.type}
-              onPress={() => onSelectType(option.type)}
-              showChevron={false}
-              mode="square"
-              style={styles.gridItem}
-            />
-          ))}
-        </View>
-      </ScrollView>
+      <View style={styles.grid}>
+        {alertTypeOptions.map((option) => (
+          <AppCard
+            key={option.type}
+            title={option.title}
+            iconName={option.icon}
+            color={option.color}
+            urgent={option.urgent}
+            selected={selectedType === option.type}
+            onPress={() => onSelectType(option.type)}
+            showChevron={false}
+            mode="square"
+            style={styles.gridItem}
+          />
+        ))}
+      </View>
     </View>
   );
 };
@@ -64,13 +56,6 @@ const styles = StyleSheet.create({
     color: NexguardColors.gray600,
     marginBottom: 20,
     lineHeight: 20,
-  },
-  scrollView: {
-    flex: 1,
-  },
-  listContent: {
-    paddingHorizontal: 12,
-    paddingBottom: 12,
   },
   grid: {
     flexDirection: 'row',

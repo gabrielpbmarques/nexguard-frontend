@@ -58,7 +58,7 @@ export const HomeHeaderInner: React.FC<HomeHeaderInnerProps> = ({
   );
 
   return (
-    <View onLayout={onLayout} style={[styles.header, { paddingTop: insets.top }]}>
+    <View onLayout={onLayout} style={[styles.header, { paddingTop: insets.top + 16 }]}>
       {/* Row 1: Avatar + Name + Notification */}
       <View style={styles.topRow}>
         <View style={styles.userRow}>

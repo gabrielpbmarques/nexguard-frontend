@@ -202,7 +202,7 @@ const styles = StyleSheet.create({
   },
   backButton: {
     marginTop: 12,
-    paddingHorizontal: 16,
+    paddingHorizontal: 12,
     paddingVertical: 10,
     backgroundColor: NexguardColors.primary,
     borderRadius: 8,

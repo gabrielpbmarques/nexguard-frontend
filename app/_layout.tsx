@@ -122,14 +122,11 @@ function AppContent() {
       <Stack screenOptions={{
         headerShown: true,
         headerTransparent: true,
-        header: ({ navigation }) => (
-          <SafeHeader
-            onLayout={(event) => navigation.setOptions({
-              contentStyle: {
-                paddingTop: event.nativeEvent.layout.height + 16
-              }
-            })}
-          />
+        contentStyle: {
+          backgroundColor: NexguardColors.background
+        },
+        header: () => (
+          <SafeHeader />
         )
       }}>
         {/* Pre-auth screens — no header */}
@@ -159,7 +156,7 @@ function AppContent() {
           options={{
             headerShown: false,
             gestureEnabled: false,
-            presentation: "pageSheet",
+            presentation: "card",
           }}
         />
 
@@ -168,7 +165,7 @@ function AppContent() {
           name="(tabs)"
           options={{
             headerShown: false,
-            presentation: "pageSheet",
+            presentation: "card",
           }}
         />
 
@@ -177,62 +174,55 @@ function AppContent() {
           name="tutorados"
           options={{
             headerShown: false,
-            presentation: "pageSheet",
+            presentation: "card",
           }}
         />
         <Stack.Screen
           name="tutors"
           options={{
-            presentation: "pageSheet",
+            presentation: "card",
           }}
         />
         <Stack.Screen
           name="create-alert"
           options={{
-            presentation: "pageSheet",
+            presentation: "card",
           }}
         />
         <Stack.Screen
           name="alert/[id]"
           options={{
-            presentation: "pageSheet",
+            presentation: "card",
           }}
         />
         <Stack.Screen
           name="my-alerts"
           options={{
-            presentation: "pageSheet",
+            presentation: "card",
           }}
         />
         <Stack.Screen
           name="security-alerts"
           options={{
-            presentation: "pageSheet",
+            presentation: "card",
           }}
         />
         <Stack.Screen
           name="terms-of-use"
           options={{
-            presentation: "pageSheet",
+            presentation: "card",
           }}
         />
         <Stack.Screen
           name="privacy-policy"
           options={{
-            presentation: "pageSheet",
-          }}
-        />
-        <Stack.Screen
-          name="tutorado-alerts/[id]"
-          options={{
-            headerShown: false,
-            presentation: "pageSheet",
+            presentation: "card",
           }}
         />
         <Stack.Screen
           name="+not-found"
           options={{
-            presentation: "pageSheet",
+            presentation: "card",
           }}
         />
       </Stack>
@@ -290,7 +280,7 @@ export default function RootLayout() {
                   >
                     <DialogProvider>
                       <QuickActionsProvider value={controller}>
-                        <StatusBar style="auto" />
+                        <StatusBar style="light" />
                         <AppContent />
                         <QuickActionsPanel isOpen={isQuickOpen} onOpenChange={setIsQuickOpen} />
                       </QuickActionsProvider>
