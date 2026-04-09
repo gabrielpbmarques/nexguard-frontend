@@ -14,7 +14,24 @@ const EMERGENCY_RECORDING_DURATION_SECONDS = 10;
 const EMERGENCY_RECORDING_WAIT_MS =
   EMERGENCY_RECORDING_DURATION_SECONDS * 1000 + 400;
 
+type RecordingStateListener = (isRecording: boolean) => void;
+
 class EmergencyService {
+  private recordingListeners = new Set<RecordingStateListener>();
+
+  private notifyRecordingState(isRecording: boolean): void {
+    for (const listener of this.recordingListeners) {
+      listener(isRecording);
+    }
+  }
+
+  subscribeRecordingState(listener: RecordingStateListener): () => void {
+    this.recordingListeners.add(listener);
+
+    return () => {
+      this.recordingListeners.delete(listener);
+    };
+  }
   private buildEmergencyAlert(location: LocationObject): CreateAlertDto {
     return {
       latitude: location.coords.latitude,
@@ -179,6 +196,8 @@ class EmergencyService {
     recorder.record({
       forDuration: EMERGENCY_RECORDING_DURATION_SECONDS,
     });
+
+    this.notifyRecordingState(true);
   }
 
   private wait(ms: number): Promise<void> {
@@ -201,6 +220,8 @@ class EmergencyService {
       await recorder.stop();
       status = recorder.getStatus();
     }
+
+    this.notifyRecordingState(false);
 
     return recorder.uri || status.url || undefined;
   }

@@ -9,6 +9,7 @@ interface EmergencyButtonContextData {
     chargeLevel: number;
     chargeProgress: number;
     isLoading: boolean;
+    isRecording: boolean;
     handleCharge: () => void;
 }
 
@@ -21,6 +22,7 @@ const EmergencyButtonContext = createContext<EmergencyButtonContextData>({} as E
 export function EmergencyButtonProvider({ children }: EmergencyProviderProps) {
     const [chargeLevel, setChargeLevel] = useState(0);
     const [isLoading, setIsLoading] = useState(false);
+    const [isRecording, setIsRecording] = useState(false);
     const dischargeTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
     const dischargeInterval = useRef<ReturnType<typeof setInterval> | null>(null);
     const audioRecorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
@@ -86,6 +88,14 @@ export function EmergencyButtonProvider({ children }: EmergencyProviderProps) {
     };
 
     useEffect(() => {
+        const unsubscribe = emergencyService.subscribeRecordingState(setIsRecording);
+
+        return () => {
+            unsubscribe();
+        };
+    }, []);
+
+    useEffect(() => {
         return () => {
             if (dischargeTimeout.current) clearTimeout(dischargeTimeout.current);
             if (dischargeInterval.current) clearInterval(dischargeInterval.current);
@@ -97,6 +107,7 @@ export function EmergencyButtonProvider({ children }: EmergencyProviderProps) {
         handleCharge,
         chargeProgress: chargeLevel / MAX_CHARGE,
         isLoading,
+        isRecording,
         isCharging: chargeLevel > 0,
     };
 

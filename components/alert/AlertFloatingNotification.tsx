@@ -86,6 +86,7 @@ export function AlertFloatingNotification({ alert, coordinates, onClose }: Alert
                 <AlertActionButtons
                     alertId={alert.id!}
                     onDecline={onClose}
+                    onStatusUpdate={onClose}
                 />
             </View>
         </View>

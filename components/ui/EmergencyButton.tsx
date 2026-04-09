@@ -4,6 +4,7 @@ import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
 
 import { NexguardColors } from '@/constants/Colors';
 import { useEmergencyButton } from '@/contexts/EmergencyButtonContext';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 type EmergencyButtonProps = {
   variant?: 'tab' | 'floating';
@@ -11,8 +12,9 @@ type EmergencyButtonProps = {
 };
 
 const EmergencyButton = ({ variant = 'tab', containerStyle }: EmergencyButtonProps) => {
-  const { chargeLevel, handleCharge, chargeProgress, isLoading } = useEmergencyButton();
+  const { chargeLevel, handleCharge, chargeProgress, isLoading, isRecording } = useEmergencyButton();
   const loadingAnimation = useRef(new Animated.Value(0)).current;
+  const recordingPulse = useRef(new Animated.Value(0)).current;
   const pan = useRef(new Animated.ValueXY({ x: 0, y: 0 })).current;
   const panResponder = useMemo(() => PanResponder.create({
     onMoveShouldSetPanResponder: (_, gestureState) => Math.abs(gestureState.dx) > 3 || Math.abs(gestureState.dy) > 3,
@@ -43,6 +45,27 @@ const EmergencyButton = ({ variant = 'tab', containerStyle }: EmergencyButtonPro
     }
   }, [isLoading, loadingAnimation]);
 
+  useEffect(() => {
+    if (isRecording) {
+      Animated.loop(
+        Animated.sequence([
+          Animated.timing(recordingPulse, {
+            toValue: 1,
+            duration: 1000,
+            useNativeDriver: true,
+          }),
+          Animated.timing(recordingPulse, {
+            toValue: 0,
+            duration: 1000,
+            useNativeDriver: true,
+          }),
+        ])
+      ).start();
+    } else {
+      recordingPulse.setValue(0);
+    }
+  }, [isRecording, recordingPulse]);
+
   const buttonContent = (
     <TouchableOpacity
       onPress={handleCharge}
@@ -50,7 +73,6 @@ const EmergencyButton = ({ variant = 'tab', containerStyle }: EmergencyButtonPro
       style={styles.button}
       activeOpacity={0.85}
     >
-      {/* Gradient background via SVG */}
       <Svg width={80} height={80} style={StyleSheet.absoluteFill}>
         <Defs>
           <LinearGradient id="sosGradient" x1="0" y1="0" x2="1" y2="1">
@@ -61,7 +83,6 @@ const EmergencyButton = ({ variant = 'tab', containerStyle }: EmergencyButtonPro
         <Circle cx={40} cy={40} r={40} fill="url(#sosGradient)" />
       </Svg>
 
-      {/* Charge progress ring */}
       {chargeLevel > 0 && (
         <Svg width={80} height={80} style={StyleSheet.absoluteFill}>
           <Circle
@@ -80,22 +101,67 @@ const EmergencyButton = ({ variant = 'tab', containerStyle }: EmergencyButtonPro
         </Svg>
       )}
 
-      {isLoading ? (
-        <View style={styles.loadingContainer}>
+      {isRecording && (
+        <>
           <Animated.View
             style={[
-              styles.spinner,
+              styles.pulseRing,
               {
+                opacity: recordingPulse.interpolate({
+                  inputRange: [0, 1],
+                  outputRange: [0.6, 0],
+                }),
                 transform: [{
-                  rotate: loadingAnimation.interpolate({
+                  scale: recordingPulse.interpolate({
                     inputRange: [0, 1],
-                    outputRange: ['0deg', '360deg'],
+                    outputRange: [1, 1.6],
                   }),
                 }],
               },
             ]}
           />
-          <Text style={styles.loadingText}>Enviando...</Text>
+          <Animated.View
+            style={[
+              styles.pulseRing,
+              {
+                opacity: recordingPulse.interpolate({
+                  inputRange: [0, 0.5, 1],
+                  outputRange: [0, 0.4, 0],
+                }),
+                transform: [{
+                  scale: recordingPulse.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: [1, 1.9],
+                  }),
+                }],
+              },
+            ]}
+          />
+        </>
+      )}
+
+      {isLoading ? (
+        <View style={styles.loadingContainer}>
+          {isRecording ? (
+            <MaterialCommunityIcons name="microphone" size={28} color={NexguardColors.white} />
+          ) : (
+            <>
+              <Animated.View
+                style={[
+                  styles.spinner,
+                  {
+                    transform: [{
+                      rotate: loadingAnimation.interpolate({
+                        inputRange: [0, 1],
+                        outputRange: ['0deg', '360deg'],
+                      }),
+                    }],
+                  },
+                ]}
+              />
+              <Text style={styles.loadingText}>Enviando...</Text>
+            </>
+          )}
         </View>
       ) : (
         <View style={styles.labelContainer}>
@@ -158,6 +224,14 @@ const styles = StyleSheet.create({
     borderWidth: 3,
     borderColor: NexguardColors.white,
     borderTopColor: 'transparent',
+  },
+  pulseRing: {
+    position: 'absolute',
+    alignSelf: 'center',
+    width: 88,
+    height: 88,
+    borderRadius: 44,
+    backgroundColor: NexguardColors.error,
   },
   loadingText: {
     fontSize: 10,
