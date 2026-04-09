@@ -90,9 +90,10 @@ const styles = StyleSheet.create({
         flex: 1,
     },
     scrollContent: {
-        paddingTop: 260,
-        paddingBottom: 100,
+        paddingTop: 300,
+        paddingBottom: 120,
         paddingHorizontal: 12,
+        backgroundColor: NexguardColors.background,
         gap: 16,
     },
     center: {
