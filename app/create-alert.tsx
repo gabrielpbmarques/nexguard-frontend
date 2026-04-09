@@ -289,10 +289,10 @@ export default function CreateAlertScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: NexguardColors.gray100 },
-  content: { flex: 1, paddingHorizontal: 12 },
+  container: { flex: 1, backgroundColor: NexguardColors.background },
+  content: { flex: 1, paddingHorizontal: 16 },
   scrollContent: {
-    paddingTop: 120,
+    paddingTop: 100,
     paddingBottom: 10,
   },
   stepTitle: {

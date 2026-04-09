@@ -142,7 +142,7 @@ const styles = StyleSheet.create({
         flex: 1,
         flexDirection: 'row',
         position: 'absolute',
-        top: 240,
+        top: 220,
         alignSelf: 'center',
         width: '95%',
         marginHorizontal: 24,

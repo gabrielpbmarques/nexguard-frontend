@@ -125,6 +125,7 @@ export default function MyAlertsScreen() {
           renderItem={renderAlert}
           keyExtractor={(item) => item.id || Math.random().toString()}
           contentContainerStyle={styles.listContent}
+          contentInsetAdjustmentBehavior="automatic"
           showsVerticalScrollIndicator={false}
           ListHeaderComponent={
             <>
@@ -189,7 +190,7 @@ const styles = StyleSheet.create({
   // List
   listContent: {
     paddingHorizontal: 12,
-    paddingTop: 160,
+    paddingTop: 100,
     paddingBottom: 32,
   },
 

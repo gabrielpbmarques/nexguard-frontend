@@ -2,7 +2,6 @@ import { CitizenHome } from '@/components/home/CitizenHome';
 import { SecurityForceHome } from '@/components/home/SecurityForceHome';
 import { NotificationsModal } from '@/components/ui/NotificationsModal';
 import { citizenFeatures } from '@/constants/CitizenFeatures';
-import { securityForceFeatures } from '@/constants/SecurityForceFeatures';
 import { AccessMode } from '@/types/accessMode';
 import { Feature } from '@/types/feature';
 import React, { useEffect, useState } from 'react';
@@ -26,9 +25,6 @@ export default function HomeScreen() {
     switch (mode) {
       case 'citizen':
         setFeatures(citizenFeatures);
-        break;
-      case 'security-force':
-        setFeatures(securityForceFeatures);
         break;
       default:
         setFeatures([]);

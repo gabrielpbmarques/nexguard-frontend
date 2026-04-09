@@ -256,7 +256,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   contentContainer: {
-    paddingTop: 120,
+    paddingTop: 100,
     paddingHorizontal: 12,
     paddingBottom: 32,
     gap: 32,

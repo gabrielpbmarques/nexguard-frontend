@@ -588,7 +588,7 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingHorizontal: 12,
-    paddingTop: 200,
+    paddingTop: 180,
     paddingBottom: 100,
   },
   section: {

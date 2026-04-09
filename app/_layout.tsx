@@ -202,12 +202,6 @@ function AppContent() {
           }}
         />
         <Stack.Screen
-          name="security-alerts"
-          options={{
-            presentation: "card",
-          }}
-        />
-        <Stack.Screen
           name="terms-of-use"
           options={{
             presentation: "card",

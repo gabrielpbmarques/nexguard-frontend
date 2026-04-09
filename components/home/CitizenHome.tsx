@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scrollContent: {
-    paddingTop: 200,
+    paddingTop: 180,
     paddingBottom: 100,
   },
   section: {
