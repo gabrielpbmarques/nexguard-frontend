@@ -74,7 +74,7 @@ function AnimatedButton({ isSelected, onPress, iconName, label }: {
     );
 }
 
-function ContainerComponent({ children }: { children: React.ReactNode }) {
+function ContainerComponent({ children, currentView = 'map' }: { children: React.ReactNode, currentView?: 'map' | 'list' }) {
     const isGlassAvailable = isLiquidGlassAvailable();
 
     if (isGlassAvailable) {
@@ -82,7 +82,7 @@ function ContainerComponent({ children }: { children: React.ReactNode }) {
             <GlassView
                 style={styles.glassContainer}
                 glassEffectStyle='clear'
-                tintColor={`${NexguardColors.secondaryLight}50`}
+                tintColor={currentView === 'map' ? `${NexguardColors.secondaryLight}50` : `${NexguardColors.secondaryDark}50`}
             >
                 {children}
             </GlassView>
@@ -94,7 +94,7 @@ function ContainerComponent({ children }: { children: React.ReactNode }) {
             <BlurView
                 style={[StyleSheet.absoluteFill]}
                 intensity={50}
-                tint="systemThickMaterialDark"
+                tint={currentView === 'map' ? 'light' : 'dark'}
                 blurMethod="dimezisBlurView"
             />
             {children}
@@ -104,7 +104,7 @@ function ContainerComponent({ children }: { children: React.ReactNode }) {
 
 export function ViewSwitcherFloat({ selectedView = 'map', onSelectView }: ViewSwitcherFloatProps) {
     return (
-        <ContainerComponent>
+        <ContainerComponent currentView={selectedView}>
             <AnimatedButton
                 isSelected={selectedView === 'map'}
                 onPress={() => onSelectView('map')}
