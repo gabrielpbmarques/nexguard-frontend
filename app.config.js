@@ -1,3 +1,18 @@
+const widgetConfig = {
+  widgets: [
+    {
+      name: 'Test',
+      label: 'Test Widget',
+      minWidth: '320dp',
+      minHeight: '120dp',
+      targetCellWidth: 5,
+      targetCellHeight: 2,
+      description: 'This is my first widget',
+      updatePeriodMillis: 1800000,
+    },
+  ],
+};
+
 export default ({ config }) => ({
   ...config,
   name: "Nexguard",
@@ -61,7 +76,37 @@ export default ({ config }) => ({
         isAndroidBackgroundLocationEnabled: true,
         isAndroidForegroundServiceEnabled: true
       }
-    ]
+    ],
+    [
+        "expo-widgets",
+        {
+          bundleIdentifier: "com.gabriel.butkus.nexguard-ios",
+          groupIdentifier: "com.gabriel.butkus.nexguard-ios",
+          enablePushNotifications: true,
+          widgets: [
+            {
+              name: "StatusWidget",
+              displayName: "Status",
+              description: "Shows your current status at a glance",
+              contentMarginsDisabled: true,
+              supportedFamilies: ["systemSmall", "systemMedium"]
+            },
+            {
+              name: "DetailWidget",
+              displayName: "Details",
+              description: "Shows detailed information",
+              supportedFamilies: ["systemMedium", "systemLarge"]
+            },
+            {
+              name: "LockScreenWidget",
+              displayName: "Quick View",
+              description: "View info on your Lock Screen",
+              supportedFamilies: ["accessoryCircular", "accessoryRectangular", "accessoryInline"]
+            }
+          ]
+        }
+      ],
+      ["react-native-android-widget", widgetConfig],
   ],
   extra: {
     eas: {
