@@ -5,23 +5,28 @@ import React, { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { getAlertCtaLabel } from '@/constants/AlertPresentation';
+import { NexguardColors } from '@/constants/Colors';
+import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '../ui';
 import { DeclineReasonModal } from './DeclineReasonModal';
 
 interface AlertActionButtonsProps {
   alertId: string;
-  alertStatus: AlertStatus;
+  alertStatus?: AlertStatus;
   showDecline?: boolean;
   onStatusUpdate?: (newStatus: AlertStatus) => void;
+  onDecline?: () => void;
 }
 
 export const AlertActionButtons: React.FC<AlertActionButtonsProps> = ({
   alertId,
-  alertStatus,
+  alertStatus = 'aberto',
   showDecline = true,
   onStatusUpdate,
+  onDecline
 }) => {
   const router = useRouter();
+  const { user } = useAuth();
   const [loading, setLoading] = useState(false);
   const [declineModalVisible, setDeclineModalVisible] = useState(false);
   const [decliningLoading, setDecliningLoading] = useState(false);
@@ -30,27 +35,27 @@ export const AlertActionButtons: React.FC<AlertActionButtonsProps> = ({
     try {
       setLoading(true);
       const nextStatus: AlertStatus = alertStatus === 'aberto' ? 'em_atendimento' : 'encerrado';
-      const response = await apiService.updateAlertStatus(alertId, nextStatus);
+      const response = await apiService.assignCopToAlert(alertId, user?.id!);
       onStatusUpdate?.((response as unknown as any)?.alert?.status ?? nextStatus);
     } catch {
       // Silencioso
     } finally {
       setLoading(false);
     }
-  }, [alertId, alertStatus, onStatusUpdate]);
+  }, [alertId, alertStatus, onStatusUpdate, user?.id]);
 
   const handleDecline = useCallback(async (reason: AlertDeclineReason) => {
     try {
       setDecliningLoading(true);
       await apiService.declineAlert(alertId, reason);
-      setDeclineModalVisible(false);
-      router.back();
     } catch {
       // Silencioso
     } finally {
+      setDeclineModalVisible(false);
       setDecliningLoading(false);
+      onDecline?.();
     }
-  }, [alertId, router]);
+  }, [alertId, onDecline]);
 
   if (alertStatus === 'encerrado') {
     return (
@@ -87,6 +92,7 @@ export const AlertActionButtons: React.FC<AlertActionButtonsProps> = ({
           icon='directions'
           title={getAlertCtaLabel(alertStatus, 'security_force')}
           onPress={handleAccept}
+          fullWidth
           disabled={loading || decliningLoading}
           variant='primary'
         />
@@ -95,7 +101,9 @@ export const AlertActionButtons: React.FC<AlertActionButtonsProps> = ({
           <Button
             icon='close-circle-outline'
             title='Recusar'
-            variant='primary'
+            variant='secondary'
+            fullWidth
+            style={{ backgroundColor: NexguardColors.error }}
             onPress={() => setDeclineModalVisible(true)}
             disabled={loading || decliningLoading}
           />
@@ -115,5 +123,8 @@ export const AlertActionButtons: React.FC<AlertActionButtonsProps> = ({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    flexDirection: 'column',
+    width: '100%',
+    gap: 12,
   }
 });

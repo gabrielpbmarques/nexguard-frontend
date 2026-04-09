@@ -1,14 +1,13 @@
 import { alertStatusColors } from "@/constants/AlertStatusColor";
 import { alertTypeOptions, getAlertTypeLabel } from "@/constants/AlertTypes";
 import { NexguardColors } from "@/constants/Colors";
-import { useAuth } from "@/contexts/AuthContext";
-import { apiService } from "@/services/api";
 import { locationService } from "@/services/LocationService";
 import { Alert } from "@/types/api";
 import { haversineMeters } from "@/utils/geo";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import React, { useEffect, useState } from "react";
-import { ActivityIndicator, Linking, Platform, Pressable, Alert as RNAlert, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { AlertActionButtons } from "./AlertActionButtons";
 import { AlertAudioPlayer } from "./AlertAudioPlayer";
 
 interface AlertFloatingNotificationProps {
@@ -17,34 +16,7 @@ interface AlertFloatingNotificationProps {
     onClose: () => void;
 }
 
-async function openMapNavigation(lat: number, lng: number) {
-    const wazeUrl = `waze://?ll=${lat},${lng}&navigate=yes`;
-    const canOpenWaze = await Linking.canOpenURL(wazeUrl).catch(() => false);
-
-    if (canOpenWaze) {
-        await Linking.openURL(wazeUrl);
-        return;
-    }
-
-    if (Platform.OS === 'ios') {
-        await Linking.openURL(`maps://?daddr=${lat},${lng}&dirflg=d`);
-        return;
-    }
-
-    const googleUrl = `google.navigation:q=${lat},${lng}`;
-    const canOpenGoogle = await Linking.canOpenURL(googleUrl).catch(() => false);
-
-    if (canOpenGoogle) {
-        await Linking.openURL(googleUrl);
-        return;
-    }
-
-    await Linking.openURL(`geo:${lat},${lng}?q=${lat},${lng}`);
-}
-
 export function AlertFloatingNotification({ alert, coordinates, onClose }: AlertFloatingNotificationProps) {
-    const { user } = useAuth();
-    const [loading, setLoading] = useState(false);
     const [distanceLabel, setDistanceLabel] = useState<string>("");
     const [descriptionExpanded, setDescriptionExpanded] = useState(false);
 
@@ -71,30 +43,9 @@ export function AlertFloatingNotification({ alert, coordinates, onClose }: Alert
         })();
     }, [coordinates]);
 
-    const handleAssign = async () => {
-        if (!user?.id || !alert.id) return;
-        setLoading(true);
-        try {
-            await apiService.assignCopToAlert(alert.id, user.id);
-
-            const lat = coordinates[0];
-            const lng = coordinates[1];
-            if (typeof lat === 'number' && typeof lng === 'number') {
-                await openMapNavigation(lat, lng);
-            }
-
-            onClose();
-        } catch {
-            RNAlert.alert("Erro", "Não foi possível assumir a ocorrência.");
-        } finally {
-            setLoading(false);
-        }
-    };
-
     return (
         <View style={styles.container}>
             <View style={styles.card}>
-                {/* Header row */}
                 <View style={styles.headerRow}>
                     <View style={styles.headerLeft}>
                         <View style={styles.iconCircle}>
@@ -105,15 +56,14 @@ export function AlertFloatingNotification({ alert, coordinates, onClose }: Alert
                             <Text style={styles.subtitle} numberOfLines={1}>{distanceLabel}</Text>
                         </View>
                     </View>
-                    {alertType && typeOption?.urgent && (
-                        <View style={styles.badge}>
-                            <Text style={styles.badgeText}>LIVE</Text>
-                        </View>
-                    )}
                 </View>
 
-                <ScrollView style={styles.scrollBody} contentContainerStyle={styles.scrollContent} nestedScrollEnabled contentInsetAdjustmentBehavior="automatic">
-                    {/* Description — tap to expand/collapse */}
+                <ScrollView
+                    style={styles.scrollBody}
+                    contentContainerStyle={styles.scrollContent}
+                    nestedScrollEnabled
+                    contentInsetAdjustmentBehavior="automatic"
+                >
                     {description ? (
                         <Pressable onPress={() => setDescriptionExpanded((prev) => !prev)}>
                             <Text
@@ -128,24 +78,15 @@ export function AlertFloatingNotification({ alert, coordinates, onClose }: Alert
                         </Pressable>
                     ) : null}
 
-                    {/* Audio player */}
                     {alert.audio_url ? (
                         <AlertAudioPlayer audioUrl={alert.audio_url} />
                     ) : null}
                 </ScrollView>
 
-                {/* Button */}
-                <Pressable
-                    style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
-                    onPress={handleAssign}
-                    disabled={loading}
-                >
-                    {loading ? (
-                        <ActivityIndicator color="#FFFFFF" size="small" />
-                    ) : (
-                        <Text style={styles.buttonText}>ASSUMIR OCORRÊNCIA</Text>
-                    )}
-                </Pressable>
+                <AlertActionButtons
+                    alertId={alert.id!}
+                    onDecline={onClose}
+                />
             </View>
         </View>
     );
@@ -154,8 +95,8 @@ export function AlertFloatingNotification({ alert, coordinates, onClose }: Alert
 const styles = StyleSheet.create({
     container: {
         position: "absolute",
-        left: 24,
-        right: 24,
+        left: 12,
+        right: 12,
         bottom: 140,
         zIndex: 2,
     },
@@ -197,21 +138,22 @@ const styles = StyleSheet.create({
     headerTextContainer: {
         flexDirection: "column",
         alignItems: "flex-start",
+        gap: 8,
     },
     title: {
         fontFamily: "Manrope",
         fontWeight: "700",
-        fontSize: 14,
+        fontSize: 18,
         lineHeight: 20,
         color: "#131C2A",
     },
     subtitle: {
         fontFamily: "Inter",
         fontWeight: "500",
-        fontSize: 10,
+        fontSize: 14,
         lineHeight: 15,
         letterSpacing: 0.5,
-        color: "#94A3B8",
+        color: NexguardColors.gray500,
     },
     badge: {
         paddingVertical: 4,
@@ -230,7 +172,7 @@ const styles = StyleSheet.create({
         alignSelf: "stretch",
         fontFamily: "Inter",
         fontWeight: "400",
-        fontSize: 14,
+        fontSize: 16,
         lineHeight: 23,
         color: "#3C4A43",
         zIndex: 2,

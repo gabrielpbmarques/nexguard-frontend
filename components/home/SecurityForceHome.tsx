@@ -31,6 +31,7 @@ export const SecurityForceHome: React.FC = () => {
   useEffect(() => {
     const unsubscribe = onNewAlert((event) => {
       const alertPayload = event.payload as Alert | undefined;
+
       if (!alertPayload) return;
 
       setIncomingAlert(alertPayload);

@@ -1,3 +1,5 @@
+import { Linking, Platform } from "react-native";
+
 export type LatLng = { latitude: number; longitude: number };
 export type LngLat = [number, number];
 
@@ -7,6 +9,31 @@ export type MapViewport = {
 };
 
 const toRad = (v: number) => (v * Math.PI) / 180;
+
+export async function openMapNavigation(lat: number, lng: number) {
+    const wazeUrl = `waze://?ll=${lat},${lng}&navigate=yes`;
+    const canOpenWaze = await Linking.canOpenURL(wazeUrl).catch(() => false);
+
+    if (canOpenWaze) {
+        await Linking.openURL(wazeUrl);
+        return;
+    }
+
+    if (Platform.OS === 'ios') {
+        await Linking.openURL(`maps://?daddr=${lat},${lng}&dirflg=d`);
+        return;
+    }
+
+    const googleUrl = `google.navigation:q=${lat},${lng}`;
+    const canOpenGoogle = await Linking.canOpenURL(googleUrl).catch(() => false);
+
+    if (canOpenGoogle) {
+        await Linking.openURL(googleUrl);
+        return;
+    }
+
+    await Linking.openURL(`geo:${lat},${lng}?q=${lat},${lng}`);
+}
 
 export function haversineMeters(a: LatLng, b: LatLng): number {
   const R = 6371000;

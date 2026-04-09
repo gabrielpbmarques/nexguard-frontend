@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/exhaustive-deps */
 import { apiService } from '@/services/api';
 import { deviceService } from '@/services/DeviceService';
 import { locationService } from '@/services/LocationService';
