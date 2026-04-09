@@ -106,7 +106,6 @@ export const SecurityForceHome: React.FC = () => {
         <MapBox
           type="heatmap"
           data={data}
-          overlayBottomInset={120}
         />
       )}
 

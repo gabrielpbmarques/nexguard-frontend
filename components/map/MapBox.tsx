@@ -66,7 +66,7 @@ export const MapBox: React.FC<MapBoxProps> = ({
         const paddingBottom = Math.max(0, Math.round(overlayBottomInset));
 
         return {
-            paddingTop: 0,
+            paddingTop: 100,
             paddingRight: 0,
             paddingBottom,
             paddingLeft: 0,
@@ -93,7 +93,12 @@ export const MapBox: React.FC<MapBoxProps> = ({
     }
 
     return (
-        <MapView style={styles.container} projection='globe' scaleBarEnabled={false} styleURL='mapbox://styles/gabrielbutkus/cmnpfg9j6004801ry742j1v4s'>
+        <MapView
+            style={styles.container}
+            projection='globe'
+            scaleBarEnabled={false}
+            styleURL='mapbox://styles/gabrielbutkus/cmnpfg9j6004801ry742j1v4s'
+        >
             <Camera
                 centerCoordinate={cameraCenter}
                 zoomLevel={cameraZoom}
