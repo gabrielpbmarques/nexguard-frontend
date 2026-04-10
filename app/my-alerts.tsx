@@ -130,9 +130,6 @@ export default function MyAlertsScreen() {
           ListHeaderComponent={
             <>
               <AlertsSummaryBento alerts={filteredAlerts} />
-              <View style={styles.sectionHeader}>
-                <Text style={styles.sectionTitle}>Atividade Recente</Text>
-              </View>
             </>
           }
           ListEmptyComponent={renderEmptyState}
@@ -171,20 +168,6 @@ const styles = StyleSheet.create({
     color: NexguardColors.white,
     fontWeight: '600',
     textAlign: 'center',
-  },
-
-  // Section Header
-  sectionHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 12,
-    paddingBottom: 8,
-  },
-  sectionTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: NexguardColors.on_surface,
   },
 
   // List
