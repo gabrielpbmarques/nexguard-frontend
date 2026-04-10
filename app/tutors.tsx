@@ -310,7 +310,6 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 10 },
     shadowOpacity: 0.18,
     shadowRadius: 18,
-    elevation: 10,
   },
   fabIconContainer: {
     width: 24,

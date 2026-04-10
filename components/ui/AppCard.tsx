@@ -129,7 +129,6 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.04,
     shadowRadius: 16,
-    elevation: 2,
   },
   customCard: {
     padding: 0,

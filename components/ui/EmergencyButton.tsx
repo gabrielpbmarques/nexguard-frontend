@@ -209,7 +209,6 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 12 },
     shadowOpacity: 0.25,
     shadowRadius: 24,
-    elevation: 12,
     borderWidth: 4,
     borderColor: NexguardColors.surface,
   },

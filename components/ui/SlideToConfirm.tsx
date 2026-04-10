@@ -198,7 +198,6 @@ export default function SlideToConfirm({
           shadowOffset: { width: 0, height: 2 },
           shadowOpacity: 0.3,
           shadowRadius: 6,
-          elevation: 3,
         }}
         hitSlop={{ top: 24, bottom: 24, left: 24, right: 24 }}
       >

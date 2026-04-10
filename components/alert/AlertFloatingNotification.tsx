@@ -114,7 +114,6 @@ const styles = StyleSheet.create({
         shadowOffset: { width: 0, height: 25 },
         shadowOpacity: 0.25,
         shadowRadius: 50,
-        elevation: 12,
     },
     headerRow: {
         flexDirection: "row",
@@ -204,7 +203,6 @@ const styles = StyleSheet.create({
         shadowOffset: { width: 0, height: 10 },
         shadowOpacity: 1,
         shadowRadius: 15,
-        elevation: 6,
         zIndex: 3,
     },
     buttonPressed: {

@@ -99,7 +99,6 @@ const styles = StyleSheet.create({
         shadowOffset: { width: 0, height: 0 },
         shadowOpacity: 0.6,
         shadowRadius: 4,
-        elevation: 2,
     },
     offlineIndicator: {
         width: 8,
@@ -110,7 +109,6 @@ const styles = StyleSheet.create({
         shadowOffset: { width: 0, height: 0 },
         shadowOpacity: 0.6,
         shadowRadius: 4,
-        elevation: 2,
     },
     profileIconContainer: {
         width: 60,

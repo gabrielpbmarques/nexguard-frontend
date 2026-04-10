@@ -290,7 +290,6 @@ const styles = StyleSheet.create({
         shadowOffset: { width: 0, height: 4 },
         shadowOpacity: 0.06,
         shadowRadius: 10,
-        elevation: 2,
     },
     infoCopy: {
         flex: 1,
@@ -325,7 +324,6 @@ const styles = StyleSheet.create({
         shadowOffset: { width: 0, height: 10 },
         shadowOpacity: 0.18,
         shadowRadius: 16,
-        elevation: 4,
     },
     primaryActionButtonPressed: {
         transform: [{ scale: 0.985 }],

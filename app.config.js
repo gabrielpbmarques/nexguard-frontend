@@ -83,23 +83,11 @@ export default ({ config }) => ({
           enablePushNotifications: true,
           widgets: [
             {
-              name: "StatusWidget",
-              displayName: "Status",
-              description: "Shows your current status at a glance",
+              name: "SosWidget",
+              displayName: "SOS",
+              description: "Permite enviar um alerta de emergência rapidamente, mesmo com o telefone bloqueado.",
               contentMarginsDisabled: true,
-              supportedFamilies: ["systemSmall", "systemMedium"]
-            },
-            {
-              name: "DetailWidget",
-              displayName: "Details",
-              description: "Shows detailed information",
-              supportedFamilies: ["systemMedium", "systemLarge"]
-            },
-            {
-              name: "LockScreenWidget",
-              displayName: "Quick View",
-              description: "View info on your Lock Screen",
-              supportedFamilies: ["accessoryCircular", "accessoryRectangular", "accessoryInline"]
+              supportedFamilies: ["systemSmall"]
             }
           ]
         }

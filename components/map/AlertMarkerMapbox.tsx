@@ -139,7 +139,6 @@ const styles = StyleSheet.create({
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.25,
         shadowRadius: 4,
-        elevation: 5,
     },
     avatarSelected: {
         borderColor: NexguardColors.primary,

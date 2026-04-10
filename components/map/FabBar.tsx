@@ -372,7 +372,6 @@ const styles = StyleSheet.create({
         },
         shadowOpacity: 0.12,
         shadowRadius: 40,
-        elevation: 16,
     },
     contentScroll: {
         flex: 1,
