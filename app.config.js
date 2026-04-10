@@ -80,8 +80,6 @@ export default ({ config }) => ({
     [
         "expo-widgets",
         {
-          bundleIdentifier: "com.gabriel.butkus.nexguard-ios",
-          groupIdentifier: "com.gabriel.butkus.nexguard-ios",
           enablePushNotifications: true,
           widgets: [
             {
