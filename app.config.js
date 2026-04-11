@@ -22,7 +22,7 @@ export default ({ config }) => ({
   icon: "./assets/images/main_icon.png",
   scheme: "nexguardfrontend",
   userInterfaceStyle: "automatic",
-  newArchEnabled: true,
+  newArchEnabled: false,
   runtimeVersion: {
     policy: "appVersion"
   },
