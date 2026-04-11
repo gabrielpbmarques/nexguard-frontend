@@ -2,7 +2,7 @@
 import { NexguardColors } from '@/constants/Colors';
 import { Ionicons } from '@expo/vector-icons';
 import { BlurView } from 'expo-blur';
-import * as React from 'react';
+import React from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { Button, Dialog, Portal, Text } from 'react-native-paper';
 

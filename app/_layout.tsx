@@ -6,7 +6,7 @@ import {
 import { useFonts } from "expo-font";
 import * as Notifications from "expo-notifications";
 import { Stack, useRouter } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import "react-native-get-random-values";
 import "react-native-reanimated";
 

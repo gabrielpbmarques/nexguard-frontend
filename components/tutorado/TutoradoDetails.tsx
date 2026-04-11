@@ -4,6 +4,7 @@ import { getUserInitials } from "@/utils/getUserInitials";
 import { formatPhone } from "@/utils/validation";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
+import React from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { FabBarNavigation } from "../map/FabBar";
 

@@ -2,7 +2,7 @@ import { NexguardColors } from "@/constants/Colors";
 import { Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
-import { useEffect } from "react";
+import React, { useEffect } from "react";
 import { StyleSheet, TouchableOpacity, View } from "react-native";
 import Animated, {
     Easing,

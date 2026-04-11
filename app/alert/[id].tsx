@@ -61,7 +61,7 @@ export default function AlertDetailsScreen() {
   useLayoutEffect(() => {
     navigation.setOptions({
       header: () => (
-        <SafeHeader title={headerTitle} onBackPress={() => router.back()} />
+        <SafeHeader onBackPress={() => router.back()} />
       ),
     });
   }, [navigation, headerTitle, router]);

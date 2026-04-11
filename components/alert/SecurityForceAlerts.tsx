@@ -4,7 +4,7 @@ import { locationService } from "@/services/LocationService";
 import { NearbyAlert } from "@/types/api";
 import { LocationObject } from "expo-location";
 import { router } from "expo-router";
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { LoadingSpinner } from "../ui";
 import { SecurityForceAlertCard } from "./SecurityForceAlertCard";

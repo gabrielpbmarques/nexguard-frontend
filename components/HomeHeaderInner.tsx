@@ -2,7 +2,7 @@ import { NexguardColors } from "@/constants/Colors";
 import { AccessMode } from "@/types/accessMode";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from 'expo-haptics';
-import { useMemo, useRef } from "react";
+import React, { useMemo, useRef } from "react";
 import { LayoutChangeEvent, PanResponder, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQuickActions } from "./ui/QuickActionsContext";

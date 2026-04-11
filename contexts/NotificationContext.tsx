@@ -6,7 +6,7 @@ import {
 import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { AppState, AppStateStatus } from 'react-native';
+import { AppState, AppStateStatus, Platform } from 'react-native';
 import { useAuth } from './AuthContext';
 
 interface NotificationContextData {
@@ -169,14 +169,19 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
 
   const refreshStatus = useCallback(async () => {
     try {
+      const platform = Platform.OS as 'ios' | 'android';
       const registrationStatus = notificationService.getRegistrationStatus();
       const currentPermissions = await Notifications.getPermissionsAsync();
 
-      const permissionStatus = currentPermissions.status === 'granted'
-        ? NotificationPermissionStatus.GRANTED
-        : currentPermissions.status === 'denied'
-          ? NotificationPermissionStatus.DENIED
-          : NotificationPermissionStatus.UNDETERMINED;
+      let permissionStatus: NotificationPermissionStatus = NotificationPermissionStatus.UNDETERMINED;
+
+      if (platform === 'ios') {
+        permissionStatus = currentPermissions.ios?.status === Notifications.IosAuthorizationStatus.AUTHORIZED
+          ? NotificationPermissionStatus.GRANTED
+          : currentPermissions.ios?.status === Notifications.IosAuthorizationStatus.DENIED
+            ? NotificationPermissionStatus.DENIED
+            : NotificationPermissionStatus.UNDETERMINED;
+      }
 
       setPermissions(permissionStatus);
       setIsRegistered(registrationStatus.isRegistered);

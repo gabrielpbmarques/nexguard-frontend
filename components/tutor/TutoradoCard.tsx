@@ -1,6 +1,7 @@
 import { NexguardColors } from "@/constants/Colors";
 import { User } from "@/types/api";
 import { Ionicons } from "@expo/vector-icons";
+import React from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { TutoradoInfo } from "./TutoradoInfo";
 

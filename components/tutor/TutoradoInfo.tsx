@@ -1,6 +1,7 @@
 import { NexguardColors } from "@/constants/Colors";
 import { onlineStatusColors } from "@/constants/OnlineStatusColor";
 import { timeAgo } from "@/utils/dateUtils";
+import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { Divider } from "react-native-paper";
 

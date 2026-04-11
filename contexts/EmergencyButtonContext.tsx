@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics';
-import { createContext, ReactNode, useContext, useEffect, useRef, useState } from 'react';
+import React, { createContext, ReactNode, useContext, useEffect, useRef, useState } from 'react';
 
 import { emergencyService } from '@/services/EmergencyService';
 import { RecordingPresets, useAudioRecorder } from 'expo-audio';

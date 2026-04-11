@@ -1,3 +1,4 @@
+/* eslint-disable react/display-name */
 import { NexguardColors } from '@/constants/Colors';
 import { SignUpDto } from '@/types/api';
 import React, { forwardRef, useImperativeHandle, useRef } from 'react';

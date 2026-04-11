@@ -1,6 +1,6 @@
 import { CircleLayer, CircleLayerStyle, ShapeSource, SymbolLayer, SymbolLayerStyle } from "@rnmapbox/maps";
 import { FeatureCollection } from "geojson";
-import { useRef } from "react";
+import React, { useRef } from "react";
 
 interface ClusterProps {
     data: FeatureCollection;

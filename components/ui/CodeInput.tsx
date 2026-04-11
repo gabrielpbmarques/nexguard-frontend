@@ -1,17 +1,18 @@
+/* eslint-disable react/display-name */
 import { NexguardColors } from '@/constants/Colors';
 import React, {
-    forwardRef,
-    useEffect,
-    useImperativeHandle,
-    useRef,
-    useState,
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
 } from 'react';
 import {
-    StyleSheet,
-    TextInput,
-    TouchableOpacity,
-    View,
-    ViewStyle,
+  StyleSheet,
+  TextInput,
+  TouchableOpacity,
+  View,
+  ViewStyle,
 } from 'react-native';
 
 export interface CodeInputHandle {

@@ -1,3 +1,4 @@
+/* eslint-disable react/display-name */
 import { NexguardColors } from '@/constants/Colors';
 import { Ionicons } from '@expo/vector-icons';
 import React, { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';

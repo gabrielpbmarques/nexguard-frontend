@@ -1,4 +1,4 @@
-import * as React from 'react';
+import React from 'react';
 import { Alert } from 'react-native';
 import { NxDialog } from './NxDialog';
 
@@ -46,7 +46,7 @@ export function DialogProvider({ children }: { children: React.ReactNode }) {
     opts.onConfirm?.();
   }, [opts]);
 
-  function inferVariant(title?: string, buttons?: Array<{ style?: 'cancel' | 'destructive' | 'default' }>): DialogVariant {
+  function inferVariant(title?: string, buttons?: { style?: 'cancel' | 'destructive' | 'default' }[]): DialogVariant {
     const t = (title || '').toLowerCase();
     if (
         t.includes('emergência') ||
@@ -72,7 +72,7 @@ export function DialogProvider({ children }: { children: React.ReactNode }) {
     (Alert as any).alert = (
       title: string,
       message?: string,
-      buttons?: Array<{ text?: string; onPress?: () => void; style?: 'cancel' | 'destructive' | 'default' }>,
+      buttons?: { text?: string; onPress?: () => void; style?: 'cancel' | 'destructive' | 'default' }[],
       options?: { cancelable?: boolean; onDismiss?: () => void; userInterfaceStyle?: 'light' | 'dark'; type?: DialogVariant | string } | any
     ) => {
       const explicitVariant = (options?.type && ['default','success','warning','error','emergency'].includes(String(options.type))

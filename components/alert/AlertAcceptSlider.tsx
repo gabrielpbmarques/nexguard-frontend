@@ -1,9 +1,8 @@
 import { alertStatusColors } from "@/constants/AlertStatusColor";
 import apiService from "@/services/api";
 import { AlertStatus } from "@/types/api";
-import { useCallback, useState } from "react";
+import React, { useCallback, useState } from "react";
 import { SlideToConfirm } from "../ui";
-
 interface AlertAcceptSliderProps {
     alertId: string;
     alertStatus: AlertStatus;
@@ -15,7 +14,6 @@ export const AlertAcceptSlider: React.FC<AlertAcceptSliderProps> = ({
     alertStatus,
     onStatusUpdate,
 }) => {
-    const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
 
     const statusLabels: Record<AlertStatus, string> = {
@@ -31,14 +29,12 @@ export const AlertAcceptSlider: React.FC<AlertAcceptSliderProps> = ({
             const response = await apiService.updateAlertStatus(alertId, alertStatus === 'aberto' ? 'em_atendimento' : 'encerrado');
             console.log(response);
 
-            setError(null);
             onStatusUpdate?.((response as unknown as any)?.alert?.status);
-        } catch (e: any) {
-            setError(e.message);
+        } catch {
         } finally {
             setLoading(false);
         }
-    }, [alertId]);
+    }, [alertId, alertStatus, onStatusUpdate]);
 
     return (
         <SlideToConfirm

@@ -4,7 +4,7 @@ import { AlertStatus, NearbyAlert } from "@/types/api";
 import { haversineMeters } from "@/utils/geo";
 import { Ionicons } from "@expo/vector-icons";
 import { memo, useMemo } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import React, { StyleSheet, Text, View } from "react-native";
 import { AlertActionButtons } from "./AlertActionButtons";
 
 interface SecurityForceAlertCardProps {

@@ -2,6 +2,7 @@ import { NexguardColors } from '@/constants/Colors';
 import { Text, VStack } from '@expo/ui/swift-ui';
 import { font, foregroundStyle } from '@expo/ui/swift-ui/modifiers';
 import { createWidget } from 'expo-widgets';
+import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
 const SosWidget = () => {

@@ -1,6 +1,7 @@
 import { NexguardColors } from "@/constants/Colors";
 import { User } from "@/types/api";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
+import React from "react";
 import { FlatList, StyleSheet, Text, View } from "react-native";
 import { TutoradoCard } from "./TutoradoCard";
 
