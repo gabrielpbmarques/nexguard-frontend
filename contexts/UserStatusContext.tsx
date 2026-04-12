@@ -1,7 +1,6 @@
 import apiService from "@/services/api";
 import React, { createContext, ReactNode, useContext, useEffect, useState } from "react";
 import { AppState } from "react-native";
-import { logger } from "react-native-reanimated/lib/typescript/common";
 
 interface UserStatusContextData {
     isOnline: boolean;
@@ -23,7 +22,7 @@ export function UserStatusProvider({ children }: UserStatusProviderProps) {
             try {
                 apiService.updateUserOnlineStatus(nextAppState === "active" ? "online" : "offline");
             } catch {
-                logger.error("Failed to update user online status on app state change");
+                console.error("Failed to update user online status on app state change");
             }
         });
 
