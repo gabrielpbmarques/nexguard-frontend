@@ -18,6 +18,7 @@ import { NexguardColors } from "@/constants/Colors";
 import { ConnectivityProvider } from "@/contexts/ConnectivityContext";
 import { EmergencyButtonProvider } from "@/contexts/EmergencyButtonContext";
 import { MeshProvider } from "@/contexts/MeshContext";
+import { UserStatusProvider } from "@/contexts/UserStatusContext";
 import { useColorScheme } from "@/hooks/useColorScheme";
 import { StatusBar } from 'expo-status-bar';
 import {
@@ -255,37 +256,39 @@ export default function RootLayout() {
 
   return (
     <AuthProvider>
-      <ConnectivityProvider>
-        <LocationProvider>
-          <NotificationProvider>
-            <MeshProvider>
-              <EmergencyButtonProvider>
-                <ThemeProvider
-                  value={
-                    colorScheme === "dark" ? NexguardNavDarkTheme : NexguardNavTheme
-                  }
-                >
-                  <PaperProvider
-                    theme={
-                      colorScheme === "dark"
-                        ? NexguardPaperDarkTheme
-                        : NexguardPaperTheme
+      <UserStatusProvider>
+        <ConnectivityProvider>
+          <LocationProvider>
+            <NotificationProvider>
+              <MeshProvider>
+                <EmergencyButtonProvider>
+                  <ThemeProvider
+                    value={
+                      colorScheme === "dark" ? NexguardNavDarkTheme : NexguardNavTheme
                     }
                   >
-                    <DialogProvider>
-                      <QuickActionsProvider value={controller}>
-                        <StatusBar style="light" />
-                        <AppContent />
-                        <QuickActionsPanel isOpen={isQuickOpen} onOpenChange={setIsQuickOpen} />
-                      </QuickActionsProvider>
-                    </DialogProvider>
-                  </PaperProvider>
-                </ThemeProvider>
-              </EmergencyButtonProvider>
-            </MeshProvider>
-          </NotificationProvider>
-        </LocationProvider>
-      </ConnectivityProvider>
+                    <PaperProvider
+                      theme={
+                        colorScheme === "dark"
+                          ? NexguardPaperDarkTheme
+                          : NexguardPaperTheme
+                      }
+                    >
+                      <DialogProvider>
+                        <QuickActionsProvider value={controller}>
+                          <StatusBar style="light" />
+                          <AppContent />
+                          <QuickActionsPanel isOpen={isQuickOpen} onOpenChange={setIsQuickOpen} />
+                        </QuickActionsProvider>
+                      </DialogProvider>
+                    </PaperProvider>
+                  </ThemeProvider>
+                </EmergencyButtonProvider>
+              </MeshProvider>
+            </NotificationProvider>
+          </LocationProvider>
+        </ConnectivityProvider>
+      </UserStatusProvider>
     </AuthProvider>
   );
 }

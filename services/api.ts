@@ -163,7 +163,7 @@ class ApiService {
       if (contentType && contentType.includes('application/json')) {
         try {
           data = await response.json();
-        } catch (jsonError) {
+        } catch {
           const text = await response.text();
           throw new Error(`Erro ao processar resposta JSON: ${text}`);
         }
@@ -381,6 +381,10 @@ class ApiService {
 
   async updateUserLocation(locationData: UpdateUserLocationDto): Promise<ApiResponse> {
     return this.post('/user/update-location', locationData);
+  }
+
+  async updateUserOnlineStatus(status: 'online' | 'offline'): Promise<ApiResponse> {
+    return this.patch('/user/status/update', { status });
   }
 
   async createUserDevice(deviceData: CreateUserDeviceDto): Promise<ApiResponse> {
