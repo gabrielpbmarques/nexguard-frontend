@@ -1,11 +1,9 @@
 import { NexguardColors } from '@/constants/Colors';
 import { useAuth } from '@/contexts/AuthContext';
-import { useNotifications } from '@/contexts/NotificationContext';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getRecordingPermissionsAsync, requestRecordingPermissionsAsync } from 'expo-audio';
 import * as Location from 'expo-location';
-import * as Notifications from 'expo-notifications';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -23,9 +21,7 @@ import {
 const BLUETOOTH_GRANTED_STORAGE_KEY_PREFIX = '@nexguard:bluetooth:granted:';
 
 type PermissionKey =
-  | 'notifications'
   | 'location_precise'
-  | 'location_background'
   | 'bluetooth'
   | 'camera'
   | 'microphone';
@@ -46,21 +42,9 @@ type PermissionRuntimeItem = PermissionItem & {
 
 const PERMISSIONS: PermissionItem[] = [
   {
-    key: 'notifications',
-    label: 'Notificacoes',
-    icon: 'notifications-outline',
-    critical: false,
-  },
-  {
     key: 'location_precise',
     label: 'Localizacao precisa',
     icon: 'location-outline',
-    critical: true,
-  },
-  {
-    key: 'location_background',
-    label: 'Localizacao em segundo plano',
-    icon: 'navigate-circle-outline',
     critical: true,
   },
   {
@@ -100,7 +84,6 @@ function mapStatus(
 
 export function PermissionOnboardingDialog() {
   const { isAuthenticated, user, showDeviceModal } = useAuth();
-  const { requestPermissions: requestNotifications } = useNotifications();
 
   const [items, setItems] = useState<PermissionRuntimeItem[]>(
     PERMISSIONS.map((item) => ({ ...item, state: 'queued', canAskAgain: true })),
@@ -181,11 +164,9 @@ export function PermissionOnboardingDialog() {
       return;
     }
 
-    const [notif, foreground, background, bluetooth, camera, microphone] =
+    const [foreground, bluetooth, camera, microphone] =
       await Promise.all([
-        Notifications.getPermissionsAsync(),
         Location.getForegroundPermissionsAsync(),
-        Location.getBackgroundPermissionsAsync(),
         checkBluetoothStatus(),
         (async () => {
           try {
@@ -209,26 +190,18 @@ export function PermissionOnboardingDialog() {
     setItems([
       {
         ...PERMISSIONS[0],
-        ...mapStatus(notif.status === 'granted', notif.canAskAgain),
-      },
-      {
-        ...PERMISSIONS[1],
         ...mapStatus(foreground.status === 'granted', foreground.canAskAgain),
       },
       {
-        ...PERMISSIONS[2],
-        ...mapStatus(background.status === 'granted', background.canAskAgain),
-      },
-      {
-        ...PERMISSIONS[3],
+        ...PERMISSIONS[1],
         ...mapStatus(bluetooth.granted, bluetooth.canAskAgain),
       },
       {
-        ...PERMISSIONS[4],
+        ...PERMISSIONS[2],
         ...mapStatus(camera.status === 'granted', camera.canAskAgain),
       },
       {
-        ...PERMISSIONS[5],
+        ...PERMISSIONS[3],
         ...mapStatus(microphone.status === 'granted', microphone.canAskAgain),
       },
     ]);
@@ -357,25 +330,8 @@ export function PermissionOnboardingDialog() {
 
   const requestPermissionByKey = useCallback(
     async (key: PermissionKey): Promise<{ granted: boolean; canAskAgain: boolean }> => {
-      if (key === 'notifications') {
-        const result = await requestNotifications();
-        return {
-          granted: result === 'granted',
-          canAskAgain: true,
-        };
-      }
-
       if (key === 'location_precise') {
         const result = await Location.requestForegroundPermissionsAsync();
-        return {
-          granted: result.status === 'granted',
-          canAskAgain: result.canAskAgain,
-        };
-      }
-
-      if (key === 'location_background') {
-        const result = await Location.requestBackgroundPermissionsAsync();
-
         return {
           granted: result.status === 'granted',
           canAskAgain: result.canAskAgain,
@@ -404,7 +360,7 @@ export function PermissionOnboardingDialog() {
 
       return { granted: false, canAskAgain: false };
     },
-    [requestBluetooth, requestCamera, requestNotifications],
+    [requestBluetooth, requestCamera],
   );
 
   const startSequentialRequest = useCallback(async () => {
