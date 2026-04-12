@@ -56,22 +56,22 @@ class LocationService {
   private pendingRequests: Map<string, Promise<Location.LocationObject | null>> = new Map();
   private readonly CACHE_DURATIONS = {
     emergency: 10000,
-    normal: 30000,
-    background: 60000
+    normal: 60000,
+    background: 300000
   };
 
   private readonly ACCURACY_STRATEGIES: Record<string, LocationAccuracyStrategy> = {
     emergency: {
       accuracy: Location.Accuracy.High,
-      timeout: 5000,
+      timeout: 8000,
     },
     normal: {
       accuracy: Location.Accuracy.Balanced,
-      timeout: 8000,
+      timeout: 12000,
     },
     background: {
       accuracy: Location.Accuracy.Low,
-      timeout: 10000,
+      timeout: 15000,
     }
   };
 
@@ -93,7 +93,7 @@ class LocationService {
       {
         accuracy: Location.Accuracy.Balanced,
         timeInterval: LOCATION_UPDATE_INTERVAL,
-        distanceInterval: 0,
+        distanceInterval: 15,
       },
       this.handleLocationUpdate.bind(this)
     );
