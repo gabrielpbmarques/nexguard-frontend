@@ -64,7 +64,7 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: NexguardColors.primary,
+    backgroundColor: NexguardColors.primary_container,
     borderWidth: 2,
     borderColor: NexguardColors.primary_container,
     justifyContent: 'center',

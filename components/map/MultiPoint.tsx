@@ -15,7 +15,7 @@ const layerStyles: {
     point: CircleLayerStyle;
 } = {
     point: {
-        circleColor: NexguardColors.primary,
+        circleColor: NexguardColors.primary_container,
         circleOpacity: 0.8,
         circleStrokeWidth: 2,
         circleStrokeColor: 'white',

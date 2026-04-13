@@ -18,6 +18,7 @@ import { TutorCard } from '@/components/tutor/TutorCard';
 import { TutorsEmptyState } from '@/components/tutor/TutorsEmptyState';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import { NexguardColors } from '@/constants/Colors';
+import { useContentTopInset } from '@/hooks/useContentInsets';
 import { apiService } from '@/services/api';
 import {
   AddTutorDto,
@@ -25,6 +26,7 @@ import {
 } from '@/types/api';
 
 export default function TutorsScreen() {
+  const topInset = useContentTopInset();
   const [tutorsData, setTutorsData] = useState<TutorsResponse | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -167,12 +169,13 @@ export default function TutorsScreen() {
           style={styles.content}
           contentContainerStyle={[
             styles.contentContainer,
+            { paddingTop: topInset },
           ]}
           keyboardShouldPersistTaps="handled"
           refreshControl={
             <RefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} />
           }
-          contentInsetAdjustmentBehavior="automatic"
+          contentInsetAdjustmentBehavior="never"
         >
           {/* Tutores Ativos */}
           {hasTutors && (
@@ -256,7 +259,6 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   contentContainer: {
-    paddingTop: 100,
     paddingHorizontal: 12,
     paddingBottom: 32,
     gap: 32,

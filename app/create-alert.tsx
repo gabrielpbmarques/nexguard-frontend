@@ -2,11 +2,11 @@ import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import React, { useCallback, useState } from "react";
 import {
-  Alert,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View
+    Alert,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View
 } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 
@@ -278,7 +278,7 @@ export default function CreateAlertScreen() {
         enableResetScrollToCoords={false}
         keyboardDismissMode="on-drag"
         showsVerticalScrollIndicator={false}
-        contentInsetAdjustmentBehavior="automatic"
+        contentInsetAdjustmentBehavior="never"
       >
         {currentStep === 1 && renderStep1()}
         {currentStep === 2 && renderStep2()}
@@ -292,7 +292,6 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: NexguardColors.background },
   content: { flex: 1, paddingHorizontal: 16 },
   scrollContent: {
-    paddingTop: 100,
     paddingBottom: 10,
   },
   stepTitle: {

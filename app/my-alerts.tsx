@@ -4,6 +4,7 @@ import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import { formatAlertTimeAgo } from '@/constants/AlertPresentation';
 import { getAlertTypeLabel } from '@/constants/AlertTypes';
 import { NexguardColors } from '@/constants/Colors';
+import { useContentTopInset } from '@/hooks/useContentInsets';
 import { apiService } from '@/services/api';
 import { Alert as AlertType } from '@/types/api';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -15,6 +16,7 @@ import { useAuth } from '../contexts/AuthContext';
 export default function MyAlertsScreen() {
   const router = useRouter();
   const { user } = useAuth();
+  const topInset = useContentTopInset();
 
   const [alerts, setAlerts] = useState<AlertType[]>([]);
   const [loading, setLoading] = useState(true);
@@ -124,8 +126,8 @@ export default function MyAlertsScreen() {
           data={filteredAlerts}
           renderItem={renderAlert}
           keyExtractor={(item) => item.id || Math.random().toString()}
-          contentContainerStyle={styles.listContent}
-          contentInsetAdjustmentBehavior="automatic"
+          contentContainerStyle={[styles.listContent, { paddingTop: topInset }]}
+          contentInsetAdjustmentBehavior="never"
           showsVerticalScrollIndicator={false}
           ListHeaderComponent={
             <>
@@ -173,7 +175,6 @@ const styles = StyleSheet.create({
   // List
   listContent: {
     paddingHorizontal: 12,
-    paddingTop: 100,
     paddingBottom: 32,
   },
 

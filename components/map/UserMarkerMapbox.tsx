@@ -161,7 +161,7 @@ const styles = StyleSheet.create({
     },
     pulseRing: {
         position: 'absolute',
-        backgroundColor: NexguardColors.primary,
+        backgroundColor: NexguardColors.primary_container,
     },
     avatar: {
         alignItems: 'center',
@@ -174,7 +174,7 @@ const styles = StyleSheet.create({
         shadowRadius: 4,
     },
     avatarSelected: {
-        borderColor: NexguardColors.primary,
+        borderColor: NexguardColors.primary_container,
         borderWidth: 4,
     },
     initial: {

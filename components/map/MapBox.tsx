@@ -1,3 +1,4 @@
+import { useContentTopInset } from '@/hooks/useContentInsets';
 import { calculateMapViewportFromCoordinates } from '@/utils/geo';
 import Mapbox, { Camera, MapView } from '@rnmapbox/maps';
 import { Feature, FeatureCollection } from 'geojson';
@@ -30,6 +31,8 @@ export const MapBox: React.FC<MapBoxProps> = ({
     overlayBottomInset = 0,
     onMarkerPress = () => { },
 }) => {
+    const topInset = useContentTopInset();
+
     const allFeatureCoordinates = useMemo(() => {
         return data.features
             .map((feature) => (feature.geometry as any)?.coordinates)
@@ -66,12 +69,12 @@ export const MapBox: React.FC<MapBoxProps> = ({
         const paddingBottom = Math.max(0, Math.round(overlayBottomInset));
 
         return {
-            paddingTop: 100,
+            paddingTop: Math.max(0, Math.round(topInset)),
             paddingRight: 0,
             paddingBottom,
             paddingLeft: 0,
         };
-    }, [overlayBottomInset]);
+    }, [overlayBottomInset, topInset]);
 
     const renderMarker = () => {
         switch (type) {

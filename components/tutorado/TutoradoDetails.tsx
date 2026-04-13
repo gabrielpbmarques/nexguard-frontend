@@ -249,7 +249,7 @@ const styles = StyleSheet.create({
         borderRadius: 4,
     },
     statusBadgeDotOnline: {
-        backgroundColor: NexguardColors.primary,
+        backgroundColor: NexguardColors.primary_container,
     },
     statusBadgeDotOffline: {
         backgroundColor: NexguardColors.gray600,
@@ -260,7 +260,7 @@ const styles = StyleSheet.create({
         letterSpacing: 1,
     },
     statusBadgeTextOnline: {
-        color: NexguardColors.primary,
+        color: NexguardColors.primary_container,
     },
     statusBadgeTextOffline: {
         color: NexguardColors.on_surface_variant,

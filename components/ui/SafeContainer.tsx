@@ -1,7 +1,7 @@
 import { NexguardColors } from '@/constants/Colors';
+import { useContentInsets } from '@/hooks/useContentInsets';
 import React from 'react';
 import { View, ViewStyle } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 interface SafeContainerProps {
   children: React.ReactNode;
@@ -17,7 +17,7 @@ export function SafeContainer({
   children,
   backgroundColor = NexguardColors.background,
 }: SafeContainerProps) {
-  const insets = useSafeAreaInsets();
+  const insets = useContentInsets();
 
   const containerStyle: ViewStyle = {
     flex: 1,

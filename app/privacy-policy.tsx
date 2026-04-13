@@ -1,16 +1,19 @@
+import { useContentTopInset } from '@/hooks/useContentInsets';
 import React from 'react';
 import {
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
+    ScrollView,
+    StyleSheet,
+    Text,
+    View,
 } from 'react-native';
 
 import { NexguardColors } from '@/constants/Colors';
 
 export default function PrivacyPolicyScreen() {
+  const topInset = useContentTopInset(20);
+
   return (
-      <ScrollView style={styles.scrollView} contentContainerStyle={styles.content} contentInsetAdjustmentBehavior="automatic">
+      <ScrollView style={styles.scrollView} contentContainerStyle={[styles.content, { paddingTop: topInset }]} contentInsetAdjustmentBehavior="never">
         <Text style={styles.title}>Política de Privacidade</Text>
         <Text style={styles.lastUpdated}>Última atualização: 03 de agosto de 2025</Text>
 

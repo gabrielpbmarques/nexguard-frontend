@@ -1,4 +1,5 @@
 import { NexguardColors } from "@/constants/Colors";
+import { useContentTopInset } from '@/hooks/useContentInsets';
 import { Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
@@ -74,13 +75,13 @@ function AnimatedButton({ isSelected, onPress, iconName, label }: {
     );
 }
 
-function ContainerComponent({ children, currentView = 'map' }: { children: React.ReactNode, currentView?: 'map' | 'list' }) {
+function ContainerComponent({ children, currentView = 'map', topOffset }: { children: React.ReactNode, currentView?: 'map' | 'list', topOffset: number }) {
     const isGlassAvailable = isLiquidGlassAvailable();
 
     if (isGlassAvailable) {
         return (
             <GlassView
-                style={styles.glassContainer}
+                style={[styles.glassContainer, { top: topOffset }]}
                 glassEffectStyle='clear'
                 tintColor={currentView === 'map' ? `${NexguardColors.secondaryLight}50` : `${NexguardColors.secondaryDark}50`}
             >
@@ -90,7 +91,7 @@ function ContainerComponent({ children, currentView = 'map' }: { children: React
     }
 
     return (
-        <View style={styles.container}>
+        <View style={[styles.container, { top: topOffset }]}>
             <BlurView
                 style={[StyleSheet.absoluteFill]}
                 intensity={50}
@@ -103,8 +104,10 @@ function ContainerComponent({ children, currentView = 'map' }: { children: React
 }
 
 export function ViewSwitcherFloat({ selectedView = 'map', onSelectView }: ViewSwitcherFloatProps) {
+    const topOffset = useContentTopInset(40);
+
     return (
-        <ContainerComponent currentView={selectedView}>
+        <ContainerComponent currentView={selectedView} topOffset={topOffset}>
             <AnimatedButton
                 isSelected={selectedView === 'map'}
                 onPress={() => onSelectView('map')}
@@ -126,7 +129,6 @@ const styles = StyleSheet.create({
         flex: 1,
         flexDirection: 'row',
         position: 'absolute',
-        top: 220,
         alignSelf: 'center',
         width: '95%',
         marginHorizontal: 24,
@@ -142,7 +144,6 @@ const styles = StyleSheet.create({
         flex: 1,
         flexDirection: 'row',
         position: 'absolute',
-        top: 220,
         alignSelf: 'center',
         width: '95%',
         marginHorizontal: 24,

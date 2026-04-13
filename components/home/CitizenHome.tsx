@@ -1,5 +1,6 @@
 import { RecentActivity } from '@/components/home/RecentActivity';
 import { AppCard } from '@/components/ui/AppCard';
+import { useContentTopInset } from '@/hooks/useContentInsets';
 import { Feature } from '@/types/feature';
 import React from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
@@ -9,12 +10,14 @@ interface CitizenHomeProps {
 }
 
 export const CitizenHome: React.FC<CitizenHomeProps> = ({ features }) => {
+  const topInset = useContentTopInset();
+
   return (
     <ScrollView
       style={styles.content}
-      contentContainerStyle={styles.scrollContent}
+      contentContainerStyle={[styles.scrollContent, { paddingTop: topInset }]}
       showsVerticalScrollIndicator={false}
-      contentInsetAdjustmentBehavior="automatic"
+      contentInsetAdjustmentBehavior="never"
     >
       <View style={[styles.section]}>
         <View style={styles.grid}>
@@ -45,8 +48,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scrollContent: {
-    paddingTop: 180,
-    paddingBottom: 100,
+    paddingBottom: 140,
   },
   section: {
     paddingHorizontal: 12,

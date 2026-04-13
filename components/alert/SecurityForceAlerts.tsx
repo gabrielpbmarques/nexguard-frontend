@@ -1,4 +1,5 @@
 import { NexguardColors } from "@/constants/Colors";
+import { useContentTopInset } from '@/hooks/useContentInsets';
 import apiService from "@/services/api";
 import { locationService } from "@/services/LocationService";
 import { NearbyAlert } from "@/types/api";
@@ -10,6 +11,7 @@ import { LoadingSpinner } from "../ui";
 import { SecurityForceAlertCard } from "./SecurityForceAlertCard";
 
 export function SecurityForceAlerts() {
+    const topInset = useContentTopInset(120);
     const [loading, setLoading] = useState(true);
     const [loadingAlerts, setLoadingAlerts] = useState(true);
     const [loadingLocation, setLoadingLocation] = useState(true);
@@ -74,9 +76,9 @@ export function SecurityForceAlerts() {
     return (
         <ScrollView
             style={styles.content}
-            contentContainerStyle={[styles.scrollContent]}
+            contentContainerStyle={[styles.scrollContent, { paddingTop: topInset }]}
             showsVerticalScrollIndicator={false}
-            contentInsetAdjustmentBehavior="automatic"
+            contentInsetAdjustmentBehavior="never"
         >
             {alerts.map(alert => (
                 <SecurityForceAlertCard key={alert.id} alert={alert} currentLocation={currentLocation?.coords!} />
@@ -90,8 +92,7 @@ const styles = StyleSheet.create({
         flex: 1,
     },
     scrollContent: {
-        paddingTop: 300,
-        paddingBottom: 120,
+        paddingBottom: 140,
         paddingHorizontal: 12,
         backgroundColor: NexguardColors.background,
         gap: 16,

@@ -1,12 +1,12 @@
+import { useContentInsets } from '@/hooks/useContentInsets';
 import React, { ReactNode } from 'react';
 import {
-  KeyboardAvoidingView,
-  Platform,
-  StyleSheet,
-  View,
-  ViewStyle,
+    KeyboardAvoidingView,
+    Platform,
+    StyleSheet,
+    View,
+    ViewStyle,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 interface FormContainerProps {
   children: ReactNode;
@@ -29,12 +29,12 @@ export const FormContainer: React.FC<FormContainerProps> = ({
   keyboardVerticalOffset,
   behavior,
 }) => {
-  const insets = useSafeAreaInsets();
+  const insets = useContentInsets();
 
   if (!useKeyboardAvoiding) {
     return (
       <View style={[styles.container, style]}>
-        <View style={[styles.content, contentStyle]}>
+        <View style={[styles.content, { paddingTop: insets.top }, contentStyle]}>
           {children}
         </View>
         {footerComponent && (
@@ -58,7 +58,7 @@ export const FormContainer: React.FC<FormContainerProps> = ({
       behavior={behavior ?? (Platform.OS === 'ios' ? 'padding' : 'height')}
       keyboardVerticalOffset={keyboardVerticalOffset ?? (Platform.OS === 'ios' ? 0 : 20)}
     >
-      <View style={[styles.content, contentStyle]}>
+      <View style={[styles.content, { paddingTop: insets.top }, contentStyle]}>
         {children}
       </View>
       {footerComponent && (

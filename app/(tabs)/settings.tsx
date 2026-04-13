@@ -1,5 +1,6 @@
 import { AppCard } from "@/components/ui/AppCard";
 import { useMesh } from "@/contexts/MeshContext";
+import { useContentTopInset } from '@/hooks/useContentInsets';
 import { getRecordingPermissionsAsync, requestRecordingPermissionsAsync } from "expo-audio";
 import * as Haptics from "expo-haptics";
 import React, { useEffect, useState } from "react";
@@ -12,6 +13,7 @@ import { useLocation } from "../../contexts/LocationContext";
 import { useNotifications } from "../../contexts/NotificationContext";
 
 export default function SettingsScreen() {
+  const topInset = useContentTopInset();
   const { logout, user } = useAuth();
   const { isMeshActive, isMeshLoading, enableMesh, disableMesh, getMeshStatus } = useMesh();
   const {
@@ -468,9 +470,9 @@ export default function SettingsScreen() {
   return (
     <ScrollView
       style={styles.content}
-      contentContainerStyle={[styles.scrollContent]}
+      contentContainerStyle={[styles.scrollContent, { paddingTop: topInset }]}
       showsVerticalScrollIndicator={false}
-      contentInsetAdjustmentBehavior="automatic"
+      contentInsetAdjustmentBehavior="never"
     >
       {/* Account Section */}
       <View style={styles.section}>
@@ -588,8 +590,7 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingHorizontal: 12,
-    paddingTop: 180,
-    paddingBottom: 100,
+    paddingBottom: 140,
   },
   section: {
     flex: 1,
