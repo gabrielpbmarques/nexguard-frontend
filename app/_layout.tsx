@@ -156,8 +156,8 @@ function AppContent() {
           name="register"
           options={{
             headerShown: false,
-            gestureEnabled: false,
-            presentation: "card",
+            gestureEnabled: true,
+            presentation: "modal",
           }}
         />
 

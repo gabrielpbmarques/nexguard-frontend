@@ -15,9 +15,11 @@ export const UserStatusContext = createContext<UserStatusContextData>({} as User
 
 export function UserStatusProvider({ children }: UserStatusProviderProps) {
     const [appState, setAppState] = useState(AppState.currentState);
+    console.log("Initial app state:", appState);
 
     useEffect(() => {
         const subscription = AppState.addEventListener("change", nextAppState => {
+            console.log("App state changed to:", nextAppState);
             setAppState(nextAppState);
             try {
                 apiService.updateUserOnlineStatus(nextAppState === "active" ? "online" : "offline");

@@ -173,6 +173,7 @@ class ApiService {
       }
 
       if (!response.ok) {
+        console.log(url)
         if (response.status === 401 && this.onUnauthorizedCallback) {
           this.onUnauthorizedCallback();
         }
