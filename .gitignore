@@ -39,9 +39,5 @@ yarn-error.*
 app-example
 .env
 
-# Builds
-android/
-ios/
-
 # Markdowns
 markdowns/

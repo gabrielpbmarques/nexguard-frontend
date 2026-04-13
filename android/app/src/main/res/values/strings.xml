@@ -1,0 +1,6 @@
+<resources>
+  <string name="app_name">Nexguard</string>
+  <string name="expo_system_ui_user_interface_style" translatable="false">automatic</string>
+  <string name="expo_runtime_version">1.0.0</string>
+  <string name="widget_test_description" translatable="false">This is my first widget</string>
+</resources>
