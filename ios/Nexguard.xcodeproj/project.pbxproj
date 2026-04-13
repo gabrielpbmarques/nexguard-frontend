@@ -7,40 +7,40 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		08B7569FFCF04D65B9A6B359 /* ExpoWidgetsTarget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 4BF1A54F24E64FCE938CCE58 /* ExpoWidgetsTarget.appex */; };
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
-		225DC1416A2D4500B13D7063 /* siren.wav in Resources */ = {isa = PBXBuildFile; fileRef = 781C556B590240D1BEF96335 /* siren.wav */; };
+		2B54879A215EEB8E3603B5D2 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 31B1CCA9ABBCA10A69FBFBD5 /* PrivacyInfo.xcprivacy */; };
+		3568B1DE78274018A178F011 /* siren.wav in Resources */ = {isa = PBXBuildFile; fileRef = E17D27228C874CDC8F65063E /* siren.wav */; };
 		3E461D99554A48A4959DE609 /* SplashScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */; };
-		82E6A09525B545479A7C4E1F /* SosWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEB2CCBC1F824499B07BB374 /* SosWidget.swift */; };
-		882F7D46EFB2C1BBFE3FC8B4 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = AF023363BA82EED9144D4A26 /* PrivacyInfo.xcprivacy */; };
-		8A7765CDB0C74A8684161351 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 8A350374450045F0A75932F0 /* GoogleService-Info.plist */; };
-		A2A3C5D6190345999DDE1C1B /* index.swift in Sources */ = {isa = PBXBuildFile; fileRef = B134E33262EA4470BAA6ED61 /* index.swift */; };
-		A7D944EEAF676AC599C7FA0E /* libPods-ExpoWidgetsTarget.a in Frameworks */ = {isa = PBXBuildFile; fileRef = B75F27A1D893CD0BA58D6962 /* libPods-ExpoWidgetsTarget.a */; };
-		A8556BDF177614DC9B2CA651 /* ExpoModulesProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70E3B082A547053D46BE0722 /* ExpoModulesProvider.swift */; };
+		42C77CDB8F7E4C4D89CAE182 /* ExpoWidgetsTarget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 84217A742FC14E529FA21DA2 /* ExpoWidgetsTarget.appex */; };
+		58B506257C0342E59DA4038A /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = ACC08B4FA1C54A0EBB46CC15 /* GoogleService-Info.plist */; };
+		9F9FB175F8719A3981D17050 /* ExpoModulesProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBBF9661E5BB4685092EE79D /* ExpoModulesProvider.swift */; };
+		B6809B42DC3F8A855A03FD7F /* ExpoModulesProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE82079D62B60E08A887CC7D /* ExpoModulesProvider.swift */; };
 		BB2F792D24A3F905000567C9 /* Expo.plist in Resources */ = {isa = PBXBuildFile; fileRef = BB2F792C24A3F905000567C9 /* Expo.plist */; };
-		C08A2CD11CE5A25648BA7F84 /* ExpoModulesProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4DCE1E2D926EA6479418076 /* ExpoModulesProvider.swift */; };
-		C2CD98C73CA85532C16A15DB /* libPods-Nexguard.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 60C2984723300F258D7141F5 /* libPods-Nexguard.a */; };
+		DB75B94CE1794C2380C38031 /* SosWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19A54D0E42AE4DF3BC0C239B /* SosWidget.swift */; };
+		E8024F0E790B4F0F5331CFC7 /* libPods-Nexguard.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 0A019728EBE72F3F9B09BBA7 /* libPods-Nexguard.a */; };
 		F11748422D0307B40044C1D9 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = F11748412D0307B40044C1D9 /* AppDelegate.swift */; };
+		F2AF98C3231049588A7DDFF1 /* index.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC0943CCE4BA40D0964BBFC0 /* index.swift */; };
+		F8D084E302517A114673D0FB /* libPods-ExpoWidgetsTarget.a in Frameworks */ = {isa = PBXBuildFile; fileRef = A1E359B5B8223655D88A9507 /* libPods-ExpoWidgetsTarget.a */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
-		7E991694E8B64F81A08F84AA /* PBXContainerItemProxy */ = {
+		6204B3D9F7EA42DBBBBEF269 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 83CBB9F71A601CBA00E9B192 /* Project object */;
 			proxyType = 1;
-			remoteGlobalIDString = 913BB35B383C4E03B49A0B18;
+			remoteGlobalIDString = E65196AC77AC4E09AD41B6DC;
 			remoteInfo = ExpoWidgetsTarget;
 		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
-		755C7F17828C41D987950B9A /* Embed Foundation Extensions */ = {
+		B898117AAECC4B0091A88FBF /* Embed Foundation Extensions */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
 			dstPath = "";
 			dstSubfolderSpec = 13;
 			files = (
-				08B7569FFCF04D65B9A6B359 /* ExpoWidgetsTarget.appex in Embed Foundation Extensions */,
+				42C77CDB8F7E4C4D89CAE182 /* ExpoWidgetsTarget.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -48,31 +48,31 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		0419B5234EC56C4567A15700 /* Pods-ExpoWidgetsTarget.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ExpoWidgetsTarget.debug.xcconfig"; path = "Target Support Files/Pods-ExpoWidgetsTarget/Pods-ExpoWidgetsTarget.debug.xcconfig"; sourceTree = "<group>"; };
+		0A019728EBE72F3F9B09BBA7 /* libPods-Nexguard.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-Nexguard.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 		13B07F961A680F5B00A75B9A /* Nexguard.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Nexguard.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = Nexguard/Images.xcassets; sourceTree = "<group>"; };
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = Nexguard/Info.plist; sourceTree = "<group>"; };
-		45C302853DB04AF9E8FC719C /* Pods-ExpoWidgetsTarget.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ExpoWidgetsTarget.release.xcconfig"; path = "Target Support Files/Pods-ExpoWidgetsTarget/Pods-ExpoWidgetsTarget.release.xcconfig"; sourceTree = "<group>"; };
-		47D32F19A9B78A7CA73805CE /* Pods-Nexguard.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Nexguard.debug.xcconfig"; path = "Target Support Files/Pods-Nexguard/Pods-Nexguard.debug.xcconfig"; sourceTree = "<group>"; };
-		4BF1A54F24E64FCE938CCE58 /* ExpoWidgetsTarget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = undefined; name = ExpoWidgetsTarget.appex; path = ExpoWidgetsTarget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
-		54848CDB087F4C7481BB63D2 /* ExpoWidgetsTarget.entitlements */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = ExpoWidgetsTarget.entitlements; path = ExpoWidgetsTarget.entitlements; sourceTree = "<group>"; };
-		60C2984723300F258D7141F5 /* libPods-Nexguard.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-Nexguard.a"; sourceTree = BUILT_PRODUCTS_DIR; };
-		70E3B082A547053D46BE0722 /* ExpoModulesProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ExpoModulesProvider.swift; path = "Pods/Target Support Files/Pods-Nexguard/ExpoModulesProvider.swift"; sourceTree = "<group>"; };
-		781C556B590240D1BEF96335 /* siren.wav */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = siren.wav; path = Nexguard/siren.wav; sourceTree = "<group>"; };
-		8A350374450045F0A75932F0 /* GoogleService-Info.plist */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = text.plist.xml; name = "GoogleService-Info.plist"; path = "Nexguard/GoogleService-Info.plist"; sourceTree = "<group>"; };
-		99A1FBCACE5C3E3B4DD14C72 /* Pods-ExpoWidgetsTarget.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ExpoWidgetsTarget.debug.xcconfig"; path = "Target Support Files/Pods-ExpoWidgetsTarget/Pods-ExpoWidgetsTarget.debug.xcconfig"; sourceTree = "<group>"; };
-		A4DCE1E2D926EA6479418076 /* ExpoModulesProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ExpoModulesProvider.swift; path = "Pods/Target Support Files/Pods-ExpoWidgetsTarget/ExpoModulesProvider.swift"; sourceTree = "<group>"; };
+		15DB571DA9DC4340986D0D9D /* ExpoWidgetsTarget.entitlements */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = ExpoWidgetsTarget.entitlements; path = ExpoWidgetsTarget.entitlements; sourceTree = "<group>"; };
+		19A54D0E42AE4DF3BC0C239B /* SosWidget.swift */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = sourcecode.swift; name = SosWidget.swift; path = "/Users/gabrielbutkus/Documents/Projects/nexguard-frontend/ios/ExpoWidgetsTarget/SosWidget.swift"; sourceTree = "<group>"; };
+		21D579123D2E62DDC1E86EE8 /* Pods-Nexguard.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Nexguard.release.xcconfig"; path = "Target Support Files/Pods-Nexguard/Pods-Nexguard.release.xcconfig"; sourceTree = "<group>"; };
+		31B1CCA9ABBCA10A69FBFBD5 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; name = PrivacyInfo.xcprivacy; path = Nexguard/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		50C78D92E5491900B96B7C92 /* Pods-ExpoWidgetsTarget.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ExpoWidgetsTarget.release.xcconfig"; path = "Target Support Files/Pods-ExpoWidgetsTarget/Pods-ExpoWidgetsTarget.release.xcconfig"; sourceTree = "<group>"; };
+		568F3E87739F4D9E8B8BAB63 /* ExpoWidgetsTarget.entitlements */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = ExpoWidgetsTarget.entitlements; path = "/Users/gabrielbutkus/Documents/Projects/nexguard-frontend/ios/ExpoWidgetsTarget/ExpoWidgetsTarget.entitlements"; sourceTree = "<group>"; };
+		77E39ECD4A17C58B520CA717 /* Pods-Nexguard.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Nexguard.debug.xcconfig"; path = "Target Support Files/Pods-Nexguard/Pods-Nexguard.debug.xcconfig"; sourceTree = "<group>"; };
+		84217A742FC14E529FA21DA2 /* ExpoWidgetsTarget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = undefined; name = ExpoWidgetsTarget.appex; path = ExpoWidgetsTarget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		A1E359B5B8223655D88A9507 /* libPods-ExpoWidgetsTarget.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-ExpoWidgetsTarget.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 		AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = SplashScreen.storyboard; path = Nexguard/SplashScreen.storyboard; sourceTree = "<group>"; };
-		AF023363BA82EED9144D4A26 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; name = PrivacyInfo.xcprivacy; path = Nexguard/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
-		B134E33262EA4470BAA6ED61 /* index.swift */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = sourcecode.swift; name = index.swift; path = "/Users/gabrielbutkus/Documents/Projects/nexguard-frontend/ios/ExpoWidgetsTarget/index.swift"; sourceTree = "<group>"; };
-		B75F27A1D893CD0BA58D6962 /* libPods-ExpoWidgetsTarget.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-ExpoWidgetsTarget.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+		ACC08B4FA1C54A0EBB46CC15 /* GoogleService-Info.plist */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = text.plist.xml; name = "GoogleService-Info.plist"; path = "Nexguard/GoogleService-Info.plist"; sourceTree = "<group>"; };
+		AE2A1F365AD04F2FBC0F2A86 /* Info.plist */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = text.plist.xml; name = Info.plist; path = "/Users/gabrielbutkus/Documents/Projects/nexguard-frontend/ios/ExpoWidgetsTarget/Info.plist"; sourceTree = "<group>"; };
+		AE82079D62B60E08A887CC7D /* ExpoModulesProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ExpoModulesProvider.swift; path = "Pods/Target Support Files/Pods-Nexguard/ExpoModulesProvider.swift"; sourceTree = "<group>"; };
 		BB2F792C24A3F905000567C9 /* Expo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = Expo.plist; sourceTree = "<group>"; };
-		CEB2CCBC1F824499B07BB374 /* SosWidget.swift */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = sourcecode.swift; name = SosWidget.swift; path = "/Users/gabrielbutkus/Documents/Projects/nexguard-frontend/ios/ExpoWidgetsTarget/SosWidget.swift"; sourceTree = "<group>"; };
-		D8AB75D97D96431F905881EC /* ExpoWidgetsTarget.entitlements */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = ExpoWidgetsTarget.entitlements; path = "/Users/gabrielbutkus/Documents/Projects/nexguard-frontend/ios/ExpoWidgetsTarget/ExpoWidgetsTarget.entitlements"; sourceTree = "<group>"; };
-		EA9915A33CC6074D444BEF4E /* Pods-Nexguard.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Nexguard.release.xcconfig"; path = "Target Support Files/Pods-Nexguard/Pods-Nexguard.release.xcconfig"; sourceTree = "<group>"; };
+		BBBF9661E5BB4685092EE79D /* ExpoModulesProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ExpoModulesProvider.swift; path = "Pods/Target Support Files/Pods-ExpoWidgetsTarget/ExpoModulesProvider.swift"; sourceTree = "<group>"; };
+		DC0943CCE4BA40D0964BBFC0 /* index.swift */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = sourcecode.swift; name = index.swift; path = "/Users/gabrielbutkus/Documents/Projects/nexguard-frontend/ios/ExpoWidgetsTarget/index.swift"; sourceTree = "<group>"; };
+		E17D27228C874CDC8F65063E /* siren.wav */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = siren.wav; path = Nexguard/siren.wav; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 		F11748412D0307B40044C1D9 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = Nexguard/AppDelegate.swift; sourceTree = "<group>"; };
 		F11748442D0722820044C1D9 /* Nexguard-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "Nexguard-Bridging-Header.h"; path = "Nexguard/Nexguard-Bridging-Header.h"; sourceTree = "<group>"; };
-		F28783A6E5854610818632B5 /* Info.plist */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = text.plist.xml; name = Info.plist; path = "/Users/gabrielbutkus/Documents/Projects/nexguard-frontend/ios/ExpoWidgetsTarget/Info.plist"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -80,15 +80,15 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				C2CD98C73CA85532C16A15DB /* libPods-Nexguard.a in Frameworks */,
+				E8024F0E790B4F0F5331CFC7 /* libPods-Nexguard.a in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		50CF194A79F5485A894AD958 /* Frameworks */ = {
+		C4EB5054453D4E1CAC0CD4CD /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A7D944EEAF676AC599C7FA0E /* libPods-ExpoWidgetsTarget.a in Frameworks */,
+				F8D084E302517A114673D0FB /* libPods-ExpoWidgetsTarget.a in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -104,51 +104,41 @@
 				13B07FB51A68108700A75B9A /* Images.xcassets */,
 				13B07FB61A68108700A75B9A /* Info.plist */,
 				AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */,
-				8A350374450045F0A75932F0 /* GoogleService-Info.plist */,
-				781C556B590240D1BEF96335 /* siren.wav */,
-				AF023363BA82EED9144D4A26 /* PrivacyInfo.xcprivacy */,
+				ACC08B4FA1C54A0EBB46CC15 /* GoogleService-Info.plist */,
+				E17D27228C874CDC8F65063E /* siren.wav */,
+				31B1CCA9ABBCA10A69FBFBD5 /* PrivacyInfo.xcprivacy */,
 			);
 			name = Nexguard;
-			sourceTree = "<group>";
-		};
-		166FB18F1193674283266E6F /* ExpoWidgetsTarget */ = {
-			isa = PBXGroup;
-			children = (
-				A4DCE1E2D926EA6479418076 /* ExpoModulesProvider.swift */,
-			);
-			name = ExpoWidgetsTarget;
 			sourceTree = "<group>";
 		};
 		2D16E6871FA4F8E400B85C8A /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
 				ED297162215061F000B7C4FE /* JavaScriptCore.framework */,
-				B75F27A1D893CD0BA58D6962 /* libPods-ExpoWidgetsTarget.a */,
-				60C2984723300F258D7141F5 /* libPods-Nexguard.a */,
+				A1E359B5B8223655D88A9507 /* libPods-ExpoWidgetsTarget.a */,
+				0A019728EBE72F3F9B09BBA7 /* libPods-Nexguard.a */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
 		};
-		59A4CF1AF3744E7F8895DEDA /* ExpoWidgetsTarget */ = {
+		652C4705B85546EB0E89CC86 /* Nexguard */ = {
 			isa = PBXGroup;
 			children = (
-				D8AB75D97D96431F905881EC /* ExpoWidgetsTarget.entitlements */,
-				F28783A6E5854610818632B5 /* Info.plist */,
-				B134E33262EA4470BAA6ED61 /* index.swift */,
-				CEB2CCBC1F824499B07BB374 /* SosWidget.swift */,
-				54848CDB087F4C7481BB63D2 /* ExpoWidgetsTarget.entitlements */,
+				AE82079D62B60E08A887CC7D /* ExpoModulesProvider.swift */,
 			);
-			name = ExpoWidgetsTarget;
-			path = ExpoWidgetsTarget;
+			name = Nexguard;
 			sourceTree = "<group>";
 		};
-		5A8EC169F9C088863953A930 /* ExpoModulesProviders */ = {
+		6A55A9E24C0D7D8A32E5E60D /* Pods */ = {
 			isa = PBXGroup;
 			children = (
-				166FB18F1193674283266E6F /* ExpoWidgetsTarget */,
-				FB11CC03B6EF21445898C3CC /* Nexguard */,
+				0419B5234EC56C4567A15700 /* Pods-ExpoWidgetsTarget.debug.xcconfig */,
+				50C78D92E5491900B96B7C92 /* Pods-ExpoWidgetsTarget.release.xcconfig */,
+				77E39ECD4A17C58B520CA717 /* Pods-Nexguard.debug.xcconfig */,
+				21D579123D2E62DDC1E86EE8 /* Pods-Nexguard.release.xcconfig */,
 			);
-			name = ExpoModulesProviders;
+			name = Pods;
+			path = Pods;
 			sourceTree = "<group>";
 		};
 		832341AE1AAA6A7D00B99B32 /* Libraries */ = {
@@ -165,9 +155,9 @@
 				832341AE1AAA6A7D00B99B32 /* Libraries */,
 				83CBBA001A601CBA00E9B192 /* Products */,
 				2D16E6871FA4F8E400B85C8A /* Frameworks */,
-				59A4CF1AF3744E7F8895DEDA /* ExpoWidgetsTarget */,
-				B92C45D91D2DD7A7934FEA78 /* Pods */,
-				5A8EC169F9C088863953A930 /* ExpoModulesProviders */,
+				C7D328C71072488695A1A4DF /* ExpoWidgetsTarget */,
+				6A55A9E24C0D7D8A32E5E60D /* Pods */,
+				AAE39068A940D31E0A309A97 /* ExpoModulesProviders */,
 			);
 			indentWidth = 2;
 			sourceTree = "<group>";
@@ -178,21 +168,26 @@
 			isa = PBXGroup;
 			children = (
 				13B07F961A680F5B00A75B9A /* Nexguard.app */,
-				4BF1A54F24E64FCE938CCE58 /* ExpoWidgetsTarget.appex */,
+				84217A742FC14E529FA21DA2 /* ExpoWidgetsTarget.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
 		};
-		B92C45D91D2DD7A7934FEA78 /* Pods */ = {
+		9A2D091243321E2103B0C725 /* ExpoWidgetsTarget */ = {
 			isa = PBXGroup;
 			children = (
-				99A1FBCACE5C3E3B4DD14C72 /* Pods-ExpoWidgetsTarget.debug.xcconfig */,
-				45C302853DB04AF9E8FC719C /* Pods-ExpoWidgetsTarget.release.xcconfig */,
-				47D32F19A9B78A7CA73805CE /* Pods-Nexguard.debug.xcconfig */,
-				EA9915A33CC6074D444BEF4E /* Pods-Nexguard.release.xcconfig */,
+				BBBF9661E5BB4685092EE79D /* ExpoModulesProvider.swift */,
 			);
-			name = Pods;
-			path = Pods;
+			name = ExpoWidgetsTarget;
+			sourceTree = "<group>";
+		};
+		AAE39068A940D31E0A309A97 /* ExpoModulesProviders */ = {
+			isa = PBXGroup;
+			children = (
+				9A2D091243321E2103B0C725 /* ExpoWidgetsTarget */,
+				652C4705B85546EB0E89CC86 /* Nexguard */,
+			);
+			name = ExpoModulesProviders;
 			sourceTree = "<group>";
 		};
 		BB2F792B24A3F905000567C9 /* Supporting */ = {
@@ -204,12 +199,17 @@
 			path = Nexguard/Supporting;
 			sourceTree = "<group>";
 		};
-		FB11CC03B6EF21445898C3CC /* Nexguard */ = {
+		C7D328C71072488695A1A4DF /* ExpoWidgetsTarget */ = {
 			isa = PBXGroup;
 			children = (
-				70E3B082A547053D46BE0722 /* ExpoModulesProvider.swift */,
+				568F3E87739F4D9E8B8BAB63 /* ExpoWidgetsTarget.entitlements */,
+				AE2A1F365AD04F2FBC0F2A86 /* Info.plist */,
+				DC0943CCE4BA40D0964BBFC0 /* index.swift */,
+				19A54D0E42AE4DF3BC0C239B /* SosWidget.swift */,
+				15DB571DA9DC4340986D0D9D /* ExpoWidgetsTarget.entitlements */,
 			);
-			name = Nexguard;
+			name = ExpoWidgetsTarget;
+			path = ExpoWidgetsTarget;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -220,35 +220,35 @@
 			buildConfigurationList = 13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "Nexguard" */;
 			buildPhases = (
 				08A4A3CD28434E44B6B9DE2E /* [CP] Check Pods Manifest.lock */,
-				E0E130E0F4413B925406F72D /* [Expo] Configure project */,
+				EC1DA95B621831E9FDF8F45F /* [Expo] Configure project */,
 				13B07F871A680F5B00A75B9A /* Sources */,
 				13B07F8C1A680F5B00A75B9A /* Frameworks */,
 				13B07F8E1A680F5B00A75B9A /* Resources */,
 				00DD1BFF1BD5951E006B06BC /* Bundle React Native code and images */,
 				800E24972A6A228C8D4807E9 /* [CP] Copy Pods Resources */,
-				E5561CB5E8B44431B18BCFD4 /* [Expo Dev Launcher] Strip Local Network Keys for Release */,
-				755C7F17828C41D987950B9A /* Embed Foundation Extensions */,
-				88608F95DB0DAD5D72FC841B /* [CP] Embed Pods Frameworks */,
+				4690B7B1843B499EBF8807F8 /* [Expo Dev Launcher] Strip Local Network Keys for Release */,
+				B898117AAECC4B0091A88FBF /* Embed Foundation Extensions */,
+				CB8E1CF62C931335ECA85F42 /* [CP] Embed Pods Frameworks */,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				4A975E90B14C402AB6F0AE9A /* PBXTargetDependency */,
+				0752E033154241A1A5700976 /* PBXTargetDependency */,
 			);
 			name = Nexguard;
 			productName = Nexguard;
 			productReference = 13B07F961A680F5B00A75B9A /* Nexguard.app */;
 			productType = "com.apple.product-type.application";
 		};
-		913BB35B383C4E03B49A0B18 /* ExpoWidgetsTarget */ = {
+		E65196AC77AC4E09AD41B6DC /* ExpoWidgetsTarget */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 6C961C877301423399544725 /* Build configuration list for PBXNativeTarget "ExpoWidgetsTarget" */;
+			buildConfigurationList = 786C40F1DB034C47A9D9C75C /* Build configuration list for PBXNativeTarget "ExpoWidgetsTarget" */;
 			buildPhases = (
-				5440A8C9EB659AFCB310E2D0 /* [CP] Check Pods Manifest.lock */,
-				3C3A51E76D773FEF97375D98 /* [Expo] Configure project */,
-				0B047A5BF5A649F0895ED341 /* Sources */,
-				50CF194A79F5485A894AD958 /* Frameworks */,
-				40B04C26F407E4A7867E9C3B /* [CP] Copy Pods Resources */,
+				3B466504A193FB7A9FE65D19 /* [CP] Check Pods Manifest.lock */,
+				B0B3C4FB22D0CF7953D38343 /* [Expo] Configure project */,
+				B6091801881543EBB227E622 /* Sources */,
+				C4EB5054453D4E1CAC0CD4CD /* Frameworks */,
+				75B4474C046AACD600AE9B68 /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -256,7 +256,7 @@
 			);
 			name = ExpoWidgetsTarget;
 			productName = ExpoWidgetsTarget;
-			productReference = 4BF1A54F24E64FCE938CCE58 /* ExpoWidgetsTarget.appex */;
+			productReference = 84217A742FC14E529FA21DA2 /* ExpoWidgetsTarget.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
@@ -270,7 +270,7 @@
 					13B07F861A680F5B00A75B9A = {
 						LastSwiftMigration = 1250;
 					};
-					913BB35B383C4E03B49A0B18 = {
+					E65196AC77AC4E09AD41B6DC = {
 						LastSwiftMigration = 1250;
 					};
 				};
@@ -289,7 +289,7 @@
 			projectRoot = "";
 			targets = (
 				13B07F861A680F5B00A75B9A /* Nexguard */,
-				913BB35B383C4E03B49A0B18 /* ExpoWidgetsTarget */,
+				E65196AC77AC4E09AD41B6DC /* ExpoWidgetsTarget */,
 			);
 		};
 /* End PBXProject section */
@@ -302,9 +302,9 @@
 				BB2F792D24A3F905000567C9 /* Expo.plist in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
 				3E461D99554A48A4959DE609 /* SplashScreen.storyboard in Resources */,
-				8A7765CDB0C74A8684161351 /* GoogleService-Info.plist in Resources */,
-				225DC1416A2D4500B13D7063 /* siren.wav in Resources */,
-				882F7D46EFB2C1BBFE3FC8B4 /* PrivacyInfo.xcprivacy in Resources */,
+				58B506257C0342E59DA4038A /* GoogleService-Info.plist in Resources */,
+				3568B1DE78274018A178F011 /* siren.wav in Resources */,
+				2B54879A215EEB8E3603B5D2 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -350,53 +350,7 @@
 			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
 			showEnvVarsInLog = 0;
 		};
-		3C3A51E76D773FEF97375D98 /* [Expo] Configure project */ = {
-			isa = PBXShellScriptBuildPhase;
-			alwaysOutOfDate = 1;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-				"$(SRCROOT)/.xcode.env",
-				"$(SRCROOT)/.xcode.env.local",
-				"$(SRCROOT)/ExpoWidgetsTarget/ExpoWidgetsTarget.entitlements",
-				"$(SRCROOT)/Pods/Target Support Files/Pods-ExpoWidgetsTarget/expo-configure-project.sh",
-			);
-			name = "[Expo] Configure project";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-				"$(SRCROOT)/Pods/Target Support Files/Pods-ExpoWidgetsTarget/ExpoModulesProvider.swift",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "# This script configures Expo modules and generates the modules provider file.\nbash -l -c \"./Pods/Target\\ Support\\ Files/Pods-ExpoWidgetsTarget/expo-configure-project.sh\"\n";
-		};
-		40B04C26F407E4A7867E9C3B /* [CP] Copy Pods Resources */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-ExpoWidgetsTarget/Pods-ExpoWidgetsTarget-resources.sh",
-				"${PODS_CONFIGURATION_BUILD_DIR}/ExpoWidgets/ExpoWidgets.bundle",
-				"${PODS_CONFIGURATION_BUILD_DIR}/React-Core/React-Core_privacy.bundle",
-				"${PODS_CONFIGURATION_BUILD_DIR}/React-cxxreact/React-cxxreact_privacy.bundle",
-			);
-			name = "[CP] Copy Pods Resources";
-			outputPaths = (
-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/ExpoWidgets.bundle",
-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/React-Core_privacy.bundle",
-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/React-cxxreact_privacy.bundle",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-ExpoWidgetsTarget/Pods-ExpoWidgetsTarget-resources.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-		5440A8C9EB659AFCB310E2D0 /* [CP] Check Pods Manifest.lock */ = {
+		3B466504A193FB7A9FE65D19 /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -416,6 +370,42 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+			showEnvVarsInLog = 0;
+		};
+		4690B7B1843B499EBF8807F8 /* [Expo Dev Launcher] Strip Local Network Keys for Release */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			name = "[Expo Dev Launcher] Strip Local Network Keys for Release";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# Strip dev-launcher-specific local network permission keys from non-Debug builds\n# This only removes _expo._tcp Bonjour services and the dev-launcher usage description.\n# Other Bonjour services and custom descriptions are preserved for production use.\n\nif [ \"$CONFIGURATION\" != \"Debug\" ]; then\n  PLIST_PATH=\"${TARGET_BUILD_DIR}/${INFOPLIST_PATH}\"\n  if [ -f \"$PLIST_PATH\" ]; then\n    # Check if NSBonjourServices exists\n    if /usr/libexec/PlistBuddy -c \"Print :NSBonjourServices\" \"$PLIST_PATH\" >/dev/null 2>&1; then\n      # Get the count of services\n      COUNT=$(/usr/libexec/PlistBuddy -c \"Print :NSBonjourServices\" \"$PLIST_PATH\" 2>/dev/null | grep \"^    \" | wc -l | tr -d ' ')\n\n      # Remove _expo._tcp\n      for ((i=COUNT-1; i>=0; i--)); do\n        SERVICE=$(/usr/libexec/PlistBuddy -c \"Print :NSBonjourServices:$i\" \"$PLIST_PATH\" 2>/dev/null || echo \"\")\n        if echo \"$SERVICE\" | grep -q \"_expo._tcp\"; then\n          /usr/libexec/PlistBuddy -c \"Delete :NSBonjourServices:$i\" \"$PLIST_PATH\" 2>/dev/null || true\n        fi\n      done\n\n      # If the array is now empty, remove it entirely\n      REMAINING=$(/usr/libexec/PlistBuddy -c \"Print :NSBonjourServices\" \"$PLIST_PATH\" 2>/dev/null | grep \"^    \" | wc -l | tr -d ' ')\n      if [ \"$REMAINING\" -eq \"0\" ]; then\n        /usr/libexec/PlistBuddy -c \"Delete :NSBonjourServices\" \"$PLIST_PATH\" 2>/dev/null || true\n      fi\n    fi\n\n    # Only delete the description if it matches the dev-launcher default text\n    DESC=$(/usr/libexec/PlistBuddy -c \"Print :NSLocalNetworkUsageDescription\" \"$PLIST_PATH\" 2>/dev/null || echo \"\")\n    if echo \"$DESC\" | grep -q \"Expo Dev Launcher\"; then\n      /usr/libexec/PlistBuddy -c \"Delete :NSLocalNetworkUsageDescription\" \"$PLIST_PATH\" 2>/dev/null || true\n    fi\n  fi\nfi\n";
+		};
+		75B4474C046AACD600AE9B68 /* [CP] Copy Pods Resources */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-ExpoWidgetsTarget/Pods-ExpoWidgetsTarget-resources.sh",
+				"${PODS_CONFIGURATION_BUILD_DIR}/ExpoWidgets/ExpoWidgets.bundle",
+				"${PODS_CONFIGURATION_BUILD_DIR}/React-Core/React-Core_privacy.bundle",
+				"${PODS_CONFIGURATION_BUILD_DIR}/React-cxxreact/React-cxxreact_privacy.bundle",
+			);
+			name = "[CP] Copy Pods Resources";
+			outputPaths = (
+				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/ExpoWidgets.bundle",
+				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/React-Core_privacy.bundle",
+				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/React-cxxreact_privacy.bundle",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-ExpoWidgetsTarget/Pods-ExpoWidgetsTarget-resources.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
 		800E24972A6A228C8D4807E9 /* [CP] Copy Pods Resources */ = {
@@ -466,7 +456,31 @@
 			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Nexguard/Pods-Nexguard-resources.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
-		88608F95DB0DAD5D72FC841B /* [CP] Embed Pods Frameworks */ = {
+		B0B3C4FB22D0CF7953D38343 /* [Expo] Configure project */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"$(SRCROOT)/.xcode.env",
+				"$(SRCROOT)/.xcode.env.local",
+				"$(SRCROOT)/ExpoWidgetsTarget/ExpoWidgetsTarget.entitlements",
+				"$(SRCROOT)/Pods/Target Support Files/Pods-ExpoWidgetsTarget/expo-configure-project.sh",
+			);
+			name = "[Expo] Configure project";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(SRCROOT)/Pods/Target Support Files/Pods-ExpoWidgetsTarget/ExpoModulesProvider.swift",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# This script configures Expo modules and generates the modules provider file.\nbash -l -c \"./Pods/Target\\ Support\\ Files/Pods-ExpoWidgetsTarget/expo-configure-project.sh\"\n";
+		};
+		CB8E1CF62C931335ECA85F42 /* [CP] Embed Pods Frameworks */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -498,7 +512,7 @@
 			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Nexguard/Pods-Nexguard-frameworks.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
-		E0E130E0F4413B925406F72D /* [Expo] Configure project */ = {
+		EC1DA95B621831E9FDF8F45F /* [Expo] Configure project */ = {
 			isa = PBXShellScriptBuildPhase;
 			alwaysOutOfDate = 1;
 			buildActionMask = 2147483647;
@@ -522,56 +536,42 @@
 			shellPath = /bin/sh;
 			shellScript = "# This script configures Expo modules and generates the modules provider file.\nbash -l -c \"./Pods/Target\\ Support\\ Files/Pods-Nexguard/expo-configure-project.sh\"\n";
 		};
-		E5561CB5E8B44431B18BCFD4 /* [Expo Dev Launcher] Strip Local Network Keys for Release */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-			);
-			name = "[Expo Dev Launcher] Strip Local Network Keys for Release";
-			outputPaths = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "# Strip dev-launcher-specific local network permission keys from non-Debug builds\n# This only removes _expo._tcp Bonjour services and the dev-launcher usage description.\n# Other Bonjour services and custom descriptions are preserved for production use.\n\nif [ \"$CONFIGURATION\" != \"Debug\" ]; then\n  PLIST_PATH=\"${TARGET_BUILD_DIR}/${INFOPLIST_PATH}\"\n  if [ -f \"$PLIST_PATH\" ]; then\n    # Check if NSBonjourServices exists\n    if /usr/libexec/PlistBuddy -c \"Print :NSBonjourServices\" \"$PLIST_PATH\" >/dev/null 2>&1; then\n      # Get the count of services\n      COUNT=$(/usr/libexec/PlistBuddy -c \"Print :NSBonjourServices\" \"$PLIST_PATH\" 2>/dev/null | grep \"^    \" | wc -l | tr -d ' ')\n\n      # Remove _expo._tcp\n      for ((i=COUNT-1; i>=0; i--)); do\n        SERVICE=$(/usr/libexec/PlistBuddy -c \"Print :NSBonjourServices:$i\" \"$PLIST_PATH\" 2>/dev/null || echo \"\")\n        if echo \"$SERVICE\" | grep -q \"_expo._tcp\"; then\n          /usr/libexec/PlistBuddy -c \"Delete :NSBonjourServices:$i\" \"$PLIST_PATH\" 2>/dev/null || true\n        fi\n      done\n\n      # If the array is now empty, remove it entirely\n      REMAINING=$(/usr/libexec/PlistBuddy -c \"Print :NSBonjourServices\" \"$PLIST_PATH\" 2>/dev/null | grep \"^    \" | wc -l | tr -d ' ')\n      if [ \"$REMAINING\" -eq \"0\" ]; then\n        /usr/libexec/PlistBuddy -c \"Delete :NSBonjourServices\" \"$PLIST_PATH\" 2>/dev/null || true\n      fi\n    fi\n\n    # Only delete the description if it matches the dev-launcher default text\n    DESC=$(/usr/libexec/PlistBuddy -c \"Print :NSLocalNetworkUsageDescription\" \"$PLIST_PATH\" 2>/dev/null || echo \"\")\n    if echo \"$DESC\" | grep -q \"Expo Dev Launcher\"; then\n      /usr/libexec/PlistBuddy -c \"Delete :NSLocalNetworkUsageDescription\" \"$PLIST_PATH\" 2>/dev/null || true\n    fi\n  fi\nfi\n";
-		};
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		0B047A5BF5A649F0895ED341 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				A2A3C5D6190345999DDE1C1B /* index.swift in Sources */,
-				82E6A09525B545479A7C4E1F /* SosWidget.swift in Sources */,
-				C08A2CD11CE5A25648BA7F84 /* ExpoModulesProvider.swift in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 		13B07F871A680F5B00A75B9A /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 				F11748422D0307B40044C1D9 /* AppDelegate.swift in Sources */,
-				A8556BDF177614DC9B2CA651 /* ExpoModulesProvider.swift in Sources */,
+				B6809B42DC3F8A855A03FD7F /* ExpoModulesProvider.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B6091801881543EBB227E622 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F2AF98C3231049588A7DDFF1 /* index.swift in Sources */,
+				DB75B94CE1794C2380C38031 /* SosWidget.swift in Sources */,
+				9F9FB175F8719A3981D17050 /* ExpoModulesProvider.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		4A975E90B14C402AB6F0AE9A /* PBXTargetDependency */ = {
+		0752E033154241A1A5700976 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = 913BB35B383C4E03B49A0B18 /* ExpoWidgetsTarget */;
-			targetProxy = 7E991694E8B64F81A08F84AA /* PBXContainerItemProxy */;
+			target = E65196AC77AC4E09AD41B6DC /* ExpoWidgetsTarget */;
+			targetProxy = 6204B3D9F7EA42DBBBBEF269 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		13B07F941A680F5B00A75B9A /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 47D32F19A9B78A7CA73805CE /* Pods-Nexguard.debug.xcconfig */;
+			baseConfigurationReference = 77E39ECD4A17C58B520CA717 /* Pods-Nexguard.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
@@ -607,7 +607,7 @@
 		};
 		13B07F951A680F5B00A75B9A /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = EA9915A33CC6074D444BEF4E /* Pods-Nexguard.release.xcconfig */;
+			baseConfigurationReference = 21D579123D2E62DDC1E86EE8 /* Pods-Nexguard.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
@@ -632,6 +632,28 @@
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
 				VERSIONING_SYSTEM = "apple-generic";
+			};
+			name = Release;
+		};
+		6C23211487AB4021A9F139B1 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 50C78D92E5491900B96B7C92 /* Pods-ExpoWidgetsTarget.release.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = ExpoWidgetsTarget/ExpoWidgetsTarget.entitlements;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ExpoWidgetsTarget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = ExpoWidgetsTarget;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 16.2;
+				MARKETING_VERSION = 1.0.0;
+				OTHER_SWIFT_FLAGS = "$(inherited) -D EXPO_CONFIGURATION_RELEASE";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.gabriel.butkus.nexguard-ios.SosWidget";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
 		};
@@ -757,9 +779,9 @@
 			};
 			name = Release;
 		};
-		B7F3A841F05D428D9D44069B /* Debug */ = {
+		A54579D73E99443B9E9161E5 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 99A1FBCACE5C3E3B4DD14C72 /* Pods-ExpoWidgetsTarget.debug.xcconfig */;
+			baseConfigurationReference = 0419B5234EC56C4567A15700 /* Pods-ExpoWidgetsTarget.debug.xcconfig */;
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_ENTITLEMENTS = ExpoWidgetsTarget/ExpoWidgetsTarget.entitlements;
@@ -779,28 +801,6 @@
 			};
 			name = Debug;
 		};
-		CB0A7C1C943E4D40833D3265 /* Release */ = {
-			isa = XCBuildConfiguration;
-			baseConfigurationReference = 45C302853DB04AF9E8FC719C /* Pods-ExpoWidgetsTarget.release.xcconfig */;
-			buildSettings = {
-				APPLICATION_EXTENSION_API_ONLY = YES;
-				CODE_SIGN_ENTITLEMENTS = ExpoWidgetsTarget/ExpoWidgetsTarget.entitlements;
-				CURRENT_PROJECT_VERSION = 1;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = ExpoWidgetsTarget/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = ExpoWidgetsTarget;
-				INFOPLIST_KEY_NSHumanReadableCopyright = "";
-				IPHONEOS_DEPLOYMENT_TARGET = 16.2;
-				MARKETING_VERSION = 1.0.0;
-				OTHER_SWIFT_FLAGS = "$(inherited) -D EXPO_CONFIGURATION_RELEASE";
-				PRODUCT_BUNDLE_IDENTIFIER = "com.gabriel.butkus.nexguard-ios.SosWidget";
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-			};
-			name = Release;
-		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -813,11 +813,11 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		6C961C877301423399544725 /* Build configuration list for PBXNativeTarget "ExpoWidgetsTarget" */ = {
+		786C40F1DB034C47A9D9C75C /* Build configuration list for PBXNativeTarget "ExpoWidgetsTarget" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				B7F3A841F05D428D9D44069B /* Debug */,
-				CB0A7C1C943E4D40833D3265 /* Release */,
+				A54579D73E99443B9E9161E5 /* Debug */,
+				6C23211487AB4021A9F139B1 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
