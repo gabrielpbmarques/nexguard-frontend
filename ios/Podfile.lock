@@ -23,6 +23,8 @@ PODS:
     - ReactNativeDependencies
     - Yoga
   - BridgefySDK (1.3.4)
+  - EASClient (55.0.5):
+    - ExpoModulesCore
   - EXApplication (55.0.14):
     - ExpoModulesCore
   - EXConstants (55.0.13):
@@ -298,6 +300,35 @@ PODS:
   - ExpoWidgets (55.0.13):
     - ExpoModulesCore
     - ExpoUI
+  - EXStructuredHeaders (55.0.2)
+  - EXUpdates (55.0.20):
+    - EASClient
+    - EXManifests
+    - ExpoModulesCore
+    - EXStructuredHeaders
+    - EXUpdatesInterface
+    - hermes-engine
+    - RCTRequired
+    - RCTTypeSafety
+    - ReachabilitySwift
+    - React-Core
+    - React-Core-prebuilt
+    - React-debug
+    - React-Fabric
+    - React-featureflags
+    - React-graphics
+    - React-ImageManager
+    - React-jsi
+    - React-NativeModulesApple
+    - React-RCTFabric
+    - React-renderercss
+    - React-rendererdebug
+    - React-utils
+    - ReactCodegen
+    - ReactCommon/turbomodule/bridging
+    - ReactCommon/turbomodule/core
+    - ReactNativeDependencies
+    - Yoga
   - EXUpdatesInterface (55.1.5):
     - ExpoModulesCore
   - FBLazyVector (0.83.4)
@@ -339,6 +370,7 @@ PODS:
     - FBLazyVector (= 0.83.4)
     - RCTRequired (= 0.83.4)
     - React-Core (= 0.83.4)
+  - ReachabilitySwift (5.2.4)
   - React (0.83.4):
     - React-Core (= 0.83.4)
     - React-Core/DevSupport (= 0.83.4)
@@ -2576,6 +2608,7 @@ PODS:
 
 DEPENDENCIES:
   - bridgefy-react-native (from `../node_modules/bridgefy-react-native`)
+  - EASClient (from `../node_modules/expo-eas-client/ios`)
   - EXApplication (from `../node_modules/expo-application/ios`)
   - EXConstants (from `../node_modules/expo-constants/ios`)
   - EXJSONUtils (from `../node_modules/expo-json-utils/ios`)
@@ -2614,6 +2647,8 @@ DEPENDENCIES:
   - "ExpoUI (from `../node_modules/@expo/ui/ios`)"
   - ExpoWebBrowser (from `../node_modules/expo-web-browser/ios`)
   - ExpoWidgets (from `../node_modules/expo-widgets/ios`)
+  - EXStructuredHeaders (from `../node_modules/expo-structured-headers/ios`)
+  - EXUpdates (from `../node_modules/expo-updates/ios`)
   - EXUpdatesInterface (from `../node_modules/expo-updates-interface/ios`)
   - FBLazyVector (from `../node_modules/react-native/Libraries/FBLazyVector`)
   - hermes-engine (from `../node_modules/react-native/sdks/hermes-engine/hermes-engine.podspec`)
@@ -2712,6 +2747,7 @@ SPEC REPOS:
     - MapboxCoreMaps
     - MapboxMaps
     - MultiplatformBleAdapter
+    - ReachabilitySwift
     - SDWebImage
     - SDWebImageAVIFCoder
     - SDWebImageSVGCoder
@@ -2722,6 +2758,8 @@ SPEC REPOS:
 EXTERNAL SOURCES:
   bridgefy-react-native:
     :path: "../node_modules/bridgefy-react-native"
+  EASClient:
+    :path: "../node_modules/expo-eas-client/ios"
   EXApplication:
     :path: "../node_modules/expo-application/ios"
   EXConstants:
@@ -2798,6 +2836,10 @@ EXTERNAL SOURCES:
     :path: "../node_modules/expo-web-browser/ios"
   ExpoWidgets:
     :path: "../node_modules/expo-widgets/ios"
+  EXStructuredHeaders:
+    :path: "../node_modules/expo-structured-headers/ios"
+  EXUpdates:
+    :path: "../node_modules/expo-updates/ios"
   EXUpdatesInterface:
     :path: "../node_modules/expo-updates-interface/ios"
   FBLazyVector:
@@ -2975,6 +3017,7 @@ EXTERNAL SOURCES:
 SPEC CHECKSUMS:
   bridgefy-react-native: 5ad6999948182a5eed0a2486670c5b4cbd914c46
   BridgefySDK: a4aa47c98f28d97534d62e3ff7ddbe1a77427c36
+  EASClient: 8077eb9af46cc7ad3ad216cec12d2bf5763cca13
   EXApplication: ab5a9ca485adce8be81309a5172d1565e9d7467f
   EXConstants: f823af920c7a2ddc84dae314cfcce23796c00c7f
   EXJSONUtils: 04bc3807d351331a5fe154ce1da596ec15d99169
@@ -3013,6 +3056,8 @@ SPEC CHECKSUMS:
   ExpoUI: 5e98fba91241cd4bdd976729be965ab71d7f761d
   ExpoWebBrowser: f88a3ba50a025b673236a46d2654a49b985953d6
   ExpoWidgets: b87638d9afa561cc884bce7d3081f722ebc97223
+  EXStructuredHeaders: 93ad4f31a2eec124428675e28aca11de243ee1e4
+  EXUpdates: e0d925614958306429cd255722655ec61216887c
   EXUpdatesInterface: 39d05400a9226c438565dbaaa8447b5f0672ba45
   FBLazyVector: 061f518bbd81677ed8a8317e2ae60b8779495808
   hermes-engine: c1b022afd6f39a4069c919a56088546da34b9d04
@@ -3028,6 +3073,7 @@ SPEC CHECKSUMS:
   RCTSwiftUI: 395b65655229fa2006415207adcfcb6e35dc78ed
   RCTSwiftUIWrapper: 91351441a592e07e09a2f94d2cbdf088fde7e2e1
   RCTTypeSafety: dfd539968f0b82892da72bb32b7d8aa2f5789622
+  ReachabilitySwift: 32793e867593cfc1177f5d16491e3a197d2fccda
   React: 3e14066ac707b3e369d09e2e923d8bee7f8c33ff
   React-callinvoker: bd7959a24564feaf5e4c8c11789e64884da13482
   React-Core: f060f4e14e9301685ce63ea65fbe903bf3397e45
