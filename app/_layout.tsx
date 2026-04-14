@@ -264,13 +264,13 @@ export default function RootLayout() {
                 <EmergencyButtonProvider>
                   <ThemeProvider
                     value={
-                      colorScheme === "dark" ? NexguardNavDarkTheme : NexguardNavTheme
+                      colorScheme === "dark" ? NexguardNavTheme : NexguardNavTheme
                     }
                   >
                     <PaperProvider
                       theme={
                         colorScheme === "dark"
-                          ? NexguardPaperDarkTheme
+                          ? NexguardPaperTheme
                           : NexguardPaperTheme
                       }
                     >
