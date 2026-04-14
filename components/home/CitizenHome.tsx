@@ -1,4 +1,5 @@
 import { AppCard } from '@/components/ui/AppCard';
+import { NexguardColors } from '@/constants/Colors';
 import { useContentTopInset } from '@/hooks/useContentInsets';
 import { Feature } from '@/types/feature';
 import React from 'react';
@@ -46,6 +47,7 @@ export const CitizenHome: React.FC<CitizenHomeProps> = ({ features }) => {
 const styles = StyleSheet.create({
   content: {
     flex: 1,
+    backgroundColor: NexguardColors.background,
   },
   scrollContent: {
     paddingBottom: 140,

@@ -587,6 +587,7 @@ export default function SettingsScreen() {
 const styles = StyleSheet.create({
   content: {
     flex: 1,
+    backgroundColor: NexguardColors.background,
   },
   scrollContent: {
     paddingHorizontal: 12,

@@ -2,7 +2,7 @@ export const SecurityServiceContactList = [
     {
         name: 'Guarda Municipal',
         phone: '153',
-        description: 'Contato somente nos municipios onde este servio é prestado.'
+        description: 'Contato disponível apenas nos municípios onde este serviço é prestado.'
     },
     {
         name: 'Polícia Militar',
@@ -12,7 +12,7 @@ export const SecurityServiceContactList = [
     {
         name: 'SIATE/Bombeiros',
         phone: '193',
-        description: 'Acidente de trânsito, incêndio.'
+        description: 'Atendimento a acidentes de trânsito, incêndios e resgates.'
     },
     {
         name: 'Polícia Rodoviária Federal',
