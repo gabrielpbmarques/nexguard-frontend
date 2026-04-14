@@ -23,9 +23,7 @@ export default ({ config }) => ({
   scheme: "nexguardfrontend",
   userInterfaceStyle: "automatic",
   newArchEnabled: false,
-  runtimeVersion: {
-    policy: "appVersion"
-  },
+  runtimeVersion: "1.0.0",
   updates: {
     url: "https://u.expo.dev/79bf0ff8-821f-49b6-be1b-e5507ff6537f",
     enabled: true,
