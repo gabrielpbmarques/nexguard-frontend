@@ -1,9 +1,9 @@
-import { RecentActivity } from '@/components/home/RecentActivity';
 import { AppCard } from '@/components/ui/AppCard';
 import { useContentTopInset } from '@/hooks/useContentInsets';
 import { Feature } from '@/types/feature';
 import React from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
+import { SecurityServiceContacts } from './SecurityServiceContacts';
 
 interface CitizenHomeProps {
   features: Feature[];
@@ -37,7 +37,7 @@ export const CitizenHome: React.FC<CitizenHomeProps> = ({ features }) => {
               />
             ))}
         </View>
-        <RecentActivity />
+        <SecurityServiceContacts />
       </View>
     </ScrollView>
   );
