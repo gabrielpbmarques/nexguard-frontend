@@ -49,7 +49,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({ onPressNotifications, on
       formatDate={formatDate}
       formatTime={formatTime}
       unreadNotificationsCount={unreadNotificationsCount}
-      onPressNotifications={onPressNotifications ?? (() => {})}
+      onPressNotifications={onPressNotifications}
       onLayout={onLayout}
     />
   );

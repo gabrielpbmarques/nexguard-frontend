@@ -14,7 +14,7 @@ interface HomeHeaderInnerProps {
   formatDate: (d: Date) => string;
   formatTime: (d: Date) => string;
   unreadNotificationsCount: number;
-  onPressNotifications: () => void;
+  onPressNotifications?: () => void;
   showDateRow?: boolean;
   onLayout?: (e: LayoutChangeEvent) => void;
 }
@@ -74,15 +74,19 @@ export const HomeHeaderInner: React.FC<HomeHeaderInnerProps> = ({
             <Text style={styles.subtitle}>NexGuard</Text>
           </View>
         </View>
-        <TouchableOpacity
-          style={styles.notificationButton}
-          onPress={onPressNotifications}
-        >
-          <Ionicons name="notifications-outline" size={24} color={NexguardColors.white} />
-          {unreadNotificationsCount > 0 && (
-            <View style={styles.notificationDot} />
-          )}
-        </TouchableOpacity>
+        {
+          onPressNotifications && (
+            <TouchableOpacity
+              style={styles.notificationButton}
+              onPress={onPressNotifications}
+            >
+              <Ionicons name="notifications-outline" size={24} color={NexguardColors.white} />
+              {unreadNotificationsCount > 0 && (
+                <View style={styles.notificationDot} />
+              )}
+            </TouchableOpacity>
+          )
+        }
       </View>
 
       {/* Row 2: Date + Time */}
