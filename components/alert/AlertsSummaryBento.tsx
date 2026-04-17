@@ -73,6 +73,7 @@ export function AlertsSummaryBento({ alerts }: Props) {
 const styles = StyleSheet.create({
   grid: {
     gap: 12,
+    marginBottom: 12,
   },
   totalCard: {
     backgroundColor: NexguardColors.surface_container_lowest,
