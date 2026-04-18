@@ -412,6 +412,11 @@ export interface TutoradosResponse {
   };
 }
 
+export interface ReceivedInvitesResponse {
+  invites: ReceivedInvite[];
+  total: number;
+}
+
 // Device Status Types
 export interface CheckDeviceStatusDto {
   device_fingerprint: string;

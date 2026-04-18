@@ -14,6 +14,10 @@ const handleTutors = () => {
     router.push('/tutors' as any);
 };
 
+const handleReceivedInvites = () => {
+    router.push('/received-invites' as any);
+};
+
 const handleMyAlerts = () => {
     router.push('/my-alerts');
 };
@@ -50,6 +54,14 @@ export const citizenFeatures: Feature[] = [
         icon: "security-network",
         color: NexguardColors.primary,
         onPress: handleTutors,
+        isActive: true,
+    },
+    {
+        title: "Convites",
+        description: "Aceitar ou recusar convites de tutoria recebidos",
+        icon: "account-plus",
+        color: NexguardColors.primary,
+        onPress: handleReceivedInvites,
         isActive: true,
     },
 ];

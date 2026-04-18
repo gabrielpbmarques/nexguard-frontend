@@ -17,6 +17,7 @@ import {
   ListAlertsDto,
   LoginDto,
   NearbyAlert,
+  ReceivedInvitesResponse,
   RegisterDeviceDto,
   RegisterDeviceResponse,
   RegisterEstablishmentDto,
@@ -433,6 +434,13 @@ class ApiService {
     }
 
     throw new Error('Resposta inválida da API de tutores');
+  }
+
+  async getReceivedInvites(): Promise<ReceivedInvitesResponse> {
+    const response = await this.get<ReceivedInvitesResponse>('/user/received-invites');
+    console.log(response);
+    if (response.data) return response.data;
+    throw new Error('Resposta inválida da API de convites');
   }
 
   async respondToTutorInvite(inviteData: RespondTutorInviteDto): Promise<ApiResponse> {
