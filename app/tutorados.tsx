@@ -21,7 +21,7 @@ import { User } from '@/types/api';
 import { router, useNavigation } from 'expo-router';
 import { Feature, FeatureCollection } from 'geojson';
 
-const POLLING_INTERVAL = 60_000;
+const POLLING_INTERVAL = 10_000;
 const EMPTY_FEATURE_COLLECTION: FeatureCollection = { type: 'FeatureCollection', features: [] };
 
 export default function TutoradosScreen() {
