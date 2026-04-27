@@ -70,7 +70,7 @@ export default function SettingsScreen() {
 
   const openSystemSettings = async (fallbackMessage: string) => {
     try {
-      const { default: Linking } = await import("expo-linking");
+      const Linking = await import("expo-linking");
       await Linking.openSettings();
     } catch {
       Alert.alert(
@@ -334,7 +334,7 @@ export default function SettingsScreen() {
               {
                 text: "Abrir Configurações",
                 onPress: () => {
-                  import("expo-linking").then(({ default: Linking }) => {
+                  import("expo-linking").then((Linking) => {
                     Linking.openSettings().catch(() => {
                       Alert.alert(
                         "Erro",
@@ -432,7 +432,7 @@ export default function SettingsScreen() {
                         {
                           text: "Abrir Configurações",
                           onPress: () => {
-                            import("expo-linking").then(({ default: Linking }) => {
+                            import("expo-linking").then((Linking) => {
                               Linking.openSettings().catch(() => {
                                 Alert.alert(
                                   "Erro",
