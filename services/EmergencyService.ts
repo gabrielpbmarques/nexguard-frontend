@@ -10,14 +10,15 @@ import { locationService } from './LocationService';
 import { apiService } from './api';
 
 const EMERGENCY_NUMBER = '190';
-const EMERGENCY_RECORDING_DURATION_SECONDS = 10;
-const EMERGENCY_RECORDING_WAIT_MS =
-  EMERGENCY_RECORDING_DURATION_SECONDS * 1000 + 400;
+const CHUNK_DURATION_SECONDS = 4;
+const MAX_CHUNKS = 15; // Max 60 seconds of recording
 
 type RecordingStateListener = (isRecording: boolean) => void;
 
 class EmergencyService {
   private recordingListeners = new Set<RecordingStateListener>();
+  private isChunkRecording = false;
+  private chunkAbortController: AbortController | null = null;
 
   private notifyRecordingState(isRecording: boolean): void {
     for (const listener of this.recordingListeners) {
@@ -194,10 +195,18 @@ class EmergencyService {
     await recorder.prepareToRecordAsync();
 
     recorder.record({
-      forDuration: EMERGENCY_RECORDING_DURATION_SECONDS,
+      forDuration: CHUNK_DURATION_SECONDS,
     });
 
     this.notifyRecordingState(true);
+  }
+
+  stopChunkedRecording(): void {
+    if (this.chunkAbortController) {
+      this.chunkAbortController.abort();
+      this.chunkAbortController = null;
+    }
+    this.isChunkRecording = false;
   }
 
   private wait(ms: number): Promise<void> {
@@ -206,13 +215,15 @@ class EmergencyService {
     });
   }
 
-  private async captureAudioUri(
+  private async captureChunkUri(
     recorder: AudioRecorder,
   ): Promise<string | undefined> {
     let status = recorder.getStatus();
 
+    // Wait for the recording to finish (chunk duration + safety margin)
+    const waitMs = CHUNK_DURATION_SECONDS * 1000 + 400;
     if (status.isRecording) {
-      await this.wait(EMERGENCY_RECORDING_WAIT_MS);
+      await this.wait(waitMs);
       status = recorder.getStatus();
     }
 
@@ -221,51 +232,95 @@ class EmergencyService {
       status = recorder.getStatus();
     }
 
-    this.notifyRecordingState(false);
-
     return recorder.uri || status.url || undefined;
   }
 
-  private async uploadAudioDirectly(
+  private async uploadChunkDirectly(
     serverAlertId: string,
     audioUri: string,
+    chunkIndex: number,
+    isLastChunk: boolean,
   ): Promise<void> {
-    const fileName = `alert-${serverAlertId}-${Date.now()}.mp3`;
-    await apiService.uploadAlertAudio(serverAlertId, audioUri, fileName);
+    const fileName = `alert-${serverAlertId}-chunk-${chunkIndex}.mp3`;
+    await apiService.uploadAlertAudioChunk(
+      serverAlertId,
+      audioUri,
+      fileName,
+      chunkIndex,
+      isLastChunk,
+    );
   }
 
-  private async handleOnlineAudio(
+  private async handleChunkedRecording(
     clientAlertId: string,
     serverAlertId: string | undefined,
     recorder: AudioRecorder,
   ): Promise<void> {
-    const audioUri = await this.captureAudioUri(recorder);
-    if (!audioUri) {
-      return;
-    }
+    this.isChunkRecording = true;
+    this.chunkAbortController = new AbortController();
+    const abortSignal = this.chunkAbortController.signal;
 
-    if (serverAlertId) {
-      try {
-        await this.uploadAudioDirectly(serverAlertId, audioUri);
-        return;
-      } catch (error) {
-        console.warn('Falha no upload direto do áudio de emergência:', error);
+    try {
+      for (let chunkIndex = 0; chunkIndex < MAX_CHUNKS; chunkIndex++) {
+        if (abortSignal.aborted) {
+          break;
+        }
+
+        // Prepare and start recording for this chunk
+        await setAudioModeAsync({
+          playsInSilentMode: true,
+          allowsRecording: true,
+          allowsBackgroundRecording: true,
+        });
+
+        await recorder.prepareToRecordAsync();
+        recorder.record({ forDuration: CHUNK_DURATION_SECONDS });
+        this.notifyRecordingState(true);
+
+        // Wait for chunk to complete
+        const audioUri = await this.captureChunkUri(recorder);
+        if (!audioUri) {
+          continue;
+        }
+
+        const isLastChunk = abortSignal.aborted || chunkIndex === MAX_CHUNKS - 1;
+        const hasConnectivity = connectivityService.hasInternetAccess();
+
+        if (hasConnectivity && serverAlertId) {
+          try {
+            await this.uploadChunkDirectly(serverAlertId, audioUri, chunkIndex, isLastChunk);
+          } catch (error) {
+            console.warn(`Falha no upload direto do chunk ${chunkIndex}:`, error);
+            await audioSyncService.queueAudioChunk(
+              clientAlertId,
+              audioUri,
+              chunkIndex,
+              isLastChunk,
+              serverAlertId,
+            );
+          }
+        } else {
+          // Offline: queue for later upload
+          await audioSyncService.queueAudioChunk(
+            clientAlertId,
+            audioUri,
+            chunkIndex,
+            isLastChunk,
+            serverAlertId,
+          );
+        }
+
+        if (isLastChunk) {
+          break;
+        }
       }
+    } catch (error) {
+      console.warn('Erro no loop de gravação chunked:', error);
+    } finally {
+      this.isChunkRecording = false;
+      this.chunkAbortController = null;
+      this.notifyRecordingState(false);
     }
-
-    await audioSyncService.queueAudio(clientAlertId, audioUri, serverAlertId);
-  }
-
-  private async handleOfflineAudio(
-    clientAlertId: string,
-    recorder: AudioRecorder,
-  ): Promise<void> {
-    const audioUri = await this.captureAudioUri(recorder);
-    if (!audioUri) {
-      return;
-    }
-
-    await audioSyncService.queueAudio(clientAlertId, audioUri);
   }
 
   private async triggerEmergencyOnline(
@@ -276,7 +331,7 @@ class EmergencyService {
     const alertResult = await this.sendAlertOnline(location, alertData);
 
     if (recorder) {
-      void this.handleOnlineAudio(
+      void this.handleChunkedRecording(
         alertResult.clientAlertId,
         alertResult.alert?.id,
         recorder,
@@ -301,11 +356,13 @@ class EmergencyService {
     const alertResult = await this.sendAlertOffline(location, alertData);
 
     if (recorder) {
-      void this.handleOfflineAudio(alertResult.clientAlertId, recorder).catch(
-        (error) => {
-          console.warn('Falha ao processar áudio de emergência (offline):', error);
-        },
-      );
+      void this.handleChunkedRecording(
+        alertResult.clientAlertId,
+        undefined,
+        recorder,
+      ).catch((error) => {
+        console.warn('Falha ao processar áudio de emergência (offline):', error);
+      });
     }
 
     this.showEmergencyQueuedAlert(alertResult.meshAttempted);
@@ -332,9 +389,8 @@ class EmergencyService {
         alertData.longitude = location.coords.longitude;
       }
 
-      if (recorder) {
-        await this.startRecordingAudio(recorder);
-      }
+      // Note: we no longer start a single recording here.
+      // handleChunkedRecording handles its own record loops.
 
       const hasConnectivity = connectivityService.hasInternetAccess();
 

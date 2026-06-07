@@ -15,11 +15,20 @@ type AlertStatusUpdatedEvent = {
   timestamp?: string;
 };
 
+export type AudioChunkEvent = {
+  alertId: string;
+  url: string;
+  chunkIndex: number;
+  isLastChunk: boolean;
+  timestamp?: string;
+};
+
 type UseSecurityForceWebSocketParams = {
   enabled: boolean;
   userId?: string;
   onNewAlert?: (event: NewAlertEvent) => void;
   onAlertStatusUpdate?: (event: AlertStatusUpdatedEvent) => void;
+  onAudioChunkReceived?: (event: AudioChunkEvent) => void;
 };
 
 type SocketLike = {
@@ -64,12 +73,14 @@ export function useSecurityForceWebSocket({
   userId,
   onNewAlert,
   onAlertStatusUpdate,
+  onAudioChunkReceived,
 }: UseSecurityForceWebSocketParams) {
   const socketRef = useRef<SocketLike | null>(null);
   const pingIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const disableLogKeyRef = useRef<string | null>(null);
   const onNewAlertRef = useRef(onNewAlert);
   const onAlertStatusUpdateRef = useRef(onAlertStatusUpdate);
+  const onAudioChunkReceivedRef = useRef(onAudioChunkReceived);
   const [isConnected, setIsConnected] = useState(false);
   const [isRegistered, setIsRegistered] = useState(false);
 
@@ -80,6 +91,10 @@ export function useSecurityForceWebSocket({
   useEffect(() => {
     onAlertStatusUpdateRef.current = onAlertStatusUpdate;
   }, [onAlertStatusUpdate]);
+
+  useEffect(() => {
+    onAudioChunkReceivedRef.current = onAudioChunkReceived;
+  }, [onAudioChunkReceived]);
 
   const clearPingInterval = useCallback(() => {
     if (pingIntervalRef.current) {
@@ -158,6 +173,10 @@ export function useSecurityForceWebSocket({
 
       socket.on('alert-status-updated', (data: AlertStatusUpdatedEvent) => {
         onAlertStatusUpdateRef.current?.(data);
+      });
+
+      socket.on('audio_chunk_received', (data: AudioChunkEvent) => {
+        onAudioChunkReceivedRef.current?.(data);
       });
 
       socket.on('disconnect', (reason: string) => {

@@ -332,6 +332,30 @@ class ApiService {
     );
   }
 
+  async uploadAlertAudioChunk(
+    alertId: string,
+    audioUri: string,
+    fileName: string,
+    chunkIndex: number,
+    isLastChunk: boolean = false,
+  ): Promise<ApiResponse<UploadAlertAudioResponse>> {
+    const formData = new FormData();
+
+    formData.append('file', {
+      uri: audioUri,
+      name: fileName,
+      type: 'audio/mpeg',
+    } as any);
+
+    formData.append('chunkIndex', String(chunkIndex));
+    formData.append('isLastChunk', String(isLastChunk));
+
+    return this.postFormData<UploadAlertAudioResponse>(
+      `/alert/${alertId}/upload-audio`,
+      formData,
+    );
+  }
+
   async getAlerts(filters?: ListAlertsDto): Promise<ApiResponse<Alert[]>> {
     let endpoint = '/alert';
 
