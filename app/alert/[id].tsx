@@ -6,7 +6,7 @@ import { FabBar, FabBarPage } from '@/components/map/FabBar';
 import { MapBox } from '@/components/map/MapBox';
 import { Button, SafeHeader } from '@/components/ui';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
-import { alertTypeLabels } from '@/constants/AlertTypes';
+import { getAlertTypeLabel } from '@/constants/AlertTypes';
 import { NexguardColors } from '@/constants/Colors';
 import { apiService } from '@/services/api';
 import { Alert as AlertType } from '@/types/api';
@@ -55,13 +55,13 @@ export default function AlertDetailsScreen() {
   }, [alertId]);
 
   const headerTitle = data?.alert_details?.type
-    ? alertTypeLabels[data.alert_details.type]
-    : 'Detalhes do Alerta';
+    ? getAlertTypeLabel(data.alert_details.type)
+    : 'Detalhes do alerta';
 
   useLayoutEffect(() => {
     navigation.setOptions({
       header: () => (
-        <SafeHeader onBackPress={() => router.back()} />
+        <SafeHeader title={headerTitle} onBackPress={() => router.back()} />
       ),
     });
   }, [navigation, headerTitle, router]);

@@ -15,6 +15,7 @@ import { PermissionOnboardingDialog } from "@/components/permissions/PermissionO
 import { QuickActionsPanel, SafeHeader } from "@/components/ui";
 import { QuickActionsProvider } from "@/components/ui/QuickActionsContext";
 import { NexguardColors } from "@/constants/Colors";
+import { getScreenTitle } from "@/constants/ScreenTitles";
 import { ConnectivityProvider } from "@/contexts/ConnectivityContext";
 import { EmergencyButtonProvider } from "@/contexts/EmergencyButtonContext";
 import { MeshProvider } from "@/contexts/MeshContext";
@@ -126,8 +127,8 @@ function AppContent() {
         contentStyle: {
           backgroundColor: NexguardColors.background
         },
-        header: () => (
-          <SafeHeader />
+        header: ({ options, route }) => (
+          <SafeHeader title={options.title ?? getScreenTitle(route.name)} />
         )
       }}>
         {/* Pre-auth screens — no header */}

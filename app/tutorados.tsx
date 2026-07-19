@@ -251,7 +251,7 @@ export default function TutoradosScreen() {
     navigation.setOptions({
       headerShown: true,
       header: () => (
-        <SafeHeader onBackPress={handleHeaderActionPress} />
+        <SafeHeader title={headerTitle} onBackPress={handleHeaderActionPress} />
       ),
     });
   }, [navigation, headerTitle, handleHeaderActionPress]);

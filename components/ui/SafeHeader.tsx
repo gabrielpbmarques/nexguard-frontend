@@ -1,6 +1,7 @@
 // components/ui/SafeHeader.tsx
 
 import { NexguardColors } from "@/constants/Colors";
+import { getScreenTitle } from "@/constants/ScreenTitles";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import * as Haptics from "expo-haptics";
@@ -19,6 +20,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQuickActions } from "./QuickActionsContext";
 
 interface SafeHeaderProps {
+  /** Título exibido no centro do header. Se omitido, usa o mapa de `ScreenTitles`. */
+  title?: string;
   onBackPress?: () => void;
   rightComponent?: React.ReactNode;
   backgroundColor?: string;
@@ -30,6 +33,7 @@ interface SafeHeaderProps {
 }
 
 export const SafeHeader: React.FC<SafeHeaderProps> = ({
+  title,
   onBackPress,
   rightComponent,
   backgroundColor = NexguardColors.secondary,
@@ -40,6 +44,10 @@ export const SafeHeader: React.FC<SafeHeaderProps> = ({
 }) => {
   const { getState } = useNavigation();
   const insets = useSafeAreaInsets();
+
+  // Fallback: nunca exibir o nome cru da rota (ex.: "my-alerts", "alert/[id]").
+  const resolvedTitle =
+    title?.trim() || getScreenTitle(getState()?.routes.slice(-1)[0]?.name);
 
   const { open: onPullDown } = useQuickActions();
   const hasTriggered = useRef(false);
@@ -113,7 +121,7 @@ export const SafeHeader: React.FC<SafeHeaderProps> = ({
             style={[styles.headerTitle, { color: textColor }]}
             numberOfLines={1}
           >
-            {getState()?.routes.slice(-1)[0].name.split("-")[0] || ""}
+            {resolvedTitle}
           </Text>
         </View>
 
@@ -197,7 +205,6 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: "bold",
     textAlign: "center",
-    textTransform: "capitalize",
     letterSpacing: 1,
   },
   headerRight: {

@@ -55,7 +55,7 @@ export default function ReceivedInvitesScreen() {
   useLayoutEffect(() => {
     navigation.setOptions({
       headerShown: true,
-      header: () => <SafeHeader onBackPress={() => router.back()} />,
+      header: () => <SafeHeader title="Convites recebidos" onBackPress={() => router.back()} />,
     });
   }, [navigation]);
 
