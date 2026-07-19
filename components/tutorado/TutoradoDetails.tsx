@@ -157,8 +157,8 @@ const styles = StyleSheet.create({
         gap: 16,
     },
     avatarFrame: {
-        width: 82,
-        height: 82,
+        width: 80,
+        height: 80,
         borderRadius: 24,
         position: 'relative',
     },
@@ -170,7 +170,7 @@ const styles = StyleSheet.create({
     },
     avatarInitials: {
         color: NexguardColors.white,
-        fontSize: 26,
+        fontSize: 24,
         fontWeight: '800',
         letterSpacing: 0.6,
     },
@@ -196,7 +196,7 @@ const styles = StyleSheet.create({
     },
     profileName: {
         color: NexguardColors.on_surface,
-        fontSize: 28,
+        fontSize: 24,
         lineHeight: 32,
         fontWeight: '800',
         letterSpacing: -0.8,
