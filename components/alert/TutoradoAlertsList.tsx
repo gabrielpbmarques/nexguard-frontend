@@ -10,6 +10,7 @@ import {
   Pressable,
   StyleSheet,
   Text,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { AlertCard } from './AlertCard';
@@ -18,6 +19,10 @@ type TutoradoAlertsListProps = {
   tutoradoId?: string;
   onBack: () => void;
 };
+
+/** Fracao da tela que a area rolavel da lista pode ocupar, no maximo. */
+const LIST_MAX_HEIGHT_RATIO = 0.42;
+const LIST_MIN_MAX_HEIGHT = 220;
 
 function getAddress(alert: ApiAlert): string {
   const parts = [
@@ -38,6 +43,11 @@ export function TutoradoAlertsList({ tutoradoId, onBack }: TutoradoAlertsListPro
   const [alerts, setAlerts] = useState<ApiAlert[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { height: windowHeight } = useWindowDimensions();
+  const listMaxHeight = Math.max(
+    LIST_MIN_MAX_HEIGHT,
+    Math.round(windowHeight * LIST_MAX_HEIGHT_RATIO),
+  );
 
   const fetchAlerts = useCallback(async () => {
     if (!tutoradoId) {
@@ -98,11 +108,15 @@ export function TutoradoAlertsList({ tutoradoId, onBack }: TutoradoAlertsListPro
     <View style={styles.container}>
       <Text style={styles.title}>Alertas</Text>
       <FlatList
+        style={[styles.list, { maxHeight: listMaxHeight }]}
         data={alerts}
         keyExtractor={(item, index) => item.id || `${index}`}
         renderItem={renderItem}
         contentContainerStyle={alerts.length === 0 ? styles.emptyListContent : styles.listContent}
-        showsVerticalScrollIndicator={false}
+        showsVerticalScrollIndicator
+        initialNumToRender={8}
+        maxToRenderPerBatch={8}
+        windowSize={7}
         ListEmptyComponent={
           <Text style={styles.emptyText}>Nenhum alerta encontrado para este tutorado.</Text>
         }
@@ -121,6 +135,10 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     marginBottom: 8,
     alignSelf: 'center',
+  },
+  list: {
+    flexGrow: 0,
+    flexShrink: 1,
   },
   listContent: {
     paddingBottom: 8,

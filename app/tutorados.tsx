@@ -235,6 +235,12 @@ export default function TutoradosScreen() {
     });
   }, [navigation, headerTitle, handleHeaderActionPress]);
 
+  const tutorados = useMemo<User[]>(() => (
+    (protectedData?.features ?? [])
+      .map((feature) => feature.properties?.user as User | undefined)
+      .filter((user): user is User => Boolean(user))
+  ), [protectedData?.features]);
+
   const fabPages = useMemo<FabBarPage[]>(() => ([
     {
       id: 'list',
@@ -242,7 +248,7 @@ export default function TutoradosScreen() {
       showBackButton: false,
       render: () => (
         <TutoradoList
-          tutorados={protectedData?.features.map(feature => feature.properties?.user) || []}
+          tutorados={tutorados}
           onTutoradoPress={handleTutoradoPress}
         />
       ),
@@ -272,7 +278,7 @@ export default function TutoradosScreen() {
         />
       ),
     },
-  ]), [handleDeleteTutorado, handleFocusTutorado, handleOpenWhatsApp, handleTutoradoPress, protectedData?.features, selectedTutorado]);
+  ]), [handleDeleteTutorado, handleFocusTutorado, handleOpenWhatsApp, handleTutoradoPress, tutorados, selectedTutorado]);
 
   const handleFabBarHeightChange = useCallback((height: number) => {
     setFabBarHeight((previous) => {
@@ -308,6 +314,7 @@ export default function TutoradosScreen() {
                 navigationMode='stack'
                 pages={fabPages}
                 initialPageId='list'
+                maxHeightRatio={0.7}
                 onNavigationReady={(navigation) => {
                   fabBarNavigationRef.current = navigation;
                 }}

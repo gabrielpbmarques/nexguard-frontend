@@ -2,7 +2,7 @@ import { useFabBarTransitions } from '@/animations/useFabBarTransitions';
 import { NexguardColors } from '@/constants/Colors';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import React, { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { LayoutChangeEvent, StyleSheet, View } from 'react-native';
+import { DimensionValue, LayoutChangeEvent, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { Button } from '../ui';
 
@@ -43,6 +43,16 @@ interface FabBarProps {
     onNavigationReady?: (navigation: FabBarNavigation) => void;
     onHeightChange?: (height: number) => void;
     stackBottomAccessory?: ReactNode;
+    /**
+     * Altura maxima da folha, como fracao (0-1) da area disponivel do mapa.
+     * Impede que conteudos longos (listas) empurrem a folha para fora da tela
+     * e garante que o mapa continue visivel.
+     *
+     * Use apenas em paginas cujo conteudo rola (listas). Sem area rolavel o
+     * conteudo excedente fica cortado e inacessivel, por isso o padrao e nao
+     * limitar a altura.
+     */
+    maxHeightRatio?: number;
 }
 
 export const FabBar: React.FC<FabBarProps> = ({
@@ -58,6 +68,7 @@ export const FabBar: React.FC<FabBarProps> = ({
     onNavigationReady,
     onHeightChange,
     stackBottomAccessory,
+    maxHeightRatio,
 }) => {
     const {
         containerAnimatedStyle,
@@ -260,9 +271,20 @@ export const FabBar: React.FC<FabBarProps> = ({
         onHeightChange(nextHeight);
     }, [onHeightChange]);
 
+    const maxHeightStyle = useMemo(() => {
+        if (maxHeightRatio === undefined) {
+            return undefined;
+        }
+
+        const ratio = Math.min(Math.max(maxHeightRatio, 0.2), 1);
+        const maxHeight = `${Math.round(ratio * 100)}%` as DimensionValue;
+
+        return { maxHeight };
+    }, [maxHeightRatio]);
+
     return (
         <Animated.View
-            style={[styles.container, containerAnimatedStyle]}
+            style={[styles.container, maxHeightStyle, containerAnimatedStyle]}
             onLayout={handleContainerLayout}
         >
             <View style={[styles.contentScroll, styles.contentContainer]}>
@@ -374,10 +396,13 @@ const styles = StyleSheet.create({
         shadowRadius: 40,
     },
     contentScroll: {
-        flex: 1,
+        // A folha se ajusta ao conteudo (flexGrow: 0) mas encolhe quando atinge
+        // a altura maxima, cedendo espaco para o rodape em vez de estourar.
+        flexGrow: 0,
+        flexShrink: 1,
+        flexBasis: 'auto',
     },
     contentContainer: {
-        flexGrow: 1,
         flexDirection: 'column',
         justifyContent: 'space-between',
         gap: 32,

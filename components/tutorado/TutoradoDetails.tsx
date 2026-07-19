@@ -1,8 +1,7 @@
 import { NexguardColors } from "@/constants/Colors";
 import { User } from "@/types/api";
 import { getUserInitials } from "@/utils/getUserInitials";
-import { formatPhone } from "@/utils/validation";
-import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import React from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -75,32 +74,6 @@ export const TutoradoDetails: React.FC<TutoradoDetailsProps> = ({
                     >
                         <MaterialCommunityIcons name='crosshairs-gps' size={22} color={NexguardColors.primary} />
                     </Pressable>
-                </View>
-            </View>
-
-            <View style={styles.contactGrid}>
-                <View style={styles.infoCard}>
-                    <View style={styles.infoIconBox}>
-                        <Ionicons name='mail-outline' size={20} color={NexguardColors.primary} />
-                    </View>
-                    <View style={styles.infoCopy}>
-                        <Text style={styles.infoLabel}>E-mail</Text>
-                        <Text style={styles.infoValue} numberOfLines={1}>
-                            {selectedTutorado.email || 'Nao informado'}
-                        </Text>
-                    </View>
-                </View>
-
-                <View style={styles.infoCard}>
-                    <View style={styles.infoIconBox}>
-                        <Ionicons name='call-outline' size={20} color={NexguardColors.primary} />
-                    </View>
-                    <View style={styles.infoCopy}>
-                        <Text style={styles.infoLabel}>Telefone</Text>
-                        <Text style={styles.infoValue} numberOfLines={1}>
-                            {selectedTutorado.phone ? formatPhone(selectedTutorado.phone) : 'Nao informado'}
-                        </Text>
-                    </View>
                 </View>
             </View>
 
@@ -282,42 +255,6 @@ const styles = StyleSheet.create({
     },
     floatingIconButtonPressed: {
         transform: [{ scale: 0.96 }],
-    },
-    contactGrid: {
-        gap: 12,
-    },
-    infoCard: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 14,
-        padding: 16,
-        borderRadius: 20,
-        backgroundColor: NexguardColors.surface_container_low,
-    },
-    infoIconBox: {
-        width: 44,
-        height: 44,
-        borderRadius: 14,
-        backgroundColor: NexguardColors.white,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    infoCopy: {
-        flex: 1,
-        minWidth: 0,
-        gap: 4,
-    },
-    infoLabel: {
-        color: NexguardColors.outline,
-        fontSize: 11,
-        fontWeight: '700',
-        textTransform: 'uppercase',
-        letterSpacing: 1,
-    },
-    infoValue: {
-        color: NexguardColors.on_surface,
-        fontSize: 15,
-        fontWeight: '600',
     },
     actionGroup: {
         gap: 12,
