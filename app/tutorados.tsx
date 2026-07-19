@@ -10,7 +10,7 @@ import {
 
 import { TutoradoAlertsList } from '@/components/alert/TutoradoAlertsList';
 import { FabBar, FabBarNavigation, FabBarPage } from '@/components/map/FabBar';
-import { MapBox } from '@/components/map/MapBox';
+import { MapBox, MapBoxRef } from '@/components/map/MapBox';
 import { TutoradoList } from '@/components/tutor/TutoradoList';
 import { TutoradoDetails } from '@/components/tutorado/TutoradoDetails';
 import { SafeHeader } from '@/components/ui';
@@ -34,6 +34,7 @@ export default function TutoradosScreen() {
   const [fabBarHeight, setFabBarHeight] = useState(0);
   const fabBarNavigationRef = useRef<FabBarNavigation | null>(null);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const mapRef = useRef<MapBoxRef | null>(null);
 
   const getTutoradoCoordinate = useCallback((tutoradoId?: string) => {
     if (!tutoradoId || !protectedData) return null;
@@ -96,11 +97,27 @@ export default function TutoradosScreen() {
     };
   }, [loadTutorados, startPolling, stopPolling]);
 
+  /**
+   * A camera do MapBox e declarativa: reenviar a mesma coordenada nao move o
+   * mapa. Centralizar sob demanda (botao de foco, reabrir o mesmo tutorado
+   * depois de arrastar o mapa) precisa ser imperativo.
+   */
+  const focusOnCoordinate = useCallback((coordinate: [number, number]) => {
+    setSelectedCoordinate([coordinate[0], coordinate[1]]);
+    mapRef.current?.focusCoordinate(coordinate);
+  }, []);
+
   const handleOpenTutoradoDetails = useCallback((tutorado: User, coordinate: [number, number] | null) => {
     setSelectedTutorado(tutorado);
-    setSelectedCoordinate(coordinate);
+
+    if (coordinate) {
+      focusOnCoordinate(coordinate);
+    } else {
+      setSelectedCoordinate(null);
+    }
+
     fabBarNavigationRef.current?.push('details');
-  }, []);
+  }, [focusOnCoordinate]);
 
   const handleMarkerPress = useCallback((data: Feature) => {
     const user = data.properties?.user as User | undefined;
@@ -128,11 +145,15 @@ export default function TutoradosScreen() {
     const coordinate = getTutoradoCoordinate(selectedTutorado.id);
 
     if (!coordinate) {
+      Alert.alert(
+        'Localizacao indisponivel',
+        'Ainda nao recebemos a localizacao deste tutorado.',
+      );
       return;
     }
 
-    setSelectedCoordinate([coordinate[0], coordinate[1]]);
-  }, [getTutoradoCoordinate, selectedTutorado?.id]);
+    focusOnCoordinate(coordinate);
+  }, [focusOnCoordinate, getTutoradoCoordinate, selectedTutorado?.id]);
 
   const handleOpenWhatsApp = useCallback(async () => {
     if (!selectedTutorado) {
@@ -300,6 +321,7 @@ export default function TutoradosScreen() {
           ) : (
             <>
               <MapBox
+                ref={mapRef}
                 type='multipoint'
                 markerType='user'
                 selectedFeatureId={selectedTutorado?.id ?? null}

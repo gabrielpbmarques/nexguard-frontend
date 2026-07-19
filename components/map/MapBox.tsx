@@ -2,7 +2,7 @@ import { useContentTopInset } from '@/hooks/useContentInsets';
 import { calculateMapViewportFromCoordinates } from '@/utils/geo';
 import Mapbox, { Camera, MapView } from '@rnmapbox/maps';
 import { Feature, FeatureCollection } from 'geojson';
-import React, { useMemo } from 'react';
+import React, { forwardRef, useImperativeHandle, useMemo, useRef } from 'react';
 import { StyleSheet } from 'react-native';
 import { Cluster } from './Cluster';
 import { Heatmap } from './Heatmap';
@@ -10,6 +10,27 @@ import { MultiPoint } from './MultiPoint';
 import { Point } from './Point';
 
 Mapbox.setAccessToken(process.env.EXPO_PUBLIC_MAPBOX_ACCESS_TOKEN || '');
+
+const FOCUS_ZOOM_LEVEL = 16;
+/** Igual a `animationDuration` da Camera declarativa. O `animationMode` fica
+ *  de fora de proposito: assim as duas rotas usam o mesmo padrao nativo e, se
+ *  dispararem no mesmo toque, o movimento resultante e identico. */
+const FOCUS_ANIMATION_DURATION = 350;
+
+export type MapBoxRef = {
+    /**
+     * Move a camera para a coordenada de forma imperativa.
+     *
+     * A `Camera` declarativa so reage quando o VALOR de `centerCoordinate`
+     * muda, entao um botao de "centralizar" nao funciona por props: reenviar a
+     * mesma coordenada nao gera update nativo. Por isso o foco sob demanda
+     * precisa passar por aqui.
+     */
+    focusCoordinate: (
+        coordinate: [number, number],
+        options?: { zoomLevel?: number; animationDuration?: number },
+    ) => void;
+};
 
 export interface MapBoxProps {
     type?: 'point' | 'cluster' | 'heatmap' | 'multipoint';
@@ -22,7 +43,7 @@ export interface MapBoxProps {
     onMarkerPress?: (data: Feature) => void;
 }
 
-export const MapBox: React.FC<MapBoxProps> = ({
+export const MapBox = forwardRef<MapBoxRef, MapBoxProps>(({
     type = 'point',
     data,
     markerType,
@@ -30,8 +51,9 @@ export const MapBox: React.FC<MapBoxProps> = ({
     centerCoordinate,
     overlayBottomInset = 0,
     onMarkerPress = () => { },
-}) => {
+}, ref) => {
     const topInset = useContentTopInset();
+    const cameraRef = useRef<Camera>(null);
 
     const allFeatureCoordinates = useMemo(() => {
         return data.features
@@ -59,7 +81,7 @@ export const MapBox: React.FC<MapBoxProps> = ({
 
     const cameraZoom = useMemo(() => {
         if (centerCoordinate) {
-            return 16;
+            return FOCUS_ZOOM_LEVEL;
         }
 
         return dynamicViewport.zoomLevel;
@@ -75,6 +97,17 @@ export const MapBox: React.FC<MapBoxProps> = ({
             paddingLeft: 0,
         };
     }, [overlayBottomInset, topInset]);
+
+    useImperativeHandle(ref, () => ({
+        focusCoordinate: (coordinate, options) => {
+            cameraRef.current?.setCamera({
+                centerCoordinate: coordinate,
+                zoomLevel: options?.zoomLevel ?? FOCUS_ZOOM_LEVEL,
+                animationDuration: options?.animationDuration ?? FOCUS_ANIMATION_DURATION,
+                padding: cameraPadding,
+            });
+        },
+    }), [cameraPadding]);
 
     const renderMarker = () => {
         switch (type) {
@@ -103,6 +136,7 @@ export const MapBox: React.FC<MapBoxProps> = ({
             styleURL='mapbox://styles/gabrielbutkus/cmnpfg9j6004801ry742j1v4s'
         >
             <Camera
+                ref={cameraRef}
                 centerCoordinate={cameraCenter}
                 zoomLevel={cameraZoom}
                 padding={cameraPadding}
@@ -111,7 +145,9 @@ export const MapBox: React.FC<MapBoxProps> = ({
             {renderMarker()}
         </MapView>
     );
-}
+});
+
+MapBox.displayName = 'MapBox';
 
 const styles = StyleSheet.create({
     container: {
