@@ -47,6 +47,10 @@ export default ({ config }) => ({
     ["./plugins/add-syntax-desugar.js"],
     ["./plugins/force-okhttp4.js"],
     ["./plugins/ios-app-delegate-fixes.js"],
+    // Mods do Expo rodam na ordem inversa de registro: este precisa ficar
+    // ANTES de "expo-widgets" para rodar DEPOIS dele e corrigir os caminhos
+    // absolutos que ele grava no project.pbxproj.
+    ["./plugins/fix-widget-target-paths.js"],
     [
       "react-native-ble-plx",
       {
