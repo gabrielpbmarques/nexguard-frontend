@@ -18,11 +18,12 @@ export interface Step1PersonalInfoRef {
 
 export const Step1PersonalInfo = forwardRef<Step1PersonalInfoRef, Step1PersonalInfoProps>(
   ({ formData, errors, onUpdateField, onNext }, ref) => {
-    const nameRef = useRef<TextInput>(null);
-    const emailRef = useRef<TextInput>(null);
-    const phoneRef = useRef<TextInput>(null);
-    const cpfRef = useRef<TextInput>(null);
-    const birthDateRef = useRef<TextInput>(null);
+    type TextInputRef = React.ComponentRef<typeof TextInput>;
+    const nameRef = useRef<TextInputRef>(null);
+    const emailRef = useRef<TextInputRef>(null);
+    const phoneRef = useRef<TextInputRef>(null);
+    const cpfRef = useRef<TextInputRef>(null);
+    const birthDateRef = useRef<TextInputRef>(null);
 
     useImperativeHandle(ref, () => ({
       focusFirstInput: () => {

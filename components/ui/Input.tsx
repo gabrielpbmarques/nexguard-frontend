@@ -39,7 +39,7 @@ interface InputProps {
   onFocus?: (e: any) => void;
 }
 
-export const Input = forwardRef<TextInput, InputProps>((
+export const Input = forwardRef<React.ComponentRef<typeof TextInput>, InputProps>((
   {
     label,
     placeholder,

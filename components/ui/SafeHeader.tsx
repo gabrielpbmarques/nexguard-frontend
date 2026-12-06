@@ -3,9 +3,8 @@
 import { NexguardColors } from "@/constants/Colors";
 import { getScreenTitle } from "@/constants/ScreenTitles";
 import { Ionicons } from "@expo/vector-icons";
-import { useNavigation } from "@react-navigation/native";
 import * as Haptics from "expo-haptics";
-import { router } from "expo-router";
+import { router, useNavigation } from "expo-router";
 import React, { useMemo, useRef } from "react";
 import {
   LayoutChangeEvent,

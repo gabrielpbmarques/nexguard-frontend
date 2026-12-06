@@ -1,7 +1,7 @@
+import { Alert } from '@/utils/alert';
 import * as Haptics from 'expo-haptics';
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  Alert,
   KeyboardAvoidingView,
   Platform,
   RefreshControl,
@@ -36,7 +36,7 @@ export default function TutorsScreen() {
   const [isAddingTutor, setIsAddingTutor] = useState(false);
   const [removingTutorId, setRemovingTutorId] = useState<string | null>(null);
 
-  const scrollViewRef = useRef<ScrollView>(null);
+  const scrollViewRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
 
   useEffect(() => {
     loadTutors();

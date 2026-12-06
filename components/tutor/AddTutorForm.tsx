@@ -31,7 +31,7 @@ export const AddTutorForm: React.FC<AddTutorFormProps> = ({
   onSubmit,
   onClose,
 }) => {
-  const messageInputRef = useRef<TextInput>(null);
+  const messageInputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
 
   return (
     <View style={styles.container}>

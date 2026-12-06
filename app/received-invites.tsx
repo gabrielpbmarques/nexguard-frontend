@@ -1,6 +1,6 @@
+import { Alert } from '@/utils/alert';
 import React, { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import {
-  Alert,
   RefreshControl,
   ScrollView,
   StyleSheet,

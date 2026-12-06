@@ -1,6 +1,7 @@
 import { NexguardColors } from '@/constants/Colors';
+import { Alert } from '@/utils/alert';
 import React, { useState } from 'react';
-import { ActivityIndicator, Alert, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { useAuth } from '../contexts/AuthContext';
 import { Button } from './ui/Button';
 

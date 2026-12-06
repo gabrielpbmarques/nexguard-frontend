@@ -11,7 +11,7 @@ interface ThrottleOptions {
 }
 
 class DebounceManager {
-  private timers: Map<string, NodeJS.Timeout> = new Map();
+  private timers: Map<string, ReturnType<typeof setTimeout>> = new Map();
   private lastExecution: Map<string, number> = new Map();
   private pendingPromises: Map<string, Promise<any>> = new Map();
 

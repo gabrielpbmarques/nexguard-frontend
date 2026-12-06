@@ -22,7 +22,6 @@ export default ({ config }) => ({
   icon: "./assets/images/main_icon.png",
   scheme: "nexguardfrontend",
   userInterfaceStyle: "automatic",
-  newArchEnabled: false,
   runtimeVersion: "1.0.0",
   updates: {
     url: "https://u.expo.dev/79bf0ff8-821f-49b6-be1b-e5507ff6537f",

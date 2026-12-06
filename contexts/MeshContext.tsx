@@ -6,8 +6,8 @@ import Bridgefy, {
     BridgefyPropagationProfile,
     BridgefyTransmissionModeType,
 } from 'bridgefy-react-native';
+import { Alert } from '@/utils/alert';
 import React, { createContext, ReactNode, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { Alert } from 'react-native';
 
 interface MeshContextData {
     sendAlert: (alertData: CreateAlertDto) => Promise<void>;

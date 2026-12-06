@@ -1,8 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
+import { Alert } from "@/utils/alert";
 import React, { useCallback, useState } from "react";
 import {
-    Alert,
     StyleSheet,
     Text,
     TouchableOpacity,

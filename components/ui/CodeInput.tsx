@@ -31,7 +31,7 @@ interface CodeInputProps {
 export const CodeInput = forwardRef<CodeInputHandle, CodeInputProps>(
   ({ length, value, onChangeText, style, disabled = false, autoFocus = false }, ref) => {
     const [focusedIndex, setFocusedIndex] = useState<number | null>(null);
-    const inputRefs = useRef<(TextInput | null)[]>([]);
+    const inputRefs = useRef<(React.ComponentRef<typeof TextInput> | null)[]>([]);
 
     // Garante o array de refs no tamanho certo
     if (inputRefs.current.length !== length) {

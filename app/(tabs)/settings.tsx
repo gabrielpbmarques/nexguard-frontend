@@ -3,8 +3,9 @@ import { useMesh } from "@/contexts/MeshContext";
 import { useContentTopInset } from '@/hooks/useContentInsets';
 import { getRecordingPermissionsAsync, requestRecordingPermissionsAsync } from "expo-audio";
 import * as Haptics from "expo-haptics";
+import { Alert } from "@/utils/alert";
 import React, { useEffect, useState } from "react";
-import { Alert, PermissionsAndroid, Platform, ScrollView, StyleSheet, Switch, View } from "react-native";
+import { PermissionsAndroid, Platform, ScrollView, StyleSheet, Switch, View } from "react-native";
 
 import { NexguardColors } from "@/constants/Colors";
 import { NotificationPermissionStatus } from "@/services/NotificationService";

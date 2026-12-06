@@ -1,14 +1,17 @@
-import { useRef, useCallback, RefObject } from 'react';
-import { TextInput, ScrollView, findNodeHandle } from 'react-native';
+import { ComponentRef, RefObject, useCallback, useRef } from 'react';
+import { ScrollView, TextInput, findNodeHandle } from 'react-native';
 
 export interface InputRef {
   focus: () => void;
   blur: () => void;
 }
 
+type TextInputRef = ComponentRef<typeof TextInput>;
+type ScrollViewRef = ComponentRef<typeof ScrollView>;
+
 export const useInputNavigation = () => {
-  const inputRefs = useRef<{ [key: string]: RefObject<TextInput | null> }>({});
-  const scrollViewRef = useRef<ScrollView | null>(null);
+  const inputRefs = useRef<{ [key: string]: RefObject<TextInputRef | null> }>({});
+  const scrollViewRef = useRef<ScrollViewRef | null>(null);
 
   // Create a ref for an input field
   const createInputRef = useCallback((fieldName: string) => {
@@ -27,7 +30,7 @@ export const useInputNavigation = () => {
   }, []);
 
   // Configurar referência para o ScrollView
-  const setScrollViewRef = useCallback((ref: ScrollView | null) => {
+  const setScrollViewRef = useCallback((ref: ScrollViewRef | null) => {
     scrollViewRef.current = ref;
   }, []);
 

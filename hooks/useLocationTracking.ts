@@ -4,8 +4,9 @@
  */
 
 import { locationService } from '@/services/LocationService';
+import { Alert } from '@/utils/alert';
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, AppState, AppStateStatus } from 'react-native';
+import { AppState, AppStateStatus } from 'react-native';
 
 interface LocationTrackingState {
   isTracking: boolean;

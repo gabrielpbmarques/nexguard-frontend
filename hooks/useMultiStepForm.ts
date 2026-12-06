@@ -1,4 +1,4 @@
-import { useRef, useCallback } from 'react';
+import { ComponentRef, useCallback, useRef } from 'react';
 import { ScrollView } from 'react-native';
 
 interface UseMultiStepFormProps {
@@ -12,7 +12,7 @@ export const useMultiStepForm = ({
   currentStep, 
   onStepChange 
 }: UseMultiStepFormProps) => {
-  const scrollViewRef = useRef<ScrollView>(null);
+  const scrollViewRef = useRef<ComponentRef<typeof ScrollView>>(null);
 
   // Scroll to top when step changes
   const scrollToTop = useCallback(() => {

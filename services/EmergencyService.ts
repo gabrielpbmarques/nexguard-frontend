@@ -1,8 +1,9 @@
 import { Alert as AlertModel, CreateAlertDto } from '@/types/api';
+import { Alert as RNAlert } from '@/utils/alert';
 import { AudioRecorder, setAudioModeAsync } from 'expo-audio';
 import { LocationObject } from 'expo-location';
 import { router } from 'expo-router';
-import { Linking, Alert as RNAlert } from 'react-native';
+import { Linking } from 'react-native';
 import { alertDeliveryService } from './AlertDeliveryService';
 import { audioSyncService } from './AudioSyncService';
 import { connectivityService } from './ConnectivityService';

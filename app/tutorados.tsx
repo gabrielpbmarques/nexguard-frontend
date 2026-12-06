@@ -1,7 +1,7 @@
+import { Alert } from '@/utils/alert';
 import * as Linking from 'expo-linking';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
-  Alert,
   AppState,
   AppStateStatus,
   StyleSheet,

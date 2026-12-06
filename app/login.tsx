@@ -3,10 +3,10 @@ import { Input } from '@/components/ui/Input';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import { NexguardColors } from '@/constants/Colors';
 import { LoginDto } from '@/types/api';
+import { Alert } from '@/utils/alert';
 import { useRouter } from 'expo-router';
 import React, { useRef, useState } from 'react';
 import {
-  Alert,
   Image,
   KeyboardAvoidingView,
   Platform,
@@ -30,7 +30,7 @@ export default function LoginScreen() {
   const [errors, setErrors] = useState<Partial<LoginDto>>({});
   const [isLoading, setIsLoading] = useState(false);
 
-  const scrollViewRef = useRef<ScrollView | null>(null);
+  const scrollViewRef = useRef<React.ComponentRef<typeof ScrollView> | null>(null);
   const { createInputRef, handleSubmitEditing, getReturnKeyType, setScrollViewRef } = useInputNavigation();
 
   // padding inferior dinâmico ao abrir/fechar o teclado

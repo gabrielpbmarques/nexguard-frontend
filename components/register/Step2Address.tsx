@@ -21,11 +21,12 @@ export const Step2Address = forwardRef<Step2AddressRef, Step2AddressProps>(
   ({ formData, errors, onUpdateField, onNext }, ref) => {
     const [isLoadingCep, setIsLoadingCep] = useState(false);
 
-    const cepRef = useRef<TextInput>(null);
-    const streetRef = useRef<TextInput>(null);
-    const numberRef = useRef<TextInput>(null);
-    const cityRef = useRef<TextInput>(null);
-    const stateRef = useRef<TextInput>(null);
+    type TextInputRef = React.ComponentRef<typeof TextInput>;
+    const cepRef = useRef<TextInputRef>(null);
+    const streetRef = useRef<TextInputRef>(null);
+    const numberRef = useRef<TextInputRef>(null);
+    const cityRef = useRef<TextInputRef>(null);
+    const stateRef = useRef<TextInputRef>(null);
 
     useImperativeHandle(ref, () => ({
       focusFirstInput: () => {

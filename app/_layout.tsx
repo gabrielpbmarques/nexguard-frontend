@@ -1,11 +1,12 @@
+import { useFonts } from "expo-font";
+import * as Notifications from "expo-notifications";
 import {
   DarkTheme,
   DefaultTheme,
+  Stack,
   ThemeProvider,
-} from "@react-navigation/native";
-import { useFonts } from "expo-font";
-import * as Notifications from "expo-notifications";
-import { Stack, useRouter } from "expo-router";
+  useRouter,
+} from "expo-router";
 import React, { useEffect, useMemo, useState } from "react";
 import "react-native-get-random-values";
 import "react-native-reanimated";

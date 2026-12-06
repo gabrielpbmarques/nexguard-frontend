@@ -1,4 +1,4 @@
-import { HeaderHeightContext } from '@react-navigation/elements';
+import { HeaderHeightContext } from 'expo-router/react-navigation';
 import { useContext } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
